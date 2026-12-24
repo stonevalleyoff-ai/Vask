@@ -3,12 +3,16 @@ class_name Bloc
 extends StaticBody3D
 ## Brique de niveau. Change la taille et la matière dans l'inspecteur : le dessin et la collision suivent.
 
-enum Matiere { ROCHE, PALE, DORE, SOMBRE }
+enum Matiere { ROCHE, PALE, DORE, SOMBRE, COQUE, ROUILLE, VERRE, FERME }
 const COULEURS := {
 	Matiere.ROCHE: [Color("3f7f80"), Color("28595d"), 0.5, 0.0, 0.0],
 	Matiere.PALE: [Color("e6d9bd"), Color("b9a684"), 0.7, 0.0, 0.0],
 	Matiere.DORE: [Color("f0cf4c"), Color("c79b2c"), 0.5, 0.1, 0.16],
 	Matiere.SOMBRE: [Color("33383f"), Color("191c21"), 0.42, 0.45, 0.0],
+	Matiere.COQUE: [Color("8d7a6e"), Color("4a3d38"), 0.6, 0.25, 0.0],
+	Matiere.ROUILLE: [Color("b8623a"), Color("6b3423"), 0.7, 0.15, 0.0],
+	Matiere.VERRE: [Color("4f9f93"), Color("9fe0cf"), 0.3, 0.0, 0.06],
+	Matiere.FERME: [Color("7a2f2a"), Color("ff7a59"), 0.5, 0.2, 0.12],
 }
 static var _materiaux := {}
 

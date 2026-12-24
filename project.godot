@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Vask"
 config/description="Metroidvania en vue subjective. Soren Vask, chasseur de primes, s'écrase sur Oumara."
-run/main_scene="res://scenes/dunes.tscn"
+run/main_scene="res://scenes/titre.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 boot_splash/bg_color=Color(0.043, 0.122, 0.153, 1)

@@ -32,6 +32,9 @@ const BAISSE := 0.95
 const PROJECTILE := preload("res://scenes/projectile.tscn")
 
 var energie := 100.0
+var energie_max := 100.0
+var resistance := 1.0             # part des dégâts reçue, réduite par les armures
+var reprise_lacet := 0.0
 var elan := 0.0
 var a_frein := false
 var recharge := 0.0
@@ -472,7 +475,7 @@ func _tirer(genre: String) -> void:
 func blesser(n: float, origine := Vector3.INF) -> void:
 	if invulnerable > 0.0 or not actif:
 		return
-	energie -= n
+	energie -= n * resistance
 	invulnerable = 0.7
 	_secousse = 0.35
 	elan *= 0.5
@@ -483,7 +486,7 @@ func blesser(n: float, origine := Vector3.INF) -> void:
 		velocity += d.normalized() * 7.0
 		velocity.y = maxf(velocity.y, 3.0)
 	if energie <= 0.0:
-		energie = 100.0
+		energie = energie_max
 		reapparaitre("Armure à zéro. Reprise au dernier repère.")
 
 
@@ -491,7 +494,7 @@ func reapparaitre(texte := "") -> void:
 	global_position = reprise
 	reset_physics_interpolation()
 	velocity = Vector3.ZERO
-	_lacet = 0.0
+	_lacet = reprise_lacet
 	_tangage = 0.0
 	_escalade = {}
 	_mur = Vector3.ZERO

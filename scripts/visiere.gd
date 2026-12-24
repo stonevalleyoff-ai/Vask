@@ -53,7 +53,7 @@ func _draw() -> void:
 	if joueur.charge > 0.0:
 		draw_arc(m, 27.0, -PI / 2.0, -PI / 2.0 + TAU * joueur.charge, 40, OR, 3.0, true)
 	var g := Vector2(size.x * 0.05, size.y * (0.12 if DisplayServer.is_touchscreen_available() else 0.93))
-	_jauge(g, joueur.energie / 100.0, Color("ff7a59") if joueur.energie < 30.0 else OR, 1.0)
+	_jauge(g, joueur.energie / joueur.energie_max, Color("ff7a59") if joueur.energie < 30.0 else OR, 1.0)
 	_jauge(Vector2(size.x - g.x, g.y), joueur.elan, Color("ff7a59"), -1.0)
 	if joueur.a_frein:
 		var f := 1.0 - joueur.recharge / joueur.recharge_frein

@@ -31,7 +31,7 @@ func _physics_process(_dt: float) -> void:
 			_repere = i
 			joueur.reprise = REPRISES[i][1]
 			if i > 1:
-				joueur.energie = minf(100.0, joueur.energie + 25.0)
+				joueur.energie = minf(joueur.energie_max, joueur.energie + 25.0)
 			break
 	if joueur.global_position.y < -14.0:
 		joueur.energie = maxf(1.0, joueur.energie - 10.0)
