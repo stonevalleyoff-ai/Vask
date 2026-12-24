@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/pirate.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/ferrailleur.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="f"]
+radius = 0.62
+height = 1.95
+
+[sub_resource type="SphereMesh" id="m"]
+radius = 0.12
+height = 0.24
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+shading_mode = 0
+albedo_color = Color(0.957, 0.886, 0.416, 1)
+
+[node name="Ferrailleur" type="CharacterBody3D" groups=["cibles", "freinable"]]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1")
+ferrailleur = true
+vie = 16.0
+vitesse = 1.9
+degats_tir = 10.0
+rafale = 3
+
+[node name="Forme" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.975, 0)
+shape = SubResource("f")
+
+[node name="Modele" type="Node3D" parent="."]
+transform = Transform3D(0.94604, 0, -0.32404, 0, 1, 0, 0.32404, 0, 0.94604, 0, 0, 0)
+
+[node name="Corps" parent="Modele" instance=ExtResource("2")]
+
+[node name="Bouche" type="Marker3D" parent="Modele"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 1.12, 0.85)
+
+[node name="Viseur" type="MeshInstance3D" parent="Modele/Bouche"]
+visible = false
+material_override = SubResource("mat")
+cast_shadow = 0
+mesh = SubResource("m")

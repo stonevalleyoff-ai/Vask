@@ -1,0 +1,296 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/niveau.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/bloc.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/presse.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/dunes_verre.gd" id="6"]
+[ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="7"]
+[ext_resource type="Script" path="res://scripts/plateforme.gd" id="8"]
+[ext_resource type="Shader" path="res://shaders/panneau.gdshader" id="9"]
+
+[sub_resource type="ShaderMaterial" id="ciel"]
+shader = ExtResource("7")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("ciel")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.55
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.04
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.941, 0.659, 0.518, 1)
+fog_density = 0.0045
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="verre"]
+shader = ExtResource("9")
+shader_parameter/couleur = Color(0.29, 0.6, 0.576, 1)
+shader_parameter/joint = Color(0.29, 0.6, 0.576, 1)
+shader_parameter/rugosite = 0.32
+shader_parameter/usure = 0.0
+
+[sub_resource type="BoxShape3D" id="pf"]
+size = Vector3(5.5, 1.2, 7)
+
+[sub_resource type="BoxMesh" id="pm"]
+size = Vector3(5.5, 1.2, 7)
+
+[sub_resource type="ShaderMaterial" id="dore"]
+shader = ExtResource("9")
+shader_parameter/couleur = Color(0.941, 0.812, 0.298, 1)
+shader_parameter/joint = Color(0.78, 0.608, 0.173, 1)
+shader_parameter/lueur = 0.16
+
+[sub_resource type="SphereMesh" id="fm"]
+radius = 0.45
+height = 0.9
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="gel"]
+albedo_color = Color(0.56, 0.91, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.8, 1, 1)
+emission_energy_multiplier = 2.0
+
+[node name="Dunes" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Etoile" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.809017, 0.415627, -0.415627, 0, 0.707107, 0.707107, 0.587785, -0.572061, 0.572061, 0, 40, 0)
+light_color = Color(1, 0.886, 0.69, 1)
+light_energy = 1.05
+shadow_enabled = true
+shadow_bias = 0.05
+directional_shadow_max_distance = 90.0
+
+[node name="Contrejour" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 40, 0)
+light_color = Color(0.62, 0.86, 0.9, 1)
+light_energy = 0.25
+
+[node name="MerDeVerre" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -19, -120)
+material_override = SubResource("verre")
+script = ExtResource("6")
+
+[node name="Depart" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.5, -4.0)
+script = ExtResource("2")
+taille = Vector3(26, 7, 36)
+matiere = 0
+
+[node name="Muret" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -13.4)
+script = ExtResource("2")
+taille = Vector3(9, 1, 1.2)
+matiere = 2
+
+[node name="Saut1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -3.0, -31.0)
+script = ExtResource("2")
+taille = Vector3(7, 6, 8)
+matiere = 0
+
+[node name="Saut2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -2.3, -45.0)
+script = ExtResource("2")
+taille = Vector3(6, 7, 8)
+matiere = 0
+
+[node name="Corniche" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.1, -62.5)
+script = ExtResource("2")
+taille = Vector3(9, 13, 19)
+matiere = 0
+
+[node name="Barre" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.625, -62.5)
+script = ExtResource("2")
+taille = Vector3(9, 4.15, 3)
+matiere = 2
+
+[node name="MurDroit" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 6.0, -77.5)
+script = ExtResource("2")
+taille = Vector3(2, 10, 27)
+matiere = 2
+
+[node name="MurGauche" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 6.0, -77.5)
+script = ExtResource("2")
+taille = Vector3(2, 10, 27)
+matiere = 2
+
+[node name="Arene" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -112.0)
+script = ExtResource("2")
+taille = Vector3(34, 9, 36)
+matiere = 0
+
+[node name="Abri1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.95, -105.0)
+script = ExtResource("2")
+taille = Vector3(5, 1.1, 2)
+matiere = 3
+
+[node name="Abri2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 4.95, -109.0)
+script = ExtResource("2")
+taille = Vector3(5, 1.1, 2)
+matiere = 3
+
+[node name="Abri3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 5.45, -116.25)
+script = ExtResource("2")
+taille = Vector3(4, 2.1, 2.5)
+matiere = 3
+
+[node name="Abri4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 6.2, -119.0)
+script = ExtResource("2")
+taille = Vector3(3, 3.6, 4)
+matiere = 0
+
+[node name="Abri5" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 6.2, -113.0)
+script = ExtResource("2")
+taille = Vector3(3, 3.6, 4)
+matiere = 0
+
+[node name="RempartG" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 11.2, -130.0)
+script = ExtResource("2")
+taille = Vector3(14, 13.6, 2)
+matiere = 3
+
+[node name="RempartD" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 11.2, -130.0)
+script = ExtResource("2")
+taille = Vector3(14, 13.6, 2)
+matiere = 3
+
+[node name="RempartHaut" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.8, -130.0)
+script = ExtResource("2")
+taille = Vector3(6, 8.4, 2)
+matiere = 3
+
+[node name="Porte1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.0, -130.0)
+script = ExtResource("2")
+taille = Vector3(6, 5.2, 1.0)
+matiere = 2
+
+[node name="Temple" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -138.5)
+script = ExtResource("2")
+taille = Vector3(12, 9, 15)
+matiere = 1
+
+[node name="Pilier1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 7.2, -134.0)
+script = ExtResource("2")
+taille = Vector3(1.4, 5.6, 2)
+matiere = 1
+
+[node name="Pilier2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 7.2, -134.0)
+script = ExtResource("2")
+taille = Vector3(1.4, 5.6, 2)
+matiere = 1
+
+[node name="Pilier3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 7.2, -143.0)
+script = ExtResource("2")
+taille = Vector3(1.4, 5.6, 2)
+matiere = 1
+
+[node name="Pilier4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 7.2, -143.0)
+script = ExtResource("2")
+taille = Vector3(1.4, 5.6, 2)
+matiere = 1
+
+[node name="Socle" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -138.0)
+script = ExtResource("2")
+taille = Vector3(1.4, 1, 1.4)
+matiere = 1
+
+[node name="Couloir" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -159.0)
+script = ExtResource("2")
+taille = Vector3(7, 9, 26)
+matiere = 1
+
+[node name="CouloirG" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6.5, -159.0)
+script = ExtResource("2")
+taille = Vector3(2, 21, 26)
+matiere = 1
+
+[node name="CouloirD" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 6.5, -159.0)
+script = ExtResource("2")
+taille = Vector3(2, 21, 26)
+matiere = 1
+
+[node name="Porte2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.7, -146.55)
+script = ExtResource("2")
+taille = Vector3(7, 12.6, 0.7)
+matiere = 2
+
+[node name="Arrivee" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1, -219.0)
+script = ExtResource("2")
+taille = Vector3(50, 11, 54)
+matiere = 0
+
+[node name="Presse1" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.9, -152)
+decalage = 0.0
+
+[node name="Presse2" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.9, -159)
+decalage = 2.1
+
+[node name="Presse3" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.9, -166)
+decalage = 4.2
+
+[node name="Plateforme" type="AnimatableBody3D" parent="." groups=["freinable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8000000000000003, -181.5)
+script = ExtResource("8")
+
+[node name="Forme" type="CollisionShape3D" parent="Plateforme"]
+shape = SubResource("pf")
+
+[node name="Dessin" type="MeshInstance3D" parent="Plateforme"]
+material_override = SubResource("dore")
+mesh = SubResource("pm")
+
+[node name="Frein" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1000000000000005, -138)
+material_override = SubResource("gel")
+mesh = SubResource("fm")
+
+[node name="Joueur" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 4)
+
+[node name="HUD" parent="." instance=ExtResource("4")]

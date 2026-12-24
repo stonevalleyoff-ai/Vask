@@ -1,0 +1,92 @@
+extends Control
+## Commandes tactiles : pouce gauche pour courir, pouce droit pour viser, boutons à droite.
+
+var joueur: Joueur
+var _stick := -1
+var _origine := Vector2.ZERO
+var _pos := Vector2.ZERO
+var _regards := {}
+var _boutons := {}
+
+
+func _ready() -> void:
+	visible = DisplayServer.is_touchscreen_available()
+	set_process_input(visible)
+
+
+func _placer() -> Dictionary:
+	var s := size
+	var d := {"Tir": [Vector2(s.x - 165, s.y - 165), 62.0], "Saut": [Vector2(s.x - 62, s.y - 120), 46.0], "Glisse": [Vector2(s.x - 66, s.y - 226), 44.0], "Dash": [Vector2(s.x - 180, s.y - 58), 44.0], "Scan": [Vector2(s.x - 66, s.y - 330), 40.0]}
+	if joueur and joueur.a_frein:
+		d["Frein"] = [Vector2(s.x - 165, s.y - 292), 46.0]
+	return d
+
+
+func _bouton(p: Vector2) -> String:
+	var l := _placer()
+	for n in l:
+		if p.distance_to(l[n][0]) < l[n][1] + 8.0:
+			return n
+	return ""
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			var b := _bouton(e.position)
+			if b != "":
+				_boutons[e.index] = b
+				_regards[e.index] = true
+				_appui(b, true)
+			elif e.position.x < size.x * 0.45 and _stick < 0:
+				_stick = e.index
+				_origine = e.position
+				_pos = e.position
+			else:
+				_regards[e.index] = true
+		else:
+			if e.index == _stick:
+				_stick = -1
+				joueur.tactile = Vector2.ZERO
+			if _boutons.has(e.index):
+				_appui(_boutons[e.index], false)
+				_boutons.erase(e.index)
+			_regards.erase(e.index)
+	elif e is InputEventScreenDrag:
+		if e.index == _stick:
+			_pos = e.position
+			joueur.tactile = ((_pos - _origine) / 70.0).limit_length(1.0)
+		elif _regards.has(e.index):
+			joueur.tourner(e.relative * 0.0042)
+
+
+func _appui(b: String, on: bool) -> void:
+	match b:
+		"Tir":
+			joueur.tir_tactile = on
+			if on:
+				joueur.presser()
+			else:
+				joueur.relacher()
+		"Saut": joueur.demander_saut() if on else joueur.relacher_saut()
+		"Glisse": joueur.glisse_tactile = on
+		"Dash": if on: joueur.esquiver()
+		"Frein": if on: joueur.tirer_frein()
+		"Scan": if on: joueur.scan_tactile = not joueur.scan_tactile
+
+
+func _process(_dt: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	var f := get_theme_default_font()
+	var l := _placer()
+	for n in l:
+		var on: bool = n in _boutons.values()
+		draw_circle(l[n][0], l[n][1], Color("f4e26a", 0.75) if on else Color(0.04, 0.12, 0.15, 0.5))
+		draw_arc(l[n][0], l[n][1], 0, TAU, 40, Color(1, 0.97, 0.86, 0.6), 2.0, true)
+		draw_string(f, l[n][0] + Vector2(-50, 6), n, HORIZONTAL_ALIGNMENT_CENTER, 100, 17, Color("0b1f27") if on else Color("fdf8dc"))
+	if _stick >= 0:
+		draw_arc(_origine, 78, 0, TAU, 48, Color(1, 0.97, 0.86, 0.4), 2.0, true)
+		draw_circle(_origine + (_pos - _origine).limit_length(60.0), 30, Color(1, 0.97, 0.86, 0.5))

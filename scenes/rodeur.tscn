@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/pirate.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modeles/rodeur.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="f"]
+radius = 0.42
+height = 1.7
+
+[sub_resource type="SphereMesh" id="m"]
+radius = 0.07
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+shading_mode = 0
+albedo_color = Color(0.957, 0.886, 0.416, 1)
+
+[node name="Rodeur" type="CharacterBody3D" groups=["cibles", "freinable"]]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1")
+ferrailleur = false
+vie = 3.0
+vitesse = 4.6
+degats_tir = 9.0
+rafale = 1
+
+[node name="Forme" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("f")
+
+[node name="Modele" type="Node3D" parent="."]
+transform = Transform3D(0.95824, 0, -0.28595, 0, 1, 0, 0.28595, 0, 0.95824, 0, 0, 0)
+
+[node name="Corps" parent="Modele" instance=ExtResource("2")]
+
+[node name="Bouche" type="Marker3D" parent="Modele"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 1.2, 0.62)
+
+[node name="Viseur" type="MeshInstance3D" parent="Modele/Bouche"]
+visible = false
+material_override = SubResource("mat")
+cast_shadow = 0
+mesh = SubResource("m")

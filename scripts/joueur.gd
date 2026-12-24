@@ -1,0 +1,551 @@
+class_name Joueur
+extends CharacterBody3D
+## Soren Vask, vue subjective. Course avec élan, glissade, course murale, escalade, esquive et canon-bras.
+## Tous les réglages de sensation sont dans l'inspecteur.
+
+signal message(texte: String, duree: float)
+signal mort
+
+@export_group("Course")
+@export var vitesse_base := 7.4
+@export var vitesse_elan := 4.8
+@export var acceleration_sol := 52.0
+@export var acceleration_air := 17.0
+@export_group("Saut")
+@export var force_saut := 8.5
+@export var gravite := 22.0
+@export var gravite_saut_court := 31.0
+@export_group("Course murale")
+@export var portee_mur := 1.4
+@export var duree_mur := 2.1
+@export var accroches_max := 3
+@export_group("Armes")
+@export var temps_charge := 0.75
+@export var recharge_frein := 5.0
+@export_group("Confort")
+@export_range(0.1, 3.0) var sensibilite := 1.0
+@export var secousses := true
+
+const RAYON := 0.36
+const DEBOUT := 1.75
+const BAISSE := 0.95
+const PROJECTILE := preload("res://scenes/projectile.tscn")
+
+var energie := 100.0
+var elan := 0.0
+var a_frein := false
+var recharge := 0.0
+var charge := 0.0
+var bas := false
+var invulnerable := 0.0
+var reprise := Vector3.ZERO
+var tactile := Vector2.ZERO
+var actif := true
+var scan := false
+
+var _lacet := 0.0
+var _tangage := 0.0
+var _coyote := 0.0
+var _tampon := 0.0
+var _glisse := 0.0
+var _esquive := 0.0
+var _attente_esquive := 0.0
+var _mur := Vector3.ZERO          # normale du mur en cours, ZERO sinon
+var _tangente := Vector3.ZERO
+var _temps_mur := 0.0
+var _dernier_mur := Vector3.ZERO
+var _grace_mur := -1.0
+var _accroches := 0
+var _meme_mur := false
+var _pas_mur := 0.0
+var _escalade := {}
+var _tenu := false
+var _temps_tenu := 0.0
+var _cadence := 0.0
+var _recul := 0.0
+var _balancement := 0.0
+var _affaisse := 0.0
+var _roulis := 0.0
+var _secousse := 0.0
+var _oeil := 1.6
+var _au_sol := false
+var _chute := 0.0
+var _saut_tenu := false
+
+@onready var tete: Node3D = $Tete
+@onready var camera: Camera3D = $Tete/Camera
+@onready var canon: Node3D = $Tete/Camera/Bras/Canon
+@onready var noyau: MeshInstance3D = $Tete/Camera/Bras/Canon/Noyau
+@onready var forme: CollisionShape3D = $Forme
+
+
+func _ready() -> void:
+	reprise = global_position
+	for m in canon.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	forme.shape = forme.shape.duplicate()
+	if not DisplayServer.is_touchscreen_available() and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		tourner(e.relative * 0.0021)
+	elif e.is_action_pressed("pause"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+	elif e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not DisplayServer.is_touchscreen_available():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func tourner(d: Vector2) -> void:
+	_lacet -= d.x * sensibilite
+	_tangage = clampf(_tangage - d.y * sensibilite, -1.45, 1.45)
+
+
+func orienter(lacet: float, tangage := 0.0) -> void:
+	_lacet = lacet
+	_tangage = tangage
+
+
+func _souhait() -> Vector3:
+	var v := Input.get_vector("gauche", "droite", "avancer", "reculer") + tactile
+	return (Basis(Vector3.UP, _lacet) * Vector3(v.x, 0, v.y)).limit_length(1.0)
+
+
+func _avance() -> float:
+	return Input.get_axis("reculer", "avancer") - tactile.y
+
+
+func _physics_process(dt: float) -> void:
+	if not actif:
+		return
+	_minuteurs(dt)
+	_armes(dt)
+	if not _escalade.is_empty():
+		_grimper(dt)
+		return
+	var w := _souhait()
+	var plat := Vector2(velocity.x, velocity.z)
+	var vit := plat.length()
+	_elan(dt, w, vit)
+	var maxi := vitesse_base + elan * vitesse_elan
+	_glissade(dt, vit)
+	if _esquive > 0.0:
+		pass
+	elif _mur != Vector3.ZERO:
+		_courir_mur(dt, w, maxi)
+	elif bas and _au_sol:
+		var mini := 7.0 if _plafond_bas() else 0.0
+		var f := maxf(mini, vit - 3.0 * dt) / maxf(vit, 0.01)
+		velocity.x = velocity.x * f + w.x * 3.0 * dt
+		velocity.z = velocity.z * f + w.z * 3.0 * dt
+	elif _au_sol or w.length() > 0.05:
+		var cible := Vector2(w.x, w.z) * maxi
+		plat = plat.move_toward(cible, (acceleration_sol if _au_sol else acceleration_air) * dt)
+		velocity.x = plat.x
+		velocity.z = plat.y
+	if _mur == Vector3.ZERO and not _au_sol and _esquive <= 0.0:
+		_chercher_mur(w, vit)
+	_sauter()
+	if _mur == Vector3.ZERO and _esquive <= 0.0:
+		velocity.y -= (gravite_saut_court if velocity.y > 0.0 and not _saut_tenu else gravite) * dt
+	velocity.y = maxf(velocity.y, -34.0)
+	_chute = velocity.y
+	var avant := Vector3(velocity.x, 0, velocity.z)
+	move_and_slide()
+	_apres_deplacement(w, avant)
+
+
+func _minuteurs(dt: float) -> void:
+	_coyote -= dt
+	_tampon -= dt
+	_esquive -= dt
+	_attente_esquive -= dt
+	_grace_mur -= dt
+	_temps_mur -= dt
+	invulnerable -= dt
+	recharge = maxf(0.0, recharge - dt)
+	if Input.is_action_just_pressed("sauter"):
+		demander_saut()
+	if Input.is_action_just_released("sauter"):
+		_saut_tenu = false
+	if Input.is_action_just_pressed("dash"):
+		esquiver()
+	scan = Input.is_action_pressed("scanner") or scan_tactile
+	var r := Input.get_vector("regard_gauche", "regard_droite", "regard_haut", "regard_bas")
+	tourner(r * 2.6 * dt)
+
+
+var scan_tactile := false
+var glisse_tactile := false
+var tir_tactile := false
+
+
+func demander_saut() -> void:
+	_tampon = 0.14
+	_saut_tenu = true
+
+
+func relacher_saut() -> void:
+	_saut_tenu = false
+
+
+func _elan(dt: float, w: Vector3, vit: float) -> void:
+	if vit > 5.0 and w.length() > 0.4:
+		elan += 0.42 * dt
+	else:
+		elan -= (1.6 if _au_sol else 0.1) * dt
+	elan = clampf(elan, 0.0, 1.0)
+
+
+func _glissade(dt: float, vit: float) -> void:
+	var veut := Input.is_action_pressed("glisser") or glisse_tactile
+	if veut and _au_sol and not bas and vit > 4.5:
+		bas = true
+		_glisse = 0.85
+		var f := minf(vit + 2.6, 15.0) / vit
+		velocity.x *= f
+		velocity.z *= f
+		Sons.jouer("glisse", -14.0)
+	if bas:
+		_glisse -= dt
+		if (not veut or _glisse <= 0.0) and not _plafond_bas():
+			bas = false
+	_hauteur(BAISSE if bas else DEBOUT)
+
+
+func _hauteur(h: float) -> void:
+	var c: CapsuleShape3D = forme.shape
+	if not is_equal_approx(c.height, h):
+		c.height = h
+		forme.position.y = h / 2.0
+
+
+func _occupe(pos: Vector3, h: float) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var c := CapsuleShape3D.new()
+	c.radius = RAYON - 0.03
+	c.height = h - 0.06
+	q.shape = c
+	q.transform = Transform3D(Basis(), pos + Vector3(0, h / 2.0 + 0.02, 0))
+	q.collision_mask = 1
+	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+func _plafond_bas() -> bool:
+	return _occupe(global_position, DEBOUT)
+
+
+func _rayon(a: Vector3, b: Vector3, masque := 1) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(a, b, masque)
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+# --- course murale ---------------------------------------------------------
+func _chercher_mur(w: Vector3, vit: float) -> void:
+	if w.length() < 0.3 or _avance() < -0.2 or vit < 3.2 or _coyote > 0.0 or _accroches >= accroches_max:
+		return
+	var o := global_position + Vector3(0, 0.9, 0)
+	var meilleur := {}
+	var dmin := 99.0
+	for i in 16:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		var r := _rayon(o, o + d * (RAYON + portee_mur))
+		if r.is_empty() or absf(r.normal.y) > 0.25 or r.collider.is_in_group("lisse"):
+			continue
+		var dist := o.distance_to(r.position)
+		if dist < dmin:
+			dmin = dist
+			meilleur = r
+	if meilleur.is_empty():
+		return
+	var n: Vector3 = Vector3(meilleur.normal.x, 0, meilleur.normal.z).normalized()
+	var t := n.cross(Vector3.UP).normalized()
+	var le_long := w.dot(t)
+	var vers := -w.dot(n)
+	if absf(le_long) < absf(vers) * 0.5 or vers < -0.25 or velocity.dot(n) > 2.0:
+		return
+	# il faut un vrai mur : assez haut, et qui se prolonge devant
+	var s := signf(le_long)
+	var haut := _rayon(o + Vector3(0, 0.85, 0), o + Vector3(0, 0.85, 0) - n * (RAYON + portee_mur + 0.4))
+	var devant := _rayon(o + t * s * 1.2, o + t * s * 1.2 - n * (RAYON + portee_mur + 0.4))
+	if haut.is_empty() or devant.is_empty():
+		return
+	var meme := _dernier_mur.dot(n) > 0.9
+	if meme and (_meme_mur or _grace_mur > -0.12):
+		return
+	_mur = n
+	_tangente = t * s
+	_dernier_mur = n
+	_meme_mur = _meme_mur or meme
+	_accroches += 1
+	_temps_mur = duree_mur
+	velocity.y = maxf(velocity.y, 1.5 if meme else 3.6)
+	elan = minf(1.0, elan + 0.15)
+	Sons.jouer("pas_mur", -8.0)
+
+
+func _courir_mur(dt: float, w: Vector3, maxi: float) -> void:
+	var o := global_position + Vector3(0, 0.9, 0)
+	var r := _rayon(o, o - _mur * (RAYON + portee_mur + 0.3))
+	_grace_mur = 0.22
+	if r.is_empty() or _temps_mur <= 0.0 or _avance() < -0.3 or w.length() < 0.2 or _au_sol:
+		_mur = Vector3.ZERO
+		return
+	var v := maxf(9.5, maxi)
+	velocity.x = _tangente.x * v - _mur.x * 5.0
+	velocity.z = _tangente.z * v - _mur.z * 5.0
+	velocity.y -= (9.0 if velocity.y > 0.0 else 2.6) * dt
+	_pas_mur -= dt
+	if _pas_mur < 0.0:
+		_pas_mur = 0.19
+		Sons.jouer("pas_mur", -14.0)
+
+
+func _sauter() -> void:
+	if _tampon <= 0.0:
+		return
+	if _mur != Vector3.ZERO or (_grace_mur > 0.0 and not _au_sol):
+		velocity += _dernier_mur * 6.4
+		velocity.y = 8.6
+		_mur = Vector3.ZERO
+		_grace_mur = 0.0
+		_tampon = 0.0
+		Sons.jouer("saut", -10.0, 1.2)
+	elif (_au_sol or _coyote > 0.0) and not (bas and _plafond_bas()):
+		velocity.y = force_saut
+		_au_sol = false
+		_coyote = 0.0
+		_tampon = 0.0
+		bas = false
+		Sons.jouer("saut", -12.0)
+
+
+func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
+	var etait := _au_sol
+	_au_sol = is_on_floor()
+	if _au_sol:
+		_coyote = 0.12
+		_dernier_mur = Vector3.ZERO
+		_accroches = 0
+		_meme_mur = false
+		_mur = Vector3.ZERO
+		if not etait and _chute < -5.0:
+			_affaisse = minf(0.32, -_chute * 0.018)
+			Sons.jouer("atterrir", -10.0)
+	if not is_on_wall():
+		return
+	var n := get_wall_normal()
+	n = Vector3(n.x, 0, n.z).normalized()
+	if w.dot(-n) > 0.3 and _mur == Vector3.ZERO:
+		_tenter_escalade(n, avant)
+
+
+# --- escalade et franchissement ---------------------------------------------
+func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
+	var h := global_position - n * (RAYON + 0.4) + Vector3(0, 2.7, 0)
+	var r := _rayon(h, h - Vector3(0, 2.75, 0))
+	if r.is_empty() or r.normal.y < 0.7 or r.collider.is_in_group("lisse"):
+		return
+	var monte: float = r.position.y - global_position.y
+	if monte < 0.05 or monte > (1.25 if _au_sol else 2.35) or (not _au_sol and velocity.y > 5.5 and monte > 0.5):
+		return
+	var but := Vector3(global_position.x, r.position.y + 0.02, global_position.z) - n * 0.75
+	if _occupe(but, BAISSE):
+		return
+	var vit := avant.length()
+	_escalade = {"a": global_position, "b": but, "t": 0.0, "d": clampf(0.09 + monte * 0.13 - vit * 0.004, 0.1, 0.36), "v": -n * maxf(vit * 0.95, 6.0)}
+	if monte > 0.4:
+		Sons.jouer("pas_mur", -12.0)
+		elan = minf(1.0, elan + 0.12)
+
+
+func _grimper(dt: float) -> void:
+	_escalade.t += dt / _escalade.d
+	var t: float = minf(1.0, _escalade.t)
+	var p: Vector3 = _escalade.a.lerp(_escalade.b, t)
+	p.y = lerpf(_escalade.a.y, _escalade.b.y, minf(1.0, t * 1.5))
+	global_position = p
+	if t >= 1.0:
+		velocity = _escalade.v
+		_escalade = {}
+		_au_sol = true
+		_dernier_mur = Vector3.ZERO
+		_accroches = 0
+		_meme_mur = false
+
+
+func esquiver() -> void:
+	if _attente_esquive > 0.0 or not _escalade.is_empty() or not actif:
+		return
+	var w := _souhait()
+	if w.length() < 0.2:
+		w = Basis(Vector3.UP, _lacet) * Vector3.FORWARD
+	w = w.normalized()
+	velocity = Vector3(w.x * 21.0, maxf(velocity.y, 0.6), w.z * 21.0)
+	_esquive = 0.15
+	_attente_esquive = 0.9
+	invulnerable = maxf(invulnerable, 0.25)
+	_mur = Vector3.ZERO
+	Sons.jouer("dash", -9.0)
+
+
+# --- canon-bras --------------------------------------------------------------
+func _armes(dt: float) -> void:
+	_cadence -= dt
+	if Input.is_action_just_pressed("tirer"):
+		presser()
+	if Input.is_action_just_released("tirer"):
+		relacher()
+	if Input.is_action_just_pressed("frein"):
+		tirer_frein()
+	# relâche aussi quand l'appui a été perdu (fenêtre quittée, par exemple)
+	if _tenu and not tir_tactile and not Input.is_action_pressed("tirer"):
+		relacher()
+	if _tenu:
+		_temps_tenu += dt
+		charge = clampf((_temps_tenu - 0.2) / temps_charge, 0.0, 1.0)
+	Sons.charge.volume_db = linear_to_db(maxf(0.0001, charge * 0.12))
+	Sons.charge.pitch_scale = 0.8 + charge * 1.2
+
+
+func presser() -> void:
+	if scan or _tenu or not actif:
+		return
+	_tenu = true
+	_temps_tenu = 0.0
+	if _cadence <= 0.0:
+		_cadence = 0.13
+		_tirer("normal")
+
+
+func relacher() -> void:
+	if not _tenu:
+		return
+	_tenu = false
+	if charge > 0.55:
+		_tirer("charge")
+	charge = 0.0
+
+
+func tirer_frein() -> void:
+	if not a_frein or recharge > 0.0 or scan or not actif:
+		return
+	recharge = recharge_frein
+	_tirer("frein")
+
+
+## Ennemi le plus proche du viseur, pour l'aide à la visée.
+func cible(angle_max: float) -> Node3D:
+	var f := -camera.global_basis.z
+	var mieux: Node3D = null
+	for c in get_tree().get_nodes_in_group("cibles"):
+		var d: Vector3 = c.centre() - camera.global_position
+		var a := d.angle_to(f)
+		if d.length() < 75.0 and a < angle_max:
+			angle_max = a
+			mieux = c
+	return mieux
+
+
+func _tirer(genre: String) -> void:
+	var b := camera.global_basis
+	var o := camera.global_position + b * Vector3(0.26, -0.2, -0.7)
+	var but := camera.global_position - b.z * 60.0
+	var c := cible(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
+	if c:
+		but = c.centre()
+	else:
+		var r := _rayon(camera.global_position, but, 1 | 4)
+		if not r.is_empty():
+			but = r.position
+	var p: Projectile = PROJECTILE.instantiate()
+	get_parent().add_child(p)
+	p.lancer(o, (but - o).normalized(), genre)
+	_recul = {"normal": 0.45, "charge": 1.0, "frein": 0.8}[genre]
+	Sons.jouer({"normal": "tir", "charge": "tir_charge", "frein": "frein"}[genre], -12.0 if genre == "normal" else -5.0)
+	if genre == "charge":
+		_secousse = 0.12
+
+
+# --- dégâts --------------------------------------------------------------------
+func blesser(n: float, origine := Vector3.INF) -> void:
+	if invulnerable > 0.0 or not actif:
+		return
+	energie -= n
+	invulnerable = 0.7
+	_secousse = 0.35
+	elan *= 0.5
+	Sons.jouer("degat", -5.0)
+	if origine != Vector3.INF:
+		var d := global_position - origine
+		d.y = 0.0
+		velocity += d.normalized() * 7.0
+		velocity.y = maxf(velocity.y, 3.0)
+	if energie <= 0.0:
+		energie = 100.0
+		reapparaitre("Armure à zéro. Reprise au dernier repère.")
+
+
+func reapparaitre(texte := "") -> void:
+	global_position = reprise
+	reset_physics_interpolation()
+	velocity = Vector3.ZERO
+	_lacet = 0.0
+	_tangage = 0.0
+	_escalade = {}
+	_mur = Vector3.ZERO
+	bas = false
+	elan = 0.0
+	charge = 0.0
+	_tenu = false
+	invulnerable = 1.2
+	mort.emit()
+	if texte != "":
+		message.emit(texte, 3.5)
+
+
+# --- caméra --------------------------------------------------------------------
+func _process(dt: float) -> void:
+	var vit := Vector2(velocity.x, velocity.z).length()
+	var k := 1.0 - exp(-10.0 * dt)
+	_oeil = lerpf(_oeil, 0.68 if bas else 1.6, 1.0 - exp(-14.0 * dt))
+	_affaisse = lerpf(_affaisse, 0.0, k)
+	_recul = lerpf(_recul, 0.0, 1.0 - exp(-11.0 * dt))
+	_secousse = maxf(0.0, _secousse - dt)
+	if (_au_sol and not bas) or _mur != Vector3.ZERO:
+		_balancement += vit * dt * 1.05
+	var ampl := minf(1.0, vit / 9.0) if (_au_sol or _mur != Vector3.ZERO) and not bas else 0.0
+	var monte := sin(minf(1.0, _escalade.t) * PI) if not _escalade.is_empty() else 0.0
+	var penche := 0.0
+	if _mur != Vector3.ZERO:
+		penche = -0.2 if _mur.dot(Basis(Vector3.UP, _lacet).x) > 0.0 else 0.2
+	elif bas:
+		penche = 0.07
+	_roulis = lerpf(_roulis, penche + monte * 0.07, k)
+	var s := (_secousse * 0.12) if secousses else 0.0
+	tete.position = Vector3(randf_range(-s, s), _oeil - _affaisse + absf(sin(_balancement)) * 0.075 * ampl, 0)
+	tete.rotation = Vector3(0, _lacet, 0)
+	camera.position.x = cos(_balancement) * 0.035 * ampl
+	camera.rotation = Vector3(_tangage - monte * 0.1, 0, _roulis)
+	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
+	canon.position = Vector3(0.33 + cos(_balancement) * 0.014 * ampl, -0.29 + absf(sin(_balancement)) * 0.02 * ampl - _affaisse * 0.25 - (0.3 if scan else 0.0) - monte * 0.12, -0.5 + _recul * 0.13)
+	canon.rotation = Vector3(0.05 + _recul * 0.16, 0.07, -_roulis * 1.2)
+	noyau.scale = Vector3.ONE * (0.7 + charge * 0.9)
+	Sons.vent.volume_db = linear_to_db(0.012 + clampf(vit / 14.0, 0.0, 1.0) * 0.11)
+
+
+func vitesse_kmh() -> int:
+	return roundi(Vector2(velocity.x, velocity.z).length() * 3.6)
+
+
+func au_sol() -> bool:
+	return _au_sol
+
+
+func sur_mur() -> bool:
+	return _mur != Vector3.ZERO
+
+
+func grimpe() -> bool:
+	return not _escalade.is_empty()
