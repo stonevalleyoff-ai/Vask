@@ -34,23 +34,32 @@ Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour
 - `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme.
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
-- `scenes/intro.tscn` : l'introduction, décrite plus bas.
+- `scenes/bord.tscn` puis `scenes/intro.tscn` : l'introduction, décrite plus bas.
 - `scripts/` : le code. `voix/` : les répliques. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
 - `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
 
 ## L'introduction
 
-Une nouvelle partie commence par l'introduction (`scenes/intro.tscn`), jouable et parlée : la prime, la poursuite, le temps qui se fige, la chute, le crash, puis le réveil près de l'épave. Elle dure un peu plus de deux minutes. Le bouton **Passer** la coupe ; **L'introduction**, sur l'écran de départ, la rejoue sans toucher à la partie.
+Une nouvelle partie commence par l'introduction, jouable et parlée. Elle dure environ quatre minutes, en deux scènes :
 
-Pendant la poursuite, on esquive les tirs, les barrières, les mines et les missiles. Pendant la chute, chaque série de débris bien passée (deux chocs au plus) sauve un objet, qu'on retrouve ensuite près de l'épave : **réserve de secours** (relève Soren une fois à mi-énergie), **module de charge** (tir chargé plus rapide), **journal de bord** (une page d'histoire). Le crash, lui, est inévitable.
+1. **À bord du Créancier** (`scenes/bord.tscn`, `scripts/bord.gd`) : l'arrivée du vaisseau, le réveil dans la couchette, la routine (café, courrier, canon-bras, et si l'on veut la photo pliée et le cadre vide), la menace, l'impact sans gravité, puis la course dans le couloir jusqu'au cockpit.
+2. **Aux commandes** (`scenes/intro.tscn`, `scripts/intro.gd`) : la poursuite, le cimetière d'épaves, la traversée du cargo « Convoi 7 », l'onde qui fige le temps, la chute, le crash. Puis le réveil sur Oumara (`scripts/reveil.gd`).
 
-- `scripts/intro.gd` : tout est minuté dans les listes du haut (`REPLIQUES`, `SERIES`) et dans `_ecrire_attaques`.
-- `scripts/reveil.gd` : Soren se relève, le Créancier lui répond, le titre s'affiche.
+Le bouton **Passer** saute à la scène suivante. **L'introduction**, sur l'écran de départ, la rejoue sans toucher à la partie.
+
+La première scène apprend les gestes un par un : marcher, regarder, tirer (sur les conserves), glisser sous la porte, sauter le trou. Chaque bouton tactile n'apparaît que lorsqu'il sert.
+
+Pendant la chute, chaque série de débris bien passée (deux chocs au plus) sauve un objet, qu'on retrouve ensuite près de l'épave : **réserve de secours** (relève Soren une fois à mi-énergie), **module de charge** (tir chargé plus rapide), **journal de bord** (une page d'histoire). Le crash, lui, est inévitable.
+
+- `scripts/bord.gd` : le film est écrit dans l'ordre, une fonction par scène (`_ouverture`, `_reveil`, `_routine`, `_menace`, `_impact`, `_course`, `_asseoir`). Les répliques sont dans la liste `VOIX`, en haut.
+- `scripts/intro.gd` : tout est minuté dans `REPLIQUES`, `SERIES` et `_ecrire_attaques`.
 - `scripts/dialogue.gd` : fait parler un personnage. `dialogue.dire("soren", "in_non", "Non.")` joue `voix/in_non.ogg` avec son sous-titre et baisse les autres sons.
+- `modeles/bord/` : la cabine, le couloir en modules, le vaisseau vu du dehors, la main et la tasse. Ils sortent de `outils/blender/bord/`. Leur lumière est calculée d'avance, une fois en normal et une fois en alerte rouge ; `shaders/bord.gdshader` passe de l'une à l'autre.
+- `outils/images_bord.py` : la photo, les avis de recherche et les factures.
 
 ### Les voix
 
-Les voix sont dans `voix/`. Elles sont fabriquées avec Qwen3-TTS (gratuit, licence Apache 2.0), à partir d'une description écrite de chaque personnage. Personne de réel n'a été imité. Les outils sont dans `outils/voix/` : `roles.py` décrit les personnages et leurs textes, `casting.py` génère plusieurs prises, `juge.py` les note, `prises.py` garde les meilleures, `effets.py` les met dans un casque, dans les haut-parleurs du vaisseau ou dans une radio.
+Les voix sont dans `voix/`. Elles sont fabriquées avec Qwen3-TTS (gratuit, licence Apache 2.0), à partir d'une description écrite de chaque personnage. Personne de réel n'a été imité. Les outils sont dans `outils/voix/` : `roles.py` décrit les personnages et leurs textes, `casting.py` génère plusieurs prises, `juge.py` les note, `prises.py` garde les meilleures, `repliques_bord.py` clone la voix retenue pour de nouvelles répliques, `effets.py` et `effets_bord.py` les mettent dans un casque, dans les haut-parleurs du vaisseau ou dans une radio.
 
 La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les voix sortent des parasites.
 

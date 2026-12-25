@@ -59,6 +59,20 @@ func _ready() -> void:
 	_blanc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_blanc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.add_child(_blanc)
+	# ce que l'on voit d'abord, couché sur le flanc : l'écrou du cockpit, et la tasse
+	var o: Node3D = load("res://modeles/bord/main.glb").instantiate()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load("res://modeles/bord/main_c.jpg")
+	mat.roughness = 0.5
+	for q in [["ecrou", Vector3(-0.50, 0.012, -0.20), Vector3(PI / 2.0, 0, 0.4), 1.5], ["tasse", Vector3(-0.86, 0.05, -0.62), Vector3(1.35, 0.9, 0), 1.0]]:
+		var n := MeshInstance3D.new()
+		n.mesh = (o.find_child(q[0], true, false) as MeshInstance3D).mesh
+		n.material_override = mat
+		n.rotation = q[2]
+		n.scale = Vector3.ONE * q[3]
+		region.add_child(n)
+		n.global_position = j.global_position + q[1]
+	o.queue_free()
 	_dialogue = Dialogue.new()
 	add_child(_dialogue)
 	_dialogue.suite(REPLIQUES.map(func(r): return r.duplicate()))

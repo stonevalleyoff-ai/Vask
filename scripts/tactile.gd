@@ -2,6 +2,7 @@ extends Control
 ## Commandes tactiles : pouce gauche pour courir, pouce droit pour viser, boutons à droite.
 
 var joueur: Joueur
+var masques: Array = []             # boutons cachés, tant qu'ils ne servent pas
 var _stick := -1
 var _origine := Vector2.ZERO
 var _pos := Vector2.ZERO
@@ -21,6 +22,8 @@ func _placer() -> Dictionary:
 		d["Frein"] = [Vector2(s.x - 165, s.y - 292), 46.0]
 	if joueur and joueur.a_eclats:
 		d["Arme"] = [Vector2(s.x - 282, s.y - 196), 40.0]
+	for n in masques:
+		d.erase(n)
 	return d
 
 

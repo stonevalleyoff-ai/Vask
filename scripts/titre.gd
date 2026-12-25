@@ -10,7 +10,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.emulate_mouse_from_touch = true
 	$Boite/Region.pressed.connect(_jouer)
-	$Boite/Autres/Intro.pressed.connect(func(): Intro.nouvelle_partie = false; _aller("res://scenes/intro.tscn"))
+	$Boite/Autres/Intro.pressed.connect(func(): Intro.nouvelle_partie = false; _aller("res://scenes/bord.tscn"))
 	$Boite/Combats/Colosse.pressed.connect(func(): Region.essai = "colosse"; _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Combats/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
 	for b in ["Raie", "Meute"]:
@@ -40,7 +40,7 @@ func _jouer() -> void:
 
 func _commencer() -> void:
 	Intro.nouvelle_partie = true
-	_aller("res://scenes/intro.tscn")
+	_aller("res://scenes/bord.tscn")
 
 
 ## Deux appuis, pour ne pas perdre une partie par erreur.

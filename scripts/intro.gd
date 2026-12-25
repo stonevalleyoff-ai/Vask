@@ -7,16 +7,22 @@ extends Node3D
 ## Faux : on la revoit depuis l'écran de départ, sans toucher à la partie.
 static var nouvelle_partie := true
 
+## Le film à bord (scripts/bord.gd) a déjà joué : on entre dans le cockpit à cet instant de la musique.
+const ENTREE := 11.0
+static var depart := ENTREE
+
 const REPLIQUES := [
-	[4.4, "creancier", "in_relances", "Trois relances de paiement. Dois-je les lire ?"],
-	[8.3, "soren", "in_non", "Non."],
-	[9.8, "creancier", "in_creatives", "Elles sont de plus en plus créatives."],
-	[13.0, "soren", "in_cible", "La cible."],
-	[14.6, "creancier", "in_devant", "Droit devant. Vaisseau de la Main Noire, prime de douze mille."],
+	[11.3, "creancier", "bo_comptes", "Ils repartent. Ils ont dû lire nos comptes."],
+	[14.6, "soren", "in_cible", "La cible."],
+	[15.7, "creancier", "in_devant", "Droit devant. Vaisseau de la Main Noire, prime de douze mille."],
+	[19.8, "soren", "bo_diner", "De quoi dîner."],
 	[33.6, "creancier", "in_planete", "Cette planète n'est pas répertoriée."],
 	[37.0, "soren", "in_unefois", "Si. Une fois."],
 	[39.6, "creancier", "in_pardon", "Pardon ?"],
 	[41.0, "soren", "in_rien", "Rien. Rapproche-nous."],
+	[45.0, "creancier", "bo_cimetiere", "Nous entrons dans un cimetière. Ce n'est pas une image."],
+	[50.2, "soren", "bo_dedans", "Dedans."],
+	[51.3, "creancier", "bo_quoi", "Dedans quoi ?"],
 	[59.0, "soren", "in_tiens", "Je le tiens."],
 	[66.0, "creancier", "in_onze", "Réacteur... arrêté. L'horloge de bord vient de perdre onze minutes."],
 	[74.0, "creancier", "in_patience", "Je perds la soute. Je perds l'aile. Je perds patience."],
@@ -25,6 +31,10 @@ const REPLIQUES := [
 	[101.0, "maar", "in_maar", "...laissez-le tomber. Personne ne repart d'ici."],
 	[106.6, "creancier", "in_connaissez", "Vous connaissez cette voix ?"],
 	[109.2, "soren", "in_pilote", "Pilote."],
+	[112.0, "creancier", "bo_lumieres", "Il y a des lumières, en bas."],
+	[114.4, "soren", "bo_combien", "Combien ?"],
+	[115.6, "creancier", "bo_trop", "Trop."],
+	[118.8, "creancier", "bo_honneur", "Ce fut un honneur. Relatif."],
 ]
 const PRISE_EN_MAIN := 19.5
 const GEL_A := 61.0
@@ -37,6 +47,11 @@ const FIN := 123.6
 const VITESSE_SOL := 118.0
 ## Pendant ce temps l'écran est noir : tout est dessiné une fois, pour ne pas accrocher plus tard.
 const CHAUFFE := 0.9
+## La carcasse géante : on y entre, on en sort.
+const CARCASSE_A := 52.4
+const CARCASSE_B := 57.6
+const VITESSE_CEINTURE := 112.0
+const ONDE := 60.15
 
 enum Genre { TIR, BARRE, MINE, MISSILE, DEBRIS }
 
@@ -88,6 +103,13 @@ var _fissures: Array = []
 var _ecran_t := 0.0
 var _plonge := 0.0
 var _aiguilles: Array = []
+var _ceinture: Node3D
+var _phare: SpotLight3D
+var _onde: MeshInstance3D
+var _suspendus: Array = []
+var _nuages: Node3D
+var _reliefs: Node3D
+var _voulu := 0.0
 var _mur: MeshInstance3D
 
 var _cam: Camera3D
@@ -118,8 +140,13 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if DisplayServer.get_name() != "headless" and not DisplayServer.is_touchscreen_available() else Input.MOUSE_MODE_VISIBLE
 	Input.emulate_mouse_from_touch = false
+	t = depart
+	while _parle < REPLIQUES.size() and REPLIQUES[_parle][0] < t:
+		_parle += 1
 	_decor()
 	_vaisseau()
+	_ceinturer()
+	_paysage()
 	_interface()
 	_sonoriser()
 	_chauffer()
@@ -215,6 +242,11 @@ func _decor() -> void:
 		var b := _maille(_boule(100.0 if k == 0 else 107.0, 96), m, _planete)
 		if k == 1:
 			(b.mesh as SphereMesh).flip_faces = true
+	var an := PlaneMesh.new()
+	an.size = Vector2(440, 440)
+	var ma := ShaderMaterial.new()
+	ma.shader = load("res://shaders/anneau.gdshader")
+	_maille(an, ma, _planete, Vector3.ZERO, Vector3(0.42, 0, 0.30))
 	# poussière qui défile
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -369,7 +401,7 @@ func _sonoriser() -> void:
 	_musique.stream = load("res://sons/intro_musique.ogg")
 	_musique.bus = &"Musique"
 	add_child(_musique)
-	_musique.play()
+	_musique.play(t)
 	for b in [["reacteur", -80.0], ["respire", -30.0], ["rentree", -80.0]]:
 		var v := AudioStreamPlayer.new()
 		v.stream = Sons.boucle(b[0])
@@ -656,7 +688,7 @@ func _process(dt_reel: float) -> void:
 			dr = minf(dr + ecart * 0.25, 0.12)
 	var t0 := t
 	t += dr
-	if _passage(t0, CHAUFFE):
+	if _passage(t0, depart + CHAUFFE):
 		_refroidir()
 	_lent = 1.0
 	if t > GEL_A and t < GEL_B:
@@ -669,6 +701,7 @@ func _process(dt_reel: float) -> void:
 	_montrer(dt, dr)
 	_obstacles(dt)
 	_mes_tirs(dt)
+	_decorer(dt)
 	_ambiance(dr)
 	if t > FIN:
 		_partir(true)
@@ -682,16 +715,28 @@ func _raconter(t0: float) -> void:
 	while _attaque < _attaques.size() and t > _attaques[_attaque][0]:
 		_attaques[_attaque][1].call()
 		_attaque += 1
-	_hud.ouverture = clampf((t - 2.4) / 1.5, 0.0, 1.0)
-	if _passage(t0, 2.4):
+	_hud.ouverture = clampf((t - depart - 1.0) / 1.1, 0.0, 1.0)
+	if _passage(t0, depart + 1.0):
 		Sons.jouer("scan", -8.0, 0.8)
 	var tact := DisplayServer.is_touchscreen_available()
+	if _passage(t0, 12.5):
+		Sons.jouer("survol", 0.0, 1.5)
+	if t > 13.0 and t < 14.4:
+		_choc = maxf(_choc, 0.12 * (1.0 - absf(t - 13.7) / 0.7))
 	if _passage(t0, PRISE_EN_MAIN):
 		_hud.consigne = "Pouce gauche : esquiver.   Tonneau : esquive rapide.   Tir : détruire mines et missiles." if tact else "ZQSD ou souris : esquiver.   A : tonneau.   Clic : détruire mines et missiles."
 	if _passage(t0, 30.0):
 		_hud.consigne = "Reste derrière lui"
 	if _passage(t0, 36.0):
 		_hud.consigne = ""
+	if _passage(t0, CARCASSE_A):
+		Sons.jouer("passe", 2.0, 0.5)
+		Sons.jouer("grince", -6.0, 0.6)
+	if _passage(t0, CARCASSE_B):
+		Sons.jouer("passe", 0.0, 0.6)
+	if _passage(t0, ONDE):
+		Sons.jouer("scan", -2.0, 0.35)
+		_suspendre()
 	if _passage(t0, GEL_A):
 		_hud.consigne = ""
 		Sons.jouer("fige", 0.0)
@@ -738,6 +783,230 @@ func _raconter(t0: float) -> void:
 		for i in 3:
 			_fendre(Vector2(0.3 + i * 0.2, 0.4 + 0.1 * (i % 2)), 0.5)
 	_blanc.color.a = clampf((t - CRASH) / 0.12, 0.0, 1.0)
+
+
+## L'anneau d'Oumara, vu de près : des rochers, des épaves, et la coque d'un cargo géant que l'on traverse.
+func _ceinturer() -> void:
+	_ceinture = Node3D.new()
+	_ceinture.visible = false
+	add_child(_ceinture)
+	var g := RandomNumberGenerator.new()
+	g.seed = 12
+	# rochers : une boule cabossée, répétée
+	var st := SurfaceTool.new()
+	st.create_from(_boule(1.0, 9), 0)
+	var am := st.commit_to_arrays()
+	var v: PackedVector3Array = am[Mesh.ARRAY_VERTEX]
+	for i in v.size():
+		var p := v[i].normalized()
+		v[i] = p * (0.80 + 0.17 * sin(p.x * 5.1 + 1.0) * cos(p.y * 4.3) + 0.11 * sin(p.z * 7.7 + p.x * 3.0))
+	am[Mesh.ARRAY_VERTEX] = v
+	var ro := ArrayMesh.new()
+	ro.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, am)
+	st = SurfaceTool.new()
+	st.create_from(ro, 0)
+	st.generate_normals()
+	var pierre := StandardMaterial3D.new()
+	pierre.albedo_color = Color("7a6350")
+	pierre.roughness = 0.95
+	pierre.vertex_color_use_as_albedo = true
+	var debut := -(CARCASSE_A - 40.0) * VITESSE_CEINTURE       # abscisse de la proue du cargo quand t = 40
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = st.commit()
+	mm.instance_count = 190
+	for i in 190:
+		var a := g.randf() * TAU
+		var r := 20.0 + 95.0 * pow(g.randf(), 1.4)
+		var z := debut + 780.0 - g.randf() * 1560.0
+		if z < debut + 30.0 and z > debut - 640.0:
+			r += 34.0
+		var e := g.randf_range(1.2, 4.0) if g.randf() < 0.75 else g.randf_range(5.0, 13.0)
+		r = maxf(r, 17.0 + e)
+		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(g.randf(), g.randf(), g.randf()) * TAU).scaled(Vector3(e, e * g.randf_range(0.6, 1.0), e * g.randf_range(0.7, 1.3))), Vector3(cos(a) * r, sin(a) * r * 0.62, z)))
+		mm.set_instance_color(i, Color.WHITE * g.randf_range(0.55, 1.15))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = pierre
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ceinture.add_child(mi)
+	# morceaux de vaisseaux morts
+	for i in 16:
+		var n: Node3D = load("res://modeles/%s.glb" % ["d_aile", "d_reacteur", "d_tole", "d_aile"][i % 4]).instantiate()
+		n.scale = Vector3.ONE * g.randf_range(7.0, 15.0)
+		var a := g.randf() * TAU
+		n.position = Vector3(cos(a) * g.randf_range(34, 58), sin(a) * g.randf_range(20, 36), debut + 740.0 - i * 44.0)
+		n.rotation = Vector3(g.randf(), g.randf(), g.randf()) * TAU
+		_ceinture.add_child(n)
+	# le cargo : des membrures, et ce qu'il reste de ses tôles
+	var long := (CARCASSE_B - CARCASSE_A) * VITESSE_CEINTURE
+	var pas := 24.0
+	var nb := int(long / pas) + 1
+	var os := MultiMesh.new()
+	os.transform_format = MultiMesh.TRANSFORM_3D
+	os.mesh = BoxMesh.new()
+	var to := MultiMesh.new()
+	to.transform_format = MultiMesh.TRANSFORM_3D
+	to.use_colors = true
+	to.mesh = BoxMesh.new()
+	var lo: Array = []
+	var lt: Array = []
+	for k in nb:
+		var z := debut - k * pas
+		for c in 10:
+			var a0 := TAU * c / 10.0
+			var a1 := TAU * (c + 1) / 10.0
+			var rx := 21.0
+			var ry := 15.5
+			var p0 := Vector3(cos(a0) * rx, sin(a0) * ry, z)
+			var p1 := Vector3(cos(a1) * rx, sin(a1) * ry, z)
+			var d := p1 - p0
+			var b := Basis(d.normalized(), Vector3.BACK.cross(d.normalized()), Vector3.BACK)
+			lo.append(Transform3D(b.scaled_local(Vector3(d.length() * 1.06, 1.5, 1.1)), (p0 + p1) * 0.5))
+			if k % 2 == 0 and c % 2 == 0:
+				lo.append(Transform3D(Basis().scaled(Vector3(0.7, 0.7, pas * 2.0)), p0 * Vector3(1.02, 1.02, 1) - Vector3(0, 0, pas)))
+			if k < nb - 1 and g.randf() < (0.80 if k > 1 else 0.40):
+				var b2 := Basis(d.normalized().rotated(Vector3.BACK, g.randf_range(-0.05, 0.05)), Vector3.BACK.cross(d.normalized()), Vector3.BACK)
+				lt.append(Transform3D(b2.scaled_local(Vector3(d.length() * g.randf_range(0.8, 1.0), 0.35, pas * g.randf_range(0.7, 0.98))), (p0 + p1) * 0.5 * Vector3(1.05, 1.05, 1) - Vector3(0, 0, pas * 0.5)))
+	# poutres tombées en travers, hors du passage
+	for k in 9:
+		var z := debut - 40.0 - k * 60.0
+		var cote := -1.0 if k % 2 else 1.0
+		lo.append(Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.3, 0.3), g.randf_range(-0.5, 0.5), g.randf_range(0.9, 1.3) * cote)).scaled_local(Vector3(22, 0.9, 0.9)), Vector3(cote * 17.5, g.randf_range(-6, 6), z)))
+	os.instance_count = lo.size()
+	for i in lo.size():
+		os.set_instance_transform(i, lo[i])
+	to.instance_count = lt.size()
+	for i in lt.size():
+		to.set_instance_transform(i, lt[i])
+		to.set_instance_color(i, [Color("b9ab90"), Color("8f8674"), Color("3f7074"), Color("8a4a26")][g.randi() % 4] * g.randf_range(0.7, 1.0))
+	var mo := StandardMaterial3D.new()
+	mo.albedo_color = Color("5a4638")
+	mo.roughness = 0.8
+	var mt := StandardMaterial3D.new()
+	mt.vertex_color_use_as_albedo = true
+	mt.roughness = 0.85
+	for q in [[os, mo], [to, mt]]:
+		var n := MultiMeshInstance3D.new()
+		n.multimesh = q[0]
+		n.material_override = q[1]
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ceinture.add_child(n)
+	for cote in [-1.0, 1.0]:
+		var nom := Label3D.new()
+		nom.text = "CONVOI 7   PÉNINSULE"
+		nom.font_size = 220
+		nom.pixel_size = 0.045
+		nom.outline_size = 0
+		nom.modulate = Color("e8dcc0")
+		nom.position = Vector3(cote * 24.5, 5.0, debut - 46.0)
+		nom.rotation.y = -cote * PI / 2.0 + cote * 0.02
+		nom.double_sided = false
+		_ceinture.add_child(nom)
+	_phare = SpotLight3D.new()
+	_phare.light_color = Color("e8f2ff")
+	_phare.spot_range = 130.0
+	_phare.spot_angle = 38.0
+	_phare.spot_attenuation = 0.6
+	_phare.light_energy = 0.0
+	_phare.light_cull_mask = 1
+	_cam.add_child(_phare)
+	# l'onde qui monte de la planète, juste avant que le temps se fige
+	var mo2 := ShaderMaterial.new()
+	mo2.shader = load("res://shaders/onde.gdshader")
+	_onde = _maille(_boule(1.0, 48), mo2, self)
+	_onde.visible = false
+
+
+## Ce que l'on survole : des nuages, un temple, les lumières d'un camp.
+func _paysage() -> void:
+	_nuages = Node3D.new()
+	_nuages.visible = false
+	add_child(_nuages)
+	var tache := GradientTexture2D.new()
+	tache.width = 96
+	tache.height = 96
+	tache.fill = GradientTexture2D.FILL_RADIAL
+	tache.fill_from = Vector2(0.5, 0.5)
+	tache.fill_to = Vector2(1.0, 0.5)
+	tache.gradient = Gradient.new()
+	tache.gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	tache.gradient.colors = PackedColorArray([Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.26), Color(1, 1, 1, 0)])
+	var mn := _lumineux(Color("f6cdb0"), 0.8).duplicate() as StandardMaterial3D
+	mn.albedo_texture = tache
+	mn.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mn.billboard_keep_scale = true
+	var q := QuadMesh.new()
+	for i in 26:
+		var n := _maille(q, mn, _nuages, Vector3(randf_range(-60, 60), randf_range(-26, 26), -i * 30.0))
+		n.scale = Vector3(randf_range(60, 120), randf_range(26, 46), 1)
+	_reliefs = Node3D.new()
+	_reliefs.visible = false
+	add_child(_reliefs)
+	var pierre := StandardMaterial3D.new()
+	pierre.albedo_color = Color("d8b884")
+	pierre.roughness = 0.9
+	pierre.emission_enabled = true
+	pierre.emission = Color("6a4a38")
+	pierre.emission_energy_multiplier = 0.5
+	for k in 7:
+		var b := BoxMesh.new()
+		b.size = Vector3(70 - k * 9.0, 17, 70 - k * 9.0)
+		_maille(b, pierre, _reliefs, Vector3(-125, 6 + k * 16.5, -(116.4 - 100.0) * VITESSE_SOL))
+	var tole := StandardMaterial3D.new()
+	tole.albedo_color = Color("6e3a24")
+	tole.roughness = 0.8
+	for k in 11:
+		var b := BoxMesh.new()
+		b.size = Vector3(randf_range(9, 16), randf_range(5, 9), randf_range(18, 30))
+		var x := 58.0 + (k % 4) * 22.0
+		var z := -(115.0 - 100.0) * VITESSE_SOL - (k / 4) * 40.0
+		_maille(b, tole, _reliefs, Vector3(x, 12, z), Vector3(0, randf(), 0))
+		if k % 2 == 0:
+			_maille(_cylindre(4.5, 0.5, 90, 14), _lumineux(Color("ffe2b0"), 0.20, true), _reliefs, Vector3(x, 58, z), Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)))
+			_maille(_boule(1.6), _lumineux(Color("fff0c8")), _reliefs, Vector3(x, 17, z))
+	for k in 6:
+		var n := _maille(q, mn, _reliefs, Vector3(100 + k * 7, 34 + k * 24, -(115.4 - 100.0) * VITESSE_SOL - k * 5))
+		n.material_override = mn.duplicate()
+		n.material_override.albedo_color = Color(0.30, 0.20, 0.17, 0.75)
+		n.scale = Vector3.ONE * (24 + k * 9)
+
+
+## Une mine éclate au moment où l'onde arrive : ses éclats restent pendus en l'air.
+func _suspendre() -> void:
+	Sons.jouer("explose", -8.0, 1.2)
+	for i in 34:
+		var b := BoxMesh.new()
+		b.size = Vector3(randf_range(0.05, 0.34), randf_range(0.03, 0.2), randf_range(0.05, 0.4))
+		var a := randf() * TAU
+		var r := randf_range(1.0, 7.0)
+		var n := _maille(b, _lumineux(Color("ff9a50")) if i % 3 else Bloc.materiau(Bloc.Matiere.SOMBRE), self, Vector3(_p.x + cos(a) * r, _p.y + sin(a) * r * 0.7, -44.0 - randf() * 12.0), Vector3(randf(), randf(), randf()) * 6.0)
+		_suspendus.append([n, Vector3(cos(a) * r * 0.5, sin(a) * r * 0.4, randf_range(38, 56)), Vector3(randf(), randf(), randf()) * 5.0])
+
+
+func _decorer(dt: float) -> void:
+	_ceinture.visible = t > 41.0 and t < 60.8 or t < depart + CHAUFFE
+	_ceinture.position.z = (t - 40.0) * VITESSE_CEINTURE if t > depart + CHAUFFE else 1300.0
+	var dans := smoothstep(CARCASSE_A - 0.4, CARCASSE_A + 0.3, t) * (1.0 - smoothstep(CARCASSE_B - 0.4, CARCASSE_B + 0.1, t))
+	_phare.light_energy = 5.0 * dans
+	_soleil.light_energy = 1.5 - 0.95 * dans
+	if t > ONDE and t < GEL_A + 0.3:
+		_onde.visible = true
+		var k := clampf((t - ONDE) / (GEL_A - ONDE), 0.0, 1.0)
+		_onde.position = _planete.position
+		_onde.scale = Vector3.ONE * lerpf(101.0, _planete.position.length() * 1.08, k * k)
+	else:
+		_onde.visible = false
+	for e in _suspendus:
+		e[0].position += e[1] * dt
+		e[0].rotation += e[2] * dt
+		if e[0].position.z > 6.0:
+			e[0].visible = false
+	_nuages.visible = t > 88.0 and t < 98.5 or t < depart + CHAUFFE
+	_nuages.position = Vector3(_p.x * 0.3, lerpf(-14.0, 10.0, (t - 88.0) / 10.0), (t - 90.6) * VITESSE_SOL)
+	_reliefs.visible = t > 104.0 or t < depart + CHAUFFE
+	_reliefs.position = Vector3(0, _sol.position.y + 6.0, (t - 100.0) * VITESSE_SOL)
 
 
 func _piloter(dt: float, dr: float) -> void:
@@ -795,7 +1064,7 @@ func _montrer(dt: float, dr: float) -> void:
 	_env.ambient_light_color = Color("5d8f96").lerp(Color("d9a58c"), _air)
 	# les dunes montent
 	var a_sol := 88.0
-	_sol.visible = t > a_sol or t < CHAUFFE
+	_sol.visible = t > a_sol or t < depart + CHAUFFE
 	if _sol.visible:
 		var u := clampf((t - a_sol) / (CRASH - a_sol), 0.0, 1.0)
 		_sol.position.y = lerpf(lerpf(-330.0, -34.0, 1.0 - pow(1.0 - u, 1.7)), -20.0, _plonge)
@@ -806,12 +1075,16 @@ func _montrer(dt: float, dr: float) -> void:
 	if t < PANNE + 4.0:
 		_pirate.visible = true
 		var loin := 54.0
-		if t < 17.0:
-			loin = lerpf(420.0, 54.0, smoothstep(6.0, 17.0, t))
+		var haut := 0.0
+		if t < 15.6:
+			# il passe juste au-dessus de la verrière, venu de derrière
+			var k := clampf((t - 12.6) / 3.0, 0.0, 1.0)
+			loin = lerpf(-46.0, 54.0, 1.0 - pow(1.0 - k, 1.6))
+			haut = 6.5 * (1.0 - k)
 		elif t > PANNE:
 			loin = 54.0 + pow(t - PANNE, 2.0) * 44.0
 		_hz += dt
-		_pirate.position = Vector3(sin(_hz * 0.55) * 9.0 + sin(_hz * 1.3) * 2.0, sin(_hz * 0.8) * 4.0 + 0.5, -loin)
+		_pirate.position = Vector3(sin(_hz * 0.55) * 9.0 + sin(_hz * 1.3) * 2.0, sin(_hz * 0.8) * 4.0 + 0.5 + haut, -loin)
 		_pirate.rotation = Vector3(0, PI, cos(_hz * 0.55) * 0.35)
 		for f in _flammes:
 			f.scale.y = 0.8 + randf() * 0.5 * _lent + 0.2
@@ -826,7 +1099,7 @@ func _montrer(dt: float, dr: float) -> void:
 	# feu, givre du temps, alarme
 	var feu := smoothstep(PANNE + 4.0, PANNE + 12.0, t) * (1.0 - 0.86 * smoothstep(93.0, 104.0, t))
 	# plein écran : on ne le dessine que s'il y a quelque chose à voir
-	_voile.visible = feu > 0.0 or t > GEL_A and t < PANNE or not _fissures.is_empty() or t < CHAUFFE
+	_voile.visible = feu > 0.0 or t > GEL_A and t < PANNE or not _fissures.is_empty() or t < depart + CHAUFFE
 	_feu.set_shader_parameter("force", feu * randf_range(0.85, 1.0))
 	_feu.set_shader_parameter("t", t)
 	_feu.set_shader_parameter("gel", smoothstep(GEL_A, GEL_A + 0.12, t) * (1.0 - smoothstep(GEL_B, PANNE, t)))
@@ -842,9 +1115,9 @@ func _montrer(dt: float, dr: float) -> void:
 
 func _defiler_aiguilles(u: float) -> void:
 	for a in _aiguilles:
-		a[0].visible = u > 0.45 or t < CHAUFFE
+		a[0].visible = u > 0.45 or t < depart + CHAUFFE
 		a[0].position.z = fposmod(a[1] + (t - 88.0) * VITESSE_SOL, 700.0) - 660.0
-	_mur.visible = t > CRASH - 5.6 or t < CHAUFFE
+	_mur.visible = t > CRASH - 5.6 or t < depart + CHAUFFE
 	_mur.position = Vector3(_p.x * 0.6, 4.0, -(CRASH - t) * VITESSE_SOL - 62.0)
 
 
@@ -947,11 +1220,11 @@ func _mes_tirs(dt: float) -> void:
 func _ambiance(dr: float) -> void:
 	var tombe := t > PANNE
 	var ch := clampf((t - PANNE - 3.0) / 16.0, 0.0, 1.0)
-	_boucles["reacteur"].volume_db = lerpf(-60.0, -15.0, smoothstep(2.6, 5.0, t)) if t < GEL_A else -80.0
+	_boucles["reacteur"].volume_db = lerpf(-60.0, -15.0, smoothstep(depart, depart + 1.5, t)) if t < GEL_A else -80.0
 	_boucles["reacteur"].pitch_scale = 1.0 + _v.length() * 0.006
 	_boucles["rentree"].volume_db = lerpf(-50.0, -7.0, ch) if tombe and t < CRASH else -80.0
 	# sa respiration : seule au début, on la réentend quand tout se tait
-	_boucles["respire"].volume_db = lerpf(-9.0, -26.0, smoothstep(4.0, 8.0, t)) - 24.0 * (1.0 - smoothstep(0.2, 1.2, t)) if t < GEL_A else -10.0 if t < PANNE else -80.0 if t > CRASH else -22.0
+	_boucles["respire"].volume_db = lerpf(-12.0, -26.0, smoothstep(depart + 2.0, depart + 6.0, t)) if t < GEL_A else -10.0 if t < PANNE else -80.0 if t > CRASH else -22.0
 	if tombe and t < CRASH:
 		_alarme -= dr
 		if _alarme < 0.0:
@@ -964,7 +1237,7 @@ func _dessiner_ecran(o: Control, k: int) -> void:
 	var s := o.size
 	var f := o.get_theme_default_font()
 	o.draw_rect(Rect2(Vector2.ZERO, s), Color("06181d"))
-	if t < 2.8 or t > PANNE + 1.0 and fmod(t * 1.7 + k, 3.1) < 0.35:
+	if t < depart + 1.2 or t > PANNE + 1.0 and fmod(t * 1.7 + k, 3.1) < 0.35:
 		return
 	var or_ := Color("f4e26a")
 	var rouge := Color("ff7a59")

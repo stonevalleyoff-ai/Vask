@@ -14,7 +14,7 @@ var muet := false
 
 
 func _ready() -> void:
-	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle1", "hurle2", "jappe1", "jappe2", "jappe3", "jappe4", "plainte1", "plainte2", "agonie", "grogne1", "grogne2", "attaque1", "attaque2", "morsure", "patte", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine", "respire", "reacteur", "rentree", "fige", "choc_coque", "passe", "bip", "crash"]:
+	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle1", "hurle2", "jappe1", "jappe2", "jappe3", "jappe4", "plainte1", "plainte2", "agonie", "grogne1", "grogne2", "attaque1", "attaque2", "morsure", "patte", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine", "respire", "reacteur", "rentree", "fige", "choc_coque", "passe", "bip", "crash", "baille", "cafe_bout", "cafe_verse", "paille", "tasse", "tasse_tombe", "toc", "boite", "pas1", "pas2", "pas3", "claque", "verrou", "grince", "outils", "fuite", "aspire", "impact_coque", "coupure", "servo", "klaxon", "survol"]:
 		_sons[n] = load("res://sons/%s.wav" % n)
 	for i in 14:
 		var v := AudioStreamPlayer.new()

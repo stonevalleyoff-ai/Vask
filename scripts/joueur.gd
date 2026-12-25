@@ -69,6 +69,9 @@ var bruit := 0.0                  # un tir vient de partir : les pirates l'enten
 var a_eclats := false             # tir en éclats trouvé
 var secours := false              # réserve de secours : relève Soren une fois
 var arme := "normal"
+var calme := false                # ni escalade ni course murale
+var desarme := false              # pas encore de canon-bras (introduction)
+var roulis_libre := 0.0           # inclinaison ajoutée à la caméra par une mise en scène
 var prise: Node3D = null          # le Guetteur agrippé à l'armure
 
 var _lacet := 0.0
@@ -564,6 +567,8 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 
 # --- escalade et franchissement ---------------------------------------------
 func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
+	if calme:
+		return
 	var h := global_position - n * (RAYON + 0.4) + Vector3(0, 2.7, 0)
 	var r := _rayon(h, h - Vector3(0, 2.75, 0))
 	if r.is_empty() or r.normal.y < 0.7 or (r.collider.is_in_group("lisse") and not (_surf and r.collider.is_in_group("piste"))):
@@ -642,7 +647,7 @@ func _armes(dt: float) -> void:
 
 
 func presser() -> void:
-	if scan or _tenu or not actif:
+	if scan or _tenu or not actif or desarme:
 		return
 	_tenu = true
 	_temps_tenu = 0.0
@@ -855,7 +860,7 @@ func _process(dt: float) -> void:
 	tete.position = Vector3(randf_range(-s, s), _oeil - _affaisse + absf(sin(_balancement)) * 0.075 * ampl, 0)
 	tete.rotation = Vector3(0, _lacet, 0)
 	camera.position.x = cos(_balancement) * 0.035 * ampl
-	camera.rotation = Vector3(_tangage - monte * 0.1, 0, _roulis)
+	camera.rotation = Vector3(_tangage - monte * 0.1, 0, _roulis + roulis_libre)
 	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0) + 9.0 * clampf((vit - 15.0) / 11.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
 	canon.position = Vector3(0.33 + cos(_balancement) * 0.014 * ampl, -0.29 + absf(sin(_balancement)) * 0.02 * ampl - _affaisse * 0.25 - (0.3 if scan else 0.0) - monte * 0.12, -0.5 + _recul * 0.13)
 	canon.rotation = Vector3(0.05 + _recul * 0.16, 0.07, -_roulis * 1.2)
