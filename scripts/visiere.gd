@@ -55,11 +55,25 @@ func _draw() -> void:
 	var g := Vector2(size.x * 0.05, size.y * (0.12 if DisplayServer.is_touchscreen_available() else 0.93))
 	_jauge(g, joueur.energie / joueur.energie_max, Color("ff7a59") if joueur.energie < 30.0 else OR, 1.0)
 	_jauge(Vector2(size.x - g.x, g.y), joueur.elan, Color("ff7a59"), -1.0)
+	var boss = get_tree().get_first_node_in_group("boss")
+	if boss and boss.en_combat():
+		_vie_boss(Vector2(m.x, size.y * 0.155), boss)
 	if joueur.a_frein:
 		var f := 1.0 - joueur.recharge / joueur.recharge_frein
 		var y := size.y * 0.94
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
+
+
+## Vie de la machine, coupée en trois : une part par phase.
+func _vie_boss(p: Vector2, boss: Fouisseuse) -> void:
+	var l := minf(520.0, size.x * 0.42)
+	var c := GEL if boss.ralentie() else Color("ff7a59")
+	for i in 3:
+		var x := p.x - l / 2.0 + l / 3.0 * i
+		var v := clampf(boss.vie / boss.vie_max * 3.0 - i, 0.0, 1.0)
+		draw_rect(Rect2(x + 2, p.y, l / 3.0 - 4, 9), Color(NOIR, 0.7))
+		draw_rect(Rect2(x + 2, p.y, (l / 3.0 - 4) * v, 9), c)
 
 
 func _jauge(p: Vector2, v: float, c: Color, sens: float) -> void:

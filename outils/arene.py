@@ -1,0 +1,86 @@
+"""Fabrique l'arène de la Fouisseuse : terrasse ouest, couloir de l'hélice, cuvette, terrier et sortie vers les Chutes.
+Usage : python3 outils/arene.py   (depuis la racine du projet)
+Attention : relancer ce script remplace scenes/region/arene.tscn."""
+import blocs
+from blocs import *
+CX,FOND=-75.,-20.                                    # centre de la cuvette, niveau de son sol
+def hauteur(x,z):
+    r=np.hypot(x-CX,z);haut=10+(bruit(x*.05+3,z*.05)-.5)*8+(bruit(x*.2,z*.2)-.5)*2
+    h=FOND+(haut-FOND)*lisse(21,37,r)
+    t=boite(x,z,0,0,12,15,5);h=np.where(t<8,-.05+(h+.05)*lisse(0,8,t),h)          # terrasse
+    t=boite(x,z,-134,0,9,9,4);return np.where(t<8,-1+(h+1)*lisse(0,8,t),h)         # sortie vers les Chutes
+blocs.sol=hauteur
+def trou(x,z):
+    return (abs(z)<4.4 and (-20<x<-9.5 or -47<x<-36)) or (abs(z)<4.9 and -126<x<-95.6) or (abs(x-CX)<4.4 and 21<z<37)
+ajoute(np.arange(-160,40.1,1.5),np.arange(-60,60.1,1.5),hauteur,trou)
+loin=lambda x,z:9+(bruit(x*.02,z*.02)-.5)*14
+x0,x1,z0,z1=-160,39.5,-60,60
+for a in((np.linspace(-520,x0,14),np.linspace(-460,460,30)),(np.linspace(x1,400,14),np.linspace(-460,460,30)),(np.linspace(x0,x1,16),np.linspace(-460,z0,14)),(np.linspace(x0,x1,16),np.linspace(z1,460,14))):ajoute(*a,loin)
+ecrire_relief('scenes/region/arene_terrain.obj')
+# --- terrasse
+g=groupe('T2_TerrasseOuest');B(g,'Dalle',(-11,11),(-1,.05),(-14,14),COQUE)
+for x,z in((-7,-10),(-7,10),(5,-10),(5,10)):B(g,'Pilier',(x-1,x+1),(0,7),(z-1,z+1),PALE)
+B(g,'LisereDore',(-9,4),(.05,.09),(-.25,.25),DORE)
+# --- couloir de l'hélice
+g=groupe('AR3_CouloirDeLHelice');X=(-44,-10)
+B(g,'Sol',X,(-1.5,0.05),(-4.8,4.8),SOMBRE);B(g,'Toit',X,(6.6,8.2),(-4.8,4.8),COQUE);B(g,'Mur',X,(0,6.6),(-4.8,-3.3),COQUE);B(g,'Mur',X,(0,6.6),(3.3,4.8),COQUE)
+for x in(-12,-44.6):
+    for s in(-1,1):B(g,'Portail',(x,x+2.6),(-3,11),(min(s*3.3,s*6.4),max(s*3.3,s*6.4)),PALE)
+    B(g,'Linteau',(x,x+2.6),(6.6,11.5),(-6.4,6.4),PALE)
+for x in(-19,-34,-39):
+    for s in(-1,1):B(g,'Nervure',(x-.3,x+.3),(0,6.6),(min(s*2.95,s*3.3),max(s*2.95,s*3.3)),ROUILLE)
+for x in(-28.4,-25.6):
+    for s in(-1,1):B(g,'Cadre',(x-.35,x+.35),(0,2.5),(min(s*1.7,s*3.3),max(s*1.7,s*3.3)),ROUILLE)
+    B(g,'Rayure',(x-.36,x+.36),(.05,.1),(-1.7,1.7),DORE)
+O.append(f'[node name="Helice" type="Node3D" parent="{g}" groups=["freinable"]]\ntransform = {tr(-27,3.3,0,math.pi/2)}\nscript = ExtResource("helice")\n')
+O.append(f'[node name="Pales" parent="{g}/Helice" instance=ExtResource("pales")]\ntransform = Transform3D(3.1, 0, 0, 0, 3.1, 0, 0, 0, 3.1, 0, 0, 0)\n')
+panneau(g,-20,.5,0,'L\'hélice tourne trop vite pour passer. Ralentis-la avec le Frein.',3.5)
+# --- cuvette
+g=groupe('AR2_Cuvette')
+for i,(a,r,h) in enumerate(((.75,13,8),(2.2,14.5,9.5),(3.75,12.5,7),(5.2,14,8.5),(1.5,6,6.5),(4.5,5.5,6))):
+    O.append(f'[node name="Aiguille{i+1}" type="StaticBody3D" parent="{g}" groups=["cassable"]]\ntransform = {tr(CX+math.cos(a)*r,FOND-.3,math.sin(a)*r,a)}\nscript = ExtResource("aiguille")\nhauteur = {h}\nrayon = 1.3\n')
+for a,r,h,e in((.5,41,24,3.2),(1.25,43,18,2.6),(2.4,42,26,3.4),(3.9,42,20,2.8),(4.9,41,28,3.6),(5.7,43,19,2.6)):aig(g,CX+math.cos(a)*r,math.sin(a)*r,h,e)
+for n,res,a,r,e,yaw in(('Reacteur','reacteur',2.75,20.6,1.6,.6),('Aile','aile',5.75,21,2.6,2.),('Tole','tole',.95,21,2,.4)):inst(g,n,res,CX+math.cos(a)*r,FOND+1,math.sin(a)*r,yaw,e,.3)
+# --- terrier
+g=groupe('AR4_TunnelCreuse');Z=lambda a:h1(CX,a)+1.2
+B(g,'Sol',(CX-4.8,CX+4.8),(-21.5,-19.99),(20.4,32),ROCHE)
+for a,b in((21,26),(26,30),(30,34),(34,38)):
+    B(g,'Toit',(CX-4.8,CX+4.8),(-15,Z(b)),(a,b),ROCHE)
+    if a<30:
+        for s in(-1,1):B(g,'Mur',(CX+min(s*3,s*4.8),CX+max(s*3,s*4.8)),(-21,-15),(a,b),ROCHE)
+B(g,'Sol',(CX-9,CX+9),(-30.5,-29),(30,49),ROCHE);B(g,'Toit',(CX-9,CX+9),(-15,-13.5),(38,49),ROCHE);B(g,'Mur',(CX-10,CX-9),(-30,-13.5),(30,49),ROCHE);B(g,'Mur',(CX+9,CX+10),(-30,-13.5),(30,49),ROCHE);B(g,'Mur',(CX-10,CX+10),(-30,-13.5),(49,50),ROCHE)
+B(g,'Mur',(CX-9,CX-3),(-30,-13.5),(30,31),ROCHE);B(g,'Mur',(CX+3,CX+9),(-30,-13.5),(30,31),ROCHE);B(g,'Mur',(CX-3,CX+3),(-30,-21.5),(30.8,32),ROCHE)
+for i,(z,y) in enumerate(((33.5,-21.9),(36.5,-23.8),(39.5,-25.6),(42.5,-27.3))):B(g,'Marche',(CX+5,CX+9),(y-1,y),(z-1.6,z+1.6),ROCHE);B(g,'Lisere',(CX+5,CX+5.3),(y,y+.05),(z-1.6,z+1.6),DORE)
+B(g,'Rebord',(CX+3,CX+9),(-21,-19.95),(31,32.2),ROCHE)
+inst(g,'Reacteur','reacteur',CX-5.6,-27.4,44,.6,1.8,.2);inst(g,'Caisse','caisse',CX-5,-28.2,35,.4,1.6);inst(g,'Tole','tole',CX+2,-28.6,46.4,1.8,1.6);inst(g,'Aile','aile',CX-1.5,-28.4,38.5,2.4,1.5,.12)
+panneau(g,CX,-29,42,'Le terrier de la machine. Elle empilait ici tout ce qu\'elle arrachait aux épaves.',5)
+# --- sortie vers les Chutes
+g=groupe('AR1_RouteDesChutes');B(g,'Sol',(-101,-94.9),(-21.5,-19.99),(-4,4),PALE)
+for i in range(10):
+    x=-101-2.4*i;y=FOND+2*(i+1);B(g,'Marche',(x-2.4,x),(-23,y),(-4,4),PALE);B(g,'Lisere',(x-.3,x),(y,y+.04),(-4,4),DORE)
+for i in range(8):
+    x=-95.4-3.8*i;t=max(h1(x-3.8,5.6),h1(x,5.6),-14)+1.4
+    for s in(-1,1):B(g,'Paroi',(x-3.8,x),(-23,t),(min(s*4,s*6),max(s*4,s*6)),PALE)
+B(g,'Linteau',(-98.2,-97),(-14,-10.5),(-6,6),PALE)
+B(g,'Palier',(-143,-125),(-1.5,.02),(-8,8),COQUE);B(g,'LisereDore',(-141,-126),(.02,.06),(-.25,.25),DORE)
+for z in(-6,6):B(g,'Pilier',(-141,-139),(0,8),(z-1,z+1),PALE)
+B(g,'Arche',(-141,-139),(8,9.6),(-7,7),PALE);panneau(g,-136,.5,0,'La route des Chutes de sable. Cette zone reste à construire.',5)
+g=groupe('Portes');B(g,'PorteDesChutes',(-98,-97.2),(-20,-14),(-4,4),FERME);B(g,'Eboulis',(CX-3,CX+3),(-20,-15),(22.4,23.4),FERME)
+# --- la machine
+O.append(f'[node name="Fouisseuse" type="Node3D" parent="."]\ntransform = {tr(CX,FOND,0)}\nscript = ExtResource("fouisseuse")\n')
+# --- salles, objets
+O.append('[node name="Salles" type="Node3D" parent="."]\n')
+W=1.57
+salle('t2','Terrasse ouest',(-10,14),(-3,30),(-18,18),(8,.1,0),W,-12.,'Avance vers l\'ouest')
+salle('ar3','Couloir de l\'hélice',(-44,-10),(-3,8.5),(-6,6),(-13,.1,0),W,-12.,'Ralentis l\'hélice, puis cours')
+salle('ar4','Terrier de la machine',(CX-10,CX+10),(-31,-13),(23,50),(CX,-19.9,26),3.14,-40.)
+salle('ar1','Route des Chutes',(-144,-97.6),(-24,25),(-9,9),(-99.5,-19.9,0),W,-40.,'Monte vers la sortie')
+salle('ar2','Cuvette',(-97.6,-44),(-24,50),(-34,34),(-58,-19.9,0),W,-40.,'Survis à la Fouisseuse')
+O.append('[node name="Objets" type="Node3D" parent="."]\n')
+objet('ReserveTerrier',CX-6.5,-29,47,0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
+O.append('[node name="Pirates" type="Node3D" parent="."]\n')
+R_='''[ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
+[ext_resource type="Script" path="res://scripts/fouisseuse.gd" id="fouisseuse"]
+[ext_resource type="PackedScene" path="res://modeles/helice.glb" id="pales"]
+'''
+ecrire_scene('scenes/region/arene.tscn','Arene','arene.gd','arene_terrain.obj',(8,.1,0),R_)

@@ -4,8 +4,8 @@ extends Node3D
 
 signal pris(o: Objet)
 
-enum Genre { RESERVE, FREIN, CHARGE, AIMANT, MOT }
-const COULEURS := [Color("ff7f73"), Color("8fe9ff"), Color("c9b6ff"), Color("c9b6ff"), Color("fff6df")]
+enum Genre { RESERVE, FREIN, CHARGE, AIMANT, MOT, CLE }
+const COULEURS := [Color("ff7f73"), Color("8fe9ff"), Color("c9b6ff"), Color("c9b6ff"), Color("fff6df"), Color("f0cf4c")]
 @export var genre := Genre.RESERVE
 @export_multiline var texte := ""
 var _t := 0.0

@@ -9,7 +9,7 @@ var charge: AudioStreamPlayer
 
 
 func _ready() -> void:
-	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie"]:
+	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche"]:
 		_sons[n] = load("res://sons/%s.wav" % n)
 	for i in 14:
 		var v := AudioStreamPlayer.new()

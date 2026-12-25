@@ -11,7 +11,7 @@ func ouvrir(p: Vector3) -> void:
 	reset_physics_interpolation()
 	Sons.jouer("bulle", -6.0)
 	for f in get_tree().get_nodes_in_group("freinable"):
-		var c: Vector3 = f.centre() if f.has_method("centre") else f.global_position
+		var c: Vector3 = f.centre_proche(p) if f.has_method("centre_proche") else f.centre() if f.has_method("centre") else f.global_position
 		# les grosses machines ajoutent une marge, pour réagir même si l'impact est à côté
 		var marge = f.get("marge_frein")
 		if c.distance_to(p) < rayon + (marge if marge != null else 0.0):

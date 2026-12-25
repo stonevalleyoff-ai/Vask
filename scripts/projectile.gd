@@ -47,7 +47,7 @@ func _frole(p: Vector3) -> bool:
 	for f in get_tree().get_nodes_in_group("freinable"):
 		if f is Orbe:
 			continue
-		var d := p.distance_to(f.centre() if f.has_method("centre") else f.global_position)
+		var d := p.distance_to(f.centre_proche(p) if f.has_method("centre_proche") else f.centre() if f.has_method("centre") else f.global_position)
 		var marge = f.get("marge_frein")
 		var avant: float = _approche.get(f, -1.0)
 		if avant > 0.0 and d > avant and avant < 4.0 + (marge if marge != null else 0.0):

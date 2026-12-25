@@ -490,6 +490,10 @@ func blesser(n: float, origine := Vector3.INF) -> void:
 		reapparaitre("Armure à zéro. Reprise au dernier repère.")
 
 
+func secouer(force: float) -> void:
+	_secousse = maxf(_secousse, force)
+
+
 func reapparaitre(texte := "") -> void:
 	global_position = reprise
 	reset_physics_interpolation()

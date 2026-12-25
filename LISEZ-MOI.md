@@ -23,25 +23,38 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Scanner | E | Y |
 | Libérer la souris | Échap | Start |
 
-Sur un écran tactile, les commandes s'affichent toutes seules.
+Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour du téléphone, touché deux fois, ramène au menu.
 
 ## Où trouver quoi
 
 - `scenes/titre.tscn` : l'écran de départ, avec le choix de la zone.
 - `scenes/region/dunes_region.tscn` : la vraie première région, en blocs simples. Un groupe par salle (`D2_MerDeVerre`, `C3_SalleDesMoteurs`...).
+- `scenes/region/arene.tscn` : l'arène de la Fouisseuse. Clique sur le nœud **Fouisseuse** pour régler sa vie, sa vitesse, ses dégâts et la durée du Frein.
 - `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme.
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
 - `scripts/` : le code. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
-- `outils/region_dunes.py` : fabrique le relief et les blocs de la région. Le relancer remplace `dunes_region.tscn`.
+- `outils/region_dunes.py` et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones. **Trois zones sont construites en blocs :** l'épave, les grandes dunes et le cimetière d'épaves, soit 16 salles ouvertes. Six autres se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
+Le plan complet compte 75 salles en 10 zones. **Quatre zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves et l'arène de la Fouisseuse, soit 21 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
 
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
 Le Frein est posé au bout de la passerelle **seulement pour l'essai**. Dans le jeu, il sera dans le temple.
+
+## La Fouisseuse
+
+Premier boss du jeu. Elle bondit hors du sable : un rond rouge annonce la sortie, un rond orange la retombée. Sa carapace dévie tout, sauf quand le Frein la ralentit. Le noyau de sa queue prend le double de dégâts.
+
+Sa vie est coupée en trois. À chaque tiers perdu, elle s'arrache au Frein et change d'attaque :
+
+1. elle plonge sur Soren ;
+2. elle peut jaillir sous ses pieds, et crache des orbes en replongeant ;
+3. elle enchaîne deux bonds, et sa retombée lance une onde de choc à sauter.
+
+Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé du Cœur, la voix de Maar, la porte de l'ouest et le terrier au sud.
 
 ## Appli Android
 
@@ -55,8 +68,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, trois zones de la région.
+**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, la Fouisseuse.
 
-**À porter depuis le prototype :** l'introduction, les trois drones, le scan, l'hologramme de Maar et la Fouisseuse.
+**À porter depuis le prototype :** l'introduction, les trois drones, le scan et l'hologramme de Maar.
 
-**Ensuite :** les sept autres zones en blocs, les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.
+**Ensuite :** les six autres zones en blocs, les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.

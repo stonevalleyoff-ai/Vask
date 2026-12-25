@@ -10,6 +10,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.emulate_mouse_from_touch = true
 	$Boite/Region.pressed.connect(_aller.bind("res://scenes/region/dunes_region.tscn"))
+	$Boite/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
 	$Boite/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
 	$Boite/Region.grab_focus()
 	bouton.visible = OS.get_name() == "Android" or "maj" in OS.get_cmdline_user_args()
@@ -18,6 +19,11 @@ func _ready() -> void:
 	_afficher()
 	if bouton.visible:
 		maj.chercher()
+
+
+func _notification(quoi: int) -> void:
+	if quoi == NOTIFICATION_WM_GO_BACK_REQUEST:
+		get_tree().quit()
 
 
 func _process(_dt: float) -> void:
@@ -63,8 +69,8 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	$Boite/Region.disabled = true
-	$Boite/Essai.disabled = true
+	for b in [$Boite/Region, $Boite/Arene, $Boite/Essai]:
+		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame
 	await get_tree().process_frame

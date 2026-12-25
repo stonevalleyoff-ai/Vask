@@ -5,6 +5,7 @@ var joueur: Joueur
 var _msg := 0.0
 var _voile := 0.0
 var _choc := 0.0
+var _retour := 0.0
 
 
 func _ready() -> void:
@@ -18,6 +19,18 @@ func _ready() -> void:
 			n.anchor_bottom = 0.04
 
 
+## Bouton Retour du téléphone : deux appuis ramènent à l'écran de départ.
+func _notification(quoi: int) -> void:
+	if quoi != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if _retour > 0.0:
+		Engine.time_scale = 1.0
+		get_tree().change_scene_to_file.call_deferred("res://scenes/titre.tscn")
+	else:
+		_retour = 3.0
+		dire("Appuie encore sur Retour pour revenir au menu.", 3.0)
+
+
 func dire(t: String, duree := 3.5) -> void:
 	$Message.text = t
 	_msg = duree
@@ -29,6 +42,7 @@ func objectif(t: String) -> void:
 
 func _process(dt: float) -> void:
 	_msg -= dt
+	_retour -= dt
 	_voile = maxf(0.0, _voile - dt * 2.4)
 	$Message.modulate.a = clampf(_msg * 4.0, 0.0, 1.0)
 	$Voile.color.a = _voile

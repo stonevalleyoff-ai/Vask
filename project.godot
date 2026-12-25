@@ -4,6 +4,7 @@ config_version=5
 [application]
 
 config/name="Vask"
+config/quit_on_go_back=false
 config/version="0.1.0"
 config/description="Metroidvania en vue subjective. Soren Vask, chasseur de primes, s'écrase sur Oumara."
 run/main_scene="res://scenes/titre.tscn"

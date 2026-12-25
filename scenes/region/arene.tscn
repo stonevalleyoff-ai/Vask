@@ -1,0 +1,871 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arene.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/bloc.gd" id="bloc"]
+[ext_resource type="Script" path="res://scripts/aiguille.gd" id="aiguille"]
+[ext_resource type="Script" path="res://scripts/panneau.gd" id="panneau"]
+[ext_resource type="Script" path="res://scripts/salle.gd" id="salle"]
+[ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="terrain"]
+[ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/presse.tscn" id="presse"]
+[ext_resource type="PackedScene" path="res://modeles/d_aile.glb" id="aile"]
+[ext_resource type="PackedScene" path="res://modeles/d_reacteur.glb" id="reacteur"]
+[ext_resource type="PackedScene" path="res://modeles/d_caisse.glb" id="caisse"]
+[ext_resource type="PackedScene" path="res://modeles/d_tole.glb" id="tole"]
+[ext_resource type="PackedScene" path="res://modeles/raider.glb" id="raider"]
+[ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
+[ext_resource type="Script" path="res://scripts/fouisseuse.gd" id="fouisseuse"]
+[ext_resource type="PackedScene" path="res://modeles/helice.glb" id="pales"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/arene_terrain.obj" id="desert"]
+[ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="ciel"]
+[ext_resource type="Shader" path="res://shaders/dune.gdshader" id="dune"]
+
+[sub_resource type="ShaderMaterial" id="mciel"]
+shader = ExtResource("ciel")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("mciel")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.5
+tonemap_mode = 3
+tonemap_white = 6.0
+fog_enabled = true
+fog_light_color = Color(0.86, 0.6, 0.5, 1)
+fog_density = 0.0016
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="mdune"]
+shader = ExtResource("dune")
+
+[node name="Arene" type="Node3D"]
+script = ExtResource("region")
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Etoile" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.809017, 0.415627, -0.415627, 0, 0.707107, 0.707107, 0.587785, -0.572061, 0.572061, 0, 40, 0)
+light_color = Color(1, 0.886, 0.69, 1)
+light_energy = 0.8
+shadow_enabled = true
+shadow_bias = 0.06
+directional_shadow_max_distance = 80.0
+
+[node name="Contrejour" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, 0, 40, 0)
+light_color = Color(0.62, 0.86, 0.9, 1)
+light_energy = 0.22
+
+[node name="Desert" type="StaticBody3D" parent="."]
+script = ExtResource("terrain")
+
+[node name="Dessin" type="MeshInstance3D" parent="Desert"]
+mesh = ExtResource("desert")
+material_override = SubResource("mdune")
+
+[node name="T2_TerrasseOuest" type="Node3D" parent="."]
+
+[node name="Dalle" type="StaticBody3D" parent="T2_TerrasseOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -0.475, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(22, 1.05, 28)
+matiere = 4
+
+[node name="Pilier" type="StaticBody3D" parent="T2_TerrasseOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.000, 3.500, -10.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 7, 2)
+matiere = 1
+
+[node name="Pilier2" type="StaticBody3D" parent="T2_TerrasseOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.000, 3.500, 10.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 7, 2)
+matiere = 1
+
+[node name="Pilier3" type="StaticBody3D" parent="T2_TerrasseOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 5.000, 3.500, -10.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 7, 2)
+matiere = 1
+
+[node name="Pilier4" type="StaticBody3D" parent="T2_TerrasseOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 5.000, 3.500, 10.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 7, 2)
+matiere = 1
+
+[node name="LisereDore" type="StaticBody3D" parent="T2_TerrasseOuest"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.500, 0.070, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(13, 0.04, 0.5)
+matiere = 2
+
+[node name="AR3_CouloirDeLHelice" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.000, -0.725, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(34, 1.55, 9.6)
+matiere = 3
+
+[node name="Toit" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.000, 7.400, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(34, 1.6, 9.6)
+matiere = 4
+
+[node name="Mur" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.000, 3.300, -4.050)
+script = ExtResource("bloc")
+taille = Vector3(34, 6.6, 1.5)
+matiere = 4
+
+[node name="Mur2" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.000, 3.300, 4.050)
+script = ExtResource("bloc")
+taille = Vector3(34, 6.6, 1.5)
+matiere = 4
+
+[node name="Portail" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -10.700, 4.000, -4.850)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 14, 3.1)
+matiere = 1
+
+[node name="Portail2" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -10.700, 4.000, 4.850)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 14, 3.1)
+matiere = 1
+
+[node name="Linteau" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -10.700, 9.050, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 4.9, 12.8)
+matiere = 1
+
+[node name="Portail3" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -43.300, 4.000, -4.850)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 14, 3.1)
+matiere = 1
+
+[node name="Portail4" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -43.300, 4.000, 4.850)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 14, 3.1)
+matiere = 1
+
+[node name="Linteau2" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -43.300, 9.050, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 4.9, 12.8)
+matiere = 1
+
+[node name="Nervure" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -19.000, 3.300, -3.125)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 6.6, 0.35)
+matiere = 5
+
+[node name="Nervure2" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -19.000, 3.300, 3.125)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 6.6, 0.35)
+matiere = 5
+
+[node name="Nervure3" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.000, 3.300, -3.125)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 6.6, 0.35)
+matiere = 5
+
+[node name="Nervure4" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.000, 3.300, 3.125)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 6.6, 0.35)
+matiere = 5
+
+[node name="Nervure5" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -39.000, 3.300, -3.125)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 6.6, 0.35)
+matiere = 5
+
+[node name="Nervure6" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -39.000, 3.300, 3.125)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 6.6, 0.35)
+matiere = 5
+
+[node name="Cadre" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.400, 1.250, -2.500)
+script = ExtResource("bloc")
+taille = Vector3(0.7, 2.5, 1.6)
+matiere = 5
+
+[node name="Cadre2" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.400, 1.250, 2.500)
+script = ExtResource("bloc")
+taille = Vector3(0.7, 2.5, 1.6)
+matiere = 5
+
+[node name="Rayure" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.400, 0.075, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.72, 0.05, 3.4)
+matiere = 2
+
+[node name="Cadre3" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -25.600, 1.250, -2.500)
+script = ExtResource("bloc")
+taille = Vector3(0.7, 2.5, 1.6)
+matiere = 5
+
+[node name="Cadre4" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -25.600, 1.250, 2.500)
+script = ExtResource("bloc")
+taille = Vector3(0.7, 2.5, 1.6)
+matiere = 5
+
+[node name="Rayure2" type="StaticBody3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -25.600, 0.075, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.72, 0.05, 3.4)
+matiere = 2
+
+[node name="Helice" type="Node3D" parent="AR3_CouloirDeLHelice" groups=["freinable"]]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -27.000, 3.300, 0.000)
+script = ExtResource("helice")
+
+[node name="Pales" parent="AR3_CouloirDeLHelice/Helice" instance=ExtResource("pales")]
+transform = Transform3D(3.1, 0, 0, 0, 3.1, 0, 0, 0, 3.1, 0, 0, 0)
+
+[node name="Panneau" type="Marker3D" parent="AR3_CouloirDeLHelice"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -20.000, 0.500, 0.000)
+script = ExtResource("panneau")
+texte = "L'hélice tourne trop vite pour passer. Ralentis-la avec le Frein."
+rayon = 3.5
+
+[node name="AR2_Cuvette" type="Node3D" parent="."]
+
+[node name="Aiguille1" type="StaticBody3D" parent="AR2_Cuvette" groups=["cassable"]]
+transform = Transform3D(0.7317, 0, 0.6816, 0, 1, -0, -0.6816, 0, 0.7317, -65.488, -20.300, 8.861)
+script = ExtResource("aiguille")
+hauteur = 8
+rayon = 1.3
+
+[node name="Aiguille2" type="StaticBody3D" parent="AR2_Cuvette" groups=["cassable"]]
+transform = Transform3D(-0.5885, 0, 0.8085, 0, 1, -0, -0.8085, -0, -0.5885, -83.533, -20.300, 11.723)
+script = ExtResource("aiguille")
+hauteur = 9.5
+rayon = 1.3
+
+[node name="Aiguille3" type="StaticBody3D" parent="AR2_Cuvette" groups=["cassable"]]
+transform = Transform3D(-0.8206, -0, -0.5716, 0, 1, -0, 0.5716, -0, -0.8206, -85.257, -20.300, -7.145)
+script = ExtResource("aiguille")
+hauteur = 7
+rayon = 1.3
+
+[node name="Aiguille4" type="StaticBody3D" parent="AR2_Cuvette" groups=["cassable"]]
+transform = Transform3D(0.4685, -0, -0.8835, 0, 1, -0, 0.8835, 0, 0.4685, -68.441, -20.300, -12.368)
+script = ExtResource("aiguille")
+hauteur = 8.5
+rayon = 1.3
+
+[node name="Aiguille5" type="StaticBody3D" parent="AR2_Cuvette" groups=["cassable"]]
+transform = Transform3D(0.07074, 0, 0.9975, 0, 1, -0, -0.9975, 0, 0.07074, -74.576, -20.300, 5.985)
+script = ExtResource("aiguille")
+hauteur = 6.5
+rayon = 1.3
+
+[node name="Aiguille6" type="StaticBody3D" parent="AR2_Cuvette" groups=["cassable"]]
+transform = Transform3D(-0.2108, -0, -0.9775, 0, 1, -0, 0.9775, -0, -0.2108, -76.159, -20.300, -5.376)
+script = ExtResource("aiguille")
+hauteur = 6
+rayon = 1.3
+
+[node name="Aiguille" type="StaticBody3D" parent="AR2_Cuvette"]
+transform = Transform3D(0.6992, 0, 0.715, 0, 1, -0, -0.715, 0, 0.6992, -39.019, 7.294, 19.656)
+script = ExtResource("aiguille")
+hauteur = 24
+rayon = 3.2
+
+[node name="Aiguille2" type="StaticBody3D" parent="AR2_Cuvette"]
+transform = Transform3D(-0.7235, -0, -0.6903, 0, 1, -0, 0.6903, -0, -0.7235, -61.441, 10.011, 40.806)
+script = ExtResource("aiguille")
+hauteur = 18
+rayon = 2.6
+
+[node name="Aiguille3" type="StaticBody3D" parent="AR2_Cuvette"]
+transform = Transform3D(-0.8806, -0, -0.4738, 0, 1, -0, 0.4738, -0, -0.8806, -105.971, 9.511, 28.369)
+script = ExtResource("aiguille")
+hauteur = 26
+rayon = 3.4
+
+[node name="Aiguille4" type="StaticBody3D" parent="AR2_Cuvette"]
+transform = Transform3D(-0.9833, -0, -0.1821, 0, 1, -0, 0.1821, -0, -0.9833, -105.489, 8.422, -28.886)
+script = ExtResource("aiguille")
+hauteur = 20
+rayon = 2.8
+
+[node name="Aiguille5" type="StaticBody3D" parent="AR2_Cuvette"]
+transform = Transform3D(0.2654, -0, -0.9641, 0, 1, -0, 0.9641, 0, 0.2654, -67.353, 9.067, -40.281)
+script = ExtResource("aiguille")
+hauteur = 28
+rayon = 3.6
+
+[node name="Aiguille6" type="StaticBody3D" parent="AR2_Cuvette"]
+transform = Transform3D(0.7113, 0, 0.7029, 0, 1, -0, -0.7029, 0, 0.7113, -39.107, 5.782, -23.679)
+script = ExtResource("aiguille")
+hauteur = 19
+rayon = 2.6
+
+[node name="Reacteur" parent="AR2_Cuvette" instance=ExtResource("reacteur")]
+transform = Transform3D(1.321, 0.267, 0.8631, 0, 1.529, -0.4728, -0.9034, 0.3902, 1.262, -94.041, -19.000, 7.862)
+
+[node name="Aile" parent="AR2_Cuvette" instance=ExtResource("aile")]
+transform = Transform3D(-1.082, 0.6987, 2.259, 0, 2.484, -0.7684, -2.364, -0.3197, -1.034, -56.915, -19.000, -10.674)
+
+[node name="Tole" parent="AR2_Cuvette" instance=ExtResource("tole")]
+transform = Transform3D(1.842, 0.2302, 0.7441, 0, 1.911, -0.591, -0.7788, 0.5444, 1.76, -62.785, -19.000, 17.082)
+
+[node name="AR4_TunnelCreuse" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -20.745, 26.200)
+script = ExtResource("bloc")
+taille = Vector3(9.6, 1.51, 11.6)
+matiere = 0
+
+[node name="Toit" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -13.195, 23.500)
+script = ExtResource("bloc")
+taille = Vector3(9.6, 3.609, 5)
+matiere = 0
+
+[node name="Mur" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -78.900, -18.000, 23.500)
+script = ExtResource("bloc")
+taille = Vector3(1.8, 6, 5)
+matiere = 0
+
+[node name="Mur2" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -71.100, -18.000, 23.500)
+script = ExtResource("bloc")
+taille = Vector3(1.8, 6, 5)
+matiere = 0
+
+[node name="Toit2" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -8.046, 28.000)
+script = ExtResource("bloc")
+taille = Vector3(9.6, 13.91, 4)
+matiere = 0
+
+[node name="Mur3" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -78.900, -18.000, 28.000)
+script = ExtResource("bloc")
+taille = Vector3(1.8, 6, 4)
+matiere = 0
+
+[node name="Mur4" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -71.100, -18.000, 28.000)
+script = ExtResource("bloc")
+taille = Vector3(1.8, 6, 4)
+matiere = 0
+
+[node name="Toit3" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -3.162, 32.000)
+script = ExtResource("bloc")
+taille = Vector3(9.6, 23.68, 4)
+matiere = 0
+
+[node name="Toit4" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -2.553, 36.000)
+script = ExtResource("bloc")
+taille = Vector3(9.6, 24.89, 4)
+matiere = 0
+
+[node name="Sol2" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -29.750, 39.500)
+script = ExtResource("bloc")
+taille = Vector3(18, 1.5, 19)
+matiere = 0
+
+[node name="Toit5" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -14.250, 43.500)
+script = ExtResource("bloc")
+taille = Vector3(18, 1.5, 11)
+matiere = 0
+
+[node name="Mur5" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -84.500, -21.750, 39.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 16.5, 19)
+matiere = 0
+
+[node name="Mur6" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -65.500, -21.750, 39.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 16.5, 19)
+matiere = 0
+
+[node name="Mur7" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -21.750, 49.500)
+script = ExtResource("bloc")
+taille = Vector3(20, 16.5, 1)
+matiere = 0
+
+[node name="Mur8" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -81.000, -21.750, 30.500)
+script = ExtResource("bloc")
+taille = Vector3(6, 16.5, 1)
+matiere = 0
+
+[node name="Mur9" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.000, -21.750, 30.500)
+script = ExtResource("bloc")
+taille = Vector3(6, 16.5, 1)
+matiere = 0
+
+[node name="Mur10" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -25.750, 31.400)
+script = ExtResource("bloc")
+taille = Vector3(6, 8.5, 1.2)
+matiere = 0
+
+[node name="Marche" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -68.000, -22.400, 33.500)
+script = ExtResource("bloc")
+taille = Vector3(4, 1, 3.2)
+matiere = 0
+
+[node name="Lisere" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.850, -21.875, 33.500)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.05, 3.2)
+matiere = 2
+
+[node name="Marche2" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -68.000, -24.300, 36.500)
+script = ExtResource("bloc")
+taille = Vector3(4, 1, 3.2)
+matiere = 0
+
+[node name="Lisere2" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.850, -23.775, 36.500)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.05, 3.2)
+matiere = 2
+
+[node name="Marche3" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -68.000, -26.100, 39.500)
+script = ExtResource("bloc")
+taille = Vector3(4, 1, 3.2)
+matiere = 0
+
+[node name="Lisere3" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.850, -25.575, 39.500)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.05, 3.2)
+matiere = 2
+
+[node name="Marche4" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -68.000, -27.800, 42.500)
+script = ExtResource("bloc")
+taille = Vector3(4, 1, 3.2)
+matiere = 0
+
+[node name="Lisere4" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.850, -27.275, 42.500)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.05, 3.2)
+matiere = 2
+
+[node name="Rebord" type="StaticBody3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.000, -20.475, 31.600)
+script = ExtResource("bloc")
+taille = Vector3(6, 1.05, 1.2)
+matiere = 0
+
+[node name="Reacteur" parent="AR4_TunnelCreuse" instance=ExtResource("reacteur")]
+transform = Transform3D(1.486, 0.2019, 0.9961, 0, 1.764, -0.3576, -1.016, 0.2951, 1.456, -80.600, -27.400, 44.000)
+
+[node name="Caisse" parent="AR4_TunnelCreuse" instance=ExtResource("caisse")]
+transform = Transform3D(1.474, 0, 0.6231, 0, 1.6, -0, -0.6231, 0, 1.474, -80.000, -28.200, 35.000)
+
+[node name="Tole" parent="AR4_TunnelCreuse" instance=ExtResource("tole")]
+transform = Transform3D(-0.3635, 0, 1.558, 0, 1.6, -0, -1.558, -0, -0.3635, -73.000, -28.600, 46.400)
+
+[node name="Aile" parent="AR4_TunnelCreuse" instance=ExtResource("aile")]
+transform = Transform3D(-1.106, 0.1213, 1.006, 0, 1.489, -0.1796, -1.013, -0.1324, -1.098, -76.500, -28.400, 38.500)
+
+[node name="Panneau" type="Marker3D" parent="AR4_TunnelCreuse"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -29.000, 42.000)
+script = ExtResource("panneau")
+texte = "Le terrier de la machine. Elle empilait ici tout ce qu'elle arrachait aux épaves."
+rayon = 5
+
+[node name="AR1_RouteDesChutes" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -97.950, -20.745, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(6.1, 1.51, 8)
+matiere = 1
+
+[node name="Marche" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -102.200, -20.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 5, 8)
+matiere = 1
+
+[node name="Lisere" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -101.150, -17.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche2" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -104.600, -19.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 7, 8)
+matiere = 1
+
+[node name="Lisere2" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -103.550, -15.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche3" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -107.000, -18.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 9, 8)
+matiere = 1
+
+[node name="Lisere3" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -105.950, -13.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche4" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -109.400, -17.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 11, 8)
+matiere = 1
+
+[node name="Lisere4" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.350, -11.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche5" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -111.800, -16.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 13, 8)
+matiere = 1
+
+[node name="Lisere5" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -110.750, -9.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche6" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -114.200, -15.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 15, 8)
+matiere = 1
+
+[node name="Lisere6" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -113.150, -7.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche7" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.600, -14.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 17, 8)
+matiere = 1
+
+[node name="Lisere7" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -115.550, -5.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche8" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -119.000, -13.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 19, 8)
+matiere = 1
+
+[node name="Lisere8" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -117.950, -3.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche9" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -121.400, -12.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 21, 8)
+matiere = 1
+
+[node name="Lisere9" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -120.350, -1.980, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Marche10" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -123.800, -11.500, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 23, 8)
+matiere = 1
+
+[node name="Lisere10" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -122.750, 0.020, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.04, 8)
+matiere = 2
+
+[node name="Paroi" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -97.300, -17.800, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 10.4, 2)
+matiere = 1
+
+[node name="Paroi2" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -97.300, -17.800, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 10.4, 2)
+matiere = 1
+
+[node name="Paroi3" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -101.100, -13.198, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 19.6, 2)
+matiere = 1
+
+[node name="Paroi4" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -101.100, -13.198, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 19.6, 2)
+matiere = 1
+
+[node name="Paroi5" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -104.900, -7.826, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 30.35, 2)
+matiere = 1
+
+[node name="Paroi6" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -104.900, -7.826, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 30.35, 2)
+matiere = 1
+
+[node name="Paroi7" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.700, -4.811, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 36.38, 2)
+matiere = 1
+
+[node name="Paroi8" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.700, -4.811, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 36.38, 2)
+matiere = 1
+
+[node name="Paroi9" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -112.500, -4.811, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 36.38, 2)
+matiere = 1
+
+[node name="Paroi10" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -112.500, -4.811, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 36.38, 2)
+matiere = 1
+
+[node name="Paroi11" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.300, -5.231, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 35.54, 2)
+matiere = 1
+
+[node name="Paroi12" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.300, -5.231, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 35.54, 2)
+matiere = 1
+
+[node name="Paroi13" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -120.100, -5.632, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 34.74, 2)
+matiere = 1
+
+[node name="Paroi14" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -120.100, -5.632, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 34.74, 2)
+matiere = 1
+
+[node name="Paroi15" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -123.900, -9.361, -5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 27.28, 2)
+matiere = 1
+
+[node name="Paroi16" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -123.900, -9.361, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 27.28, 2)
+matiere = 1
+
+[node name="Linteau" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -97.600, -12.250, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(1.2, 3.5, 12)
+matiere = 1
+
+[node name="Palier" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -134.000, -0.740, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(18, 1.52, 16)
+matiere = 4
+
+[node name="LisereDore" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -133.500, 0.040, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(15, 0.04, 0.5)
+matiere = 2
+
+[node name="Pilier" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -140.000, 4.000, -6.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 8, 2)
+matiere = 1
+
+[node name="Pilier2" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -140.000, 4.000, 6.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 8, 2)
+matiere = 1
+
+[node name="Arche" type="StaticBody3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -140.000, 8.800, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 1.6, 14)
+matiere = 1
+
+[node name="Panneau" type="Marker3D" parent="AR1_RouteDesChutes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -136.000, 0.500, 0.000)
+script = ExtResource("panneau")
+texte = "La route des Chutes de sable. Cette zone reste à construire."
+rayon = 5
+
+[node name="Portes" type="Node3D" parent="."]
+
+[node name="PorteDesChutes" type="StaticBody3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -97.600, -17.000, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 6, 8)
+matiere = 7
+
+[node name="Eboulis" type="StaticBody3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -17.500, 22.900)
+script = ExtResource("bloc")
+taille = Vector3(6, 5, 1)
+matiere = 7
+
+[node name="Fouisseuse" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -20.000, 0.000)
+script = ExtResource("fouisseuse")
+
+[node name="Salles" type="Node3D" parent="."]
+
+[node name="T2" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.000, 13.500, 0.000)
+script = ExtResource("salle")
+code = "t2"
+nom = "Terrasse ouest"
+taille = Vector3(24, 33, 36)
+depart = Vector3(8, 0.100, 0)
+lacet = 1.57
+fond = -12.0
+conseil = "Avance vers l'ouest"
+
+[node name="AR3" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.000, 2.750, 0.000)
+script = ExtResource("salle")
+code = "ar3"
+nom = "Couloir de l'hélice"
+taille = Vector3(34, 11.5, 12)
+depart = Vector3(-13, 0.100, 0)
+lacet = 1.57
+fond = -12.0
+conseil = "Ralentis l'hélice, puis cours"
+
+[node name="AR4" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, -22.000, 36.500)
+script = ExtResource("salle")
+code = "ar4"
+nom = "Terrier de la machine"
+taille = Vector3(20, 18, 27)
+depart = Vector3(-75.0, -19.900, 26)
+lacet = 3.14
+fond = -40.0
+conseil = ""
+
+[node name="AR1" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -120.800, 0.500, 0.000)
+script = ExtResource("salle")
+code = "ar1"
+nom = "Route des Chutes"
+taille = Vector3(46.4, 49, 18)
+depart = Vector3(-99.5, -19.900, 0)
+lacet = 1.57
+fond = -40.0
+conseil = "Monte vers la sortie"
+
+[node name="AR2" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.800, 13.000, 0.000)
+script = ExtResource("salle")
+code = "ar2"
+nom = "Cuvette"
+taille = Vector3(53.6, 74, 68)
+depart = Vector3(-58, -19.900, 0)
+lacet = 1.57
+fond = -40.0
+conseil = "Survis à la Fouisseuse"
+
+[node name="Objets" type="Node3D" parent="."]
+
+[node name="ReserveTerrier" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -81.500, -29.000, 47.000)
+genre = 0
+texte = "Réserve d'énergie : 20 points de plus, pour toujours."
+
+[node name="Pirates" type="Node3D" parent="."]
+
+[node name="Joueur" parent="." instance=ExtResource("joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 8.000, 0.100, 0.000)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
