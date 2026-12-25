@@ -3,10 +3,11 @@ name: Appli Android
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'outils/**']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   GODOT: 4.8-stable
@@ -62,7 +63,11 @@ jobs:
           FIN
 
       - name: Numéro de version
-        run: sed -i "s#^version/code=.*#version/code=${{ github.run_number }}#; s#^version/name=.*#version/name=\"0.1.${{ github.run_number }}\"#" export_presets.cfg
+        run: |
+          N=${{ github.run_number }}
+          sed -i "s#^version/code=.*#version/code=$N#; s#^version/name=.*#version/name=\"0.1.$N\"#" export_presets.cfg
+          sed -i "s#^config/version=.*#config/version=\"0.1.$N\"#" project.godot
+          grep -q "config/version=\"0.1.$N\"" project.godot
 
       - name: Compiler
         run: |
@@ -71,8 +76,10 @@ jobs:
           ~/godot/godot --headless --export-debug "Android" export/vask.apk
           test -s export/vask.apk
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vask-android
-          path: export/vask.apk
-          retention-days: 30
+      # l'appli installée lit la dernière version publiée ici pour se mettre à jour
+      - name: Publier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=0.1.${{ github.run_number }}
+          gh release create "v$V" export/vask.apk --title "Vask $V" --notes "$(git log -1 --pretty=%B)" --target "$GITHUB_SHA"

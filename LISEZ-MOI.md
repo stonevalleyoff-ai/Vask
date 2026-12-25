@@ -45,7 +45,11 @@ Le Frein est posé au bout de la passerelle **seulement pour l'essai**. Dans le 
 
 ## Appli Android
 
-À chaque envoi sur la branche `main`, GitHub compile l'appli (onglet **Actions**, « Appli Android »). Le fichier `vask.apk` se télécharge en bas de la page de la compilation.
+À chaque envoi sur la branche `main`, GitHub compile l'appli et la publie dans l'onglet **Releases**, avec un nouveau numéro (0.1.3, 0.1.4...). Un changement de texte dans un fichier `.md` ne déclenche rien.
+
+L'appli se met ensuite à jour depuis l'écran de départ : elle cherche la dernière version au lancement, la télécharge et ouvre l'installation. Android demande toujours de confirmer.
+
+Le dépôt étant privé, il faut donner une clé GitHub à l'appli, une seule fois. C'est une clé « fine-grained », limitée au dépôt Vask, avec **Contents** en lecture seule. Elle reste sur le téléphone. Il ne faut jamais l'écrire dans le code ni dans ce dépôt. Le code est dans `scripts/maj.gd`.
 
 `android/essai.keystore` est une clé d'essai : elle permet d'installer une nouvelle version par-dessus l'ancienne. Une appli publiée sur le Play Store demandera une vraie clé, à garder hors du dépôt.
 
