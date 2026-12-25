@@ -175,7 +175,7 @@ class Champ:
         r=np.random.default_rng(graine);n=(np.array(s.n)*s.pas/ech).astype(int)+4;g=r.normal(size=n)
         from scipy.ndimage import map_coordinates
         bande=np.abs(s.d)<.05;i=np.argwhere(bande);s.d[bande]+=map_coordinates(g,(i*s.pas/ech+1).T,order=3,mode='nearest').astype('f4')*amp
-    def maille(s,nom,mt,couleur,lisse=2):
+    def maille(s,nom,mt,couleur,lisse=2,tordu=0):
         v,f,_,_=marching_cubes(s.d,0,spacing=(s.pas,)*3);v=v+s.lo;
         # moitié gauche, puis miroir soudé
         me=bpy.data.meshes.new(nom);me.from_pydata(v.tolist(),[],f[:,::-1].tolist());import bmesh;bm=bmesh.new();bm.from_mesh(me)
@@ -183,6 +183,9 @@ class Champ:
         bmesh.ops.mirror(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],axis='X',merge_dist=s.pas*.4)
         for _ in range(lisse):bmesh.ops.smooth_vert(bm,verts=bm.verts[:],factor=.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
         bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bm.to_mesh(me);bm.free();me.update()
+        if tordu:
+            # la symétrie parfaite trahit la machine : on bosselle chaque côté différemment
+            n=len(me.vertices);P=np.zeros(n*3);me.vertices.foreach_get('co',P);P=P.reshape(-1,3);N=np.zeros(n*3);me.vertices.foreach_get('normal',N);N=N.reshape(-1,3);P=P+N*((bru(P+7.3,.30)-.5)*tordu+(bru(P+3.1,.11)-.5)*tordu*.35)[:,None];me.vertices.foreach_set('co',P.ravel());me.update()
         o=add(me,nom,mt);peindre(o,couleur);s.bvh=BVHTree.FromPolygons([w.co for w in me.vertices],[p.vertices for p in me.polygons]);return o
 def peindre(o,fn):
     me=o.data;n=len(me.vertices);P=np.zeros(n*3);me.vertices.foreach_get('co',P);P=P.reshape(-1,3);Nn=np.zeros(n*3);me.vertices.foreach_get('normal',Nn);Nn=Nn.reshape(-1,3)
@@ -212,12 +215,12 @@ M['peau']=matiere_peinte('peau');M['poil']=matiere_peinte('poil',rough=.85,bump=
 M['verre']=mat('verre',(.10,.40,.36),rough=.12,wear=1,wcol=(.74,1.,.93),wmetal=0,dirt=.15,coat=1)
 M['verreclair']=mat('verreclair',(.34,.72,.64),rough=.1,wear=1,wcol=(.9,1.,.97),wmetal=0,dirt=.1,coat=1)
 M['ambre']=mat('ambre',(1,.52,.06),emit=1.6);M['noir']=mat('noir',(.012,.011,.013),rough=.25,coat=.6,dirt=0);M['corne']=mat('corne',(.34,.27,.19),rough=.4,wear=.6,wcol=(.62,.52,.38),wmetal=0,dirt=.8,coat=.2)
-def cristal(nom,rough=.07,emis=.10):
+def cristal(nom,rough=.07,emis=.05):
     m=matiere_peinte(nom,rough=rough,coat=1,bump=0,ech=9,dirt=.25,spec=.8,emis=emis);nt=m.node_tree;N=nt.nodes;L=nt.links;p=N['Principled BSDF'];src=p.inputs['Base Color'].links[0].from_socket
     b=N.new('ShaderNodeBevel');b.inputs[0].default_value=.010;b.samples=6;g=N.new('ShaderNodeNewGeometry');v=N.new('ShaderNodeVectorMath');v.operation='DOT_PRODUCT';L.new(b.outputs[0],v.inputs[0]);L.new(g.outputs['Normal'],v.inputs[1])
-    r=N.new('ShaderNodeMapRange');L.new(v.outputs['Value'],r.inputs[0]);r.inputs[1].default_value=.992;r.inputs[2].default_value=.93;x=N.new('ShaderNodeMix');x.data_type='RGBA';L.new(r.outputs[0],x.inputs[0]);L.new(src,x.inputs[6]);x.inputs[7].default_value=(.62,.95,.86,1);L.new(x.outputs[2],p.inputs['Base Color']);return m
+    r=N.new('ShaderNodeMapRange');L.new(v.outputs['Value'],r.inputs[0]);r.inputs[1].default_value=.992;r.inputs[2].default_value=.93;x=N.new('ShaderNodeMix');x.data_type='RGBA';L.new(r.outputs[0],x.inputs[0]);L.new(src,x.inputs[6]);x.inputs[7].default_value=(.30,.66,.58,1);L.new(x.outputs[2],p.inputs['Base Color']);return m
 M['cristal']=cristal('cristal')
-V0,V1,V2=(.012,.085,.095),(.035,.27,.25),(.36,.80,.68)
+V0,V1,V2=(.006,.050,.062),(.022,.185,.180),(.30,.74,.62)
 def teinte_verre(o,t0,clair=0):
     """t0(P) : 0 à la racine, 1 à la pointe"""
     me=o.data;C=[]
@@ -273,6 +276,50 @@ def ecailles(ch,centres,jeu=.085,rmax=.21,ep=.045,K=12):
         for j in range(N_):f.append((2*N_+j,2*N_+(j+1)%N_,3*N_))
         o=add(mesh(v,f),'plaque','cristal',smooth=False);t=RG.uniform(-.07,.07);cc=np.array(c);nn=np.array(n);yy=np.array(m.col[1]);R_=sum(rr)/K
         teinte_verre(o,lambda P:.34+t+((P-cc)@nn)/ep*.10+((P-cc)@yy)/R_*.13);PLAQUES.append((tuple(c),tuple(n),R_))
+CROUTE=[]                       # plaques de la croûte : centre, normale, contour
+def croute(ch,corps,densite,taille,graine=1,jeu=.05,plaies=.14):
+    """croûte de verre brisé : cases de tailles très inégales, bords déchiquetés, dalles soulevées et de travers.
+    densite(P,N) 0..1 : où elle pousse. taille(P) : rayon voulu. Rend (graines, rayons, ouvertes)."""
+    q=np.random.default_rng(graine);me=corps.data;n=len(me.vertices);P=np.zeros(n*3);me.vertices.foreach_get('co',P);P=P.reshape(-1,3);N=np.zeros(n*3);me.vertices.foreach_get('normal',N);N=N.reshape(-1,3)
+    D=densite(P,N);R=taille(P)*q.uniform(.62,1.45,n);S=[];Q=[];NS=[]
+    for i in q.permutation(n)[:26000]:
+        if D[i]<.5:continue
+        if S:
+            d=np.linalg.norm(np.array(S)-P[i],axis=1)
+            if (d<(np.array(Q)+R[i])*.72).any():continue
+        S.append(P[i]);Q.append(R[i]);NS.append(N[i])
+    S,Q,NS=np.array(S),np.array(Q),np.array(NS);ouv=q.random(len(S))<np.where(Q<np.median(Q),plaies*1.7,plaies*.5)
+    for i in range(len(S)):
+        if ouv[i]:continue
+        c,n_=V(S[i]),V(NS[i]).normalized();m=frame(n_);K=int(q.integers(9,15));an=np.sort((np.arange(K)+q.uniform(-.32,.32,K))*2*pi/K);bord=[]
+        for a in an:
+            d=m.col[0]*cos(a)+m.col[1]*sin(a);bon=c;r=.02;lim=Q[i]*q.uniform(.92,1.35)
+            while r<lim:
+                p,np_=touche(ch,c+d*r+n_*.2,-n_)
+                if p is None or (p-c).length>r*2 or np_.dot(n_)<.12:break
+                dd=np.linalg.norm(S-np.array(p),axis=1)/Q;moi=dd[i];dd[i]=9
+                if dd.min()<moi+jeu/Q[i]:break
+                bon=p;r+=.011
+            bord.append(bon)
+        rr=np.array([(b-c).length for b in bord])
+        if rr.mean()<.032:continue
+        # dalle de travers : un bord se soulève, l'autre s'enfonce dans la peau
+        t=q.uniform(0,2*pi);pente=q.uniform(.10,.55);ep=(.030+.16*rr.mean())*q.uniform(.7,1.5);tn=(m.col[0]*cos(t)+m.col[1]*sin(t));ht=[ep*(.55+pente*1.6*((b-c).dot(tn)/rr.max())+q.uniform(-.12,.12)) for b in bord]
+        k2=q.uniform(.80,.93,K);v=[b-n_*.035 for b in bord]+[b+n_*max(.008,h) for b,h in zip(bord,ht)]+[c.lerp(b,float(k))+n_*float(max(.012,h)+ep*.30) for b,h,k in zip(bord,ht,k2)];f=[]
+        for k in(0,1):
+            for j in range(K):b=(j+1)%K;f.append((k*K+j,k*K+b,(k+1)*K+b,(k+1)*K+j))
+        # cassure : une arête traverse la dalle, avec un pan plus haut que l'autre
+        j0=int(q.integers(0,K));j1=(j0+int(q.integers(3,K-2)))%K;arc=lambda a,b_:[(a+t)%K for t in range((b_-a)%K+1)];saut=float(ep*q.uniform(.0,.7))
+        for w,(a,b_) in enumerate(((j0,j1),(j1,j0))):
+            ar=arc(a,b_)
+            if w and saut>ep*.2:
+                n0=len(v);v+=[v[2*K+t]+n_*saut for t in ar];f.append(tuple(n0+t for t in range(len(ar))))
+                for t in range(len(ar)-1):f.append((2*K+ar[t],2*K+ar[t+1],n0+t+1,n0+t))
+                f.append((2*K+ar[-1],2*K+ar[0],n0,n0+len(ar)-1))
+            else:f.append(tuple(2*K+t for t in ar))
+        o=add(mesh(v,f),'plaque','cristal',smooth=False);cc,nn,tt=np.array(c),np.array(n_),np.array(tn);t0=q.uniform(-.16,.20);R_=rr.mean()
+        teinte_verre(o,lambda P:.10+t0+((P-cc)@nn)/ep*.13+((P-cc)@tt)/R_*.20+(bru(P,.05)-.5)*.30);CROUTE.append((c,n_,[b+n_*max(.0,h) for b,h in zip(bord,ht)]))
+    return S,Q,ouv,NS
 def meche(p,nr,sens,lon,larg,cr,mt='poil',nom='meche',leve=.35,racine=None):
     """touffe : lame effilée couchée dans le sens du poil"""
     z=V(nr).normalized();s_=V(sens);s_=(s_-z*s_.dot(z)).normalized();x=s_.cross(z);v=[];f=[];p=V(p)
@@ -284,6 +331,16 @@ def meche(p,nr,sens,lon,larg,cr,mt='poil',nom='meche',leve=.35,racine=None):
         for i in range(3):b=(i+1)%3;f.append((a+i,a+b,a+3+b,a+3+i))
     for i in range(3):f.append((6+i,6+(i+1)%3,9))
     f.append((2,1,0));o=add(mesh(v,f),nom,mt);cr=np.array(cr)*RG.uniform(.8,1.15);q=np.array(p);ax=np.array(s_);rc=np.asarray(racine(np.array([V(p)]),np.array([V(nr)])))[0][:3] if racine else cr*.55;peindre(o,lambda P,N:rc+(cr*1.25-rc)*(np.clip((P-q)@ax/lon,0,1)**1.3)[:,None]);return o
+def touffe(p,nr,sens,lon,larg,cr,leve=.2,racine=None):
+    z=V(nr).normalized();s_=V(sens);s_=(s_-z*s_.dot(z)).normalized();x=s_.cross(z);p=V(p);v=[];f=[];cx=RG.uniform(-.25,.25)
+    for t,w,h in((-.06,.62,-.03),(.42,1.,leve*.62)):
+        for i in range(4):u=(i-1.5)/1.5;v.append(p+s_*lon*t+x*larg*(w*u+cx*t)+z*(lon*h+larg*(.34-.40*u*u)))
+    for i in range(3):u=(i-1)*.80;l=lon*RG.uniform(.72,1.12);v.append(p+s_*l+x*larg*(u*1.25+cx*1.6+RG.uniform(-.2,.2))+z*(lon*leve*RG.uniform(.55,1.15)))
+    n=len(v);v+=[q-z*larg*.16 for q in v]
+    for i in range(3):f+=[(i,i+1,i+5,i+4),(i+4,i+5,8+i)];f+=[(n+i+1,n+i,n+i+4,n+i+5),(n+i+5,n+i+4,n+8+i)]
+    for a,b in((0,4),(4,8),(8,5),(5,9),(9,6),(6,10),(10,7),(7,3)):f.append((a,b,n+b,n+a))
+    o=add(mesh(v,f),'meche','poil');cr=np.array(cr)*RG.uniform(.75,1.2);q=np.array(p);ax=np.array(s_);xx=np.array(x);rc=np.asarray(racine(np.array([p]),np.array([V(nr)])))[0][:3] if racine else cr*.5
+    peindre(o,lambda P,N:(rc+(cr*1.3-rc)*(np.clip((P-q)@ax/lon,0,1)**1.5)[:,None])*(.80+.45*(np.sin(((P-q)@xx)/larg*9)*.5+.5))[:,None]);return o
 def sym(fn,*a,**k):
     """pose à gauche et à droite"""
     global RG
@@ -297,98 +354,117 @@ def sym(fn,*a,**k):
 def touche(ch,o,d):
     """premier point de la peau vu depuis o dans la direction d"""
     h=ch.bvh.ray_cast(V(o),V(d).normalized());return (h[0],h[1]) if h[0] is not None else (None,None)
-# ======== le colosse de verre : gorille d'Oumara, solitaire. Avant = -Y, mètres. x>0 = côté gauche de la bête
-c_=Champ((0,-1.45,-.02),(1.45,1.25,2.75),.0165)
-# tronc
-c_.ell((0,.52,1.10),(.35,.33,.33),.1);c_.ell((0,.22,1.18),(.45,.46,.40),.14);c_.ell((0,-.14,1.50),(.60,.47,.50),.16);c_.ell((0,.02,1.88),(.56,.42,.28),.14)
-c_.cap((0,-.18,1.90),(0,-.66,1.83),.33,.20,.10);c_.cap((.18,-.10,2.02),(.62,-.16,1.86),.20,.20,.12)
-c_.ell((.25,-.56,1.44),(.27,.15,.20),.045);c_.ell((0,-.46,1.20),(.30,.16,.20),.08);c_.cap((.52,0,1.66),(.32,.42,1.22),.24,.19,.1);c_.ell((.20,.72,1.04),(.20,.20,.24),.08)
+# ======== le colosse de verre, version bête : épaules énormes, gueule ouverte, croûte de verre brisé. Avant = -Y. x>0 = sa gauche
+c_=Champ((0,-1.55,-.02),(1.50,1.25,2.80),.0165)
+# tronc : bosse haute, taille creuse
+c_.ell((0,.54,1.06),(.32,.32,.31),.1);c_.ell((0,.24,1.18),(.35,.42,.33),.14);c_.ell((0,-.14,1.52),(.60,.48,.50),.15);c_.ell((0,.06,1.96),(.58,.45,.34),.14)
+c_.cap((0,-.18,1.90),(0,-.74,1.74),.34,.21,.10);c_.cap((.16,-.10,2.10),(.62,-.16,1.92),.21,.21,.12)
+c_.ell((.25,-.54,1.44),(.27,.15,.21),.04);c_.cap((.54,0,1.66),(.28,.42,1.18),.25,.16,.09);c_.ell((.20,.74,1.00),(.19,.19,.24),.07)
+for i in range(4):c_.cap((.40-.03*i,-.30+.03*i,1.24-.075*i),(.16,-.36+.05*i,1.18-.075*i),.035,.030,.035)     # côtes
 # bras géants
-c_.ell((.74,-.22,1.70),(.34,.36,.37),.10);c_.cap((.82,-.24,1.60),(.95,-.24,1.02),.22,.17,.07);c_.ell((.87,-.40,1.34),(.15,.14,.25),.05);c_.ell((.93,-.07,1.30),(.16,.16,.28),.05)
-c_.cap((.95,-.26,1.0),(.88,-.62,.36),.19,.155,.07);c_.ell((.99,-.36,.80),(.21,.21,.29),.07);c_.ell((.87,-.46,.72),(.14,.15,.24),.05)
+c_.ell((.76,-.22,1.74),(.36,.38,.39),.10);c_.cap((.84,-.24,1.62),(.97,-.24,1.02),.23,.165,.06);c_.ell((.88,-.42,1.36),(.15,.14,.25),.045);c_.ell((.95,-.05,1.32),(.16,.16,.29),.045)
+c_.cap((.97,-.26,1.0),(.89,-.64,.38),.20,.165,.07);c_.ell((1.03,-.36,.80),(.23,.23,.31),.07);c_.ell((.88,-.48,.72),(.15,.16,.25),.05);c_.cap((1.10,-.30,.98),(.98,-.60,.46),.06,.045,.04)
 # mains : appui sur les phalanges, pouce vers l'intérieur
-c_.cap((.88,-.62,.36),(.865,-.72,.20),.155,.15,.05,((0,1,.6),.86))
+c_.cap((.89,-.64,.38),(.875,-.76,.21),.165,.165,.05,((0,1,.6),.86))
 for i in range(4):
-    x=.755+.082*i;y=-.80-.025*(1.5-abs(i-1.5));c_.cap((x,y+.08,.22),(x,y-.05,.115),.062,.060,.022);c_.cap((x,y-.05,.105),(x,y+.055,.052),.058,.048,.018)
-c_.cap((.75,-.66,.24),(.66,-.76,.12),.062,.050,.03);c_.cap((.66,-.76,.12),(.655,-.84,.065),.048,.038,.02)
-# jambes courtes
-c_.cap((.30,.52,1.02),(.50,.24,.62),.27,.19,.10);c_.cap((.50,.26,.60),(.48,.58,.20),.175,.115,.06);c_.ell((.50,.44,.44),(.14,.15,.2),.05)
-c_.cap((.48,.60,.12),(.50,.24,.085),.115,.10,.05,((0,0,1),.8))
-for i in range(4):x=.455+.062*i;c_.cap((x,.20,.075),(x+.012*(i-1),.075+.02*i,.045),.044,.034,.015)
-c_.cap((.40,.44,.08),(.29,.25,.055),.058,.045,.03)
-# tête basse, en avant des épaules
-c_.ell((0,-.82,1.88),(.225,.25,.22),.10);c_.ell((0,-.72,2.10),(.060,.24,.13),.08);c_.cap((0,-1.075,1.955),(.185,-1.015,1.935),.070,.060,.03)
-c_.ell((.17,-.90,1.74),(.095,.14,.17),.05);c_.ell((0,-1.08,1.69),(.185,.13,.115),.045);c_.ell((0,-.98,1.545),(.185,.20,.105),.035)
-c_.cap((0,-1.08,1.90),(0,-1.175,1.79),.034,.040,.03);c_.cap((.02,-1.185,1.785),(.075,-1.165,1.768),.040,.034,.018)
-c_.ell((.100,-1.115,1.868),(.056,.055,.036),.018,op='-');c_.ell((.043,-1.228,1.772),(.021,.026,.015),.010,op='-');c_.ell((0,-1.17,1.618),(.185,.16,.011),.012,op='-')
-c_.bruit(.0085,.085,1);c_.bruit(.0035,.035,2)
-SOLV=[]
+    x=.745+.092*i;y=-.85-.025*(1.5-abs(i-1.5));c_.cap((x,y+.09,.24),(x,y-.06,.13),.070,.068,.022);c_.cap((x,y-.06,.115),(x,y+.045,.056),.064,.052,.018)
+c_.cap((.75,-.69,.26),(.645,-.80,.13),.068,.055,.03);c_.cap((.645,-.80,.13),(.64,-.89,.07),.052,.042,.02)
+# jambes ramassées
+c_.cap((.29,.54,1.00),(.52,.22,.62),.27,.185,.10);c_.cap((.52,.24,.60),(.50,.60,.20),.17,.105,.06);c_.ell((.52,.45,.44),(.13,.15,.2),.05)
+c_.cap((.50,.62,.12),(.52,.24,.085),.115,.105,.05,((0,0,1),.8))
+for i in range(4):x=.465+.066*i;c_.cap((x,.20,.078),(x+.014*(i-1),.06+.02*i,.048),.047,.037,.015)
+c_.cap((.41,.44,.08),(.29,.23,.055),.062,.047,.03)
+# tête : basse, projetée en avant, gueule ouverte
+c_.ell((0,-.86,1.79),(.20,.25,.185),.09);c_.cap((0,-.60,2.00),(0,-1.00,1.95),.075,.050,.07);c_.ell((.165,-.80,1.83),(.09,.15,.13),.06)
+c_.cap((.022,-1.128,1.862),(.150,-1.075,1.905),.052,.056,.020);c_.cap((.150,-1.075,1.905),(.235,-.96,1.955),.056,.040,.025);c_.ell((.185,-.98,1.745),(.080,.125,.085),.045)
+MU=lambda y:-1.03+(y+1.03)*.56 if y<-1.03 else y                 # museau raccourci
+c_.cap((0,-.98,1.735),(0,-1.150,1.700),.158,.140,.05,((0,0,1),.80));c_.ell((0,-1.262,1.752),(.092,.045,.050),.03)
+for i in range(3):c_.cap((.045+.012*i,-1.12-.030*i,1.838-.028*i),(.142-.004*i,-1.12-.030*i,1.750-.018*i),.022,.018,.016)                  # babines retroussées
+c_.cap((.165,-.86,1.60),(.100,-1.115,1.440),.074,.058,.04);c_.cap((0,-1.150,1.432),(.100,-1.115,1.440),.060,.058,.03);c_.ell((0,-.96,1.475),(.14,.18,.050),.05);c_.cap((.185,-.84,1.70),(.165,-.88,1.58),.080,.074,.04)
+c_.ell((0,-1.10,1.562),(.114,.180,.064),.018,op='-');c_.ell((.100,-1.112,1.838),(.050,.052,.026),.014,op='-');c_.ell((.043,-1.302,1.752),(.023,.024,.018),.010,op='-')
+c_.cap((0,-.90,1.500),(0,-1.09,1.494),.066,.050,.015,((0,0,1),.45))                    # langue
+c_.cap((.215,-.76,1.90),(.285,-.70,1.96),.050,.022,.03,((0,1,0),.5))                    # oreilles
+c_.bruit(.0095,.085,1);c_.bruit(.0040,.035,2)
 def peau_c(P,N):
-    x=np.abs(P[:,0]);y,z=P[:,1],P[:,2];b=bru(P,.16)*.6+bru(P,.05)*.4;base=mel(np.tile((.150,.105,.088),(len(P),1)),(.080,.062,.066),pas_(.35,.7,b))
-    nue=np.clip(pas_(-.42,-.62,y)*pas_(.52,.34,x)*pas_(1.0,1.2,z)*pas_(1.72,1.55,z)+0*z,0,1);base=mel(base,(.185,.125,.108),nue*.8);face=pas_(-.90,-1.02,y)*pas_(.27,.20,x)*pas_(1.42,1.5,z);base=mel(base,(.052,.045,.056),face*.92);base=mel(base,(.115,.095,.105),face*pas_(.45,.75,b)*.6)
-    verr=np.clip(pas_(1.62,2.05,z)*pas_(-.62,-.25,y)+pas_(.62,.82,x)*pas_(-.05,.35,N[:,0]*np.sign(P[:,0])+.1)*pas_(.2,.5,z)*.9,0,1)*pas_(.30,.62,b+.12);base=mel(base,(.045,.20,.185),verr*.85)
-    sable=pas_(.35,.85,N[:,2])*pas_(.25,.55,b)*.75*pas_(-1.05,-.7,y);base=mel(base,(.50,.30,.135),sable);pied=pas_(.30,.02,z);return mel(base,(.42,.26,.125),pied*.55)
+    x=np.abs(P[:,0]);y,z=P[:,1],P[:,2];b=bru(P,.16)*.6+bru(P,.05)*.4;base=mel(np.tile((.095,.066,.058),(len(P),1)),(.050,.040,.044),pas_(.35,.7,b))
+    face=pas_(-.92,-1.04,y)*pas_(1.36,1.42,z);base=mel(base,(.055,.044,.052),face*.9);base=mel(base,(.135,.100,.105),face*pas_(.48,.75,b)*.7)
+    gueule=pas_(.122,.100,x)*pas_(-.90,-.97,y)*pas_(1.462,1.485,z)*pas_(1.635,1.615,z);base=mel(base,(.20,.020,.022),gueule);base=mel(base,(.42,.10,.10),gueule*pas_(1.525,1.505,z)*pas_(.06,.045,x))
+    pau=pas_(.30,.05,z);base=mel(base,(.085,.070,.066),pau*.8);return mel(base,(.40,.24,.115),pas_(.45,.9,N[:,2])*pas_(.45,.7,b)*pas_(.9,.2,z)*.5)
 T_=lambda t=None:None
-corps=c_.maille('bras','peau',peau_c,2)
-# yeux d'ambre, narines, crocs de verre
-for s in(1,-1):ball((s*.100,-1.082,1.868),.036,'noir');ball((s*.102,-1.098,1.867),.025,'ambre');ball((s*.103,-1.1185,1.867),.0085,'noir',(.45,1,1.5))
+corps=c_.maille('bras','peau',peau_c,2,tordu=.055)
+# yeux enfoncés, crocs, défenses : la droite est cassée
+for s in(1,-1):ball((s*.096,-1.090,1.830),.029,'noir');ball((s*.099,-1.102,1.829),.0205,'ambre');ball((s*.100,-1.1205,1.828),.0070,'noir',(.42,1,1.5))
 for s in(1,-1):
-    eclat((s*.128,-1.165,1.592),(s*.16,-.22,1),.135,.026,'verreclair',5,'croc',.2)
-    for x in(.035,.065):eclat((s*x,-1.168,1.603),(0,-.1,1),.042,.015,'corne',4,'dent',.2)
+    eclat((s*.088,-1.190,1.640),(s*.12,-.18,-1),.160,.027,'corne',5,'croc',.25);eclat((s*.108,-1.130,1.470),(s*.45,-.35,1),.235 if s>0 else .095,.034 if s>0 else .036,'corne',6,'croc',.2)
+    for i in range(3):
+        eclat((s*(.112+.007*i),-1.120+.070*i,1.632-.002*i),(s*.10,0,-1),(.060,.070,.048)[i],.016,'corne',4,'dent',.3);eclat((s*(.118+.012*i),-1.060+.066*i,1.490+.010*i),(s*.10,-.05,1),(.062,.048,.058)[i],.016,'corne',4,'dent',.3)
+    for x in(.020,.056):eclat((s*x,-1.232,1.640),(0,-.1,-1),.046,.0135,'corne',4,'dent',.3);eclat((s*x,-1.180,1.478),(0,-.15,1),.042,.0135,'corne',4,'dent',.3)
 def griffes():
-    for i in range(4):x=.455+.062*i+.012*(i-1);eclat((x,.06+.02*i,.045),(0,-1,-.25),.05,.018,'corne',4,'ongle',.3)
+    for i in range(4):x=.465+.066*i+.014*(i-1);eclat((x,.04+.02*i,.050),(0,-1,-.30),.115,.024,'corne',5,'ongle',.25)
+    for i in range(4):x=.745+.092*i;eclat((x,-.90,.115),(.05*(i-1.5),-1,-.42),.165,.030,'verreclair',5,'ongle',.22)
+    eclat((.64,-.92,.068),(-.2,-1,-.25),.10,.024,'verreclair',5,'ongle',.25)
 sym(griffes)
-# carapace de verre emboîtée : le tir y ricoche ; la chair à vif des fentes est son point faible
-CE=[]
-def ici(o,d):
-    p,n=touche(c_,o,d)
-    if p is not None:CE.append((p,n));CE.append((V((-p.x,p.y,p.z)),V((-n.x,n.y,n.z))))
-for x,y in((.15,-.40),(.17,-.12),(.18,.16),(.17,.42),(.14,.66),(.46,-.14),(.47,.14),(.42,.38),(.76,-.12)):ici((x,y,2.7),(0,0,-1))
-for y,z in((-.30,1.83),(-.02,1.70),(-.34,1.52),(-.08,1.42),(-.28,1.22)):ici((1.6,y,z),(-1,0,0))
-for x,y,z in((.165,-.80,1.655),(.46,-1.6,1.69),(.165,-1.6,1.385),(.44,-1.6,1.40),(.16,-1.6,1.11),(.38,-1.6,1.13),(.76,-1.6,1.76),(.80,-1.6,1.50),(.87,-1.6,1.24)):ici((x,y,z),(0,1,0))
-for z,y in((.97,-.28),(.76,-.38),(.56,-.50)):ici((1.6,y,z),(-1,0,0));ici((1.02,y-.8,z),(-.06,.95,-.02))
-for y,z in((.42,.92),(.26,.70)):ici((1.4,y,z),(-1,0,0))
-ici((.44,-1.5,.78),(0,1,0))
-for x,z in((.18,1.52),(.46,1.54),(.18,1.22),(.42,1.24)):ici((x,1.6,z),(0,-1,0))
-ecailles(c_,CE,jeu=.052,rmax=.24)
-CP=np.array([c for c,_ in CE])
+# croûte de verre : énorme sur le bras droit et la bosse, en lambeaux ailleurs. Rien n'est symétrique
+def dens(P,N):
+    x,y,z=P.T;b=bru(P+11,.26);d=.0*x
+    d=np.maximum(d,pas_(1.62,1.90,z)*pas_(-.62,-.38,y)*1.1)                                     # bosse
+    d=np.maximum(d,pas_(-.52,-.70,x)*pas_(.42,.58,z)*1.15)                                       # bras droit entier
+    d=np.maximum(d,pas_(.60,.76,x)*pas_(1.28,1.46,z)*1.0);d=np.maximum(d,pas_(.80,.92,x)*pas_(1.02,.90,z)*pas_(.44,.54,z)*.92)   # épaule et avant-bras gauches
+    d=np.maximum(d,pas_(-.25,-.42,y)*pas_(1.02,1.16,z)*pas_(1.86,1.70,z)*pas_(-1.0,-.92,y)*pas_(.75,.62,np.abs(x))*.90)            # poitrail
+    d=np.maximum(d,pas_(.30,.44,np.abs(x))*pas_(.50,.62,z)*pas_(1.05,.95,z)*pas_(.05,.15,y)*.80);d=np.maximum(d,pas_(.25,.45,y)*pas_(1.2,1.4,z)*.95)
+    return d*pas_(-1.0,-.90,y)*pas_(.22,.52,b+.16)
+def tail(P):
+    x,y,z=P.T;return .070+.115*pas_(.35,.75,bru(P+5,.34))+.085*pas_(1.7,1.95,z)*pas_(-.55,-.2,y)+.050*pas_(-.6,-.85,x)
+CS,CR,OUV,CNO=croute(c_,corps,dens,tail,graine=4,jeu=.036,plaies=.085)
+def lueur(P,N):
+    """chair à vif : fentes entre les dalles, et cases sans verre"""
+    a=np.stack([np.linalg.norm(P-c,axis=1)/r for c,r in zip(CS,CR)],1);o=np.argsort(a,1)[:,:2];d1=np.take_along_axis(a,o[:,:1],1)[:,0];d2=np.take_along_axis(a,o[:,1:],1)[:,0];r1=CR[o[:,0]]
+    ec=(d2-d1)*r1;fente=pas_(.062,.032,ec)*pas_(1.22,.98,d1)*pas_(-1.02,-.94,P[:,1]);plaie=OUV[o[:,0]]*pas_(1.0,.62,d1);return np.maximum(fente*pas_(.050,.008,ec),plaie*(.35+.65*pas_(.35,.65,bru(P,.05)))),np.maximum(fente,plaie),pas_(1.9,1.2,d1)
 def peau_f(P,N):
-    b=bru(P,.045);d=np.sort(np.linalg.norm(P[:,None]-CP[None],axis=2),1);ec=d[:,1]-d[:,0];fente=pas_(.085,.045,ec)*pas_(.26,.19,d[:,0])*pas_(-1.0,-.92,P[:,1]);c=peau_c(P,N)
-    pres=pas_(.30,.20,d[:,0])*pas_(-1.0,-.92,P[:,1]);c=mel(c,(.16,.035,.022),pres*.55);c=mel(c,(.30,.022,.012),fente);v=fente*pas_(.050,.012,ec)*(.45+.55*pas_(.35,.65,b));c=mel(c,(1.,.20,.025),v)
-    return np.concatenate([c,(v*.45)[:,None]],1)
+    v,z_,pr=lueur(P,N);c=peau_c(P,N);c=mel(c,(.050,.115,.110),pr*pas_(.4,.7,bru(P,.06))*.6);c=mel(c,(.115,.012,.014),z_);v=v*(.30+.70*pas_(.35,.68,bru(P,.035)));c=mel(c,(.90,.10,.018),v);return np.concatenate([c,(v*.5)[:,None]],1)
 corps.data.color_attributes.remove(corps.data.color_attributes['teinte']);peindre(corps,peau_f)
-# grands éclats du dos : ceux qu'il arrache pour les lancer
-def crete():
-    for x,y,l,w,dx,dy in((.13,.02,.56,.085,.16,.30),(.34,-.06,.46,.080,.42,.22),(.24,.27,.50,.080,.26,.55),(.60,-.10,.36,.070,.85,.18),(.44,.20,.34,.062,.52,.5),(.16,.52,.36,.066,.16,.85),(.66,-.34,.27,.055,.9,-.12),(.30,.46,.26,.05,.4,.8),(.52,-.30,.24,.05,.55,.0),(.80,-.18,.30,.058,1.2,.15)):
-        p,n=touche(c_,(x,y,2.7),(0,0,-1))
-        if p is None:continue
-        eclat(p,(dx,dy,1),l*RG.uniform(.9,1.1),w,'verre' if RG.random()<.72 else 'verreclair',RG.choice((5,6)))
-        eclat(p+V((RG.uniform(-.09,.09),RG.uniform(-.09,.09),-.01)),(dx+RG.uniform(-.3,.3),dy+RG.uniform(-.3,.3),1),l*.45,w*.6,'verreclair',5)
-    for z,y,l in((.90,-.20,.20),(.72,-.30,.24),(.55,-.42,.17)):
-        p,n=touche(c_,(1.6,y,z),(-1,0,0));eclat(p,(1,.75,.55),l,.040,'verreclair',5)
-    for i in range(4):x=.755+.082*i;eclat((x,-.872,.168),(0,-1,.55),.055,.024,'verre',5,'jointure',.35)
-    eclat((.09,-1.05,2.005),(.25,-.30,1),.12,.032,'verre',5);eclat((.165,-1.0,1.985),(.7,-.25,1),.10,.028,'verreclair',5)
-sym(crete);eclat((0,-.90,2.14),(0,.10,1),.19,.044,'verre',5);eclat((0,-.72,2.20),(0,.45,1),.17,.040,'verreclair',5)
-# poils en touffes : avant-bras, flancs, cuisses, barbe
+# éclats qui percent la croûte : gerbes désordonnées, penchées vers l'arrière
+q_=random.Random(12)
+for c,n,b in CROUTE:
+    if q_.random()<(.62 if c.z>1.75 else .34):
+        g=sum((p-c).length for p in b)/len(b)
+        for _ in range(q_.randint(1,4)):
+            haut=max(0,min(1,(c.z-1.35)/.6));l=q_.uniform(.10,.26)+haut*q_.choice((.0,.10,.22,.46));d=n*q_.uniform(.7,1.2)+V((q_.uniform(-.55,.55),.35+q_.uniform(-.25,.55),q_.uniform(-.1,.7)));o=c+V((q_.uniform(-g,g)*.6,q_.uniform(-g,g)*.6,0));p,nn=touche(c_,o+n*.35,-n)
+            if p is not None:eclat(p,d,l,.028+l*.13*q_.uniform(.7,1.3),'verre' if q_.random()<.66 else 'verreclair',q_.choice((4,5,6)),plat=q_.uniform(.45,.9))
+# masque de verre brisé sur l'œil droit, éclats de front
+for o,l,w,d in(((-.17,-1.03,1.955),.15,.045,(-.6,-.1,1)),((-.10,-1.07,1.945),.20,.040,(-.1,.05,1)),((-.21,-.94,1.86),.12,.050,(-1,.2,.35)),((-.05,-1.0,1.99),.13,.035,(.1,.3,1)),((-.17,-1.05,1.77),.09,.040,(-1,-.5,-.1)),((.06,-.86,2.03),.16,.036,(.2,.6,1)),((.17,-.99,1.965),.07,.026,(.5,.1,1))):eclat(o,d,l,w,'verre',5)
+# fourrure : crinière, avant-bras, flancs, cuisses ; longue, épaisse, en désordre
+FO,BR,GR=(.040,.030,.032),(.125,.078,.055),(.30,.255,.225)
+CC=np.array([c for c,_,_ in CROUTE])
 def poils():
-    q=random.Random(7)
-    for _ in range(230):
-        z=q.uniform(.42,1.62);y=q.uniform(-.60,.85);p,n=touche(c_,(1.6,y,z),(-1,0,0))
-        if p is None or p.x<.28 or n.x<.2 or (z>1.35 and y<-.1) or min((V(a)-p).length/r for a,_,r in PLAQUES)<1.25:continue
-        meche(p,n,(0,.30+q.uniform(-.2,.2),-1),q.uniform(.17,.29),q.uniform(.027,.042),mel(np.array([[.070,.048,.045]]),(.22,.135,.075),np.array([q.random()**2.2]))[0],leve=q.uniform(.05,.14),racine=peau_c)
-    for _ in range(46):
-        y=q.uniform(.2,.95);x=q.uniform(.05,.4);p,n=touche(c_,(x,1.6,q.uniform(.85,1.5)),(0,-1,0))
-        if p is not None:meche(p,n,(0,.1,-1),q.uniform(.18,.28),.038,(.12,.080,.065),leve=.09,racine=peau_c)
-    for x,z,l in((.13,1.56,.16),(.07,1.53,.18),(.17,1.64,.14),(.19,1.74,.13)):
-        p,n=touche(c_,(x*1.0,-1.5,z),(0,1,0))
-        if p is not None:
-            for e in(-1,0,1):meche(p+V((e*.028,.04,0)),V((x*2,-.4,-.5)),(x*.6+e*.12,.15,-1),l*1.2,.020,(.11,.075,.065),leve=.10)
-sym(poils)
-JJ=[('bassin',-1,(0,.5,1.08)),('ventre',0,(0,.2,1.2)),('buste',1,(0,-.1,1.5)),('cou',2,(0,-.45,1.86)),('tete',3,(0,-.72,1.84)),('machoire',4,(0,-.84,1.64))]
+    q=random.Random(21)
+    def pose_(o,d,sens,l0,l1,w0,w1,le,cl,marge=.075):
+        p,n=touche(c_,o,d)
+        if p is None or (p.y<-.98 and p.z>1.40):return
+        if np.linalg.norm(CC-np.array(p),axis=1).min()<marge:return
+        s_=V(sens)+V((q.uniform(-.28,.28),q.uniform(-.28,.28),q.uniform(-.2,.2)));touffe(p,n,s_,q.uniform(l0,l1),q.uniform(w0,w1)*1.25,mel(np.array([FO]),cl,np.array([q.random()**1.4]))[0],leve=q.uniform(*le),racine=peau_c)
+    for s in(1,-1):
+        for _ in range(85):pose_((s*q.uniform(.02,.42),q.uniform(-.98,-.42),2.6),(0,0,-1),(s*.35,.75,-.35),.26,.44,.042,.066,(.12,.34),GR if q.random()<.35 else BR)      # crinière
+        for _ in range(70):pose_((s*1.7,q.uniform(-1.0,-.40),q.uniform(1.42,2.02)),(-s,0,0),(0,.45,-1),.24,.40,.040,.062,(.08,.26),BR)                                   # cou
+        for _ in range(42):pose_((s*q.uniform(.0,.24),-1.6,q.uniform(1.16,1.50)),(0,1,0),(s*.1,0,-1),.20,.34,.036,.054,(.06,.18),BR,.10)                                    # barbe et poitrail
+        for _ in range(100):pose_((s*1.7,q.uniform(-.75,.10),q.uniform(.44,1.32)),(-s,0,0),(0,.55,-.85),.20,.38,.034,.056,(.06,.24),BR)                                     # bras
+        for _ in range(34):pose_((s*q.uniform(.72,1.1),.9,q.uniform(.5,1.3)),(0,-1,0),(0,.5,-1),.24,.42,.038,.058,(.12,.32),BR)
+        for _ in range(80):pose_((s*1.4,q.uniform(-.1,.95),q.uniform(.45,1.55)),(-s,0,0),(0,.35,-1),.18,.32,.034,.052,(.05,.18),BR)                                          # flancs, cuisses
+        for _ in range(42):pose_((s*q.uniform(.03,.42),1.6,q.uniform(.80,1.75)),(0,-1,0),(0,.15,-1),.20,.34,.038,.056,(.06,.2),GR if q.random()<.4 else BR)
+        for _ in range(26):pose_((s*q.uniform(.05,.45),q.uniform(.1,.7),2.6),(0,0,-1),(s*.2,1,-.2),.22,.36,.040,.060,(.10,.26),GR)
+poils()
+# points sensibles : la chair visible, échantillonnée
+def points_faibles():
+    me=corps.data;n=len(me.vertices);P=np.zeros(n*3);me.vertices.foreach_get('co',P);P=P.reshape(-1,3);N=np.zeros(n*3);me.vertices.foreach_get('normal',N);N=N.reshape(-1,3);v,z_,_=lueur(P,N);i=np.nonzero(z_>.6)[0];np.random.default_rng(0).shuffle(i);S=[];M_=[]
+    for k in i:
+        if not S or np.linalg.norm(np.array(S)-P[k],axis=1).min()>.13:S.append(P[k]);M_.append(N[k])
+    return S,M_
+JJ=[('bassin',-1,(0,.52,1.06)),('ventre',0,(0,.22,1.2)),('buste',1,(0,-.1,1.52)),('cou',2,(0,-.42,1.86)),('tete',3,(0,-.76,1.78)),('machoire',4,(0,-.86,1.62))]
 for s,q in(('G',1),('D',-1)):
-    b=len(JJ);JJ+=[('epaule'+s,2,(q*.62,-.2,1.74)),('bras'+s,b,(q*.80,-.24,1.62)),('avant'+s,b+1,(q*.95,-.25,1.02)),('main'+s,b+2,(q*.88,-.62,.34)),('cuisse'+s,0,(q*.30,.52,1.02)),('tibia'+s,b+4,(q*.50,.25,.61)),('pied'+s,b+5,(q*.48,.60,.16))]
+    b=len(JJ);JJ+=[('epaule'+s,2,(q*.62,-.2,1.78)),('bras'+s,b,(q*.82,-.24,1.64)),('avant'+s,b+1,(q*.97,-.25,1.02)),('main'+s,b+2,(q*.89,-.64,.36)),('cuisse'+s,0,(q*.29,.54,1.0)),('tibia'+s,b+4,(q*.52,.23,.61)),('pied'+s,b+5,(q*.50,.62,.16))]
+FIN={'tete':(0,-1.18,1.76),'machoire':(0,-1.15,1.44)}
 # ======== export jeu : squelette, poids, dépliage, texture, binaire
-import numpy as np,json,base64
+import numpy as np,json,base64,bmesh
 OUT=sys.argv[2];CFG=json.loads(sys.argv[3])
 J=JJ;IDX={j[0]:i for i,j in enumerate(J)}
 ends={}
@@ -399,6 +475,7 @@ for i,j in enumerate(JJ):
     else:pr=V(JJ[j[1]][2]) if j[1]>=0 else V(j[2])-V((0,0,.1));d_=(V(j[2])-pr);e=V(j[2])+(d_.normalized()*max(.06,d_.length*.6) if d_.length>.001 else V((0,0,.1)))
     if (e-V(j[2])).length<.02:e=V(j[2])+V((0,0,.05))
     ends[j[0]]=tuple(e)
+ends.update(globals().get('FIN',{}))
 A=np.array([j[2] for j in J]);Bn=np.array([ends[j[0]] for j in J])
 def segd(p):
     d=Bn-A;t=np.clip(((p[None]-A)*d).sum(1)/((d*d).sum(1)+1e-9),0,1);return np.linalg.norm(A+d*t[:,None]-p[None],axis=1)
@@ -456,21 +533,50 @@ bpy.context.view_layer.objects.active=new[0];bpy.ops.object.join();ob=bpy.contex
 for o in ROOT:o.hide_render=True
 nt0=sum(len(p.vertices)-2 for p in me.polygons)
 HI=ob.copy();HI.data=ob.data.copy();sc.collection.objects.link(HI);HI.name='haute'
-if nt0>CFG['tris']:
-    m=ob.modifiers.new('d','DECIMATE');m.ratio=CFG['tris']/nt0;m.use_collapse_triangulate=True;bpy.ops.object.modifier_apply(modifier='d')
+# chaque matière a son budget : la peau s'allège beaucoup, le verre et le poil presque pas
+bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob
+bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.quads_convert_to_tris();bpy.ops.object.mode_set(mode='OBJECT');me=ob.data
+for nm,but in CFG['budget'].items():
+    im=[k for k,sl in enumerate(ob.material_slots) if sl.material and sl.material.name.split('.')[0]==nm]
+    n=sum(len(p.vertices)-2 for p in me.polygons if p.material_index in im)
+    if n<=but:print(nm,n);continue
+    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.mesh.select_all(action='DESELECT');bpy.ops.object.mode_set(mode='OBJECT')
+    me=ob.data;me.polygons.foreach_set('select',[p.material_index in im for p in me.polygons]);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.decimate(ratio=but/n);bpy.ops.object.mode_set(mode='OBJECT');me=ob.data;print(nm,n,'->',sum(len(p.vertices)-2 for p in me.polygons if p.material_index in im))
 m=ob.modifiers.new('t','TRIANGULATE');bpy.ops.object.modifier_apply(modifier='t')
 me=ob.data;me.shade_smooth();me.set_sharp_from_angle(angle=rad(42))
+pe=[k for k,sl in enumerate(ob.material_slots) if sl.material and sl.material.name.split('.')[0]=='peau'];ek=np.array(me.edge_keys);cle={tuple(e):i for i,e in enumerate(me.edge_keys)}
+for p in me.polygons:
+    if p.material_index in pe:
+        for e in p.edge_keys:me.edges[cle[e]].use_edge_sharp=False                 # la peau reste lisse, seul le verre a des arêtes
 print('TRIS',nt0,'->',len(me.polygons))
 
-me.uv_layers.new(name='jeu');me.uv_layers.active=me.uv_layers['jeu'];bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.smart_project(angle_limit=rad(66),island_margin=.0015,area_weight=.3);bpy.ops.object.mode_set(mode='OBJECT')
+me.uv_layers.new(name='jeu');me.uv_layers.active=me.uv_layers['jeu']
+# trois familles : la peau (cuite depuis la sculpture), le verre (cuit sur lui-même, net), le poil et la corne (couleur par sommet)
+NM=[sl.material.name.split('.')[0] if sl.material else '' for sl in ob.material_slots];FAM=lambda k:0 if NM[k]=='peau' else 1 if NM[k]=='cristal' else 2
+COUPE=.36                                                                 # part de la planche laissée à la peau
+for fam,(y0,y1) in((0,(0,COUPE-.004)),(1,(COUPE+.004,1))):
+    me=ob.data;me.polygons.foreach_set('select',[FAM(p.material_index)==fam for p in me.polygons])
+    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.object.mode_set(mode='OBJECT');me=ob.data;me.polygons.foreach_set('select',[FAM(p.material_index)==fam for p in me.polygons])
+    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.uv.smart_project(angle_limit=rad(66 if fam==0 else 50),island_margin=.0012,area_weight=.3);bpy.ops.object.mode_set(mode='OBJECT');me=ob.data
+    U=me.uv_layers['jeu'].data
+    for p in me.polygons:
+        if FAM(p.material_index)==fam:
+            for l in p.loop_indices:U[l].uv[1]=y0+U[l].uv[1]*(y1-y0)
+for p in me.polygons:
+    if FAM(p.material_index)==2:
+        for l in p.loop_indices:me.uv_layers['jeu'].data[l].uv=(0,0)
+def part(src,fam,nom):
+    o=src.copy();o.data=src.data.copy();sc.collection.objects.link(o);o.name=nom;b=bmesh.new();b.from_mesh(o.data);bmesh.ops.delete(b,geom=[f for f in b.faces if FAM(f.material_index)!=fam],context='FACES');b.to_mesh(o.data);b.free();return o
+HV=part(ob,1,'verre_net');HR=part(HI,2,'reste');HP=part(HI,0,'peau_haute')
 mats=[s.material for s in HI.material_slots];glowm=[bool(m) and m.name.split('.')[0] in GLOW for m in mats]
 # ======== export Godot : squelette, textures PBR, animations, .glb
-sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.render.bake.margin=8;sc.world=sc.world or bpy.data.worlds.new('w')
+sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.render.bake.margin=4;sc.world=sc.world or bpy.data.worlds.new('w')
 CIB=bpy.data.materials.new('cible');CIB.use_nodes=True;TX=CFG['tex'];allm=set(x for x in mats if x)
 for m in allm:
     for n in m.node_tree.nodes:
         if n.type=='UVMAP' and 'UVMap' in ob.data.uv_layers:n.uv_map='UVMap'
-ob.data.uv_layers.active=ob.data.uv_layers['jeu'];ob.data.uv_layers['jeu'].active_render=True
+for o in(ob,HV):o.data.uv_layers.active=o.data.uv_layers['jeu'];o.data.uv_layers['jeu'].active_render=True
+HI.hide_render=True
 def passe(sock,nm,sam,cs='Non-Color'):
     img=bpy.data.images.new(nm,TX,TX);img.colorspace_settings.name=cs
     for m in allm:
@@ -484,12 +590,28 @@ def passe(sock,nm,sam,cs='Non-Color'):
         else:nt.links.new(p.outputs[0],out.inputs[0])
     idg=[p.material_index for p in ob.data.polygons];anc=list(ob.data.materials);ob.data.materials.clear();ob.data.materials.append(CIB)
     t=CIB.node_tree.nodes.new('ShaderNodeTexImage');t.image=img;[setattr(x,'select',False) for x in CIB.node_tree.nodes];t.select=True;CIB.node_tree.nodes.active=t
-    sc.cycles.samples=sam;bpy.ops.object.select_all(action='DESELECT');HI.hide_render=False;HI.select_set(True);ob.select_set(True);bpy.context.view_layer.objects.active=ob
+    sc.cycles.samples=sam;bpy.ops.object.select_all(action='DESELECT');HP.select_set(True);ob.select_set(True);bpy.context.view_layer.objects.active=ob
     bpy.ops.object.bake(type='EMIT' if sock else 'AO',use_selected_to_active=True,cage_extrusion=CFG.get('cage',.02),max_ray_distance=CFG.get('cage',.02)*2.5)
-    ob.data.materials.clear();[ob.data.materials.append(m) for m in anc];ob.data.polygons.foreach_set('material_index',idg);return np.array(img.pixels[:],dtype='f4').reshape(TX,TX,4)[:,:,:3]
+    ob.data.materials.clear();[ob.data.materials.append(m) for m in anc];ob.data.polygons.foreach_set('material_index',idg);A1=np.array(img.pixels[:],dtype='f4').reshape(TX,TX,4)[:,:,:3]
+    # le verre se cuit sur lui-même : arêtes franches, aucune couleur volée au voisin
+    im2=bpy.data.images.new(nm+'v',TX,TX);im2.colorspace_settings.name=cs
+    for m in allm:
+        t=m.node_tree.nodes.new('ShaderNodeTexImage');t.image=im2;[setattr(x,'select',False) for x in m.node_tree.nodes];t.select=True;m.node_tree.nodes.active=t
+    ob.hide_render=True;bpy.ops.object.select_all(action='DESELECT');HV.select_set(True);bpy.context.view_layer.objects.active=HV
+    bpy.ops.object.bake(type='EMIT' if sock else 'AO',use_selected_to_active=False);ob.hide_render=False
+    A2=np.array(im2.pixels[:],dtype='f4').reshape(TX,TX,4)[:,:,:3];k=int(COUPE*TX);A1[k:]=A2[k:];return A1
 col=passe('Base Color','a',10,'sRGB');ro=passe('Roughness','b',4)[:,:,:1];me_=passe('Metallic','c',4)[:,:,:1];ao=passe(None,'d',12)[:,:,:1]
 sv=lambda a,f,q:Image.fromarray((np.clip(a,0,1)[::-1]*255).astype('uint8')).save(f,quality=q)
 sv(col*(.62+.38*ao),f'{DIR}/glb/{OUT}_c.jpg',90);sv(np.concatenate([ao,np.clip(ro,.18,1),me_*.85],2),f'{DIR}/glb/{OUT}_orm.jpg',88)
+me=ob.data;CS_={'corne':(.52,.43,.29,1),'noir':(.012,.011,.013,1),'ambre':(1,.52,.06,1)};nc=np.zeros(len(me.vertices)*4,'f4');me.color_attributes['teinte'].data.foreach_get('color',nc);nc=nc.reshape(-1,4)
+ca=me.color_attributes.new('jeu_c','BYTE_COLOR','CORNER');cz=np.ones((len(me.loops),4),'f4');lv=np.zeros(len(me.loops),'i4');me.loops.foreach_get('vertex_index',lv)
+PZ=np.zeros(len(me.vertices)*3);me.vertices.foreach_get('co',PZ);bz=.86+.28*bru(PZ.reshape(-1,3),.05)
+for p in me.polygons:
+    if FAM(p.material_index)==2:
+        n_=NM[p.material_index];li=list(p.loop_indices);cz[li,:3]=(nc[lv[li],:3]*bz[lv[li],None] if n_=='poil' else np.array(CS_.get(n_,(.3,.25,.2,1)))[:3]*bz[lv[li],None])
+ca.data.foreach_set('color',np.clip(cz,0,1).ravel())
+for a_ in [a.name for a in me.color_attributes if a.name!='jeu_c']:me.color_attributes.remove(me.color_attributes[a_])
+me.color_attributes.active_color=me.color_attributes['jeu_c'];me.color_attributes.render_color_index=0
 for l in [l for l in ob.data.uv_layers if l.name!='jeu']:
     ob.data.uv_layers.remove(ob.data.uv_layers[l.name])
 def matg(nm,glow):
@@ -497,7 +619,8 @@ def matg(nm,glow):
     o=nt.nodes.new('ShaderNodeTexImage');o.image=bpy.data.images.load(f'{DIR}/glb/{OUT}_orm.jpg');o.image.colorspace_settings.name='Non-Color';s=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(o.outputs[0],s.inputs[0]);nt.links.new(s.outputs[1],p.inputs['Roughness']);nt.links.new(s.outputs[2],p.inputs['Metallic'])
     if glow:nt.links.new(t.outputs[0],p.inputs['Emission Color']);p.inputs['Emission Strength'].default_value=CFG.get('glow',2.5)
     return m
-MA=[matg(OUT,False),matg(OUT+'_lum',True)];idx_=[1 if glowm[p.material_index] else 0 for p in ob.data.polygons]
+MS=bpy.data.materials.new(OUT+'_poil');MS.use_nodes=True;p_=MS.node_tree.nodes['Principled BSDF'];p_.inputs['Roughness'].default_value=.78;vc=MS.node_tree.nodes.new('ShaderNodeVertexColor');vc.layer_name='jeu_c';MS.node_tree.links.new(vc.outputs[0],p_.inputs['Base Color'])
+MA=[matg(OUT,False),MS];idx_=[1 if FAM(p.material_index)==2 else 0 for p in ob.data.polygons]
 ob.data.materials.clear()
 for m in MA:ob.data.materials.append(m)
 ob.data.polygons.foreach_set('material_index',idx_);ob.name=OUT
@@ -537,6 +660,9 @@ if not CFG.get('static') and not CFG.get('frame'):
 sc.render.fps=30;bpy.ops.object.select_all(action='DESELECT')
 for o in exp:o.select_set(True)
 bpy.context.view_layer.objects.active=exp[-1]
-bpy.ops.export_scene.gltf(filepath=f'{DIR}/glb/{OUT}.glb',export_format='GLB',use_selection=True,export_animations=len(exp)>1,export_animation_mode='NLA_TRACKS' if len(exp)>1 else 'ACTIONS',export_image_format='JPEG',export_yup=True,export_apply=False)
-json.dump([dict(c=[round(c[0],3),round(c[2],3),round(-c[1],3)],n=[round(n[0],3),round(n[2],3),round(-n[1],3)],r=round(r,3)) for c,n,r in PLAQUES],open(f'{DIR}/glb/{OUT}_plaques.json','w')) if OUT=='colosse' else None
+bpy.ops.export_scene.gltf(filepath=f'{DIR}/glb/{OUT}.glb',export_format='GLB',use_selection=True,export_animations=len(exp)>1,export_animation_mode='NLA_TRACKS' if len(exp)>1 else 'ACTIONS',export_image_format='JPEG',export_yup=True,export_apply=False,export_vertex_color='ACTIVE',export_all_vertex_colors=False)
+gd_=lambda p:[round(p[0],3),round(p[2],3),round(-p[1],3)]
+pf,pn=points_faibles()
+json.dump(dict(plaques=[dict(c=gd_(c),n=gd_(n),p=[gd_(q) for q in b]) for c,n,b in CROUTE],fentes=[dict(c=gd_(a),n=gd_(b)) for a,b in zip(pf,pn)]),open(f'{DIR}/glb/{OUT}_plaques.json','w'))
+print('fentes',len(pf))
 import os;print('GLB',OUT,len(ob.data.polygons),'tris',os.path.getsize(f'{DIR}/glb/{OUT}.glb')//1000,'ko',[a.name for a in bpy.data.actions])

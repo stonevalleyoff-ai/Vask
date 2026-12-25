@@ -9,7 +9,7 @@ signal vaincu
 enum Etat { SCENE, MARCHE, ELAN, CHARGE, SONNE, LANCER, FRAPPE, SAUT, MORT }
 
 @export_group("Résistance")
-@export var vie_max := 75.0
+@export var vie_max := 95.0
 @export var bonus_sonne := 2.0
 @export var part_cuir := 0.3          # peau nue loin des plaques : presque rien
 @export_group("Attaque")
@@ -27,9 +27,15 @@ const BRAISE := Color("ff7a2e")
 const VERRE := Color("9fe8d8")
 ## Aide à la visée réduite au minimum : c'est au joueur de trouver la fente.
 const AIDE_TACTILE := 0.009
+## Os, centre, normale et rayon des parties du crâne qui renvoient aussi les tirs.
+const DURS := [
+	["tete", Vector3(0.0, 1.90, 1.06), Vector3(0, 0.35, 1), 0.24],
+	["tete", Vector3(0.0, 1.72, 1.24), Vector3(0, 0.1, 1), 0.17],
+	["machoire", Vector3(0.0, 1.43, 1.10), Vector3(0, -0.1, 1), 0.16],
+]
 
 var etat := Etat.SCENE
-var vie := 75.0
+var vie := 95.0
 var aide_max := AIDE_TACTILE
 var arene := Vector3.ZERO             # centre de la cour, au niveau du sol
 
@@ -90,9 +96,10 @@ func _ready() -> void:
 	for i in _sq.get_bone_count():
 		_os[_sq.get_bone_name(i)] = i
 		_repos[_sq.get_bone_name(i)] = _sq.get_bone_global_rest(i).basis.orthonormalized()
-	for z in [["buste", 0.62], ["ventre", 0.46], ["bassin", 0.40], ["tete", 0.28], ["epauleG", 0.40], ["epauleD", 0.40], ["brasG", 0.26], ["brasD", 0.26], ["avantG", 0.25], ["avantD", 0.25], ["mainG", 0.20], ["mainD", 0.20], ["cuisseG", 0.27], ["cuisseD", 0.27], ["tibiaG", 0.20], ["tibiaD", 0.20]]:
+	for z in [["buste", 0.66], ["ventre", 0.52], ["bassin", 0.42], ["cou", 0.40], ["tete", 0.34], ["machoire", 0.20], ["epauleG", 0.46], ["epauleD", 0.46], ["brasG", 0.33], ["brasD", 0.33], ["avantG", 0.29], ["avantD", 0.29], ["mainG", 0.22], ["mainD", 0.22], ["cuisseG", 0.32], ["cuisseD", 0.32], ["tibiaG", 0.24], ["tibiaD", 0.24]]:
 		_zone(z[0], z[1])
 	_lire_plaques()
+	_yeux()
 	_voile_mal = _voile(Color(1.0, 0.25, 0.08, 0.42))
 	_voile_sonne = _voile(Color(1.0, 0.5, 0.1, 0.16))
 	_rond = MeshInstance3D.new()
@@ -148,25 +155,66 @@ func _zone(os: String, r: float) -> void:
 	z.add_to_group("zones_colosse")
 
 
-## Les plaques viennent du modèle : centre, normale et rayon, rattachés à l'os le plus proche.
+## Deux yeux d'ambre qui restent lisibles de loin, avec leur pupille fendue.
+func _yeux() -> void:
+	var a := BoneAttachment3D.new()
+	_sq.add_child(a)
+	a.bone_name = "tete"
+	var inv := _sq.get_bone_global_rest(_os["tete"]).affine_inverse()
+	for d in [[0.0225, Color("ffa81c"), 1.100, Vector3.ONE], [0.0105, Color("140602"), 1.1175, Vector3(0.45, 1.5, 0.7)]]:
+		var m := SphereMesh.new()
+		m.radius = d[0]
+		m.height = d[0] * 2.0
+		m.radial_segments = 10
+		m.rings = 6
+		var c := StandardMaterial3D.new()
+		c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		c.albedo_color = d[1]
+		m.material = c
+		for x in [-0.099, 0.099]:
+			var o := MeshInstance3D.new()
+			o.mesh = m
+			o.transform = inv * Transform3D(Basis.from_scale(d[3]), Vector3(x, 1.829, d[2]))
+			a.add_child(o)
+
+
+## Les plaques viennent du modèle : leur vrai contour, irrégulier, rattaché à l'os le plus proche.
+## Les fentes sont des points de chair à nu relevés sur la sculpture.
 func _lire_plaques() -> void:
-	var l: Array = JSON.parse_string(FileAccess.get_file_as_string("res://modeles/colosse_plaques.json"))
-	# le front et la mâchoire sont durs comme du verre
-	l.append({"c": [0.0, 1.84, 1.10], "n": [0.0, 0.1, 1.0], "r": 0.30})
-	l.append({"c": [0.0, 1.62, 1.14], "n": [0.0, -0.1, 1.0], "r": 0.22})
-	for p in l:
-		var c := Vector3(p.c[0], p.c[1], p.c[2])
-		var n := Vector3(p.n[0], p.n[1], p.n[2]).normalized()
-		var os := _os_proche(c)
+	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://modeles/colosse_plaques.json"))
+	for p in l.plaques:
+		var bord: Array[Vector3] = []
+		for b in p.p:
+			bord.append(_v3(b))
+		_plaque(_os_proche(_v3(p.c)), _v3(p.c), _v3(p.n), bord)
+	# le front, le museau et la mâchoire sont durs comme du verre
+	for d in DURS:
+		var n: Vector3 = d[2].normalized()
+		var u := n.cross(Vector3.UP).normalized()
+		var bord: Array[Vector3] = []
+		for k in 10:
+			bord.append(d[1] + (u * cos(k * TAU / 10.0) + n.cross(u) * sin(k * TAU / 10.0)) * d[3])
+		_plaque(_os[d[0]], d[1], n, bord)
+	for f in l.fentes:
+		var os := _os_proche(_v3(f.c))
 		var inv := _sq.get_bone_global_rest(os).affine_inverse()
-		_plaques.append({"os": os, "c": inv * c, "n": inv.basis * n, "r": float(p.r), "rc": c, "rn": n})
-	for i in _plaques.size():
-		for k in range(i + 1, _plaques.size()):
-			var a := _plaques[i]
-			var b := _plaques[k]
-			if a.os == b.os and a.rc.distance_to(b.rc) < 0.40 and a.rn.dot(b.rn) > 0.5:
-				var poids: float = a.r / (a.r + b.r)
-				_fentes.append({"os": a.os, "c": a.c.lerp(b.c, poids), "n": (a.n + b.n).normalized()})
+		_fentes.append({"os": os, "c": inv * _v3(f.c), "n": (inv.basis * _v3(f.n)).normalized()})
+
+
+func _v3(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+func _plaque(os: int, c: Vector3, n: Vector3, bord: Array[Vector3]) -> void:
+	n = n.normalized()
+	var u := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
+	var plan := Transform3D(Basis(u, n.cross(u), n), c)
+	var contour := PackedVector2Array()
+	for b in bord:
+		var q := plan.affine_inverse() * b
+		contour.append(Vector2(q.x, q.y))
+	var t := _sq.get_bone_global_rest(os).affine_inverse() * plan
+	_plaques.append({"os": os, "t": t, "c": t.origin, "n": t.basis.z.normalized(), "contour": contour})
 
 
 func _os_proche(c: Vector3) -> int:
@@ -192,12 +240,16 @@ func ralentie() -> bool:
 	return etat == Etat.SONNE
 
 
+## Position de chaque os dans le monde, calculée une fois par appel.
+func _os_monde() -> Array[Transform3D]:
+	var l: Array[Transform3D] = []
+	for i in _sq.get_bone_count():
+		l.append(_sq.global_transform * _sq.get_bone_global_pose(i))
+	return l
+
+
 func _monde(d: Dictionary) -> Vector3:
 	return _sq.global_transform * (_sq.get_bone_global_pose(d.os) * (d.c as Vector3))
-
-
-func _normale(d: Dictionary) -> Vector3:
-	return (_sq.global_basis * (_sq.get_bone_global_pose(d.os).basis * (d.n as Vector3))).normalized()
 
 
 ## La fente visible la plus proche du viseur.
@@ -207,10 +259,12 @@ func centre() -> Vector3:
 	var amin := 9.0
 	if cam == null:
 		return mieux
+	var os := _os_monde()
 	for f in _fentes:
-		var p := _monde(f)
+		var m := os[f.os]
+		var p: Vector3 = m * (f.c as Vector3)
 		var v := p - cam.global_position
-		if _normale(f).dot(v) > 0.0:
+		if (m.basis * (f.n as Vector3)).dot(v) > -0.35 * echelle * v.length():
 			continue
 		var a := v.angle_to(-cam.global_basis.z)
 		if a < amin:
@@ -226,22 +280,26 @@ func recevoir(genre: String, p: Vector3, dir: Vector3) -> Vector3:
 		return -dir
 	var tmin := 99.0
 	var n_touche := Vector3.ZERO
-	var proche := 99.0
+	var os := _os_monde()
 	for q in _plaques:
-		var n := _normale(q)
-		var c := _monde(q)
+		var plan: Transform3D = os[q.os] * (q.t as Transform3D)
+		var n := plan.basis.z.normalized()
 		var face := dir.dot(n)
-		var ecart := (c - p) - dir * (c - p).dot(dir)
-		if face < 0.35:
-			proche = minf(proche, ecart.length())
 		if face > -0.08:
 			continue
-		var t := (c - p).dot(n) / face
+		var t := (plan.origin - p).dot(n) / face
 		if t < -1.2 or t > 2.2 or t > tmin:
 			continue
-		if (p + dir * t).distance_to(c) < q.r * echelle * 0.98:
+		var i := plan.affine_inverse() * (p + dir * t)
+		if Geometry2D.is_point_in_polygon(Vector2(i.x, i.y), q.contour):
 			tmin = t
 			n_touche = n
+	var proche := 99.0
+	for f in _fentes:
+		var m: Transform3D = os[f.os]
+		if (m.basis * (f.n as Vector3)).dot(dir) < 0.2 * echelle:
+			var d: Vector3 = m * (f.c as Vector3) - p
+			proche = minf(proche, (d - dir * d.dot(dir)).length())
 	var j := _joueur()
 	if n_touche != Vector3.ZERO:
 		var impact := p + dir * tmin
@@ -257,7 +315,7 @@ func recevoir(genre: String, p: Vector3, dir: Vector3) -> Vector3:
 	var degats := 5.0 if genre == "charge" else 1.0
 	if etat == Etat.SONNE:
 		degats *= bonus_sonne
-	if proche > 0.42 * echelle:
+	if proche > 0.24 * echelle:
 		degats *= part_cuir
 	else:
 		_flash = 0.13
@@ -639,6 +697,19 @@ func _angles() -> Dictionary:
 			for o in pose_scene:
 				a[o] = pose_scene[o]
 			_haut_voulu = haut_scene
+	# la gueule : entrouverte au repos, grande ouverte quand il attaque ou qu'il a mal
+	if not a.has("machoire"):
+		var g := -0.20 + souffle * 0.05
+		match etat:
+			Etat.ELAN, Etat.CHARGE, Etat.SAUT:
+				g = 0.16
+			Etat.FRAPPE:
+				g = 0.05 if _fait else 0.24
+			Etat.SCENE:
+				g = 0.12 + souffle * 0.08
+			Etat.SONNE, Etat.MORT:
+				g = -0.02 + sin(t * 3.4) * 0.05
+		a.machoire = Vector3(g + _sursaut * 0.22, 0, 0)
 	if _sursaut > 0.0:
 		a.buste = a.get("buste", Vector3.ZERO) + Vector3(-0.22, 0.12, 0.10) * _sursaut
 		a.tete = a.get("tete", Vector3.ZERO) + Vector3(-0.35, -0.2, 0) * _sursaut

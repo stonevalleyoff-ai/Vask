@@ -72,7 +72,9 @@ Mini-boss, dans la cour du guet, au bout de la passerelle. **Il garde le Frein :
 - Il lance des éclats arrachés à son dos, et frappe le sol : des couronnes de pics en sortent, elles se sautent.
 - Sous la moitié de sa vie : trois éclats à la fois, et un bond sur Soren.
 
-Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. La position des plaques vient du modèle (`modeles/colosse_plaques.json`) : si le modèle change, les deux fichiers changent ensemble.
+**Son allure :** une bête massive, bossue, la tête basse, la gueule ouverte sur des crocs dont un cassé, une crinière et des griffes de verre. Sa croûte est du verre brisé : dalles de toutes tailles, de travers, cassées, plus épaisses sur son bras droit et sur sa bosse. Rien n'est symétrique. La chair rougeoie au fond des fentes et dans quelques plaies ouvertes.
+
+Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. Le contour de chaque plaque et les points de chair viennent du modèle (`modeles/colosse_plaques.json`) : un tir ricoche sur la vraie forme de la dalle. Si le modèle change, les deux fichiers changent ensemble. Sculpture : `outils/blender/colosse_body.py`, export : `outils/blender/g_colosse.py`.
 
 La raie de verre et les coyotes, les deux autres bêtes hostiles des Dunes, sont modélisés mais pas encore dans le jeu.
 

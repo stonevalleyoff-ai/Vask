@@ -3,22 +3,24 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bagw0aet2b76b"
-path="res://.godot/imported/colosse_colosse_orm.jpg-e56a4369999694be8163742bbb802461.ctex"
+path.s3tc="res://.godot/imported/colosse_colosse_orm.jpg-e56a4369999694be8163742bbb802461.s3tc.ctex"
+path.etc2="res://.godot/imported/colosse_colosse_orm.jpg-e56a4369999694be8163742bbb802461.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "4013e87d0b9a849f8502619c865c0138"
+"md5": "ffe9541d1db3786c7dd5222e71485e8d"
 }
 
 [deps]
 
 source_file="res://modeles/colosse_colosse_orm.jpg"
-dest_files=["res://.godot/imported/colosse_colosse_orm.jpg-e56a4369999694be8163742bbb802461.ctex"]
+dest_files=["res://.godot/imported/colosse_colosse_orm.jpg-e56a4369999694be8163742bbb802461.s3tc.ctex", "res://.godot/imported/colosse_colosse_orm.jpg-e56a4369999694be8163742bbb802461.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
