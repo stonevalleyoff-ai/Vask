@@ -1,35 +1,30 @@
 class_name Maj
 extends Node
-## Mise à jour de l'appli Android depuis les versions publiées sur le dépôt GitHub privé.
-## La clé de lecture reste sur le téléphone : elle n'est jamais dans le code ni dans l'appli.
+## Mise à jour de l'appli Android depuis les versions publiées sur le dépôt GitHub public.
 
 signal change
 
-enum Etat { SANS_CLE, RECHERCHE, A_JOUR, DISPONIBLE, TELECHARGE, PRETE, ERREUR }
+enum Etat { REPOS, RECHERCHE, A_JOUR, DISPONIBLE, TELECHARGE, PRETE, ERREUR }
 
 const DEPOT := "stonevalleyoff-ai/Vask"
-const REGLAGES := "user://maj.cfg"
+const ANCIENNE_CLE := "user://maj.cfg"
 const DOSSIER := "user://maj"
-const PAGE_CLE := "https://github.com/settings/personal-access-tokens/new?name=Vask+sur+mon+telephone&description=Mises+a+jour+de+Vask+%28lecture+seule%29&expires_in=365&contents=read"
 
 var api := "https://api.github.com"
-var etat := Etat.SANS_CLE
+var etat := Etat.REPOS
 var erreur := ""
 var nouvelle := ""       # numéro de la version trouvée
 var notes := ""
 var taille := 0
-var _cle := ""
 var _fichier := {}
 var _transfert: HTTPRequest
 
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DOSSIER)
-	var c := ConfigFile.new()
-	if c.load(REGLAGES) == OK:
-		_cle = c.get_value("github", "cle", "")
-	if _cle != "":
-		chercher()
+	# la version 0.1.3 gardait une clé GitHub : elle ne sert plus
+	if FileAccess.file_exists(ANCIENNE_CLE):
+		DirAccess.remove_absolute(ANCIENNE_CLE)
 
 
 static func version() -> String:
@@ -47,29 +42,6 @@ static func plus_recente(a: String, b: String) -> bool:
 	return false
 
 
-func a_une_cle() -> bool:
-	return _cle != ""
-
-
-## Retient la clé collée. Renvoie faux si ça ne ressemble pas à une clé GitHub.
-func retenir(cle: String) -> bool:
-	cle = cle.strip_edges()
-	if not (cle.begins_with("github_pat_") or cle.begins_with("ghp_")) or cle.contains(" ") or cle.contains("\n"):
-		return false
-	_cle = cle
-	var c := ConfigFile.new()
-	c.set_value("github", "cle", cle)
-	c.save(REGLAGES)
-	chercher()
-	return true
-
-
-func oublier() -> void:
-	_cle = ""
-	DirAccess.remove_absolute(REGLAGES)
-	_passer(Etat.SANS_CLE)
-
-
 func progres() -> float:
 	if _transfert == null or taille <= 0:
 		return 0.0
@@ -82,14 +54,9 @@ func _passer(e: Etat, texte := "") -> void:
 	change.emit()
 
 
-func _entetes(genre: String) -> PackedStringArray:
-	return ["Authorization: Bearer " + _cle, "Accept: " + genre, "X-GitHub-Api-Version: 2022-11-28", "User-Agent: Vask"]
-
-
 ## Une requête, puis sa réponse : [résultat, code, en-têtes, corps].
-func _demander(url: String, entetes: PackedStringArray, fichier := "") -> Array:
+func _demander(url: String, fichier := "") -> Array:
 	var h := HTTPRequest.new()
-	h.max_redirects = 0      # suivie à la main : la clé ne doit partir que vers GitHub
 	h.use_threads = true
 	h.timeout = 20.0 if fichier == "" else 0.0
 	h.download_file = fichier
@@ -97,7 +64,7 @@ func _demander(url: String, entetes: PackedStringArray, fichier := "") -> Array:
 	if fichier != "":
 		_transfert = h
 	var r: Array = [HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray()]
-	if h.request(url, entetes) == OK:
+	if h.request(url, ["User-Agent: Vask", "Accept: */*"]) == OK:
 		r = await h.request_completed
 	_transfert = null
 	h.queue_free()
@@ -108,7 +75,7 @@ func chercher() -> void:
 	if etat == Etat.RECHERCHE or etat == Etat.TELECHARGE:
 		return
 	_passer(Etat.RECHERCHE)
-	var r: Array = await _demander("%s/repos/%s/releases/latest" % [api, DEPOT], _entetes("application/vnd.github+json"))
+	var r: Array = await _demander("%s/repos/%s/releases/latest" % [api, DEPOT])
 	if etat != Etat.RECHERCHE:
 		return
 	match r[1]:
@@ -117,11 +84,11 @@ func chercher() -> void:
 		0:
 			_passer(Etat.ERREUR, "Pas de connexion. La version installée marche quand même.")
 			return
-		401:
-			_passer(Etat.ERREUR, "La clé est refusée ou périmée. Il faut en créer une nouvelle.")
-			return
 		404:
-			_passer(Etat.ERREUR, "Cette clé ne donne pas accès au dépôt Vask.")
+			_passer(Etat.ERREUR, "Mises à jour introuvables : le dépôt Vask n'est pas public.")
+			return
+		403, 429:
+			_passer(Etat.ERREUR, "Trop de recherches d'affilée. Réessaie dans une heure.")
 			return
 		_:
 			_passer(Etat.ERREUR, "GitHub répond mal (code %d). Réessaie plus tard." % r[1])
@@ -173,17 +140,7 @@ func telecharger() -> void:
 		return
 	_vider()
 	_passer(Etat.TELECHARGE)
-	var url := str(_fichier.get("url", ""))
-	# GitHub donne d'abord une adresse temporaire, qu'on ouvre ensuite sans la clé
-	var r: Array = await _demander(url, _entetes("application/octet-stream"))
-	var vers := ""
-	for h in r[2]:
-		if (h as String).to_lower().begins_with("location:"):
-			vers = (h as String).substr(9).strip_edges()
-	if vers == "":
-		_passer(Etat.ERREUR, "Le téléchargement n'a pas pu démarrer (code %d)." % r[1])
-		return
-	r = await _demander(vers, ["User-Agent: Vask"], _chemin())
+	var r: Array = await _demander(str(_fichier.get("browser_download_url", "")), _chemin())
 	if r[0] != HTTPRequest.RESULT_SUCCESS or r[1] != 200 or not _valide(_chemin()):
 		_vider()
 		_passer(Etat.ERREUR, "Téléchargement coupé ou abîmé. Touche le bouton pour réessayer.")

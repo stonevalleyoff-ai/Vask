@@ -57,7 +57,7 @@ custom_minimum_size = Vector2(460, 58)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.75, 0.85, 0.85, 1)
-text = "Activer les mises à jour"
+text = "Chercher une mise à jour"
 
 [node name="Etat" type="Label" parent="Boite"]
 custom_minimum_size = Vector2(620, 60)
@@ -69,73 +69,3 @@ autowrap_mode = 2
 
 [node name="Maj" type="Node" parent="."]
 script = ExtResource("2")
-
-[node name="Cle" type="ColorRect" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.043, 0.122, 0.153, 1)
-
-[node name="Boite" type="VBoxContainer" parent="Cle"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -400.0
-offset_top = -290.0
-offset_right = 400.0
-offset_bottom = 290.0
-theme_override_constants/separation = 14
-
-[node name="Nom" type="Label" parent="Cle/Boite"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(0.957, 0.886, 0.416, 1)
-text = "Activer les mises à jour"
-horizontal_alignment = 1
-
-[node name="Texte" type="Label" parent="Cle/Boite"]
-custom_minimum_size = Vector2(800, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Le dépôt du jeu est privé : il faut une clé, une seule fois.
-1. Ouvre la page GitHub, avec le compte Stone Valley.
-2. Dans Repository access, choisis Only select repositories, puis Vask.
-3. Touche Generate token en bas, puis copie la clé.
-4. Reviens ici et touche Coller la clé.
-Elle permet seulement de lire ce dépôt et reste sur ce téléphone."
-autowrap_mode = 2
-
-[node name="Creer" type="Button" parent="Cle/Boite"]
-custom_minimum_size = Vector2(460, 64)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Ouvrir la page GitHub"
-
-[node name="Coller" type="Button" parent="Cle/Boite"]
-custom_minimum_size = Vector2(460, 64)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.957, 0.886, 0.416, 1)
-text = "Coller la clé"
-
-[node name="Retour" type="Button" parent="Cle/Boite"]
-custom_minimum_size = Vector2(460, 54)
-layout_mode = 2
-theme_override_font_sizes/font_size = 21
-theme_override_colors/font_color = Color(0.75, 0.85, 0.85, 1)
-text = "Retour"
-
-[node name="Avis" type="Label" parent="Cle/Boite"]
-custom_minimum_size = Vector2(800, 30)
-layout_mode = 2
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(1, 0.54, 0.4, 1)
-horizontal_alignment = 1
-autowrap_mode = 2

@@ -15,10 +15,9 @@ func _ready() -> void:
 	bouton.visible = OS.get_name() == "Android" or "maj" in OS.get_cmdline_user_args()
 	bouton.pressed.connect(_toucher)
 	maj.change.connect(_afficher)
-	$Cle/Boite/Creer.pressed.connect(func(): OS.shell_open(Maj.PAGE_CLE))
-	$Cle/Boite/Coller.pressed.connect(_coller)
-	$Cle/Boite/Retour.pressed.connect(func(): $Cle.visible = false)
 	_afficher()
+	if bouton.visible:
+		maj.chercher()
 
 
 func _process(_dt: float) -> void:
@@ -31,8 +30,8 @@ func _afficher() -> void:
 	bouton.disabled = maj.etat in [Maj.Etat.RECHERCHE, Maj.Etat.TELECHARGE]
 	bouton.add_theme_color_override("font_color", Color("f4e26a") if maj.etat in [Maj.Etat.DISPONIBLE, Maj.Etat.PRETE] else Color("bfd9d9"))
 	match maj.etat:
-		Maj.Etat.SANS_CLE:
-			bouton.text = "Activer les mises à jour"
+		Maj.Etat.REPOS:
+			bouton.text = "Chercher une mise à jour"
 			etat.text = v
 		Maj.Etat.RECHERCHE:
 			bouton.text = "Recherche d'une mise à jour..."
@@ -55,27 +54,12 @@ func _afficher() -> void:
 
 func _toucher() -> void:
 	match maj.etat:
-		Maj.Etat.SANS_CLE:
-			$Cle.visible = true
 		Maj.Etat.DISPONIBLE:
 			maj.telecharger()
 		Maj.Etat.PRETE:
 			maj.installer()
-		Maj.Etat.ERREUR:
-			if maj.erreur.contains("clé"):
-				$Cle.visible = true
-			else:
-				maj.chercher()
 		_:
 			maj.chercher()
-
-
-func _coller() -> void:
-	if maj.retenir(DisplayServer.clipboard_get()):
-		$Cle.visible = false
-		$Cle/Boite/Avis.text = ""
-	else:
-		$Cle/Boite/Avis.text = "Je ne trouve pas de clé dans le presse-papiers. Elle commence par github_pat_."
 
 
 func _aller(scene: String) -> void:
