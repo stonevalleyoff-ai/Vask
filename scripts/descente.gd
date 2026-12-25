@@ -1,25 +1,26 @@
 class_name Descente
 extends Node3D
-## La grande descente : repères de reprise le long de la piste, et vagues de drones qui poursuivent Soren.
+## La descente vers le camp : reprise au dernier replat de sable, et drones dans la deuxième moitié.
+## Le relief fait tout le reste.
 ## Le tracé (un point tous les 3 m) vient de outils/descente.py.
 
 @export var trace := PackedVector3Array()
-@export var vides := PackedVector2Array()
+## Distances où l'on reprend après une chute : les replats de sable.
+@export var reperes := PackedFloat32Array([0.0])
+@export var crevasses := PackedVector2Array()
+@export var rochers := PackedFloat32Array()
 @export var code_salle := "k0"
 
 const G := Drone.Modele.GUETTEUR
 const C := Drone.Modele.CRECELLE
 const K := Drone.Modele.COGNEUR
-## Distance parcourue, puis drones qui arrivent.
-const VAGUES := [[40.0, [G]], [120.0, [K]], [196.0, [G, C]], [276.0, [K, K]], [340.0, [C]], [385.0, [G, K]]]
+## Distance parcourue, puis drones qui arrivent. Rien avant la crevasse : on apprend d'abord à glisser.
+const VAGUES := [[138.0, [G]], [172.0, [K]], [186.0, [G, C]]]
 
 var progres := 0.0
 var _i := 0
 var _vague := 0
 var _drones: Array[Drone] = []
-var _reperes := PackedFloat32Array([0.0])
-var _bas := 0.0
-var _arrive := false
 var _dedans := false
 
 @onready var region: Region = get_parent()
@@ -27,10 +28,6 @@ var _dedans := false
 
 
 func _ready() -> void:
-	for v in vides:
-		_reperes.append(v.y + 5.0)
-	_reperes.append(276.0)
-	_reperes.sort()
 	joueur.mort.connect(_tombe)
 
 
@@ -66,15 +63,20 @@ func _tombe() -> void:
 
 func _repere() -> float:
 	var r := 0.0
-	for q in _reperes:
+	for q in reperes:
 		if q <= progres + 0.5:
 			r = q
 	return r
 
 
 func _physics_process(dt: float) -> void:
+	var avant := _dedans
 	_dedans = region.salle != null and region.salle.code == code_salle and joueur.actif
 	if not _dedans:
+		if avant and joueur.actif and progres < longueur() - 60.0 and region.salle != null and region.salle.code == "k2":
+			# passé par-dessus bord, jusqu'au pied du camp : ce serait tricher
+			_ramener()
+			return
 		if region.salle != null and region.salle.code != code_salle and not _drones.is_empty() and not region.salle.secret:
 			# arrivés au camp, les drones restent sur place et donnent l'alerte
 			for d in _drones:
@@ -84,31 +86,29 @@ func _physics_process(dt: float) -> void:
 			_vague = VAGUES.size()
 		return
 	var p := joueur.global_position
+	if not avant and not region.salle.secret and (_i == 0 or p.distance_to(trace[_i]) > 30.0):
+		# il arrive par le camp ou par la cour : on cherche partout
+		var loin := 1e9
+		for k in trace.size():
+			if trace[k].distance_squared_to(p) < loin:
+				loin = trace[k].distance_squared_to(p)
+				_i = k
 	var mieux := 1e9
 	var n := _i
-	for k in range(maxi(0, _i - 12), mini(trace.size(), _i + 14)):
-		var e := trace[k].distance_squared_to(p)
+	for k in range(maxi(0, _i - 8), mini(trace.size(), _i + 9)):
+		var e := Vector2(trace[k].x - p.x, trace[k].z - p.z).length_squared()
 		if e < mieux:
 			mieux = e
 			n = k
-	if mieux > 900.0:
-		for k in trace.size():
-			var e := trace[k].distance_squared_to(p)
-			if e < mieux:
-				mieux = e
-				n = k
 	_i = n
 	progres = n * 3.0
 	var s := _repere()
-	joueur.reprise = point(s) + Vector3(0, 0.4, 0)
+	joueur.reprise = point(s) + Vector3(0, 0.6, 0)
 	var h := cap(s)
 	joueur.reprise_lacet = atan2(-h.x, -h.z)
-	# tombé dans les dunes : retour au dernier repère
-	_bas = _bas + dt if joueur.au_sol() and not joueur.surfe() and _sur_le_sable() and progres < longueur() - 40.0 else 0.0
-	if _bas > 0.25 or p.y < point(progres).y - 16.0:
-		_bas = 0.0
-		joueur.energie = maxf(1.0, joueur.energie - 8.0)
-		joueur.reapparaitre()
+	# au fond d'une crevasse, ou tombé d'un bord
+	if p.y < point(progres).y - 7.8:
+		_ramener()
 		return
 	while _vague < VAGUES.size() and progres >= VAGUES[_vague][0]:
 		if region.avec_pirates:
@@ -120,9 +120,12 @@ func _physics_process(dt: float) -> void:
 	_drones = _drones.filter(func(d): return is_instance_valid(d) and not d.is_queued_for_deletion())
 
 
-func _sur_le_sable() -> bool:
-	var r := joueur._rayon(joueur.global_position + Vector3(0, 0.4, 0), joueur.global_position - Vector3(0, 0.6, 0))
-	return not r.is_empty() and r.collider is Terrain and not r.collider.is_in_group("piste")
+func _ramener() -> void:
+	_dedans = false
+	_i = int(_repere() / 3.0)
+	joueur.reprise = point(_repere()) + Vector3(0, 0.6, 0)
+	joueur.energie = maxf(1.0, joueur.energie - 8.0)
+	joueur.reapparaitre()
 
 
 func _lacher(modeles: Array) -> void:

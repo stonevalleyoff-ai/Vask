@@ -164,7 +164,7 @@ def construire(cache,secret):
     salles=[('k3','Dortoirs',(222.4,240.4),(-1,3.3),(-187,-172),(231,-174),0,''),('k4','Salle radio',(243,257),(-1,3.3),(-187,-172),(250,-174),0,'Un poste radio tourne encore'),
     ('k6','Armurerie',(270,293),(-1,3.6),(-187.4,-176),(278.5,-177.4),0,''),('k5','Hangar des drones',(258.4,300),(-1,20),(-176,-138),(267,-156),-1.57,'Le Ferrailleur en chef règne ici'),
     ('k8','Pied de la falaise',(301,340),(-1,33),(-190,-175.5),(322.5,-177),0,'Un ascenseur oumé, bien trop rapide'),('k7','Le forage',(300,341),(-12,33),(-175.5,-132),(303.5,-157),-1.57,'La suite est sous la grille. Bientôt'),
-    ('k2','Cour du camp',(207,258.4),(-6,33),(-187.5,-43),(212,-150),-1.57,'Traverse le camp. Le hangar est au fond, à l\'est')]
+    ('k2','Cour du camp',(214,258.4),(-6,33),(-187.5,-43),(212,-150),-1.57,'Traverse le camp. Le hangar est au fond, à l\'est')]
     app=[('k2',225,.1,-137.6,'rodeur',dict(ronde=[(225,-137.4),(247.6,-138),(248,-151.6),(240.6,-153.6),(240.6,-165),(225,-165.6)])),
     ('k2',249,.1,-153.6,'rodeur',dict(ronde=[(254.6,-155),(254.8,-169),(243.6,-169.6),(247.8,-161.4)])),('k2',231,.1,-169.4,'rodeur',dict(yaw=3.1)),('k2',253.2,5.7,-136.6,'rodeur',dict(yaw=-1.9,fixe=1)),
     ('k7',332,5.4,-166,'crecelle',{}),('k3',236,.1,-181.6,'rodeur',dict(yaw=.4)),('k4',250,.1,-181.4,'rodeur',dict(yaw=3.14)),

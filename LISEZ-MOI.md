@@ -54,7 +54,7 @@ La région cache 27 recoins, comptés à part sur la visière. Les faciles donne
 | Rebond, glissade, saut | toit du cockpit, toit de la soute, coque ensablée, belvédère, canyon, linteau du temple, arches, niche du puits, sous la passerelle, chemin de ronde, conteneur, arrière-salle, toit des dortoirs, portique du hangar |
 | Tir chargé (fissures jaunes) | sous le rebord, la faille |
 | Interrupteur touché en plein saut | pont supérieur : **plaques trempées** |
-| Semelles de verre | corniche du saut, sous la piste : **réserve**, évacuation du forage |
+| Semelles de verre | corniche de la cuvette, dans la crevasse : **réserve**, évacuation du forage |
 | Tir en éclats (cristaux violets) | la cellule de l'armurerie, la cache de la salle des moteurs : **réserve** |
 | Frein | les grandes lames : **réserve**, conduit de la turbine, chantier suspendu et son atelier : **module d'esquive** |
 | Scan | derrière la fausse paroi (après la turbine) |
@@ -81,10 +81,11 @@ Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. Le contour d
 
 ## Les Semelles de verre et la grande descente
 
-- **Sur une piste** (bloc dans le groupe `piste`), Soren surfe tout seul, entre 50 et 97 km/h. Le joystick fait tourner ; tiré en arrière, il freine. Sans toucher à la visée, le regard suit la piste.
+- **C'est la pente qui fait glisser.** Sur le verre fondu (corps dans le groupe `verre`), la pente emporte Soren et l'air le retient. Le sable le freine, et tirer le joystick en arrière aussi. Presque arrêté, il remarche.
 - **Ailleurs**, une glissade lancée dans une pente continue tant que ça descend.
-- La descente fait 473 m, du haut de la cour du guet jusqu'au camp : trois sauts (balises dorées), trois barres basses, des pics, et six vagues de drones. Une chute coûte 8 points d'énergie et ramène au dernier repère.
-- Le tracé, les sauts et le relief du bassin sont dans `outils/descente.py`, les vagues de drones dans `scripts/descente.gd`, les sensations dans l'inspecteur du joueur (groupe Semelles de verre).
+- **La descente est une vallée de 250 m**, sans piste ni balise. Le relief apprend un geste à la fois : un versant doux et large ; une cuvette qui tourne, dont les bords se remontent avec de l'élan ; une pente qui finit en crête au-dessus d'une crevasse ; un rocher tombé, à passer couché ; puis un grand versant où tout se mélange. Entre deux, un replat de sable laisse souffler.
+- Les drones n'arrivent qu'après la crevasse. Avec assez d'élan, la crête suffit à passer les deux crevasses sans appuyer sur Saut. Une chute coûte 8 points d'énergie et ramène au dernier replat.
+- Le tracé et les reliefs se règlent dans `outils/descente.py` (liste `COUPES`), les vagues de drones dans `scripts/descente.gd`, les sensations dans l'inspecteur du joueur (groupe Semelles de verre).
 - Le pont du camp ramène vers la cale. Sa grille ne s'ouvre que du côté du camp, puis reste ouverte.
 
 ## Le camp de la Main Noire

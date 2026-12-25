@@ -105,6 +105,8 @@ var _chute := 0.0
 var _saut_tenu := false
 var _surf := false
 var _piste := 0.0              # reste d'accroche après avoir quitté le verre
+var _coulee := false           # verre naturel : c'est la pente qui décide de la vitesse
+var _sable := false            # sous les semelles, le sable freine
 var _regard_repos := 0.0
 var _pente_avant := 0.0
 var _bloque := 0.0
@@ -314,7 +316,14 @@ var _virage := 0.0
 func _etat_surf() -> void:
 	if not bottes:
 		return
+	if _mur != Vector3.ZERO:
+		# accroché à un mur : c'est la course murale qui prend la main
+		_surf = false
+		_piste = 0.0
 	var sur := _piste > 0.0
+	# sur du verre presque plat, on peut marcher
+	if sur and _coulee and _au_sol and get_floor_normal().y > 0.99 and Vector2(velocity.x, velocity.z).length() < 6.0:
+		sur = false
 	if not sur and _au_sol and (_surf or _glisse > 0.0) and is_on_floor():
 		var n := get_floor_normal()
 		var v := Vector3(velocity.x, 0, velocity.z)
@@ -325,6 +334,8 @@ func _etat_surf() -> void:
 	_surf = sur or (_surf and not _au_sol)
 	floor_max_angle = deg_to_rad(62.0 if _surf else 45.0)
 	floor_snap_length = 0.45 if _surf else 0.1
+	floor_stop_on_slope = not _surf
+	floor_block_on_wall = not _surf
 
 
 func _surfer(dt: float, w: Vector3) -> void:
@@ -342,17 +353,23 @@ func _surfer(dt: float, w: Vector3) -> void:
 	_virage = lerpf(_virage, lat, 1.0 - exp(-8.0 * dt))
 	if _au_sol:
 		# la pente pousse, sur les côtés aussi : la piste en creux ramène vers son milieu
-		v = h * vit + pente * 24.0 * dt
+		v = h * vit + pente * (36.0 if _coulee else 24.0) * dt
+		if vit < 6.0 and paralysie <= 0.0:
+			# presque arrêté : on se remet en marche soi-même, pour contourner ce qui bloque
+			v += w * 45.0 * dt
 		vit = v.length()
 		if prise:
 			vit = move_toward(vit, surf_min * 0.8, 16.0 * dt)
+		elif _coulee or _sable:
+			# la pente emporte, l'air retient ; le sable freine, et tirer en arrière aussi
+			vit = maxf(0.0, vit - (0.4 + 0.010 * vit * vit + (9.0 if _sable else 0.0) + (11.0 if w.dot(h) < -0.5 and vit > 4.0 else 0.0)) * dt)
 		elif w.dot(h) < -0.5:
 			vit = move_toward(vit, surf_min * 0.7, 12.0 * dt)
 		elif vit < surf_min:
 			vit = move_toward(vit, surf_min, 13.0 * dt)
 		elif vit > surf_max:
 			vit = move_toward(vit, surf_max, 14.0 * dt)
-		h = v.normalized() if v.length() > 0.5 else h
+		h = v.normalized() if v.length() > 0.05 else h
 	# le joystick fait tourner sans freiner
 	h = (h * maxf(vit, 8.0) + cote * lat * (surf_direction if _au_sol else 13.0) * dt).normalized()
 	velocity.x = h.x * vit
@@ -497,7 +514,9 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 	_au_sol = is_on_floor()
 	if bottes and _au_sol:
 		var r := _rayon(global_position + Vector3(0, 0.3, 0), global_position - Vector3(0, 0.7, 0))
-		if not r.is_empty() and r.collider.is_in_group("piste"):
+		_coulee = not r.is_empty() and r.collider.is_in_group("verre")
+		_sable = not _coulee and not r.is_empty() and r.collider is Terrain
+		if _coulee or not r.is_empty() and r.collider.is_in_group("piste"):
 			_piste = 0.2
 			_pente_avant = -(r.normal.x * velocity.x + r.normal.z * velocity.z) / maxf(r.normal.y, 0.3)
 	if _surf and not _au_sol and Vector2(velocity.x, velocity.z).length() > 6.0 and get_real_velocity().length() < 2.0:
