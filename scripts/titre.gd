@@ -9,7 +9,7 @@ extends Control
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.emulate_mouse_from_touch = true
-	$Boite/Region.pressed.connect(func(): _aller("res://scenes/region/dunes_region.tscn") if Region.existe() else _commencer())
+	$Boite/Region.pressed.connect(_jouer)
 	$Boite/Autres/Intro.pressed.connect(func(): Intro.nouvelle_partie = false; _aller("res://scenes/intro.tscn"))
 	$Boite/Combats/Colosse.pressed.connect(func(): Region.essai = "colosse"; _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Combats/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
@@ -29,6 +29,13 @@ func _ready() -> void:
 	_afficher()
 	if bouton.visible:
 		maj.chercher()
+
+
+func _jouer() -> void:
+	if Region.existe():
+		_aller("res://scenes/region/dunes_region.tscn")
+	else:
+		_commencer()
 
 
 func _commencer() -> void:
