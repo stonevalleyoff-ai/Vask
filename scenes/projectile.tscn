@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/projectile.gd" id="1"]
 
-[sub_resource type="SphereMesh" id="m"]
-radius = 0.06
-height = 0.7
-radial_segments = 10
-rings = 6
+[sub_resource type="CylinderMesh" id="m"]
+top_radius = 0.05
+bottom_radius = 0.007
+height = 1.0
+radial_segments = 8
+rings = 0
 
 [sub_resource type="StandardMaterial3D" id="mat"]
 shading_mode = 0

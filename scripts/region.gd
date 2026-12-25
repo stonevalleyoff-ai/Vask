@@ -6,8 +6,14 @@ const RODEUR := preload("res://scenes/rodeur.tscn")
 const FERRAILLEUR := preload("res://scenes/ferrailleur.tscn")
 
 @export var avec_pirates := true
+## Nom du fichier de sauvegarde. Vide : rien n'est gardé.
+@export var sauvegarde := "dunes"
 var salle: Salle
 var vues := 0
+var secrets := 0
+var eclats := 0
+var mots := 0
+var _pris_noms: Array = []
 var temps := 0.0
 var _dehors := 0.0
 var _salles: Array[Salle] = []
@@ -17,11 +23,17 @@ var _salles: Array[Salle] = []
 
 func _ready() -> void:
 	joueur.message.connect(hud.dire)
+	var normales: Array[Salle] = []
 	for s in $Salles.get_children():
-		_salles.append(s)
+		if s.secret:
+			_salles.append(s)
+		else:
+			normales.append(s)
+	_salles.append_array(normales)
 	for o in $Objets.get_children():
 		o.pris.connect(_pris)
-	joueur.orienter($Salles.get_child(0).lacet)
+	joueur.orienter(normales[0].lacet)
+	_charger()
 
 
 func _physics_process(dt: float) -> void:
@@ -44,17 +56,34 @@ func _physics_process(dt: float) -> void:
 		joueur.reapparaitre("" if p.y < salle.fond else "Rien par ici pour l'instant.")
 
 
+func _nombre(secret: bool) -> int:
+	return _salles.filter(func(s): return s.secret == secret).size()
+
+
 func _entrer(s: Salle) -> void:
 	salle = s
 	joueur.reprise = s.depart
 	joueur.reprise_lacet = s.lacet
 	if not s.vue:
 		s.vue = true
-		vues += 1
-		hud.dire(s.nom, 2.6)
-		if avec_pirates:
-			_reveiller(s.code)
-	hud.objectif("%s\nSalles découvertes : %d sur %d" % [s.conseil if s.conseil != "" else s.nom, vues, _salles.size()])
+		if s.secret:
+			secrets += 1
+			hud.dire("Recoin caché : %s" % s.nom, 3.2)
+			Sons.jouer("scan", -8.0, 1.3)
+		else:
+			vues += 1
+			hud.dire(s.nom, 2.6)
+			if avec_pirates:
+				_reveiller(s.code)
+	_objectif()
+	_sauver()
+
+
+func _objectif() -> void:
+	var t := "%s\nSalles : %d sur %d" % [salle.conseil if salle.conseil != "" else salle.nom, vues, _nombre(false)]
+	if _nombre(true) > 0:
+		t += "   Recoins : %d sur %d" % [secrets, _nombre(true)]
+	hud.objectif(t)
 
 
 func _reveiller(code: String) -> void:
@@ -66,6 +95,82 @@ func _reveiller(code: String) -> void:
 
 
 func _pris(o: Objet) -> void:
-	if o.genre == Objet.Genre.FREIN:
-		var m := int(temps) / 60
-		joueur.message.emit(o.texte + "\nTrajet jusqu'ici : %d min %02d." % [m, int(temps) % 60], 9.0)
+	_pris_noms.append(String(o.name))
+	match o.genre:
+		Objet.Genre.FREIN:
+			var m := int(temps) / 60
+			joueur.message.emit(o.texte + "\nTrajet jusqu'ici : %d min %02d." % [m, int(temps) % 60], 9.0)
+		Objet.Genre.ECLAT:
+			eclats += 1
+			if eclats % 4 == 0:
+				joueur.energie_max += 20.0
+				joueur.energie = joueur.energie_max
+				joueur.message.emit("Quatre éclats réunis : 20 points d'énergie de plus, pour toujours.", 6.0)
+			else:
+				joueur.message.emit("Éclat de réserve : %d sur 4." % (eclats % 4), 4.0)
+		Objet.Genre.MOT:
+			mots += 1
+	_sauver()
+
+
+# --- sauvegarde : ce qu'on a trouvé, et la salle où l'on reprend --------------------
+static func chemin(n: String) -> String:
+	return "user://%s.cfg" % n
+
+
+static func existe(n := "dunes") -> bool:
+	return FileAccess.file_exists(chemin(n))
+
+
+static func effacer(n := "dunes") -> void:
+	if existe(n):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin(n)))
+
+
+func _sauver() -> void:
+	if sauvegarde == "" or salle == null:
+		return
+	var c := ConfigFile.new()
+	var d := {
+		"salle": salle.code, "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
+		"vues": _salles.filter(func(s): return s.vue).map(func(s): return s.code),
+		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "charge": joueur.temps_charge,
+		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques,
+	}
+	for k in d:
+		c.set_value("partie", k, d[k])
+	c.save(chemin(sauvegarde))
+
+
+func _charger() -> void:
+	var c := ConfigFile.new()
+	if sauvegarde == "" or c.load(chemin(sauvegarde)) != OK:
+		return
+	var codes: Array = c.get_value("partie", "vues", [])
+	for s in _salles:
+		if s.code in codes:
+			s.vue = true
+			if s.secret:
+				secrets += 1
+			else:
+				vues += 1
+		if s.code == c.get_value("partie", "salle", ""):
+			joueur.global_position = s.depart
+			joueur.reset_physics_interpolation()
+			joueur.reprise = s.depart
+			joueur.orienter(s.lacet)
+	_pris_noms = c.get_value("partie", "objets", [])
+	for o in $Objets.get_children():
+		if String(o.name) in _pris_noms:
+			o.queue_free()
+	temps = c.get_value("partie", "temps", 0.0)
+	eclats = c.get_value("partie", "eclats", 0)
+	mots = c.get_value("partie", "mots", 0)
+	joueur.energie_max = c.get_value("partie", "energie_max", 100.0)
+	joueur.energie = joueur.energie_max
+	joueur.a_frein = c.get_value("partie", "frein", false)
+	joueur.temps_charge = c.get_value("partie", "charge", joueur.temps_charge)
+	joueur.esquives_max = c.get_value("partie", "esquives", 1)
+	joueur.resistance = c.get_value("partie", "resistance", 1.0)
+	joueur.plaques = c.get_value("partie", "plaques", false)
+	hud.dire("Partie reprise.", 2.5)

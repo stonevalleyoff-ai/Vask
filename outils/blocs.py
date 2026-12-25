@@ -1,6 +1,6 @@
 """Briques communes aux zones : relief, blocs, panneaux, salles et en-tête de scène.
 Chaque zone a son script (region_dunes.py, arene.py...) qui importe celui-ci."""
-import math, numpy as np
+import math, re, numpy as np
 R=np.random.default_rng(11)
 # ---------------------------------------------------------------- relief
 def boite(x,z,cx,cz,dx,dz,r=6.):
@@ -48,8 +48,8 @@ def porte(p,x0,x1,y0,y1,z0,z1,m,ox=None,oz=None,oy=None):
     a,b=(ox or oz);k=(x0,x1) if ox else (z0,z1);oy=oy or (y0,y0+5)
     q=lambda u,v,h0,h1_:B(p,'Mur',(u,v) if ox else (x0,x1),(h0,h1_),(z0,z1) if ox else (u,v),m) if v-u>.05 and h1_-h0>.05 else None
     q(k[0],a,y0,y1);q(b,k[1],y0,y1);q(a,b,oy[1],y1);q(a,b,y0,oy[0])
-def salle(c,n,x,y,z,depart,lacet,fond,conseil=''):
-    O.append(f'[node name="{c.upper()}" type="Marker3D" parent="Salles"]\ntransform = {tr(sum(x)/2,sum(y)/2,sum(z)/2)}\nscript = ExtResource("salle")\ncode = "{c}"\nnom = "{n}"\ntaille = Vector3({x[1]-x[0]:.4g}, {y[1]-y[0]:.4g}, {z[1]-z[0]:.4g})\ndepart = Vector3({depart[0]}, {depart[1]:.3f}, {depart[2]})\nlacet = {lacet}\nfond = {fond}\nconseil = "{conseil}"\n')
+def salle(c,n,x,y,z,depart,lacet,fond,conseil='',secret=False):
+    O.append(f'[node name="{c.upper()}" type="Marker3D" parent="Salles"]\ntransform = {tr(sum(x)/2,sum(y)/2,sum(z)/2)}\nscript = ExtResource("salle")\ncode = "{c}"\nnom = "{n}"\ntaille = Vector3({x[1]-x[0]:.4g}, {y[1]-y[0]:.4g}, {z[1]-z[0]:.4g})\ndepart = Vector3({depart[0]}, {depart[1]:.3f}, {depart[2]})\nlacet = {lacet}\nfond = {fond}\nconseil = "{conseil}"\n'+("secret = true\n" if secret else ""))
 def objet(n,x,y,z,genre,texte):O.append(f'[node name="{n}" parent="Objets" instance=ExtResource("objet")]\ntransform = {tr(x,y,z)}\ngenre = {genre}\ntexte = "{texte}"\n')
 T='''[gd_scene format=3]
 
@@ -123,6 +123,8 @@ material_override = SubResource("mdune")
 
 '''
 def ecrire_scene(chemin,nom_,script,relief,depart,ressources='',lacet=0.):
+    noms=re.findall(r'\[node name="([^"]+)".*? parent="([^"]+)"','\n'.join(O));double={n for n in noms if noms.count(n)>1}
+    assert not double,('noms en double : Godot en perdrait un',double)
     t=T.replace('@SCRIPT',script).replace('@RELIEF',relief).replace('@NOM',nom_).replace('@RES',ressources)
     open(chemin,'w').write(t+'\n'.join(O)+f'''
 [node name="Joueur" parent="." instance=ExtResource("joueur")]

@@ -7,18 +7,65 @@ var genre := "normal"
 var _v := Vector3.ZERO
 var _vie := 1.3
 var _approche := {}
+var _depart := Vector3.ZERO
+var _parcouru := 0.0
+var _camera: Camera3D
+var _bouche_locale := Vector3.ZERO
+var _bouche := Vector3.INF
+var _age := 0.008
+var _taille := 1.0
 
 
 func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	genre = g
 	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0}[g]
 	global_position = o
+	_depart = o
 	look_at(o + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
 	reset_physics_interpolation()
-	scale = Vector3.ONE * {"normal": 1.0, "charge": 3.0, "frein": 2.6}[g]
+	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6}[g]
 	if g == "frein":
 		$Dessin.material_override = $Dessin.material_override.duplicate()
 		$Dessin.material_override.albedo_color = Color("8fe9ff")
+
+
+## Point de départ du trait visible : la bouche du canon, dans le repère de la caméra.
+func depuis(cam: Camera3D, bouche: Vector3) -> void:
+	_camera = cam
+	_bouche_locale = bouche
+	$Dessin.top_level = true
+	$Dessin.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	$Dessin.visible = false
+
+
+## Le calcul des impacts va par à-coups (un pas de physique = 65 cm). Le trait, lui, est dessiné à chaque image :
+## il naît à la bouche du canon, puis rejoint la trajectoire réelle.
+func _process(dt: float) -> void:
+	if _camera:
+		$Dessin.visible = true
+		_dessiner(dt)
+
+
+func _dessiner(dt: float) -> void:
+	var dir := _v.normalized()
+	var d := minf(_v.length() * _age, _parcouru + 0.7)
+	if (_bouche == Vector3.INF or d < 3.6) and is_instance_valid(_camera):
+		_bouche = _camera.get_global_transform_interpolated() * _bouche_locale
+	# la traîne reste accrochée au canon sur les trois premiers mètres, puis suit la tête
+	var l := lerpf(3.0, 0.9 * _taille, clampf((d - 3.0) / 9.0, 0.0, 1.0))
+	var tete := _point(dir, d)
+	var axe := tete - _point(dir, maxf(0.0, d - l))
+	var long := maxf(0.05, axe.length())
+	axe = axe.normalized() if axe.length() > 0.001 else dir
+	var x := axe.cross(Vector3.UP if absf(axe.y) < 0.99 else Vector3.RIGHT).normalized()
+	# la maille est un cône d'un mètre, dressé sur Y : fin côté canon, épais côté tête
+	var e := _taille * clampf(0.3 + d / 9.0, 0.3, 1.0)
+	$Dessin.global_transform = Transform3D(Basis(x * e, axe * long, x.cross(axe) * e), tete - axe * long * 0.5)
+	_age += dt
+
+
+func _point(dir: Vector3, d: float) -> Vector3:
+	return _bouche.lerp(_depart, clampf(d / 7.0, 0.0, 1.0)) + dir * d
 
 
 func _physics_process(dt: float) -> void:
@@ -30,9 +77,12 @@ func _physics_process(dt: float) -> void:
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	if r.is_empty() and _vie > 0.0 and not (genre == "frein" and _frole(b)):
 		global_position = b
+		_parcouru += _v.length() * dt
 		return
 	var p: Vector3 = r.position if not r.is_empty() else b
-	if not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
+	if not r.is_empty() and r.collider is Barriere and genre != "frein":
+		r.collider.frapper(genre, p)
+	elif not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
 		r.collider.toucher(5.0 if genre == "charge" else 1.0, p)
 	if genre == "frein":
 		var c := CHAMP.instantiate()

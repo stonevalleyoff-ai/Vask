@@ -4,7 +4,7 @@ Attention : relancer ce script remplace scenes/region/dunes_region.tscn."""
 import blocs
 from blocs import *
 def hauteur(x,z):
-    plat=[boite(x,z,0,1,11,11),boite(x,z,20,4,10,9),boite(x,z,-5,35,8,21,3),boite(x,z,110,0,20,13),capsule(x,z,-92,-50,-116,-50,6.5),capsule(x,z,-50,-57,-36,-55,7)]
+    plat=[boite(x,z,0,1,11,11),boite(x,z,20,4,10,9),boite(x,z,-5,35,8,21,3),boite(x,z,110,0,20,13),capsule(x,z,-92,-50,-116,-50,6.5),capsule(x,z,-50,-57,-36,-55,7),boite(x,z,-40,-12.75,9,7,2),boite(x,z,-116.5,-99.5,4.5,5.5,2)]
     dunes=[boite(x,z,-50,10,30,30,10),boite(x,z,-70,-60,25,20,8),boite(x,z,-70,65,22,16,8),boite(x,z,60,15,20,20,8),capsule(x,z,-8,2,-26,6,9),capsule(x,z,-6,-4,-56,-46,12),capsule(x,z,-58,-16,-62,-44,10),capsule(x,z,-65,36,-68,54,11),capsule(x,z,28,3,44,8,8),capsule(x,z,76,11,102,0,9),capsule(x,z,-82,-72,-111,-112,10),boite(x,z,65,62,10,24,5)]
     sp=np.minimum.reduce(plat);sd=np.minimum.reduce(dunes);s=np.minimum(sp,sd)
     ond=(np.sin(x*.105+z*.05+1)*.6+np.sin(z*.13-x*.06)*.5)*2.1+(bruit(x*.09,z*.09)-.5)*1.6
@@ -18,17 +18,19 @@ def hauteur(x,z):
     b=boite(x,z,195,-26,67,74,10);return np.where(b<0,-14+(bruit(x*.12,z*.12)-.5)*2.4,0)*(1-lisse(-5,0,b))+h*lisse(-5,0,b)
 blocs.sol=hauteur
 x0,x1,z0,z1=-150,275,-120,105
-ajoute(np.arange(x0,x1+.1,2.5),np.arange(z0,z1+.1,2.5),hauteur)
+# ouvertures dans le relief : la faille de la dune creuse, l'arrière-salle de l'abri
+def trou(x,z):return (45<x<50 and 35<z<42.5) or (-127.5<x<-120 and -57.5<z<-47.5)
+ajoute(np.arange(x0,x1+.1,2.5),np.arange(z0,z1+.1,2.5),hauteur,trou)
 loin=lambda x,z:15.5+(bruit(x*.02,z*.02)-.5)*16*lisse(0,60,np.maximum(np.maximum(x0-x,x-x1),np.maximum(z0-z,z-z1)))
 for a in((np.linspace(-520,x0,16),np.linspace(-520,470,40)),(np.linspace(x1,640,16),np.linspace(-520,470,40)),(np.linspace(x0,x1,20),np.linspace(-520,z0,18)),(np.linspace(x0,x1,20),np.linspace(z1,470,16))):ajoute(*a,loin)
 ecrire_relief('scenes/region/terrain.obj')
 # --- épave
 g=groupe('E1_Cockpit');B(g,'Plancher',(1,8),(-.6,.12),(3,11),SOMBRE);B(g,'FlancG',(.6,1.2),(0,2.8),(3,11),ROUILLE);B(g,'FlancD',(7.8,8.4),(0,2.2),(4,11),ROUILLE);B(g,'Fond',(.6,8.4),(0,3),(10.6,11.4),SOMBRE);B(g,'Toit',(.6,8.4),(2.9,3.2),(6.5,11.4),ROUILLE)
 inst(g,'Aile','aile',-7,1.2,6,.7,2.2,.25);inst(g,'Tole','tole',9.5,.2,-6,1.1,2);inst(g,'Reacteur','reacteur',-10,1.2,-2.2,2.2,2.2)
-g=groupe('E2_Soute');B(g,'Plancher',(13,28),(-.6,.1),(-1,11),SOMBRE);B(g,'MurSud',(13,28),(0,5),(11,11.8),ROUILLE);B(g,'MurNord',(16,28),(0,3.4),(-1.8,-1),ROUILLE);porte(g,28,28.8,0,5,-1.8,11.8,ROUILLE,oz=(.5,6.5),oy=(0,4.2));B(g,'Toit',(20,28.8),(5,5.4),(4,11.8),ROUILLE)
+g=groupe('E2_Soute');B(g,'Plancher',(13,28),(-.6,.1),(-1,11),SOMBRE);B(g,'MurSud',(13,28),(0,5),(11,11.8),ROUILLE);B(g,'MurNord',(16,28),(0,7),(-1.8,-1),ROUILLE);porte(g,28,28.8,0,5,-1.8,11.8,ROUILLE,oz=(.5,6.5),oy=(0,4.2));B(g,'Toit',(20,28.8),(5,5.4),(4,11.8),ROUILLE)
 for a in((21,23.4,1.4,6.6,8.4),(23.4,25,2.6,6.4,8.4),(17.6,19,1.2,-.6,.8),(25.6,27.4,1.6,-.8,.4)):B(g,'Caisse',a[:2],(0,a[2]),a[3:],COQUE)
 B(g,'MonteCharge',(15,18),(.1,.35),(7,10),FERME);panneau(g,16.5,.5,8.5,'Un monte-charge oumé, bloqué. Il se répare depuis les grottes.',3.2);inst(g,'Caisse3D','caisse',14.6,.7,.6,.4,1.2)
-g=groupe('E3_Sillon');B(g,'Fond',(-13,3),(-4,-2.95),(20.5,57),ROCHE);B(g,'BarreBasse',(-13.5,3.5),(-1.78,2.2),(27.5,29),DORE);B(g,'Rebord',(-13.5,3.5),(-3.5,.1),(36,42),ROCHE);B(g,'LisereDore',(-13.5,3.5),(.1,.16),(36,36.5),DORE);B(g,'Rebord2',(-13.5,3.5),(-3.5,1.3),(47.5,57),ROCHE);B(g,'LisereDore',(-13.5,3.5),(1.3,1.36),(47.5,48),DORE);inst(g,'Reacteur','reacteur',-5,2.6,53,.4,2.6)
+g=groupe('E3_Sillon');B(g,'Fond',(-13,3),(-4,-2.95),(20.5,57),ROCHE);B(g,'BarreBasse',(-13.5,3.5),(-1.78,2.2),(27.5,29),DORE);B(g,'Rebord',(-13.5,3.5),(-.9,.1),(36,42),ROCHE);B(g,'RebordBas',(-8.8,3.5),(-3.5,-.9),(36,42),ROCHE);B(g,'RebordBas',(-13.5,-8.8),(-1.72,-.9),(36,37.4),ROCHE);B(g,'RebordBas',(-13.5,-8.8),(-3.5,-.9),(41.2,42),ROCHE);B(g,'LisereDore',(-13.5,3.5),(.1,.16),(36,36.5),DORE);B(g,'Rebord2',(-13.5,3.5),(-3.5,1.3),(47.5,57),ROCHE);B(g,'LisereDore',(-13.5,3.5),(1.3,1.36),(47.5,48),DORE);inst(g,'Reacteur','reacteur',-5,2.6,53,.4,2.6)
 # --- dunes
 g=groupe('D1_DuneDuTemple')
 for i,(y0,y1,a,b,c,d) in enumerate(((-2,25,-160,-120,-150,-100),(25,50,-157,-124,-147,-105),(50,74,-153,-128,-142,-111),(74,112,-146,-135,-132,-120))):B(g,'Temple',(a,b),(y0,y1),(c,d),PALE)
@@ -38,7 +40,7 @@ for a,b,c,d in((-39,-38,-58,-52),(-33,-32,-58,-52),(-39,-32,-59,-58),(-39,-32,-5
 B(g,'Couvercle',(-38,-33),(.5,.9),(-58,-52),FERME);panneau(g,-35.5,1,-55,'Un puits sec, bouché. Il s\'ouvre d\'en dessous.',5)
 aig(g,-53,-74,16,2.2);aig(g,-90,-62,11,1.8)
 g=groupe('D2_MerDeVerre')
-for a in((-74,-4,20,2.6),(-36,30,15,2),(-30,-10,12,1.8),(-60,31,9,1.4),(-74,24,24,3),(-47,6,7,1.2)):aig(g,*a)
+for a in((-74,-4,20,2.6),(-24,37,15,2),(-30,-10,12,1.8),(-60,31,9,1.4),(-66,39,24,3),(-47,6,7,1.2)):aig(g,*a)
 g=groupe('D3_AiguillesHautes')
 for n,x,z,h in(('Palier1',-58,56,8),('Palier2',-66,54,11),('Palier3',-74,54,14),('Palier4',-82,56,17),('Palier6',-73,76,20)):P(g,n,x,z,h,5,5,VERRE,h-3.5)
 P(g,'Palier5',-82,75.5,17,5,9,VERRE,13.5)
@@ -46,7 +48,7 @@ P(g,'Belvedere',-64,74,23,7,7,VERRE,19);B(g,'MurDore',(-87,-84.1),(11,24.5),(53,
 P(g,'Nid',-105,70,40,12,12,VERRE,2);aig(g,-105,70,36,6,4);aig(g,-54,70,19,2.4);aig(g,-90,66,26,3)
 g=groupe('D5_DuneCreuse');aig(g,47,28,14,2);aig(g,74,0,18,2.4);aig(g,60,-1,8,1.3)
 g=groupe('D6_AbriDePierre')
-B(g,'Sol',(-122,-99),(-1,.06),(-57.5,-42.5),PALE);B(g,'Toit',(-122,-99),(2.9,4.4),(-57.5,-42.5),PALE);porte(g,-101,-99.4,0,2.9,-57.5,-42.5,PALE,oz=(-51.6,-48.4),oy=(0,1.25));B(g,'Fond',(-122.5,-121),(0,2.9),(-57.5,-42.5),PALE);B(g,'Cote',(-122,-99),(0,2.9),(-58,-55.5),PALE);B(g,'Cote',(-122,-99),(0,2.9),(-44.5,-42),PALE)
+B(g,'Sol',(-122,-99),(-1,.06),(-57.5,-42.5),PALE);B(g,'Toit',(-122,-99),(2.9,4.4),(-57.5,-42.5),PALE);porte(g,-101,-99.4,0,2.9,-57.5,-42.5,PALE,oz=(-51.6,-48.4),oy=(0,1.25));B(g,'Fond',(-122.5,-121),(0,2.9),(-54,-42.5),PALE);B(g,'Fond',(-122.5,-121),(1.25,2.9),(-55.5,-54),PALE);B(g,'Cote',(-122,-99),(0,2.9),(-58,-55.5),PALE);B(g,'Cote',(-122,-99),(0,2.9),(-44.5,-42),PALE)
 B(g,'PetiteTable',(-113,-111.4),(0,.5),(-49,-47.6),SOMBRE);B(g,'PetitBanc',(-113,-111.6),(0,.28),(-46.9,-46.3),SOMBRE);B(g,'Etagere',(-120.8,-120),(0,1.4),(-53,-48),SOMBRE);B(g,'Seuil',(-99.4,-99),(1.25,1.5),(-52,-48),DORE)
 g=groupe('D8_CanyonDesReflets')
 for x,z,a in((59.5,60,.5),(70.5,67,-.55),(60,77,.35)):B(g,'Miroir',(x-3.2,x+3.2),(-10.5,-1.5),(z-.4,z+.4),VERRE,a)
@@ -65,12 +67,14 @@ B(g,'MurDore',(136,162),(-3.4,6.6),(2.2,4.2),DORE);B(g,'MurDore',(136,162),(-3.4
 for x0_,x1_,h in((137,143,3),(146,151,6),(154,160,9),(163,171,10)):B(g,'Passerelle',(x0_,x1_),(h-.7,h),(8,14.4),SOMBRE)
 B(g,'SocleReacteur',(150,160),(-8,1.5),(-14.4,-8),SOMBRE);inst(g,'Reacteur','reacteur',155,4,-11.4,1.57,3.4)
 g=groupe('C3_SalleDesMoteurs');B(g,'Sol',(185,205),(-2,.05),(-10,10),SOMBRE)
-porte(g,184.5,185.5,0,12,-10,10,COQUE,oz=(-4,4),oy=(0,5));porte(g,204.5,205.5,0,12,-10,10,COQUE,oz=(-8,-2),oy=(0,5));porte(g,185,205,0,12,-10.5,-9.5,COQUE,ox=(192,198),oy=(0,5));porte(g,185,205,0,12,9.5,10.5,COQUE,ox=(191.5,198.5),oy=(0,12))
+porte(g,184.5,185.5,0,12,-10,10,COQUE,oz=(-4,4),oy=(0,5));porte(g,204.5,205.5,0,12,-10,3,COQUE,oz=(-8,-2),oy=(0,5));porte(g,204.5,205.5,0,12,3,10,COQUE,oz=(5,7.4),oy=(0,2.4));porte(g,185,205,0,12,-10.5,-9.5,COQUE,ox=(192,198),oy=(0,5));porte(g,185,205,0,12,9.5,10.5,COQUE,ox=(191.5,198.5),oy=(0,12))
 B(g,'Moteur',(193,197.5),(0,3.6),(-2.4,2.4),ROUILLE);B(g,'Abri',(188.5,190.5),(0,1.2),(3.5,6.5),COQUE);B(g,'Abri',(188.5,191),(0,1.2),(-7,-5),COQUE);B(g,'Abri',(200.5,202.5),(0,1.2),(1,4),COQUE)
 g=groupe('C4_Turbine');B(g,'Couloir',(190.5,199.5),(-1,.05),(10,18),SOMBRE);B(g,'Paroi',(190.4,191.5),(0,17),(10.5,18),COQUE);B(g,'Paroi',(198.5,199.6),(0,17),(10.5,18),COQUE);inst(g,'Presse','presse',195,2.55,14)
-B(g,'Sol',(186,204),(-4,-2.95),(18,38),SOMBRE);B(g,'Mur',(185,186),(-3,8),(18,38),COQUE);B(g,'Mur',(204,205),(-3,8),(18,38),COQUE);B(g,'Mur',(185,205),(-3,8),(38,39),COQUE);B(g,'Mur',(185,191),(-3,8),(17.4,18.2),COQUE);B(g,'Mur',(199,205),(-3,8),(17.4,18.2),COQUE);inst(g,'Reacteur','reacteur',190,-1,34,.8,2.4);panneau(g,195,.6,9,'La turbine tourne trop vite pour passer. Le Frein la ralentirait.',4)
+B(g,'Sol',(186,204),(-4,-2.95),(18,38),SOMBRE);B(g,'Mur',(185,186),(-3,8),(18,26.5),COQUE);B(g,'Mur',(185,186),(-.8,8),(26.5,28.5),COQUE);B(g,'Mur',(185,186),(-3,8),(28.5,38),COQUE);B(g,'Mur',(204,205),(-3,8),(18,34),COQUE);B(g,'Mur',(204,205),(-3,4.8),(34,36),COQUE);B(g,'Mur',(204,205),(6.05,8),(34,36),COQUE);B(g,'Mur',(204,205),(-3,8),(36,38),COQUE);B(g,'Mur',(185,205),(-3,8),(38,39),COQUE);B(g,'Mur',(185,191),(-3,8),(17.4,18.2),COQUE);B(g,'Mur',(199,205),(-3,8),(17.4,18.2),COQUE);inst(g,'Reacteur','reacteur',190,-1,34,.8,2.4)
+B(g,'Conduit',(200.2,201),(-3,4.5),(25.5,32.4),ROUILLE);B(g,'Corniche',(200.2,204),(2,4.8),(32.4,38),SOMBRE);B(g,'Parapet',(200.2,200.8),(4.8,5.9),(32.4,38),ROUILLE)
+panneau(g,195,.6,9,'La turbine tourne trop vite pour passer. Le Frein la ralentirait.',4)
 g=groupe('C5_PuitsDeLAscenseur');B(g,'Sol',(188,202),(-2,.05),(-35,-10),SOMBRE)
-B(g,'Mur',(201,202),(0,52),(-35,-21),COQUE);porte(g,188,189,0,52,-35,-21,COQUE,oz=(-31,-25),oy=(43.4,48.4));porte(g,188,202,0,52,-22,-21,COQUE,ox=(192,198),oy=(0,5));porte(g,188,202,0,52,-35,-34,COQUE,ox=(192,198),oy=(40.3,46))
+B(g,'Mur',(201,202),(0,52),(-35,-21),COQUE);B(g,'Mur',(188,189),(0,52),(-35,-31),COQUE);B(g,'Mur',(188,189),(0,43.4),(-31,-25.2),COQUE);B(g,'Mur',(188,189),(48.4,52),(-31,-25.2),COQUE);B(g,'Mur',(188,189),(0,24.8),(-25.2,-23.4),COQUE);B(g,'Mur',(188,189),(26.05,52),(-25.2,-23.4),COQUE);B(g,'Mur',(188,189),(0,52),(-23.4,-21),COQUE);porte(g,188,202,0,52,-22,-21,COQUE,ox=(192,198),oy=(0,5));porte(g,188,202,0,52,-35,-34,COQUE,ox=(192,198),oy=(40.3,46))
 B(g,'CouloirMur',(190.6,192),(0,5.5),(-21,-10),COQUE);B(g,'CouloirMur',(198,199.4),(0,5.5),(-21,-10),COQUE)
 co=[((196.5,201),(-26.5,-22)),((196.5,201),(-34,-29.5)),((189,193.5),(-34,-29.5)),((189,193.5),(-26.5,-22))]
 for i in range(12):
@@ -84,8 +88,8 @@ for x,z in((195.5,-79),(203,-82.5),(209,-78.6)):B(g,'Abri',(x-1.1,x+1.1),(41.3,4
 for x,z in((195,-38),(201.5,-81),(205,-94),(196,-50.5)):B(g,'Pylone',(x-.8,x+.8),(-15,39.5),(z-.8,z+.8),SOMBRE)
 porte(g,197,213,41.3,50,-98.4,-97.4,SOMBRE,ox=(201,209),oy=(41.3,47.5));B(g,'PorteCamp',(201,209),(41.3,47.5),(-98.2,-97.6),FERME);panneau(g,205,41.5,-96,'La tour de guet du camp. Cette zone est la prochaine à construire.',4)
 g=groupe('C7_Cale');B(g,'Quai',(205,210.5),(-1,.05),(-9,-1),SOMBRE);B(g,'Quai',(214.5,222),(-1,.05),(-15,-6),SOMBRE);B(g,'Sol',(222,249),(-2,.05),(-41,-9),SOMBRE)
-B(g,'Mur',(249,250),(0,9),(-41,-9),COQUE);B(g,'Mur',(222,249),(0,9),(-9,-8),COQUE);B(g,'Mur',(221,222),(0,9),(-41,-15.5),COQUE);porte(g,222,249,0,9,-42,-41,COQUE,ox=(231,239),oy=(0,5));B(g,'Grille',(231,239),(0,5),(-41.8,-41.2),FERME);panneau(g,235,.5,-39,'La grille du camp. Elle s\'ouvre de l\'autre côté.',5)
-for x,z,l,p,n in((227,-14.7,6,2.5,1),(236,-13,6,2.5,1),(229,-23,2.5,6,1),(236,-21,6,2.5,2),(243.2,-27,2.5,6,1),(237,-32,6,2.5,2),(227,-34.7,6,2.5,1),(245.5,-18,2.5,6,2)):
+B(g,'Mur',(249,250),(0,9),(-41,-9),COQUE);B(g,'Mur',(222,249),(0,9),(-9,-8),COQUE);porte(g,221,222,0,9,-41,-15.5,COQUE,oz=(-27.6,-24.8),oy=(0,2.6));porte(g,222,249,0,9,-42,-41,COQUE,ox=(231,239),oy=(0,5));B(g,'Grille',(231,239),(0,5),(-41.8,-41.2),FERME);panneau(g,235,.5,-39,'La grille du camp. Elle s\'ouvre de l\'autre côté.',5)
+for x,z,l,p,n in((227,-14.7,6,2.5,1),(236,-13,6,2.5,1),(229,-23,2.5,6,1),(236,-21,6,2.5,2),(243.2,-27,2.5,6,1),(227,-34.7,6,2.5,1),(245.5,-18,2.5,6,2)):
     for k in range(n):B(g,'Conteneur',(x-l/2,x+l/2),(.05+k*2.6,.02+(k+1)*2.6),(z-p/2,z+p/2),[ROUILLE,COQUE,SOMBRE][int(x*7+k)%3])
 B(g,'Cache',(241.4,242.6),(0,5.2),(-41,-33),ROUILLE);B(g,'Cache',(242.6,249),(0,5.2),(-34.2,-33),COQUE)
 g=groupe('HautesEpaves')
@@ -101,6 +105,104 @@ for i in range(46):
     if h1(x,z)>13:aig(g,x,z,R.uniform(8,26),R.uniform(1.4,3.6))
 for i in range(26):
     a=R.random()*6.28;d=R.uniform(250,420);aig(g,60+math.cos(a)*d,math.sin(a)*d*.8,R.uniform(30,90),R.uniform(5,14),10)
+# ---------------------------------------------------------------- recoins cachés
+# Règle : deux murs à 3 m l'un de l'autre = une cheminée, qui se grimpe de rebond en rebond.
+SEC=[];OBJ=[]                                # salles secrètes et ce qu'elles cachent
+def secret(c,n,x,y,z,depart,lacet,fond):SEC.append((c,n,x,y,z,depart,lacet,fond))
+def cache(n,x,y,z,genre,texte=''):OBJ.append((n,x,y,z,genre,texte))
+RESERVE,FREIN,CHARGE,AIMANT,MOT,CLE,ECLAT,CARNET,ESQUIVE,PLAQUES=range(10)
+def noeud(p,n,genre,x,y,z,script,props,yaw=0):O.append(f'[node name="{nom(n,p)}" type="{genre}" parent="{p}"]\ntransform = {tr(x,y,z,yaw)}\nscript = ExtResource("{script}")\n'+props+'\n')
+g=groupe('S01_ToitDuCockpit');B(g,'Caisson',(1.2,3.4),(3.2,4.6),(7.4,8.2),SOMBRE)
+secret('s01','Toit du cockpit',(.2,8.8),(3,7),(6.2,11.6),(6.5,3.3,9),.5,-30.);cache('Carnet01',2.2,3.2,9.6,CARNET,'Boîte noire du vaisseau : « Trois impacts. Moteur gauche perdu. Le pilote refuse de s\'éjecter. »')
+secret('s02','Sous le rebord',(-13.4,-8.8),(-3.4,-1),(37.4,41.3),(-11,-2.9,38.5),0,-30.);B('E3_Sillon','Eboulis',(-10.6,-8.8),(-2.95,-1.4),(33.6,34.8),ROCHE);noeud('E3_Sillon','Fissure','StaticBody3D',-11.15,-2.34,36.4,'barriere','taille = Vector3(4.7, 1.24, 0.5)');cache('Eclat02',-9.8,-2.95,40.3,ECLAT)
+# toit de la soute : première cheminée, avec son explication
+g=groupe('S03_ToitDeLaSoute');B(g,'Rebord',(19,28),(6.6,7),(-1,.8),ROUILLE);B(g,'Blindage',(17.5,28),(-1,7.6),(-5.6,-4.8),ROUILLE);panneau(g,22,.5,-3.3,'Deux murs proches : saute, puis saute encore dès que tu frôles le mur d\'en face. Sans toucher au joystick.',3.4)
+secret('s03','Toit de la soute',(19.5,29),(5.2,9),(3.8,12),(22,5.5,6),0,-30.);cache('Eclat03',27.6,5.4,10.6,ECLAT);B(g,'Caisse',(24.4,26.2),(5.4,7),(9.2,11.6),COQUE)
+# les grandes lames : cheminée, puis trois murs à enchaîner sans toucher le sable
+g=groupe('S04_GrandesLames');B(g,'Lame',(-26,-20.5),(-3,10.6),(19.9,20.7),VERRE);B(g,'Lame',(-26,-20.5),(-3,10.6),(23.7,24.5),VERRE);B(g,'Perchoir',(-30.5,-26),(-3,8),(19,25.4),VERRE)
+B(g,'Mur1',(-45,-33.5),(5,14),(17.2,18),DORE);B(g,'Pied',(-39.5,-38.5),(-4,5),(17.2,18),SOMBRE);noeud(g,'Nacelle','AnimatableBody3D',-55.75,7.4,20,'nacelle','taille = Vector3(6.5, 0.8, 5.2)\nphase = 1.7')
+B(g,'Arrivee',(-75,-67.5),(-3,7.5),(17,24.6),VERRE);B(g,'Butee',(-75.6,-75),(-3,11),(17,24.6),VERRE)
+secret('s04','Les grandes lames',(-75.5,-67.3),(7,12),(16.6,25),(-70,7.6,21),-1.57,-30.)
+# coque ensablée : on entre en glissant par l'arrière
+g=groupe('S05_CoqueEnsablee');B(g,'Fond',(-46,-34),(-1,.06),(-16.5,-9),SOMBRE);B(g,'Flanc',(-46.6,-45.6),(-1,8.6),(-16.5,-9),COQUE);B(g,'Flanc',(-34.4,-33.4),(-1,8.6),(-16.5,-9),COQUE);B(g,'Flanc',(-46.6,-33.4),(-1,8.6),(-9.4,-8.6),COQUE)
+B(g,'Arriere',(-46.6,-37.2),(-1,8.6),(-16.9,-16.1),COQUE);B(g,'Arriere',(-35.6,-33.4),(-1,8.6),(-16.9,-16.1),COQUE);B(g,'Arriere',(-37.2,-35.6),(1.28,8.6),(-16.9,-16.1),COQUE);B(g,'Toit',(-46.6,-33.4),(8.6,9.2),(-16.9,-8.6),ROUILLE)
+B(g,'Etage',(-42.6,-34.4),(5,5.5),(-16.1,-9.4),SOMBRE);B(g,'Cloison',(-42.6,-41.8),(2.3,5),(-16.1,-9.4),ROUILLE);B(g,'Cloison',(-42.6,-41.8),(0,2.3),(-13,-9.4),ROUILLE);inst(g,'Aile','aile',-32.4,1.2,-12,1.2,2,.5);inst(g,'Caisse','caisse',-36.2,.75,-10.4,.5,1.3)
+secret('s05','Coque ensablée',(-46,-34),(-.5,8.6),(-16,-9),(-36.4,.1,-14),3.14,-30.);cache('Carnet05',-39.5,.06,-10.6,CARNET,'Carnet d\'un récupérateur : « Le désert a avalé la coque en une nuit. On a laissé les caisses, et gardé nos bottes. »');cache('Eclat05',-36,5.5,-11,ECLAT)
+# derrière le belvédère : on ne la voit qu'en se penchant
+g=groupe('S06_DerriereLeBelvedere');B(g,'Corniche',(-67.4,-60.6),(15,16),(77.5,81.4),VERRE);B(g,'Lame',(-65,-60.6),(16,22.2),(80.6,81.4),VERRE)
+secret('s06','Derrière le belvédère',(-67.5,-60.5),(15.5,20),(77.4,81.5),(-63,16.1,79),0,-30.);cache('Eclat06',-66.5,16,80.4,ECLAT)
+# la faille : une fente dans la dune, cachée par l'aiguille
+g=groupe('S07_LaFaille')
+for a,b,t in((34.4,37.6,None),(37.6,40.1,None),(40.1,43,None)):
+    t=max(h1(x,b) for x in(44,47,51))+1.2;B(g,'Roche',(43.5,46.3),(-1,t),(a,b),ROCHE);B(g,'Roche',(47.9,51.5),(-1,t),(a,b),ROCHE);B(g,'Roche',(46.3,47.9),(3.4,t),(a,b),ROCHE)
+B(g,'Sol',(43.5,51.5),(-1,.02),(34.4,43),ROCHE);B(g,'Sol',(36.5,48.5),(-1,.02),(42.2,55),ROCHE);B(g,'Mur',(35.5,36.5),(-1,10),(43,55),ROCHE);B(g,'Mur',(48.5,49.5),(-1,10),(43,55),ROCHE);B(g,'Mur',(35.5,49.5),(-1,10),(55,56),ROCHE);porte(g,35.5,49.5,-1,10,42.2,43,ROCHE,ox=(46.3,47.9),oy=(0,3.4));B(g,'Voute',(35.5,49.5),(10,11),(42.2,56),ROCHE)
+B(g,'Lame',(39.5,40.3),(0,6.4),(46,52.4),ROCHE);B(g,'Corniche',(36.5,43),(3.6,6.6),(52.4,55),ROCHE);B(g,'Lisere',(36.5,43),(6.6,6.64),(52.4,52.7),DORE)
+secret('s07','La faille',(36.4,48.6),(-1,10),(42,55),(47,.1,45),3.14,-30.);noeud(g,'Fissure','StaticBody3D',47.1,1.7,39.4,'barriere','taille = Vector3(1.62, 3.42, 0.9)');cache('Mot07',47,.02,53.4,MOT,'Un mot gravé au fond de la faille : le même signe que dans l\'abri, à l\'envers.');cache('Eclat07',42,6.6,54,ECLAT)
+# corniche du canyon des reflets
+g=groupe('S08_CornicheDuCanyon');B(g,'Lame',(57,57.8),(-11,-2.6),(79.6,84),VERRE);B(g,'Lame',(60.8,61.6),(-11,-2.6),(79.6,84),VERRE);B(g,'Corniche',(57,70),(-6,-2.4),(84,87.4),ROCHE)
+secret('s08','Corniche du canyon',(56.8,70.2),(-2.6,3),(83.8,87.6),(59.5,-2.3,85.6),-1.57,-30.);cache('Eclat08',69,-2.4,85.8,ECLAT)
+# linteau du temple : la plus haute cheminée de la région
+g=groupe('S09_LinteauDuTemple');B(g,'Stele',(-117,-116),(-1,15),(-102.6,-97),PALE);B(g,'Lisere',(-117.05,-117),(0,.5),(-102.6,-97),DORE)
+secret('s09','Linteau du temple',(-120,-117),(15.6,20),(-121.2,-102.9),(-118.7,16.1,-105),0,-30.);cache('Mot09',-118.7,16,-112,MOT,'Un mot gravé, tourné vers le ciel. Personne ne pouvait le lire d\'en bas.');cache('Eclat09',-118.7,16,-119.8,ECLAT);inst(g,'Anneau','anneau',-119.7,22,-112,0,1);panneau(g,-118.7,16,-114.5,'Un anneau d\'ancrage, là-haut. Avec un grappin, on monterait sur le temple.',3)
+# sur les arches
+g=groupe('S10_SurLesArches');B(g,'Tole',(100,101.2),(-1,12),(7.4,11),COQUE);B(g,'Tole',(104.3,105.4),(-1,13.4),(7.4,12.5),COQUE);B(g,'Planche',(98.6,102.6),(13.4,13.6),(1,6),ROUILLE);B(g,'Planche',(107.6,111.6),(13.4,13.6),(1,6),ROUILLE);B(g,'Planche',(115.8,122.8),(13.4,13.6),(-3,3),ROUILLE)
+secret('s10','Sur les arches',(114,123),(12.8,18),(-13,4),(118.6,13.7,1),0,-30.);cache('Eclat10',118.6,13.4,-11.6,ECLAT)
+# balcon : le vide est trop large pour une seule esquive
+g=groupe('S21_BalconDeLaCoque');B(g,'Balcon',(143.8,150),(12.6,13.4),(-4,4),ROUILLE);B(g,'Dossier',(149.4,150),(13.4,15.4),(-4,4),COQUE);panneau(g,121.4,13.5,0,'Trop loin pour une seule esquive.',2.6)
+secret('s21','Balcon de la coque',(143.8,150),(13,18),(-4.4,4.4),(147,13.5,-2),-1.57,-10.5);cache('ReserveBalcon',148.4,13.4,0,RESERVE,'Réserve d\'énergie : 20 points de plus, pour toujours.')
+# pont supérieur de la grande coque
+g=groupe('S11_PontSuperieur');B(g,'Tole',(163.8,167.6),(10,20.4),(10.4,11),ROUILLE);inst(g,'Tole3D','tole',182,21.2,9,.7,2)
+# l'interrupteur ne se voit qu'en sautant : tir en plein saut, sprint, puis glissade sous la herse
+porte(g,168,185,21,26.4,-3.8,-3,SOMBRE,ox=(175.4,177.6),oy=(21,22.25));B(g,'Herse',(175.4,177.6),(21,22.25),(-3.7,-3.1),FERME);B(g,'Seuil',(175.4,177.6),(21,21.04),(-2.9,-1),DORE)
+B(g,'Flanc',(168,168.8),(21,26.4),(-15.5,-3.8),SOMBRE);B(g,'Flanc',(184.2,185),(21,26.4),(-15.5,-3.8),SOMBRE);B(g,'Dos',(168.8,184.2),(21,26.4),(-15.5,-14.7),SOMBRE);B(g,'Mat',(176.3,176.7),(21,26.9),(-9.2,-8.8),ROUILLE)
+noeud(g,'Interrupteur','StaticBody3D',176.5,27.75,-9,'interrupteur','porte = NodePath("../Herse")\nduree = 3.4');noeud(g,'InterrupteurSortie','StaticBody3D',181.5,23,-14.4,'interrupteur','porte = NodePath("../Herse")\nduree = 5.0')
+secret('s11','Pont supérieur',(168,185),(20.6,32),(-16,16),(170,21.1,12.5),0,-10.5);cache('Plaques11',171.5,21,-12,PLAQUES,'Plaques trempées : 15 % de dégâts en moins, et le verre coupant ne blesse plus.')
+secret('s12','Conduit de la turbine',(200.2,204),(4.4,8),(32.4,38),(202.6,4.9,34),3.14,-10.5)
+# niche dans le puits de l'ascenseur : une fente au ras d'un palier
+g=groupe('S13_NicheDuPuits');B(g,'Sol',(182,188),(24.2,24.8),(-27.4,-21.4),SOMBRE);B(g,'Toit',(182,188),(27.4,28),(-27.4,-21.4),SOMBRE);B(g,'Mur',(181.4,182),(24.2,28),(-27.4,-21.4),SOMBRE);B(g,'Mur',(182,188),(24.8,27.4),(-28,-27.4),SOMBRE);B(g,'Mur',(182,188),(24.8,27.4),(-21.4,-20.8),SOMBRE)
+secret('s13','Niche du puits',(181.8,188),(24.4,27.6),(-27.6,-21.2),(185.5,24.9,-24.3),-1.57,-10.5);cache('Eclat13',183.2,24.8,-26.2,ECLAT)
+# sous la passerelle : on saute dans le vide pour y aller, on remonte par la cheminée
+g=groupe('S14_SousLaPasserelle');B(g,'Passerelle',(206.6,213),(33,33.6),(-87,-64),SOMBRE);B(g,'Tole',(207,207.6),(35.6,40.8),(-75.8,-70.8),ROUILLE);B(g,'Tole',(207,207.6),(33.6,35.6),(-75.8,-73),ROUILLE);B(g,'Tole',(210.7,211.3),(33.6,40.8),(-75.8,-70.8),ROUILLE);B(g,'Lisere',(206.6,213),(33.6,33.66),(-64.4,-64),DORE);B(g,'Suspente',(212,212.6),(33.6,40),(-86.6,-86),SOMBRE)
+secret('s14','Sous la passerelle',(206.4,213.2),(33,39.6),(-87.2,-63.8),(210,33.7,-66.5),0,24.);cache('Eclat14',208,33.6,-85.6,ECLAT)
+# chemin de ronde de la cale
+g=groupe('S15_CheminDeRonde');B(g,'Tole',(245.2,246),(0,8.4),(-31,-25),ROUILLE);B(g,'Ronde',(248.8,251.4),(8.6,9),(-32,-23),SOMBRE);B(g,'Ronde',(248.8,251.4),(8.6,9),(-43,-37.4),SOMBRE)
+secret('s15','Chemin de ronde',(248.8,251.6),(8.8,14),(-43.2,-22.8),(250,9.1,-27),0,-10.5)
+# un conteneur creux parmi les autres
+g=groupe('S16_ConteneurCreux');B(g,'Flanc',(234,240),(.05,2.62),(-30.95,-30.75),SOMBRE);B(g,'Bout',(234,234.2),(.05,2.62),(-33.25,-30.95),SOMBRE);B(g,'Bout',(239.8,240),(.05,2.62),(-33.25,-30.95),SOMBRE);B(g,'Flanc',(234.2,238),(.05,2.62),(-33.25,-33.05),SOMBRE);B(g,'Flanc',(238,239.8),(1.3,2.62),(-33.25,-33.05),SOMBRE);B(g,'Conteneur',(234,240),(2.65,5.22),(-33.25,-30.75),COQUE)
+secret('s16','Conteneur creux',(234.1,239.9),(-.2,2.6),(-33.1,-30.8),(238.6,.1,-32),1.57,-10.5);cache('Carnet16',235.2,.05,-32,CARNET,'Carnet d\'un contrebandier : « Quelque chose creuse sous la cuvette de l\'ouest. Les chefs l\'appellent la Fouisseuse. »')
+# arrière-salle de l'abri de pierre
+g=groupe('S17_ArriereSalle');t=max(h1(x,z) for x in(-127.5,-125,-122.5) for z in(-57.5,-52.5,-47.5))+1
+B(g,'Sol',(-128.4,-122),(-1,.06),(-58.4,-46.6),PALE);B(g,'Tumulus',(-128.4,-121.9),(2.5,t),(-58.4,-46.6),ROCHE);B(g,'Mur',(-128.4,-127.6),(0,2.5),(-58.4,-46.6),PALE);B(g,'Mur',(-127.6,-122.4),(0,2.5),(-58.4,-55.9),PALE);B(g,'Mur',(-127.6,-122.4),(0,2.5),(-50.4,-46.6),PALE);B(g,'PetitLit',(-127.4,-126.2),(.06,.4),(-53.4,-51),SOMBRE)
+secret('s17','Arrière-salle',(-128,-122.5),(-1,2.6),(-56,-50.3),(-124,.1,-54.7),1.57,-30.);cache('Mot17',-126.6,.06,-54.6,MOT,'Un mot gravé au-dessus d\'un lit minuscule. Le même que dans l\'abri, en plus petit.')
+# ---------------------------------------------------------------- parcours techniques
+# le chantier suspendu : fente, course murale avec tir de Frein sur la nacelle, saut, fente, puis deux murs à enchaîner
+# (vides de plus de 22 m entre deux appuis : la nacelle est indispensable tant qu'on n'a qu'une esquive)
+g=groupe('S18_ChantierSuspendu');B(g,'Depart',(205,211.5),(3.8,4.8),(32,38.2),SOMBRE);B(g,'Mur1',(212.5,222),(3,13),(38.4,39.2),DORE)
+noeud(g,'Nacelle','AnimatableBody3D',232.75,4.2,35.5,'nacelle','taille = Vector3(6.5, 0.8, 5.2)')
+for z in(28.5,42.5):B(g,'Rail',(232.7,233.3),(8.5,9),(z-.3,z+.3),SOMBRE);B(g,'Pylone',(232.5,233.5),(-15,8.5),(z-.5,z+.5),SOMBRE)
+B(g,'RailHaut',(232.8,233.2),(9,9.4),(28,43),SOMBRE)
+B(g,'Rebord',(244.5,246.5),(3.6,4.6),(32,39),SOMBRE);porte(g,246.5,249.5,-2,13,29,42,COQUE,oz=(34.2,36.8),oy=(4.6,5.82));B(g,'Lisere',(246.1,246.5),(4.6,4.64),(34.2,36.8),DORE)
+B(g,'Sol',(249.5,257.5),(3.6,4.6),(29,42),SOMBRE);B(g,'Mur',(256.7,257.5),(4.6,10),(31,42),COQUE);B(g,'Mur',(249.5,257.5),(4.6,10),(41.2,42),COQUE);B(g,'Toit',(249.5,257.5),(10,10.6),(31,42),COQUE);porte(g,249.5,257.5,4.6,10,30.2,31,COQUE,ox=(252.8,256.2),oy=(4.6,7.6));inst(g,'Caisse','caisse',251,5.3,40,.3,1.5)
+B(g,'Dore2',(257.2,258),(3,13),(10,25.5),DORE);B(g,'Dore3',(251.8,252.6),(3,13),(-4,12),DORE);B(g,'Arrivee',(243,257),(5.2,6.2),(-8,-4.5),SOMBRE)
+for x,z in((206.5,35),(215,38.8),(253,36),(257.6,18),(252.2,4)):B(g,'Pylone',(x-.5,x+.5),(-15,3.2),(z-.5,z+.5),SOMBRE)
+secret('s18','Le chantier suspendu',(205.1,247),(3,20),(26,45),(206.3,4.9,35),-1.57,-4.)
+secret('s19','Atelier du chantier',(249.4,259),(3,20),(4,43),(251.5,4.7,35.5),-1.57,-4.);cache('ModuleEsquive',254.6,4.6,39.4,ESQUIVE,'Module d\'esquive : deux esquives à la suite, même en l\'air.')
+g=groupe('CachesScellees')
+for n,x0_,x1_,z0_,z1_,h,xb,bes,tr_ in(('Cristal',205.5,209.4,4.4,8,2.4,205.2,'eclats','true'),('Blindage',217,221,-28.2,-24.2,2.6,221.5,'percuteur','true')):
+    B(g,n+'Sol',(x0_,x1_),(-1,.05),(z0_,z1_),SOMBRE);B(g,n+'Toit',(x0_,x1_),(h,h+.6),(z0_,z1_),SOMBRE);B(g,n+'Cote',(x0_,x1_),(0,h),(z0_-.6,z0_),SOMBRE);B(g,n+'Cote',(x0_,x1_),(0,h),(z1_,z1_+.6),SOMBRE);xf=x1_ if xb<x0_ else x0_-.6;B(g,n+'Fond',(xf,xf+.6),(0,h),(z0_,z1_),SOMBRE)
+noeud(g,'CristauxSerres','StaticBody3D',205,1.2,6.2,'barriere','taille = Vector3(0.6, 2.4, 2.4)\nbesoin = "eclats"\ntransparent = true');noeud(g,'PorteBlindee','StaticBody3D',221.5,1.3,-26.2,'barriere','taille = Vector3(0.6, 2.6, 2.8)\nbesoin = "percuteur"\ntransparent = true')
+cache('ReserveScellee',208,.05,6.2,RESERVE,'Réserve d\'énergie : 20 points de plus, pour toujours.');cache('PlaquesScellees',218.6,.05,-26.2,PLAQUES,'Plaques trempées : 15 % de dégâts en moins, et le verre coupant ne blesse plus.')
+# la fausse paroi : seul le scan la montre
+g=groupe('S20_FausseParoi');B(g,'Sol',(178,185),(-3.6,-2.95),(23,32),SOMBRE);B(g,'Toit',(178,185),(1.6,2.2),(23,32),SOMBRE);B(g,'Mur',(177.4,178),(-3.6,2.2),(23,32),SOMBRE);B(g,'Mur',(178,185),(-2.95,1.6),(22.4,23),SOMBRE);B(g,'Mur',(178,185),(-2.95,1.6),(32,32.6),SOMBRE)
+noeud(g,'Illusion','Node3D',185.6,-1.9,27.5,'illusion','taille = Vector3(0.78, 2.2, 2)\nmatiere = 4');inst(g,'Caisse','caisse',180,-2.2,30.6,.4,1.4)
+secret('s20','Derrière la fausse paroi',(177.6,185),(-3.5,1.8),(23,32),(183.5,-2.9,27.5),1.57,-10.5);cache('Eclat20',179.6,-2.95,24.6,ECLAT)
+# ---------------------------------------------------------------- dunes hostiles : verre coupant et pics
+g=groupe('VerreCoupant')
+for x,z,rx,rz,p in((-30,5,1.4,9,0),(-46,4,1.7,9,0),(-58,-12,9,1.6,0),(-68,-2,5,4,0),(-24,-12,4,3,0),(-41,-21.5,3,1.6,0),(-73,-60,4,3,0),(-94,-92,6,3,0),(-107,-86,5,3,0),(-89,-74,3,2.4,0),
+ (-39,21,4.5,2.6,1),(-54,20.5,7,4.6,1),(-66,60,3,4,1),(-74,62,4,4.5,1),(-78,68,3,3,1),(-60,64,3,4,1),(-70,45,5,1.4,0),
+ (55,14,3.4,3,0),(70,22,4,3,0),(60,27.5,9,1.4,0),(46,20,2.4,4,0),(60,53,2.6,5,1),(70.5,60,2.4,4,1),(65,72.5,3,1.4,0),(66,42,7,1.3,0),(90,7,3,2.4,0),(106,-6,3.4,2.4,0),(113.5,5,1.6,5,0)):
+    y=h1(x,z);noeud(g,'Pics' if p else 'Eclats','Node3D',x,y,z,'verre',f'rayon = Vector2({rx}, {rz})'+('\ngrands_pics = true\ndegats = 12.0' if p else ''))
+noeud(g,'Eclats','Node3D',-2.6,-2.9,33.6,'verre','rayon = Vector2(5, 0.6)')
 # --- salles
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
 S=[('e1','Cockpit',(-12,11),(-6,20),(-11,14),(0,-2),.84,'Fouille l\'épave, puis pars vers l\'est'),('e2','Soute éventrée',(11,31),(-6,20),(-8,18),(13.5,3),-1.57,''),('e3','Sillon du crash',(-15,5),(-8,20),(14,60),(-5,15.5),3.14,'Glisse sous la barre, puis agrippe les rebords'),
@@ -111,10 +213,12 @@ S=[('e1','Cockpit',(-12,11),(-6,20),(-11,14),(0,-2),.84,'Fouille l\'épave, puis
 for c,n,x,y,z,d,l,t in S:
     dy=40.4 if c=='c6' else .12 if c[0]=='c' and c!='c1' else h1(*d)+.3
     salle(c,n,x,y,z,(d[0],dy,d[1]),l,24. if c=="c6" else -10.5 if c[0]=="c" else -30.,t)
+for a in SEC:salle(*a,secret=True)
 O.append('[node name="Objets" type="Node3D" parent="."]\n')
-for n,x,y,z,k,t in(('ReserveSoute',25.6,.1,9.6,0,'Réserve d\'énergie : 20 points de plus, pour toujours.'),('ReserveTurbine',195,-2.95,33,0,'Réserve d\'énergie : 20 points de plus, pour toujours.'),('MotOume',-118,.06,-50,4,'Un mot gravé, répété trois fois : le premier mot oumé.'),('ModuleCharge',246,.05,-37.5,2,'Module de charge : le tir chargé se prépare plus vite.'),('FreinEssai',205,41.3,-93.5,1,'Frein, posé ici pour l\'essai. Redescends : il ouvre la turbine, au sud de la salle des moteurs.')):
+for n,x,y,z,k,t in(('ReserveLames',-73.4,7.5,21,0,'Réserve d\'énergie : 20 points de plus, pour toujours.'),('Eclat12',202.6,4.8,37.2,6,''),('MotOume',-118,.06,-50,4,'Un mot gravé, répété trois fois : le premier mot oumé.'),('ModuleCharge',250.1,9,-41.6,2,'Module de charge : le tir chargé se prépare plus vite.'),('FreinEssai',205,41.3,-93.5,1,'Frein, posé ici pour l\'essai. Redescends : il ouvre la turbine, au sud de la salle des moteurs.')):
     objet(n,x,y,z,k,t)
+for a in OBJ:objet(*a)
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 for i,(s,x,y,z) in enumerate((('c3',201,.1,-5),('c3',200,.1,6),('c6',197,41.4,-83.5),('c6',208,41.4,-82),('c7',240,.1,-24))):O.append(f'[node name="Rodeur{i+1}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z)}\nscript = ExtResource("apparition")\nsalle = "{s}"\n')
 sy=h1(0,-2)+.3
-ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2))
+ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n')

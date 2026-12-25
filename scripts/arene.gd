@@ -7,6 +7,7 @@ const OBJET := preload("res://scenes/region/objet.tscn")
 
 
 func _ready() -> void:
+	sauvegarde = ""
 	super()
 	joueur.a_frein = true
 	boss.detruite.connect(_victoire)

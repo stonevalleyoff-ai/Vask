@@ -69,7 +69,7 @@ func _appui(b: String, on: bool) -> void:
 			else:
 				joueur.relacher()
 		"Saut": joueur.demander_saut() if on else joueur.relacher_saut()
-		"Glisse": joueur.glisse_tactile = on
+		"Glisse": if on: joueur.demander_glisse()
 		"Dash": if on: joueur.esquiver()
 		"Frein": if on: joueur.tirer_frein()
 		"Scan": if on: joueur.scan_tactile = not joueur.scan_tactile

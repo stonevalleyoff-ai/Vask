@@ -16,9 +16,20 @@ signal mort
 @export var gravite := 22.0
 @export var gravite_saut_court := 31.0
 @export_group("Course murale")
-@export var portee_mur := 1.4
-@export var duree_mur := 2.1
+## Distance à laquelle le mur s'attrape : plus c'est petit, plus il faut viser juste.
+@export var portee_mur := 0.8
+@export var duree_mur := 1.25
+@export var vitesse_accroche := 6.0
+## Chute pendant la course : c'est elle qui oblige à ressauter à temps.
+@export var chute_mur := 6.5
 @export var accroches_max := 3
+@export_group("Rebond de mur en mur")
+@export var portee_rebond := 0.6
+@export var rebonds_max := 14
+@export_group("Glissade")
+@export var duree_glisse := 0.7
+@export var pause_glisse := 0.4
+@export var vitesse_rampe := 4.2
 @export_group("Armes")
 @export var temps_charge := 0.75
 @export var recharge_frein := 5.0
@@ -35,6 +46,8 @@ var energie := 100.0
 var energie_max := 100.0
 var resistance := 1.0             # part des dégâts reçue, réduite par les armures
 var reprise_lacet := 0.0
+var plaques := false              # armure trempée : le verre coupant ne blesse plus
+var esquives_max := 1             # deux avec le module d'esquive
 var elan := 0.0
 var a_frein := false
 var recharge := 0.0
@@ -51,8 +64,13 @@ var _tangage := 0.0
 var _coyote := 0.0
 var _tampon := 0.0
 var _glisse := 0.0
+var _demande_glisse := 0.0
+var _pause_glisse := 0.0
+var _rebonds := 0
+var _sourd := 0.0             # juste après un rebond, le joystick ne freine pas l'élan
+var _vitesse_mur := 0.0
 var _esquive := 0.0
-var _attente_esquive := 0.0
+var _esquives := 1.0
 var _mur := Vector3.ZERO          # normale du mur en cours, ZERO sinon
 var _tangente := Vector3.ZERO
 var _temps_mur := 0.0
@@ -136,13 +154,19 @@ func _physics_process(dt: float) -> void:
 	if _esquive > 0.0:
 		pass
 	elif _mur != Vector3.ZERO:
-		_courir_mur(dt, w, maxi)
+		_courir_mur(dt, w)
 	elif bas and _au_sol:
-		var mini := 7.0 if _plafond_bas() else 0.0
-		var f := maxf(mini, vit - 3.0 * dt) / maxf(vit, 0.01)
-		velocity.x = velocity.x * f + w.x * 3.0 * dt
-		velocity.z = velocity.z * f + w.z * 3.0 * dt
-	elif _au_sol or w.length() > 0.05:
+		if _glisse > 0.0:
+			# la glissade perd vite son élan
+			var f := maxf(0.0, vit - 7.0 * dt) / maxf(vit, 0.01)
+			velocity.x = velocity.x * f + w.x * 3.0 * dt
+			velocity.z = velocity.z * f + w.z * 3.0 * dt
+		else:
+			# plafond trop bas pour se relever : Soren rampe
+			plat = plat.move_toward(Vector2(w.x, w.z) * vitesse_rampe, 30.0 * dt)
+			velocity.x = plat.x
+			velocity.z = plat.y
+	elif _au_sol or (w.length() > 0.05 and _sourd <= 0.0):
 		var cible := Vector2(w.x, w.z) * maxi
 		plat = plat.move_toward(cible, (acceleration_sol if _au_sol else acceleration_air) * dt)
 		velocity.x = plat.x
@@ -163,8 +187,11 @@ func _minuteurs(dt: float) -> void:
 	_coyote -= dt
 	_tampon -= dt
 	_esquive -= dt
-	_attente_esquive -= dt
+	_esquives = minf(esquives_max, _esquives + dt / 0.9)
 	_grace_mur -= dt
+	_sourd -= dt
+	_demande_glisse -= dt
+	_pause_glisse -= dt
 	_temps_mur -= dt
 	invulnerable -= dt
 	recharge = maxf(0.0, recharge - dt)
@@ -172,6 +199,8 @@ func _minuteurs(dt: float) -> void:
 		demander_saut()
 	if Input.is_action_just_released("sauter"):
 		_saut_tenu = false
+	if Input.is_action_just_pressed("glisser"):
+		demander_glisse()
 	if Input.is_action_just_pressed("dash"):
 		esquiver()
 	scan = Input.is_action_pressed("scanner") or scan_tactile
@@ -180,13 +209,17 @@ func _minuteurs(dt: float) -> void:
 
 
 var scan_tactile := false
-var glisse_tactile := false
 var tir_tactile := false
 
 
 func demander_saut() -> void:
 	_tampon = 0.14
 	_saut_tenu = true
+
+
+## Un appui = une glissade. Rester appuyé ne la prolonge pas.
+func demander_glisse() -> void:
+	_demande_glisse = 0.2
 
 
 func relacher_saut() -> void:
@@ -202,18 +235,19 @@ func _elan(dt: float, w: Vector3, vit: float) -> void:
 
 
 func _glissade(dt: float, vit: float) -> void:
-	var veut := Input.is_action_pressed("glisser") or glisse_tactile
-	if veut and _au_sol and not bas and vit > 4.5:
+	if _demande_glisse > 0.0 and _pause_glisse <= 0.0 and _au_sol and not bas and vit > 4.0:
 		bas = true
-		_glisse = 0.85
-		var f := minf(vit + 2.6, 15.0) / vit
+		_demande_glisse = 0.0
+		_glisse = duree_glisse
+		var f := minf(vit + 2.4, 13.0) / vit
 		velocity.x *= f
 		velocity.z *= f
 		Sons.jouer("glisse", -14.0)
 	if bas:
 		_glisse -= dt
-		if (not veut or _glisse <= 0.0) and not _plafond_bas():
+		if _glisse <= 0.0 and not _plafond_bas():
 			bas = false
+			_pause_glisse = pause_glisse
 	_hauteur(BAISSE if bas else DEBOUT)
 
 
@@ -246,7 +280,7 @@ func _rayon(a: Vector3, b: Vector3, masque := 1) -> Dictionary:
 
 # --- course murale ---------------------------------------------------------
 func _chercher_mur(w: Vector3, vit: float) -> void:
-	if w.length() < 0.3 or _avance() < -0.2 or vit < 3.2 or _coyote > 0.0 or _accroches >= accroches_max:
+	if w.length() < 0.5 or _avance() < 0.1 or vit < vitesse_accroche or _coyote > 0.0 or _accroches >= accroches_max:
 		return
 	var o := global_position + Vector3(0, 0.9, 0)
 	var meilleur := {}
@@ -266,7 +300,8 @@ func _chercher_mur(w: Vector3, vit: float) -> void:
 	var t := n.cross(Vector3.UP).normalized()
 	var le_long := w.dot(t)
 	var vers := -w.dot(n)
-	if absf(le_long) < absf(vers) * 0.5 or vers < -0.25 or velocity.dot(n) > 2.0:
+	# arriver presque de face ou s'éloigner du mur ne compte pas
+	if absf(le_long) < absf(vers) or vers < -0.15 or velocity.dot(n) > 1.0:
 		return
 	# il faut un vrai mur : assez haut, et qui se prolonge devant
 	var s := signf(le_long)
@@ -283,22 +318,24 @@ func _chercher_mur(w: Vector3, vit: float) -> void:
 	_meme_mur = _meme_mur or meme
 	_accroches += 1
 	_temps_mur = duree_mur
-	velocity.y = maxf(velocity.y, 1.5 if meme else 3.6)
-	elan = minf(1.0, elan + 0.15)
+	_vitesse_mur = clampf(vit, 8.0, 12.2)
+	velocity.y = clampf(velocity.y, 0.8 if meme else 2.8, 4.5)
+	elan = minf(1.0, elan + 0.1)
 	Sons.jouer("pas_mur", -8.0)
 
 
-func _courir_mur(dt: float, w: Vector3, maxi: float) -> void:
+func _courir_mur(dt: float, w: Vector3) -> void:
 	var o := global_position + Vector3(0, 0.9, 0)
 	var r := _rayon(o, o - _mur * (RAYON + portee_mur + 0.3))
 	_grace_mur = 0.22
-	if r.is_empty() or _temps_mur <= 0.0 or _avance() < -0.3 or w.length() < 0.2 or _au_sol:
+	if r.is_empty() or _temps_mur <= 0.0 or _avance() < 0.0 or w.length() < 0.3 or _au_sol:
 		_mur = Vector3.ZERO
 		return
-	var v := maxf(9.5, maxi)
+	_vitesse_mur = maxf(6.5, _vitesse_mur - 2.0 * dt)
+	var v := _vitesse_mur
 	velocity.x = _tangente.x * v - _mur.x * 5.0
 	velocity.z = _tangente.z * v - _mur.z * 5.0
-	velocity.y -= (9.0 if velocity.y > 0.0 else 2.6) * dt
+	velocity.y -= (9.0 if velocity.y > 0.0 else chute_mur) * dt
 	_pas_mur -= dt
 	if _pas_mur < 0.0:
 		_pas_mur = 0.19
@@ -311,6 +348,7 @@ func _sauter() -> void:
 	if _mur != Vector3.ZERO or (_grace_mur > 0.0 and not _au_sol):
 		velocity += _dernier_mur * 6.4
 		velocity.y = 8.6
+		_sourd = 0.25
 		_mur = Vector3.ZERO
 		_grace_mur = 0.0
 		_tampon = 0.0
@@ -322,6 +360,45 @@ func _sauter() -> void:
 		_tampon = 0.0
 		bas = false
 		Sons.jouer("saut", -12.0)
+	else:
+		_rebondir()
+
+
+## Saut d'un mur vers celui d'en face. Jamais deux fois de suite sur le même :
+## il faut deux murs proches pour grimper. Le joystick n'est pas nécessaire.
+func _rebondir() -> void:
+	if _rebonds >= rebonds_max or _esquive > 0.0:
+		return
+	var o := global_position + Vector3(0, 0.7, 0)
+	var mieux := Vector3.ZERO
+	var dmin := 99.0
+	for i in 16:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
+		var r := _rayon(o, o + d * (RAYON + portee_rebond))
+		if r.is_empty() or absf(r.normal.y) > 0.2 or r.collider.is_in_group("lisse"):
+			continue
+		var n := Vector3(r.normal.x, 0, r.normal.z).normalized()
+		if _dernier_mur.dot(n) > 0.9:
+			continue
+		# priorité au mur qui en a un autre en face : au fond d'une cheminée, on ne repart pas vers la sortie
+		var dist := o.distance_to(r.position) + (0.0 if not _rayon(o, o + n * 5.0).is_empty() else 10.0)
+		if dist < dmin:
+			dmin = dist
+			mieux = n
+	if mieux == Vector3.ZERO:
+		return
+	var long := velocity - mieux * velocity.dot(mieux)
+	velocity = Vector3(long.x * 0.6, 8.8, long.z * 0.6) + mieux * 6.4
+	_dernier_mur = mieux
+	_rebonds += 1
+	_accroches = maxi(0, _accroches - 1)
+	_meme_mur = false
+	_grace_mur = 0.0
+	_tampon = 0.0
+	_sourd = 0.2
+	_saut_tenu = true
+	Sons.jouer("saut", -9.0, 1.1 + 0.04 * minf(_rebonds, 8))
+	Sons.jouer("pas_mur", -8.0)
 
 
 func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
@@ -331,6 +408,7 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 		_coyote = 0.12
 		_dernier_mur = Vector3.ZERO
 		_accroches = 0
+		_rebonds = 0
 		_meme_mur = false
 		_mur = Vector3.ZERO
 		if not etait and _chute < -5.0:
@@ -338,10 +416,19 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 			Sons.jouer("atterrir", -10.0)
 	if not is_on_wall():
 		return
-	var n := get_wall_normal()
-	n = Vector3(n.x, 0, n.z).normalized()
-	if w.dot(-n) > 0.3 and _mur == Vector3.ZERO:
-		_tenter_escalade(n, avant)
+	# le mur qu'on pousse vraiment, même en pleine course sur un autre
+	var pousse := 0.3
+	var face := Vector3.ZERO
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i).get_normal()
+		var n := Vector3(c.x, 0, c.z).normalized()
+		if absf(c.y) < 0.7 and w.dot(-n) > pousse and (_mur == Vector3.ZERO or n.dot(_mur) < 0.5):
+			pousse = w.dot(-n)
+			face = n
+	if face != Vector3.ZERO:
+		_tenter_escalade(face, avant)
+		if not _escalade.is_empty():
+			_mur = Vector3.ZERO
 
 
 # --- escalade et franchissement ---------------------------------------------
@@ -375,11 +462,12 @@ func _grimper(dt: float) -> void:
 		_au_sol = true
 		_dernier_mur = Vector3.ZERO
 		_accroches = 0
+		_rebonds = 0
 		_meme_mur = false
 
 
 func esquiver() -> void:
-	if _attente_esquive > 0.0 or not _escalade.is_empty() or not actif:
+	if _esquives < 1.0 or _esquive > 0.0 or not _escalade.is_empty() or not actif:
 		return
 	var w := _souhait()
 	if w.length() < 0.2:
@@ -387,7 +475,7 @@ func esquiver() -> void:
 	w = w.normalized()
 	velocity = Vector3(w.x * 21.0, maxf(velocity.y, 0.6), w.z * 21.0)
 	_esquive = 0.15
-	_attente_esquive = 0.9
+	_esquives -= 1.0
 	invulnerable = maxf(invulnerable, 0.25)
 	_mur = Vector3.ZERO
 	Sons.jouer("dash", -9.0)
@@ -465,6 +553,7 @@ func _tirer(genre: String) -> void:
 	var p: Projectile = PROJECTILE.instantiate()
 	get_parent().add_child(p)
 	p.lancer(o, (but - o).normalized(), genre)
+	p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
 	_recul = {"normal": 0.45, "charge": 1.0, "frein": 0.8}[genre]
 	Sons.jouer({"normal": "tir", "charge": "tir_charge", "frein": "frein"}[genre], -12.0 if genre == "normal" else -5.0)
 	if genre == "charge":
@@ -538,7 +627,7 @@ func _process(dt: float) -> void:
 	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
 	canon.position = Vector3(0.33 + cos(_balancement) * 0.014 * ampl, -0.29 + absf(sin(_balancement)) * 0.02 * ampl - _affaisse * 0.25 - (0.3 if scan else 0.0) - monte * 0.12, -0.5 + _recul * 0.13)
 	canon.rotation = Vector3(0.05 + _recul * 0.16, 0.07, -_roulis * 1.2)
-	noyau.scale = Vector3.ONE * (0.7 + charge * 0.9)
+	noyau.scale = Vector3.ONE * (0.7 + charge * 0.9 + _recul * 1.6)
 	Sons.vent.volume_db = linear_to_db(0.012 + clampf(vit / 14.0, 0.0, 1.0) * 0.11)
 
 

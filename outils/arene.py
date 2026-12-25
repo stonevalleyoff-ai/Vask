@@ -38,7 +38,7 @@ panneau(g,-20,.5,0,'L\'hélice tourne trop vite pour passer. Ralentis-la avec le
 # --- cuvette
 g=groupe('AR2_Cuvette')
 for i,(a,r,h) in enumerate(((.75,13,8),(2.2,14.5,9.5),(3.75,12.5,7),(5.2,14,8.5),(1.5,6,6.5),(4.5,5.5,6))):
-    O.append(f'[node name="Aiguille{i+1}" type="StaticBody3D" parent="{g}" groups=["cassable"]]\ntransform = {tr(CX+math.cos(a)*r,FOND-.3,math.sin(a)*r,a)}\nscript = ExtResource("aiguille")\nhauteur = {h}\nrayon = 1.3\n')
+    O.append(f'[node name="Cassable{i+1}" type="StaticBody3D" parent="{g}" groups=["cassable"]]\ntransform = {tr(CX+math.cos(a)*r,FOND-.3,math.sin(a)*r,a)}\nscript = ExtResource("aiguille")\nhauteur = {h}\nrayon = 1.3\n')
 for a,r,h,e in((.5,41,24,3.2),(1.25,43,18,2.6),(2.4,42,26,3.4),(3.9,42,20,2.8),(4.9,41,28,3.6),(5.7,43,19,2.6)):aig(g,CX+math.cos(a)*r,math.sin(a)*r,h,e)
 for n,res,a,r,e,yaw in(('Reacteur','reacteur',2.75,20.6,1.6,.6),('Aile','aile',5.75,21,2.6,2.),('Tole','tole',.95,21,2,.4)):inst(g,n,res,CX+math.cos(a)*r,FOND+1,math.sin(a)*r,yaw,e,.3)
 # --- terrier
@@ -52,7 +52,7 @@ B(g,'Sol',(CX-9,CX+9),(-30.5,-29),(30,49),ROCHE);B(g,'Toit',(CX-9,CX+9),(-15,-13
 B(g,'Mur',(CX-9,CX-3),(-30,-13.5),(30,31),ROCHE);B(g,'Mur',(CX+3,CX+9),(-30,-13.5),(30,31),ROCHE);B(g,'Mur',(CX-3,CX+3),(-30,-21.5),(30.8,32),ROCHE)
 for i,(z,y) in enumerate(((33.5,-21.9),(36.5,-23.8),(39.5,-25.6),(42.5,-27.3))):B(g,'Marche',(CX+5,CX+9),(y-1,y),(z-1.6,z+1.6),ROCHE);B(g,'Lisere',(CX+5,CX+5.3),(y,y+.05),(z-1.6,z+1.6),DORE)
 B(g,'Rebord',(CX+3,CX+9),(-21,-19.95),(31,32.2),ROCHE)
-inst(g,'Reacteur','reacteur',CX-5.6,-27.4,44,.6,1.8,.2);inst(g,'Caisse','caisse',CX-5,-28.2,35,.4,1.6);inst(g,'Tole','tole',CX+2,-28.6,46.4,1.8,1.6);inst(g,'Aile','aile',CX-1.5,-28.4,38.5,2.4,1.5,.12)
+inst(g,'Reacteur','reacteur',CX+1,-27.4,46,.6,1.8,.2);inst(g,'Caisse','caisse',CX-4,-28.2,34,.4,1.6);B(g,'Lame',(CX-6,-81+0.8),(-29,-20.6),(43,48.6),ROCHE);B(g,'Corniche',(CX-9,CX-5.2),(-23,-20),(37.4,43),ROCHE);B(g,'Lisere',(CX-9,CX-5.2),(-20,-19.96),(42.7,43),DORE);inst(g,'Aile','aile',CX-1.5,-28.4,38.5,2.4,1.5,.12)
 panneau(g,CX,-29,42,'Le terrier de la machine. Elle empilait ici tout ce qu\'elle arrachait aux épaves.',5)
 # --- sortie vers les Chutes
 g=groupe('AR1_RouteDesChutes');B(g,'Sol',(-101,-94.9),(-21.5,-19.99),(-4,4),PALE)
@@ -73,11 +73,11 @@ O.append('[node name="Salles" type="Node3D" parent="."]\n')
 W=1.57
 salle('t2','Terrasse ouest',(-10,14),(-3,30),(-18,18),(8,.1,0),W,-12.,'Avance vers l\'ouest')
 salle('ar3','Couloir de l\'hélice',(-44,-10),(-3,8.5),(-6,6),(-13,.1,0),W,-12.,'Ralentis l\'hélice, puis cours')
-salle('ar4','Terrier de la machine',(CX-10,CX+10),(-31,-13),(23,50),(CX,-19.9,26),3.14,-40.)
+salle('ar4','Terrier de la machine',(CX-10,CX+10),(-31,-13),(23,50),(CX,-19.9,26),3.14,-40.,secret=True)
 salle('ar1','Route des Chutes',(-144,-97.6),(-24,25),(-9,9),(-99.5,-19.9,0),W,-40.,'Monte vers la sortie')
 salle('ar2','Cuvette',(-97.6,-44),(-24,50),(-34,34),(-58,-19.9,0),W,-40.,'Survis à la Fouisseuse')
 O.append('[node name="Objets" type="Node3D" parent="."]\n')
-objet('ReserveTerrier',CX-6.5,-29,47,0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
+objet('ReserveTerrier',CX-7.6,-20,38.6,0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 R_='''[ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
 [ext_resource type="Script" path="res://scripts/fouisseuse.gd" id="fouisseuse"]

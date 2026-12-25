@@ -15,7 +15,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 |---|---|---|
 | Courir | ZQSD | Stick gauche |
 | Regarder | Souris ou flèches | Stick droit |
-| Sauter, repartir d'un mur | Espace | A |
+| Sauter, rebondir de mur en mur | Espace | A |
 | Glisser | Maj ou C | B |
 | Esquiver | A | LB |
 | Tirer, maintenir pour charger | Clic gauche | RT |
@@ -43,6 +43,25 @@ Le plan complet compte 75 salles en 10 zones. **Quatre zones sont construites en
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
 Le Frein est posé au bout de la passerelle **seulement pour l'essai**. Dans le jeu, il sera dans le temple.
+
+## Les recoins cachés
+
+La région cache 21 recoins, comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
+
+| Pour entrer | Recoins |
+|---|---|
+| Rebond, glissade, saut | toit du cockpit, toit de la soute, coque ensablée, belvédère, canyon, linteau du temple, arches, niche du puits, sous la passerelle, chemin de ronde, conteneur, arrière-salle |
+| Tir chargé (fissures jaunes) | sous le rebord, la faille |
+| Interrupteur touché en plein saut | pont supérieur : **plaques trempées** |
+| Frein | les grandes lames : **réserve**, conduit de la turbine, chantier suspendu et son atelier : **module d'esquive** |
+| Scan | derrière la fausse paroi (après la turbine) |
+| Deux esquives | balcon de la coque : **réserve** |
+| Plus tard | cristaux violets (tir en éclats), blindage rouge (Percuteur), anneau doré (grappin) |
+
+- **Rebond de mur en mur** : deux murs à 3 m l'un de l'autre se grimpent en sautant de l'un à l'autre, sans le joystick.
+- **Nacelle** (`scripts/nacelle.gd`) : elle éjecte Soren tant que le Frein ne l'a pas figée. Une esquive porte à 21 m depuis un mur, les vides en font 22,5 : garder cet écart si on déplace un appui.
+- **Verre coupant et pics** (`scripts/verre_coupant.gd`) : 8 et 12 points de dégâts. Les plaques trempées protègent du verre, pas des pics.
+- La partie se sauvegarde seule à chaque salle et à chaque objet. « Recommencer au début » l'efface.
 
 ## La Fouisseuse
 

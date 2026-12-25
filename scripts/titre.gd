@@ -12,6 +12,10 @@ func _ready() -> void:
 	$Boite/Region.pressed.connect(_aller.bind("res://scenes/region/dunes_region.tscn"))
 	$Boite/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
 	$Boite/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
+	$Boite/Recommencer.visible = Region.existe()
+	$Boite/Recommencer.pressed.connect(_recommencer)
+	if Region.existe():
+		$Boite/Region.text = "Continuer les Dunes de verre"
 	$Boite/Region.grab_focus()
 	bouton.visible = OS.get_name() == "Android" or "maj" in OS.get_cmdline_user_args()
 	bouton.pressed.connect(_toucher)
@@ -19,6 +23,15 @@ func _ready() -> void:
 	_afficher()
 	if bouton.visible:
 		maj.chercher()
+
+
+## Deux appuis, pour ne pas perdre une partie par erreur.
+func _recommencer() -> void:
+	if $Boite/Recommencer.text == "Recommencer au début":
+		$Boite/Recommencer.text = "Tout effacer ? Appuie encore"
+		return
+	Region.effacer()
+	_aller("res://scenes/region/dunes_region.tscn")
 
 
 func _notification(quoi: int) -> void:
@@ -69,7 +82,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Arene, $Boite/Essai]:
+	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Arene, $Boite/Essai]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame
