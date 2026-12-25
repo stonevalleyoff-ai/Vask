@@ -533,6 +533,10 @@ func cible(angle_max: float) -> Node3D:
 	for c in get_tree().get_nodes_in_group("cibles"):
 		var d: Vector3 = c.centre() - camera.global_position
 		var a := d.angle_to(f)
+		# certaines cibles se visent presque sans aide
+		var aide = c.get("aide_max")
+		if aide != null and a > aide:
+			continue
 		if d.length() < 75.0 and a < angle_max:
 			angle_max = a
 			mieux = c

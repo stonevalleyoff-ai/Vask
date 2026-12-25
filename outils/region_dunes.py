@@ -86,7 +86,7 @@ for n,x,z,h,l,p in(('Detour1',203.4,-50.4,41.8,4.4,6.4),('Detour2',204,-60,42.4,
 P(g,'Plateforme',201.5,-81,41.3,21,10,COQUE,1.4);P(g,'Arrivee',205,-94,41.3,16,7.5,COQUE,1.4)
 for x,z in((195.5,-79),(203,-82.5),(209,-78.6)):B(g,'Abri',(x-1.1,x+1.1),(41.3,42.5),(z-.6,z+.6),ROUILLE)
 for x,z in((195,-38),(201.5,-81),(205,-94),(196,-50.5)):B(g,'Pylone',(x-.8,x+.8),(-15,39.5),(z-.8,z+.8),SOMBRE)
-porte(g,197,213,41.3,50,-98.4,-97.4,SOMBRE,ox=(201,209),oy=(41.3,47.5));B(g,'PorteCamp',(201,209),(41.3,47.5),(-98.2,-97.6),FERME);panneau(g,205,41.5,-96,'La tour de guet du camp. Cette zone est la prochaine à construire.',4)
+porte(g,197,213,41.3,50,-98.4,-97.4,SOMBRE,ox=(201,209),oy=(41.3,47.5));B(g,'GrilleEntree',(201,209),(41.3,47.5),(-98.2,-97.6),FERME)
 g=groupe('C7_Cale');B(g,'Quai',(205,210.5),(-1,.05),(-9,-1),SOMBRE);B(g,'Quai',(214.5,222),(-1,.05),(-15,-6),SOMBRE);B(g,'Sol',(222,249),(-2,.05),(-41,-9),SOMBRE)
 B(g,'Mur',(249,250),(0,9),(-41,-9),COQUE);B(g,'Mur',(222,249),(0,9),(-9,-8),COQUE);porte(g,221,222,0,9,-41,-15.5,COQUE,oz=(-27.6,-24.8),oy=(0,2.6));porte(g,222,249,0,9,-42,-41,COQUE,ox=(231,239),oy=(0,5));B(g,'Grille',(231,239),(0,5),(-41.8,-41.2),FERME);panneau(g,235,.5,-39,'La grille du camp. Elle s\'ouvre de l\'autre côté.',5)
 for x,z,l,p,n in((227,-14.7,6,2.5,1),(236,-13,6,2.5,1),(229,-23,2.5,6,1),(236,-21,6,2.5,2),(243.2,-27,2.5,6,1),(227,-34.7,6,2.5,1),(245.5,-18,2.5,6,2)):
@@ -203,22 +203,33 @@ for x,z,rx,rz,p in((-30,5,1.4,9,0),(-46,4,1.7,9,0),(-58,-12,9,1.6,0),(-68,-2,5,4
  (55,14,3.4,3,0),(70,22,4,3,0),(60,27.5,9,1.4,0),(46,20,2.4,4,0),(60,53,2.6,5,1),(70.5,60,2.4,4,1),(65,72.5,3,1.4,0),(66,42,7,1.3,0),(90,7,3,2.4,0),(106,-6,3.4,2.4,0),(113.5,5,1.6,5,0)):
     y=h1(x,z);noeud(g,'Pics' if p else 'Eclats','Node3D',x,y,z,'verre',f'rayon = Vector2({rx}, {rz})'+('\ngrands_pics = true\ndegats = 12.0' if p else ''))
 noeud(g,'Eclats','Node3D',-2.6,-2.9,33.6,'verre','rayon = Vector2(5, 0.6)')
+# ---------------------------------------------------------------- cour du guet : le Colosse garde le Frein
+g=groupe('CourDuGuet');B(g,'Sol',(186,224),(40,41.3),(-134.6,-98.4),COQUE);B(g,'Dalle',(193,217),(41.3,41.34),(-128,-104),SOMBRE)
+B(g,'Mur',(186,187),(41.3,50.3),(-134.6,-98.4),COQUE);B(g,'Mur',(223,224),(41.3,50.3),(-134.6,-98.4),COQUE);B(g,'Mur',(186,197),(41.3,50),(-98.4,-97.4),SOMBRE);B(g,'Mur',(213,224),(41.3,50),(-98.4,-97.4),SOMBRE)
+porte(g,186,212,41.3,50.3,-135.6,-134.6,COQUE,ox=(202,208),oy=(41.3,46));porte(g,212,224,41.3,50.3,-135.6,-134.6,COQUE,ox=(214.5,221),oy=(41.3,47.3));B(g,'PorteCamp',(214.5,221),(41.3,47.3),(-135.4,-134.8),FERME);panneau(g,217.7,41.5,-132.6,'La tour de guet du camp. Cette zone est la prochaine à construire.',4)
+B(g,'AlcoveSol',(201,209),(40,41.3),(-141.6,-134.6),SOMBRE);B(g,'AlcoveMur',(201,202),(41.3,46.6),(-141.6,-135.6),SOMBRE);B(g,'AlcoveMur',(208,209),(41.3,46.6),(-141.6,-135.6),SOMBRE);B(g,'AlcoveFond',(201,209),(41.3,46.6),(-142.2,-141.6),SOMBRE);B(g,'AlcoveToit',(201,209),(46,46.6),(-141.6,-135.6),SOMBRE);B(g,'Socle',(204,206),(41.3,42),(-139.6,-137.6),DORE)
+for i in range(6):B(g,f'Barreau{i+1}',(202.35+i*1.02,202.55+i*1.02),(41.3,46),(-135.2,-135),FERME)
+for x in(195,215):
+    for z in(-108.5,-124.5):O.append(f'[node name="{nom("Pilier",g)}" type="StaticBody3D" parent="{g}" groups=["pilier"]]\ntransform = {tr(x,44.4,z)}\nscript = ExtResource("bloc")\ntaille = Vector3(2, 6.2, 2)\nmatiere = {ROUILLE}\n')
+for x,z,y in((203.6,-119.6,.4),(207.4,-118.9,1.3)):inst(g,'Caisse','caisse',x,42,z,y,1.3)
+for x,z in((188,-100),(222,-100),(188,-133),(222,-133),(205,-116)):B(g,'Pylone',(x-1,x+1),(-15,40),(z-1,z+1),SOMBRE)
+O.append('[node name="Cour" type="Node3D" parent="."]\ntransform = '+tr(205,41.3,-116)+'\nscript = ExtResource("cour")\ngrilles = Array[NodePath](['+', '.join(f'NodePath("../CourDuGuet/Barreau{i+1}")' for i in range(6))+'])\nentree = NodePath("../C6_Passerelle/GrilleEntree")\n')
 # --- salles
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
 S=[('e1','Cockpit',(-12,11),(-6,20),(-11,14),(0,-2),.84,'Fouille l\'épave, puis pars vers l\'est'),('e2','Soute éventrée',(11,31),(-6,20),(-8,18),(13.5,3),-1.57,''),('e3','Sillon du crash',(-15,5),(-8,20),(14,60),(-5,15.5),3.14,'Glisse sous la barre, puis agrippe les rebords'),
 ('d6','Abri de pierre',(-124,-99.5),(-2,8),(-58,-42),(-96,-50),1.57,'Trop petit pour Soren. Glisse pour entrer'),('d8','Canyon des reflets',(50,80),(-16,25),(40,90),(65,42),3.14,''),('d5','Dune creuse',(36,84),(-6,35),(-9,40),(41,8),-1.57,'Le cimetière d\'épaves est à l\'est'),
 ('d3','Aiguilles hautes',(-96,-46),(-4,50),(43,92),(-68,48),3.14,'Grimpe de pointe en pointe'),('d2','Mer de verre',(-84,-12),(-6,40),(-34,43),(-17,5),1.57,'Le temple est au nord-ouest, les aiguilles au sud'),('d1','Dune du temple',(-124,-27),(-6,40),(-120,-34),(-61,-37),.6,'La grande porte est fermée'),
 ('c1','Entrée des coques',(90,133),(-6,30),(-17,17),(99,1),-1.57,'Traverse le cimetière d\'épaves'),('c2','Grande coque',(133,184.4),(-6,30),(-16,16),(140,0),-1.57,'Par les murs dorés, ou par les passerelles de droite'),('c4','Turbine',(185,205),(-7,14),(11.2,39),(195,8),3.14,'Ralentis la turbine pour passer'),
-('c3','Salle des moteurs',(184.4,205.6),(-1,14),(-11,11.2),(187,0),-1.57,'Trois sorties : le puits au nord, la cale à l\'est, la turbine au sud'),('c5','Puits de l\'ascenseur',(187,203),(-1,56),(-35,-11),(195,-13),0,'Monte jusqu\'en haut'),('c6','Passerelle',(186,215),(34,62),(-99,-35),(195,-37),0,'Avance vers le camp, sans tomber'),('c7','Cale des contrebandiers',(205.6,251),(-1,22),(-43,-1),(207.5,-5),-1.57,'Une cache, derrière les conteneurs')]
+('c3','Salle des moteurs',(184.4,205.6),(-1,14),(-11,11.2),(187,0),-1.57,'Trois sorties : le puits au nord, la cale à l\'est, la turbine au sud'),('c5','Puits de l\'ascenseur',(187,203),(-1,56),(-35,-11),(195,-13),0,'Monte jusqu\'en haut'),('c6','Passerelle',(186,215),(34,62),(-98.3,-35),(195,-37),0,'Avance vers le camp, sans tomber'),('k1','Cour du guet',(186,224),(39,64),(-142,-98.4),(205,-100.4),0,'Traverse la cour'),('c7','Cale des contrebandiers',(205.6,251),(-1,22),(-43,-1),(207.5,-5),-1.57,'Une cache, derrière les conteneurs')]
 for c,n,x,y,z,d,l,t in S:
-    dy=40.4 if c=='c6' else .12 if c[0]=='c' and c!='c1' else h1(*d)+.3
-    salle(c,n,x,y,z,(d[0],dy,d[1]),l,24. if c=="c6" else -10.5 if c[0]=="c" else -30.,t)
+    dy=41.35 if c=='k1' else 40.4 if c=='c6' else .12 if c[0]=='c' and c!='c1' else h1(*d)+.3
+    salle(c,n,x,y,z,(d[0],dy,d[1]),l,24. if c in("c6","k1") else -10.5 if c[0]=="c" else -30.,t)
 for a in SEC:salle(*a,secret=True)
 O.append('[node name="Objets" type="Node3D" parent="."]\n')
-for n,x,y,z,k,t in(('ReserveLames',-73.4,7.5,21,0,'Réserve d\'énergie : 20 points de plus, pour toujours.'),('Eclat12',202.6,4.8,37.2,6,''),('MotOume',-118,.06,-50,4,'Un mot gravé, répété trois fois : le premier mot oumé.'),('ModuleCharge',250.1,9,-41.6,2,'Module de charge : le tir chargé se prépare plus vite.'),('FreinEssai',205,41.3,-93.5,1,'Frein, posé ici pour l\'essai. Redescends : il ouvre la turbine, au sud de la salle des moteurs.')):
+for n,x,y,z,k,t in(('ReserveLames',-73.4,7.5,21,0,'Réserve d\'énergie : 20 points de plus, pour toujours.'),('Eclat12',202.6,4.8,37.2,6,''),('MotOume',-118,.06,-50,4,'Un mot gravé, répété trois fois : le premier mot oumé.'),('ModuleCharge',250.1,9,-41.6,2,'Module de charge : le tir chargé se prépare plus vite.'),('Frein',205,42,-138.6,1,'Le Frein : il ralentit tout autour de l\'impact. Redescends : il ouvre la turbine, au sud de la salle des moteurs.')):
     objet(n,x,y,z,k,t)
 for a in OBJ:objet(*a)
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 for i,(s,x,y,z) in enumerate((('c3',201,.1,-5),('c3',200,.1,6),('c6',197,41.4,-83.5),('c6',208,41.4,-82),('c7',240,.1,-24))):O.append(f'[node name="Rodeur{i+1}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z)}\nscript = ExtResource("apparition")\nsalle = "{s}"\n')
 sy=h1(0,-2)+.3
-ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n')
+ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n[ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]\n')

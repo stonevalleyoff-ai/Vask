@@ -66,7 +66,7 @@ func _draw() -> void:
 
 
 ## Vie de la machine, coupée en trois : une part par phase.
-func _vie_boss(p: Vector2, boss: Fouisseuse) -> void:
+func _vie_boss(p: Vector2, boss: Node3D) -> void:
 	var l := minf(520.0, size.x * 0.42)
 	var c := GEL if boss.ralentie() else Color("ff7a59")
 	for i in 3:

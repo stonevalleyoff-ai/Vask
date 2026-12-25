@@ -14,6 +14,7 @@ var _bouche_locale := Vector3.ZERO
 var _bouche := Vector3.INF
 var _age := 0.008
 var _taille := 1.0
+var _ricoche := false
 
 
 func lancer(o: Vector3, dir: Vector3, g: String) -> void:
@@ -41,7 +42,7 @@ func depuis(cam: Camera3D, bouche: Vector3) -> void:
 ## Le calcul des impacts va par à-coups (un pas de physique = 65 cm). Le trait, lui, est dessiné à chaque image :
 ## il naît à la bouche du canon, puis rejoint la trajectoire réelle.
 func _process(dt: float) -> void:
-	if _camera:
+	if _camera or _ricoche:
 		$Dessin.visible = true
 		_dessiner(dt)
 
@@ -49,7 +50,7 @@ func _process(dt: float) -> void:
 func _dessiner(dt: float) -> void:
 	var dir := _v.normalized()
 	var d := minf(_v.length() * _age, _parcouru + 0.7)
-	if (_bouche == Vector3.INF or d < 3.6) and is_instance_valid(_camera):
+	if not _ricoche and (_bouche == Vector3.INF or d < 3.6) and is_instance_valid(_camera):
 		_bouche = _camera.get_global_transform_interpolated() * _bouche_locale
 	# la traîne reste accrochée au canon sur les trois premiers mètres, puis suit la tête
 	var l := lerpf(3.0, 0.9 * _taille, clampf((d - 3.0) / 9.0, 0.0, 1.0))
@@ -80,7 +81,14 @@ func _physics_process(dt: float) -> void:
 		_parcouru += _v.length() * dt
 		return
 	var p: Vector3 = r.position if not r.is_empty() else b
-	if not r.is_empty() and r.collider is Barriere and genre != "frein":
+	if not r.is_empty() and not _ricoche and genre != "frein" and r.collider.has_method("toucher_tir"):
+		var n: Vector3 = r.collider.toucher_tir(genre, p, _v.normalized())
+		if n != Vector3.ZERO:
+			_rebondir(p, n)
+			return
+	elif _ricoche:
+		pass
+	elif not r.is_empty() and r.collider is Barriere and genre != "frein":
 		r.collider.frapper(genre, p)
 	elif not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
 		r.collider.toucher(5.0 if genre == "charge" else 1.0, p)
@@ -90,6 +98,19 @@ func _physics_process(dt: float) -> void:
 		c.ouvrir(p)
 	Etincelles.creer(get_parent(), p, Color("8fe9ff") if genre == "frein" else Color("f4e26a"), 16 if genre == "charge" else 7)
 	queue_free()
+
+
+## Renvoyé par une plaque de verre : il repart, sans plus rien blesser.
+func _rebondir(p: Vector3, n: Vector3) -> void:
+	_v = _v.bounce(n) * 0.7
+	_ricoche = true
+	_vie = 0.3
+	_bouche = p
+	_depart = p
+	_parcouru = 0.0
+	_age = 0.008
+	global_position = p + n * 0.12
+	reset_physics_interpolation()
 
 
 ## Le tir de Frein éclate au plus près d'une cible qu'il frôle : pas besoin de toucher pile.

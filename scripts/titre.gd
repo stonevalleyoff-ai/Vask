@@ -10,7 +10,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.emulate_mouse_from_touch = true
 	$Boite/Region.pressed.connect(_aller.bind("res://scenes/region/dunes_region.tscn"))
-	$Boite/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
+	$Boite/Combats/Colosse.pressed.connect(func(): Region.essai = "colosse"; _aller("res://scenes/region/dunes_region.tscn"))
+	$Boite/Combats/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
 	$Boite/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
 	$Boite/Recommencer.visible = Region.existe()
 	$Boite/Recommencer.pressed.connect(_recommencer)
@@ -82,7 +83,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Arene, $Boite/Essai]:
+	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Essai]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

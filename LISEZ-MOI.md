@@ -38,7 +38,7 @@ Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones. **Quatre zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves et l'arène de la Fouisseuse, soit 21 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
+Le plan complet compte 75 salles en 10 zones. **Quatre zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves et l'arène de la Fouisseuse, soit 22 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
 
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
@@ -62,6 +62,19 @@ La région cache 21 recoins, comptés à part sur la visière. Les faciles donne
 - **Nacelle** (`scripts/nacelle.gd`) : elle éjecte Soren tant que le Frein ne l'a pas figée. Une esquive porte à 21 m depuis un mur, les vides en font 22,5 : garder cet écart si on déplace un appui.
 - **Verre coupant et pics** (`scripts/verre_coupant.gd`) : 8 et 12 points de dégâts. Les plaques trempées protègent du verre, pas des pics.
 - La partie se sauvegarde seule à chaque salle et à chaque objet. « Recommencer au début » l'efface.
+
+## Le Colosse de verre
+
+Mini-boss, dans la cour du guet, au bout de la passerelle. **Il garde le Frein : impossible de l'avoir sans le battre.** À l'entrée de Soren, une scène de 13 secondes le montre tomber sur deux pirates et les projeter contre les murs. Deux appuis la passent.
+
+- Ses plaques de verre renvoient les tirs. Seule la chair, dans les fentes, le blesse : il tressaille et vire au rouge.
+- Il charge en ligne droite. S'il finit dans un mur ou un pilier, il reste sonné et encaisse le double.
+- Il lance des éclats arrachés à son dos, et frappe le sol : des couronnes de pics en sortent, elles se sautent.
+- Sous la moitié de sa vie : trois éclats à la fois, et un bond sur Soren.
+
+Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. La position des plaques vient du modèle (`modeles/colosse_plaques.json`) : si le modèle change, les deux fichiers changent ensemble.
+
+La raie de verre et les coyotes, les deux autres bêtes hostiles des Dunes, sont modélisés mais pas encore dans le jeu.
 
 ## La Fouisseuse
 
@@ -87,7 +100,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, la Fouisseuse.
+**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, le Colosse, la Fouisseuse.
 
 **À porter depuis le prototype :** l'introduction, les trois drones, le scan et l'hologramme de Maar.
 

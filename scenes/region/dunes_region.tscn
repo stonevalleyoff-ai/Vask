@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/barriere.gd" id="barriere"]
 [ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]
 [ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]
+[ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/terrain.obj" id="desert"]
 [ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="ciel"]
 [ext_resource type="Shader" path="res://shaders/dune.gdshader" id="dune"]
@@ -1466,17 +1467,11 @@ script = ExtResource("bloc")
 taille = Vector3(8, 2.5, 1)
 matiere = 3
 
-[node name="PorteCamp" type="StaticBody3D" parent="C6_Passerelle"]
+[node name="GrilleEntree" type="StaticBody3D" parent="C6_Passerelle"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 44.400, -97.900)
 script = ExtResource("bloc")
 taille = Vector3(8, 6.2, 0.6)
 matiere = 7
-
-[node name="Panneau" type="Marker3D" parent="C6_Passerelle"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 41.500, -96.000)
-script = ExtResource("panneau")
-texte = "La tour de guet du camp. Cette zone est la prochaine à construire."
-rayon = 4
 
 [node name="C7_Cale" type="Node3D" parent="."]
 
@@ -3160,6 +3155,230 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.600, -2.900, 33.600)
 script = ExtResource("verre")
 rayon = Vector2(5, 0.6)
 
+[node name="CourDuGuet" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 40.650, -116.500)
+script = ExtResource("bloc")
+taille = Vector3(38, 1.3, 36.2)
+matiere = 4
+
+[node name="Dalle" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 41.320, -116.000)
+script = ExtResource("bloc")
+taille = Vector3(24, 0.04, 24)
+matiere = 3
+
+[node name="Mur" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 186.500, 45.800, -116.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 9, 36.2)
+matiere = 4
+
+[node name="Mur2" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 223.500, 45.800, -116.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 9, 36.2)
+matiere = 4
+
+[node name="Mur3" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 191.500, 45.650, -97.900)
+script = ExtResource("bloc")
+taille = Vector3(11, 8.7, 1)
+matiere = 3
+
+[node name="Mur4" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 218.500, 45.650, -97.900)
+script = ExtResource("bloc")
+taille = Vector3(11, 8.7, 1)
+matiere = 3
+
+[node name="Mur5" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 194.000, 45.800, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(16, 9, 1)
+matiere = 4
+
+[node name="Mur6" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 210.000, 45.800, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(4, 9, 1)
+matiere = 4
+
+[node name="Mur7" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 48.150, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(6, 4.3, 1)
+matiere = 4
+
+[node name="Mur8" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 213.250, 45.800, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(2.5, 9, 1)
+matiere = 4
+
+[node name="Mur9" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 222.500, 45.800, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(3, 9, 1)
+matiere = 4
+
+[node name="Mur10" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 217.750, 48.800, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(6.5, 3, 1)
+matiere = 4
+
+[node name="PorteCamp" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 217.750, 44.300, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(6.5, 6, 0.6)
+matiere = 7
+
+[node name="Panneau" type="Marker3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 217.700, 41.500, -132.600)
+script = ExtResource("panneau")
+texte = "La tour de guet du camp. Cette zone est la prochaine à construire."
+rayon = 4
+
+[node name="AlcoveSol" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 40.650, -138.100)
+script = ExtResource("bloc")
+taille = Vector3(8, 1.3, 7)
+matiere = 3
+
+[node name="AlcoveMur" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 201.500, 43.950, -138.600)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.3, 6)
+matiere = 3
+
+[node name="AlcoveMur2" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 208.500, 43.950, -138.600)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.3, 6)
+matiere = 3
+
+[node name="AlcoveFond" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 43.950, -141.900)
+script = ExtResource("bloc")
+taille = Vector3(8, 5.3, 0.6)
+matiere = 3
+
+[node name="AlcoveToit" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 46.300, -138.600)
+script = ExtResource("bloc")
+taille = Vector3(8, 0.6, 6)
+matiere = 3
+
+[node name="Socle" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 41.650, -138.600)
+script = ExtResource("bloc")
+taille = Vector3(2, 0.7, 2)
+matiere = 2
+
+[node name="Barreau1" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 202.450, 43.650, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 4.7, 0.2)
+matiere = 7
+
+[node name="Barreau2" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 203.470, 43.650, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 4.7, 0.2)
+matiere = 7
+
+[node name="Barreau3" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 204.490, 43.650, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 4.7, 0.2)
+matiere = 7
+
+[node name="Barreau4" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.510, 43.650, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 4.7, 0.2)
+matiere = 7
+
+[node name="Barreau5" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 206.530, 43.650, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 4.7, 0.2)
+matiere = 7
+
+[node name="Barreau6" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 207.550, 43.650, -135.100)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 4.7, 0.2)
+matiere = 7
+
+[node name="Pilier" type="StaticBody3D" parent="CourDuGuet" groups=["pilier"]]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 195.000, 44.400, -108.500)
+script = ExtResource("bloc")
+taille = Vector3(2, 6.2, 2)
+matiere = 5
+
+[node name="Pilier2" type="StaticBody3D" parent="CourDuGuet" groups=["pilier"]]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 195.000, 44.400, -124.500)
+script = ExtResource("bloc")
+taille = Vector3(2, 6.2, 2)
+matiere = 5
+
+[node name="Pilier3" type="StaticBody3D" parent="CourDuGuet" groups=["pilier"]]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 215.000, 44.400, -108.500)
+script = ExtResource("bloc")
+taille = Vector3(2, 6.2, 2)
+matiere = 5
+
+[node name="Pilier4" type="StaticBody3D" parent="CourDuGuet" groups=["pilier"]]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 215.000, 44.400, -124.500)
+script = ExtResource("bloc")
+taille = Vector3(2, 6.2, 2)
+matiere = 5
+
+[node name="Caisse" parent="CourDuGuet" instance=ExtResource("caisse")]
+transform = Transform3D(1.197, 0, 0.5062, 0, 1.3, -0, -0.5062, 0, 1.197, 203.600, 42.000, -119.600)
+
+[node name="Caisse2" parent="CourDuGuet" instance=ExtResource("caisse")]
+transform = Transform3D(0.3477, 0, 1.253, 0, 1.3, -0, -1.253, 0, 0.3477, 207.400, 42.000, -118.900)
+
+[node name="Pylone" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 188.000, 12.500, -100.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 55, 2)
+matiere = 3
+
+[node name="Pylone2" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 222.000, 12.500, -100.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 55, 2)
+matiere = 3
+
+[node name="Pylone3" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 188.000, 12.500, -133.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 55, 2)
+matiere = 3
+
+[node name="Pylone4" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 222.000, 12.500, -133.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 55, 2)
+matiere = 3
+
+[node name="Pylone5" type="StaticBody3D" parent="CourDuGuet"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 12.500, -116.000)
+script = ExtResource("bloc")
+taille = Vector3(2, 55, 2)
+matiere = 3
+
+[node name="Cour" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 41.300, -116.000)
+script = ExtResource("cour")
+grilles = Array[NodePath]([NodePath("../CourDuGuet/Barreau1"), NodePath("../CourDuGuet/Barreau2"), NodePath("../CourDuGuet/Barreau3"), NodePath("../CourDuGuet/Barreau4"), NodePath("../CourDuGuet/Barreau5"), NodePath("../CourDuGuet/Barreau6")])
+entree = NodePath("../C6_Passerelle/GrilleEntree")
+
 [node name="Salles" type="Node3D" parent="."]
 
 [node name="E1" type="Marker3D" parent="Salles"]
@@ -3317,15 +3536,26 @@ fond = -10.5
 conseil = "Monte jusqu'en haut"
 
 [node name="C6" type="Marker3D" parent="Salles"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 200.500, 48.000, -67.000)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 200.500, 48.000, -66.650)
 script = ExtResource("salle")
 code = "c6"
 nom = "Passerelle"
-taille = Vector3(29, 28, 64)
+taille = Vector3(29, 28, 63.3)
 depart = Vector3(195, 40.400, -37)
 lacet = 0
 fond = 24.0
 conseil = "Avance vers le camp, sans tomber"
+
+[node name="K1" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 51.500, -120.200)
+script = ExtResource("salle")
+code = "k1"
+nom = "Cour du guet"
+taille = Vector3(38, 25, 43.6)
+depart = Vector3(205, 41.350, -100.4)
+lacet = 0
+fond = 24.0
+conseil = "Traverse la cour"
 
 [node name="C7" type="Marker3D" parent="Salles"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 228.300, 10.500, -22.000)
@@ -3612,10 +3842,10 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 250.100, 9.000, -41.600)
 genre = 2
 texte = "Module de charge : le tir chargé se prépare plus vite."
 
-[node name="FreinEssai" parent="Objets" instance=ExtResource("objet")]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 41.300, -93.500)
+[node name="Frein" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 42.000, -138.600)
 genre = 1
-texte = "Frein, posé ici pour l'essai. Redescends : il ouvre la turbine, au sud de la salle des moteurs."
+texte = "Le Frein : il ralentit tout autour de l'impact. Redescends : il ouvre la turbine, au sud de la salle des moteurs."
 
 [node name="Carnet01" parent="Objets" instance=ExtResource("objet")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.200, 3.200, 9.600)

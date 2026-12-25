@@ -14,6 +14,9 @@ var secrets := 0
 var eclats := 0
 var mots := 0
 var _pris_noms: Array = []
+var colosse_battu := false
+## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse ».
+static var essai := ""
 var temps := 0.0
 var _dehors := 0.0
 var _salles: Array[Salle] = []
@@ -22,6 +25,10 @@ var _salles: Array[Salle] = []
 
 
 func _ready() -> void:
+	var direct := essai
+	essai = ""
+	if direct != "":
+		sauvegarde = ""
 	joueur.message.connect(hud.dire)
 	var normales: Array[Salle] = []
 	for s in $Salles.get_children():
@@ -34,6 +41,11 @@ func _ready() -> void:
 		o.pris.connect(_pris)
 	joueur.orienter(normales[0].lacet)
 	_charger()
+	if direct == "colosse":
+		joueur.global_position = Vector3(205, 41.5, -92.5)
+		joueur.reprise = joueur.global_position
+		joueur.orienter(0.0)
+		joueur.reset_physics_interpolation()
 
 
 func _physics_process(dt: float) -> void:
@@ -134,7 +146,7 @@ func _sauver() -> void:
 	var d := {
 		"salle": salle.code, "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": _salles.filter(func(s): return s.vue).map(func(s): return s.code),
-		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "charge": joueur.temps_charge,
+		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "charge": joueur.temps_charge,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques,
 	}
 	for k in d:
@@ -169,6 +181,9 @@ func _charger() -> void:
 	joueur.energie_max = c.get_value("partie", "energie_max", 100.0)
 	joueur.energie = joueur.energie_max
 	joueur.a_frein = c.get_value("partie", "frein", false)
+	colosse_battu = c.get_value("partie", "colosse", false)
+	if colosse_battu:
+		$Cour.deja_battu()
 	joueur.temps_charge = c.get_value("partie", "charge", joueur.temps_charge)
 	joueur.esquives_max = c.get_value("partie", "esquives", 1)
 	joueur.resistance = c.get_value("partie", "resistance", 1.0)
