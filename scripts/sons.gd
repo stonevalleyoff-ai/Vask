@@ -11,7 +11,7 @@ var charge: AudioStreamPlayer
 
 
 func _ready() -> void:
-	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle", "jappe", "grogne", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine"]:
+	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle1", "hurle2", "jappe1", "jappe2", "jappe3", "jappe4", "plainte1", "plainte2", "agonie", "grogne1", "grogne2", "attaque1", "attaque2", "morsure", "patte", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine"]:
 		_sons[n] = load("res://sons/%s.wav" % n)
 	for i in 14:
 		var v := AudioStreamPlayer.new()
@@ -48,6 +48,10 @@ func _boucle(nom: String, db: float) -> AudioStreamPlayer:
 	add_child(v)
 	v.play()
 	return v
+
+
+func son(nom: String) -> AudioStreamWAV:
+	return _sons[nom]
 
 
 func jouer(nom: String, db := -8.0, hauteur := 1.0) -> void:

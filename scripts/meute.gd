@@ -34,6 +34,7 @@ var _tic := 0.0
 var _tour := 0.0
 var _rayon_ronde := 13.0
 var _depart := 0
+var _cause := 3.0                  # prochain échange de voix dans la meute
 
 
 func _ready() -> void:
@@ -206,8 +207,8 @@ func _hurler() -> void:
 	if _betes.is_empty():
 		return
 	hurle = _betes.pick_random()
-	Sons.jouer_ici("hurle", hurle.global_position, 12.0, randf_range(0.92, 1.08))
-	await get_tree().create_timer(1.7).timeout
+	hurle.dire("hurle%d" % randi_range(1, 2), 8.0, 3.4)
+	await get_tree().create_timer(3.8).timeout
 	hurle = null
 
 
@@ -232,6 +233,8 @@ func _penser(dt: float, parti: bool) -> void:
 	var r := rayon(joueur.global_position + Vector3(0, 0.3, 0), joueur.global_position - Vector3(0, 30, 0))
 	var sur_sable: bool = not r.is_empty() and r.collider.name == "Desert"
 	_perche = _perche + dt if joueur.global_position.y > bas + 2.2 and not sur_sable else 0.0
+	if phase == Phase.CHASSE and not _betes.is_empty():
+		_causer(dt)
 	match phase:
 		Phase.GUET:
 			_garder_distance(20.0, false)
@@ -257,6 +260,21 @@ func _penser(dt: float, parti: bool) -> void:
 			if _perche <= 0.0:
 				phase = Phase.CHASSE
 				_attaque = randf_range(0.6, 1.2)
+
+
+## Ils se parlent : un grognement sourd quand l'un d'eux est tout près, un jappement pour se situer sinon.
+func _causer(dt: float) -> void:
+	_cause -= dt
+	if _cause > 0.0:
+		return
+	_cause = randf_range(2.2, 4.6)
+	var c: Coyote = _betes.pick_random()
+	if c.occupe() or c.parle():
+		return
+	if c.global_position.distance_to(joueur.global_position) < 11.0:
+		c.dire("grogne%d" % randi_range(1, 2), -1.0, 0.9)
+	else:
+		c.dire("jappe%d" % randi_range(1, 4), -4.0, 0.35, 1.06)
 
 
 func _proche() -> float:
@@ -355,6 +373,8 @@ func _assieger() -> void:
 
 func _perdu(c: Coyote) -> void:
 	_betes.erase(c)
+	if hurle == c:
+		hurle = null
 	joueur.energie = minf(joueur.energie_max, joueur.energie + 8.0)
 	if _betes.is_empty():
 		_finir("Meute vaincue.")

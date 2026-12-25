@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://chv4fajihlh75"
-path="res://.godot/imported/grogne.wav-e3fe219afd1145ea07dd94098f68febe.sample"
+uid="uid://2d8rvd7usb6m"
+path="res://.godot/imported/morsure.wav-844d1b479ecd98836ea20acc6d74cea2.sample"
 
 [deps]
 
-source_file="res://sons/grogne.wav"
-dest_files=["res://.godot/imported/grogne.wav-e3fe219afd1145ea07dd94098f68febe.sample"]
+source_file="res://sons/morsure.wav"
+dest_files=["res://.godot/imported/morsure.wav-844d1b479ecd98836ea20acc6d74cea2.sample"]
 
 [params]
 

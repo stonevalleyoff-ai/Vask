@@ -144,7 +144,11 @@ Deux meutes : trois bêtes dans la dune creuse, cinq devant le temple. `scripts/
 - À chaque perte, la meute se replie. Le dernier s'enfuit et prévient les autres : les meutes suivantes esquivent mieux et attaquent plus vite, jusqu'à ce qu'on quitte le jeu.
 - Chaque coyote abattu rend 8 points d'énergie. Une meute vaincue est remplacée au bout de deux minutes et demie.
 
-Les deux bêtes sont animées os par os par `scripts/anime_os.gd`, sans animation enregistrée. Accès direct sur l'écran de départ, sans toucher à la partie en cours.
+**Le mouvement.** Un coyote va où pointe son corps : il prend de l'élan, ralentit dans les virages serrés et penche. Seuls ses bonds le déplacent de côté. `scripts/pattes.gd` pose chaque pied sur le terrain et l'y laisse tant qu'il porte. L'allure suit la vitesse : pas, trot, galop. Ce fichier peut servir à toute autre bête à pattes.
+
+**La voix.** De vrais enregistrements de chiens et de loups, libres de droits (`sons/CREDITS.md`). Chaque bête a son timbre, et le son la suit.
+
+La raie et le coyote sont animés os par os par `scripts/anime_os.gd`, sans animation enregistrée. Accès direct sur l'écran de départ, sans toucher à la partie en cours.
 
 ## La Fouisseuse
 

@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://26d8cu0x4qra"
-path="res://.godot/imported/jappe.wav-de483e08198e97d29254062ece286f11.sample"
+uid="uid://0jdd08pq3pbo"
+path="res://.godot/imported/patte.wav-b928749ff56d4b6eee51eb432ce11285.sample"
 
 [deps]
 
-source_file="res://sons/jappe.wav"
-dest_files=["res://.godot/imported/jappe.wav-de483e08198e97d29254062ece286f11.sample"]
+source_file="res://sons/patte.wav"
+dest_files=["res://.godot/imported/patte.wav-b928749ff56d4b6eee51eb432ce11285.sample"]
 
 [params]
 

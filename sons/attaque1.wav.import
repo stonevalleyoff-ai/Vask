@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://uf5vjdwgbdi7"
-path="res://.godot/imported/hurle.wav-789551e7356222adeb6f4e1a09b95625.sample"
+uid="uid://5o2bf36kdnqk"
+path="res://.godot/imported/attaque1.wav-494cfce6cbc3c43314983db1126f01e8.sample"
 
 [deps]
 
-source_file="res://sons/hurle.wav"
-dest_files=["res://.godot/imported/hurle.wav-789551e7356222adeb6f4e1a09b95625.sample"]
+source_file="res://sons/attaque1.wav"
+dest_files=["res://.godot/imported/attaque1.wav-494cfce6cbc3c43314983db1126f01e8.sample"]
 
 [params]
 
