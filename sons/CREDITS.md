@@ -17,4 +17,8 @@ Tous viennent de Freesound, par la collection FSD50K, sous licence CC0 (domaine 
 | Camilo_Vargas13 | 429805 |
 | LamaMakesMusic | 403642 |
 
-Les autres sons du jeu sont fabriqués par calcul.
+La respiration de Soren dans son casque vient de l'enregistrement 256519 de Kodack (Freesound, même collection, CC0).
+
+Les autres sons et la musique de l'introduction sont fabriqués par calcul (`outils/musique_intro.py`, `outils/bruits_intro.py`).
+
+Les voix des personnages sont synthétiques : Qwen3-TTS, licence Apache 2.0, à partir de descriptions écrites.

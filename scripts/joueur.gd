@@ -67,6 +67,7 @@ var aimant := 3.5                 # distance à laquelle les gouttes d'énergie 
 var paralysie := 0.0
 var bruit := 0.0                  # un tir vient de partir : les pirates l'entendent
 var a_eclats := false             # tir en éclats trouvé
+var secours := false              # réserve de secours : relève Soren une fois
 var arme := "normal"
 var prise: Node3D = null          # le Guetteur agrippé à l'armure
 
@@ -760,6 +761,15 @@ func blesser(n: float, origine := Vector3.INF) -> void:
 		d.y = 0.0
 		velocity += d.normalized() * 7.0
 		velocity.y = maxf(velocity.y, 3.0)
+	if energie <= 0.0 and secours:
+		secours = false
+		energie = energie_max * 0.5
+		invulnerable = 2.0
+		paralysie = 0.0
+		Sons.jouer("energie", 0.0, 0.8)
+		Etincelles.creer(get_parent(), global_position + Vector3(0, 1, 0), Color("ff7f73"), 50, 9.0, 0.16)
+		message.emit("La réserve de secours te relève. Elle est vide, maintenant.", 4.0)
+		return
 	if energie <= 0.0:
 		energie = energie_max
 		reapparaitre("Armure à zéro. Reprise au dernier repère.")

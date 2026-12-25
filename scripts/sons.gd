@@ -7,18 +7,23 @@ var _i := 0
 var _k := 0
 var _sons := {}
 var vent: AudioStreamPlayer
+var ambiance: AudioStreamPlayer
 var charge: AudioStreamPlayer
+## Vrai : jouer() ne fait rien (préchauffage des effets).
+var muet := false
 
 
 func _ready() -> void:
-	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle1", "hurle2", "jappe1", "jappe2", "jappe3", "jappe4", "plainte1", "plainte2", "agonie", "grogne1", "grogne2", "attaque1", "attaque2", "morsure", "patte", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine"]:
+	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle1", "hurle2", "jappe1", "jappe2", "jappe3", "jappe4", "plainte1", "plainte2", "agonie", "grogne1", "grogne2", "attaque1", "attaque2", "morsure", "patte", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine", "respire", "reacteur", "rentree", "fige", "choc_coque", "passe", "bip", "crash"]:
 		_sons[n] = load("res://sons/%s.wav" % n)
 	for i in 14:
 		var v := AudioStreamPlayer.new()
+		v.bus = &"Effets"
 		add_child(v)
 		_voix.append(v)
 	for i in 8:
 		var v := AudioStreamPlayer3D.new()
+		v.bus = &"Effets"
 		v.unit_size = 9.0
 		v.max_distance = 120.0
 		v.attenuation_filter_db = -8.0
@@ -26,7 +31,7 @@ func _ready() -> void:
 		_voix_ici.append(v)
 	vent = _boucle("vent", -34.0)
 	charge = _boucle("charge", -80.0)
-	_boucle("ambiance", -19.0)
+	ambiance = _boucle("ambiance", -19.0)
 
 
 ## Version qui tourne en boucle d'un son : bourdonnement des drones, sirène.
@@ -45,6 +50,7 @@ func _boucle(nom: String, db: float) -> AudioStreamPlayer:
 	var v := AudioStreamPlayer.new()
 	v.stream = s
 	v.volume_db = db
+	v.bus = &"Effets"
 	add_child(v)
 	v.play()
 	return v
@@ -55,6 +61,8 @@ func son(nom: String) -> AudioStreamWAV:
 
 
 func jouer(nom: String, db := -8.0, hauteur := 1.0) -> void:
+	if muet:
+		return
 	var v := _voix[_i]
 	_i = (_i + 1) % _voix.size()
 	v.stream = _sons[nom]

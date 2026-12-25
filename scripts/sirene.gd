@@ -69,6 +69,7 @@ func declencher() -> void:
 	_servie = true
 	_t = duree
 	_voix = AudioStreamPlayer3D.new()
+	_voix.bus = &"Effets"
 	_voix.stream = Sons.boucle("sirene")
 	_voix.unit_size = 24.0
 	_voix.volume_db = 2.0

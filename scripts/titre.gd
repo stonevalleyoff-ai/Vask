@@ -9,7 +9,8 @@ extends Control
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.emulate_mouse_from_touch = true
-	$Boite/Region.pressed.connect(_aller.bind("res://scenes/region/dunes_region.tscn"))
+	$Boite/Region.pressed.connect(func(): _aller("res://scenes/region/dunes_region.tscn") if Region.existe() else _commencer())
+	$Boite/Autres/Intro.pressed.connect(func(): Intro.nouvelle_partie = false; _aller("res://scenes/intro.tscn"))
 	$Boite/Combats/Colosse.pressed.connect(func(): Region.essai = "colosse"; _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Combats/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
 	for b in ["Raie", "Meute"]:
@@ -30,13 +31,18 @@ func _ready() -> void:
 		maj.chercher()
 
 
+func _commencer() -> void:
+	Intro.nouvelle_partie = true
+	_aller("res://scenes/intro.tscn")
+
+
 ## Deux appuis, pour ne pas perdre une partie par erreur.
 func _recommencer() -> void:
 	if $Boite/Recommencer.text == "Recommencer au début":
 		$Boite/Recommencer.text = "Tout effacer ? Appuie encore"
 		return
 	Region.effacer()
-	_aller("res://scenes/region/dunes_region.tscn")
+	_commencer()
 
 
 func _notification(quoi: int) -> void:
@@ -87,7 +93,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Autres/Descente, $Boite/Autres/Essai]:
+	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

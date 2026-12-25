@@ -34,8 +34,25 @@ Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour
 - `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme.
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
-- `scripts/` : le code. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
+- `scenes/intro.tscn` : l'introduction, décrite plus bas.
+- `scripts/` : le code. `voix/` : les répliques. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
 - `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
+
+## L'introduction
+
+Une nouvelle partie commence par l'introduction (`scenes/intro.tscn`), jouable et parlée : la prime, la poursuite, le temps qui se fige, la chute, le crash, puis le réveil près de l'épave. Elle dure un peu plus de deux minutes. Le bouton **Passer** la coupe ; **L'introduction**, sur l'écran de départ, la rejoue sans toucher à la partie.
+
+Pendant la poursuite, on esquive les tirs, les barrières, les mines et les missiles. Pendant la chute, chaque série de débris bien passée (deux chocs au plus) sauve un objet, qu'on retrouve ensuite près de l'épave : **réserve de secours** (relève Soren une fois à mi-énergie), **module de charge** (tir chargé plus rapide), **journal de bord** (une page d'histoire). Le crash, lui, est inévitable.
+
+- `scripts/intro.gd` : tout est minuté dans les listes du haut (`REPLIQUES`, `SERIES`) et dans `_ecrire_attaques`.
+- `scripts/reveil.gd` : Soren se relève, le Créancier lui répond, le titre s'affiche.
+- `scripts/dialogue.gd` : fait parler un personnage. `dialogue.dire("soren", "in_non", "Non.")` joue `voix/in_non.ogg` avec son sous-titre et baisse les autres sons.
+
+### Les voix
+
+Les voix sont dans `voix/`. Elles sont fabriquées avec Qwen3-TTS (gratuit, licence Apache 2.0), à partir d'une description écrite de chaque personnage. Personne de réel n'a été imité. Les outils sont dans `outils/voix/` : `roles.py` décrit les personnages et leurs textes, `casting.py` génère plusieurs prises, `juge.py` les note, `prises.py` garde les meilleures, `effets.py` les met dans un casque, dans les haut-parleurs du vaisseau ou dans une radio.
+
+La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les voix sortent des parasites.
 
 ## La région des Dunes
 
@@ -175,8 +192,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, cinq zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, cinq zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
-**À porter depuis le prototype :** l'introduction, le scan et l'hologramme de Maar.
+**À porter depuis le prototype :** le scan et l'hologramme de Maar.
 
 **Ensuite :** les cinq autres zones en blocs (d'abord les grottes, sous le forage), les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.

@@ -110,6 +110,7 @@ func _ready() -> void:
 
 func _haut_parleur(taille: float, y: float) -> AudioStreamPlayer3D:
 	var a := AudioStreamPlayer3D.new()
+	a.bus = &"Effets"
 	a.unit_size = taille
 	a.max_distance = 120.0
 	a.attenuation_filter_db = -10.0

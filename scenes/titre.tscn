@@ -113,13 +113,21 @@ text = "La meute de coyotes"
 layout_mode = 2
 theme_override_constants/separation = 12
 
+[node name="Intro" type="Button" parent="Boite/Autres"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.957, 0.886, 0.416, 1)
+text = "L'introduction"
+
 [node name="Descente" type="Button" parent="Boite/Autres"]
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "La grande descente"
+text = "La descente"
 
 [node name="Camp" type="Button" parent="Boite/Autres"]
 custom_minimum_size = Vector2(0, 66)
@@ -127,7 +135,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Le camp des pirates"
+text = "Le camp"
 
 [node name="Essai" type="Button" parent="Boite/Autres"]
 custom_minimum_size = Vector2(0, 66)

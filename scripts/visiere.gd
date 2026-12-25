@@ -1,3 +1,4 @@
+class_name Visiere
 extends Control
 ## Dessin de la visière de Soren : cadre, viseur, jauges.
 
@@ -11,10 +12,9 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 
 
-func _contour() -> PackedVector2Array:
+static func contour(s: Vector2) -> PackedVector2Array:
 	# contour arrondi, creusé vers le nez en bas
 	var pts := PackedVector2Array()
-	var s := size
 	for i in 97:
 		var a := TAU * i / 96.0
 		var c := cos(a)
@@ -29,7 +29,7 @@ func _contour() -> PackedVector2Array:
 func _draw() -> void:
 	if joueur == null:
 		return
-	var pts := _contour()
+	var pts := contour(size)
 	# cadre : quadrilatères entre le contour et le bord de l'écran
 	var m := size / 2.0
 	for i in 96:

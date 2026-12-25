@@ -21,6 +21,16 @@ var chef_battu := false
 var radio := false                # le message de Maar a été décodé
 ## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie », « meute », « descente », « camp » ou « chef ».
 static var essai := ""
+## Fin de l'introduction : Soren se relève. butin : ce qu'il a sauvé pendant la chute.
+static var reveil := false
+static var butin: Array = []
+static var sans_partie := false
+const BUTIN := {
+	"secours": [Objet.Genre.SECOURS, Vector3(-5.2, 0, -10.5), "Réserve de secours : elle te relève une fois, si ton armure tombe à zéro."],
+	"module": [Objet.Genre.CHARGE, Vector3(-9.0, 0, -7.0), "Module de charge du Créancier : tes tirs chargés se préparent plus vite."],
+	"journal": [Objet.Genre.CARNET, Vector3(0.6, 0, -6.6), "Journal de bord : « Passager : Soren Vask. Humeur : fermée. Il a reconnu la voix à la radio. Il ne dira pas qui. »"],
+}
+var _butin: Array = []
 var temps := 0.0
 var _dehors := 0.0
 var _reveils := {}
@@ -36,7 +46,11 @@ var _salles: Array[Salle] = []
 func _ready() -> void:
 	var direct := essai
 	essai = ""
-	if direct != "":
+	var debout := not reveil
+	reveil = false
+	var revu := sans_partie
+	sans_partie = false
+	if direct != "" or revu:
 		sauvegarde = ""
 	joueur.message.connect(hud.dire)
 	var normales: Array[Salle] = []
@@ -49,7 +63,15 @@ func _ready() -> void:
 	for o in $Objets.get_children():
 		o.pris.connect(_pris)
 	joueur.orienter(normales[0].lacet)
+	_butin = butin
+	butin = []
 	_charger()
+	_deposer_butin()
+	if not debout:
+		var r := Reveil.new()
+		r.region = self
+		r.revu = revu
+		add_child.call_deferred(r)
 	if direct == "colosse":
 		joueur.global_position = Vector3(205, 41.5, -92.5)
 		joueur.reprise = joueur.global_position
@@ -81,6 +103,29 @@ func _ready() -> void:
 		joueur.reset_physics_interpolation()
 		hud.dire("Accès direct, pour l'essai : Soren a déjà le Frein.", 4.0)
 	_betes()
+
+
+## Le matériel sauvé pendant la chute attend près de l'épave.
+func _deposer_butin() -> void:
+	for b in _butin:
+		var nom := "Butin_" + String(b)
+		if nom in _pris_noms:
+			continue
+		var o: Objet = OBJET.instantiate()
+		o.name = nom
+		o.genre = BUTIN[b][0]
+		o.texte = BUTIN[b][2]
+		o.facteur = 0.8
+		o.position = BUTIN[b][1] + Vector3(0, 1, 0)
+		o.poser = true
+		o.pris.connect(_pris)
+		var c: Node3D = load("res://modeles/d_caisse.glb").instantiate()
+		c.scale = Vector3.ONE * 0.42
+		c.position.y = 0.26
+		c.rotation = Vector3(0.1, hash(b) % 6, 0.06)
+		o.add_child(c)
+		o.get_node("Dessin").scale *= 0.62
+		$Objets.add_child.call_deferred(o)
 
 
 ## La raie et les meutes suivent le même réglage que les pirates.
@@ -250,7 +295,7 @@ func _sauver() -> void:
 		"salle": salle.code, "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": _salles.filter(func(s): return s.vue).map(func(s): return s.code),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
-		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu,
+		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
 	}
 	for k in d:
 		c.set_value("partie", k, d[k])
@@ -300,6 +345,8 @@ func _charger() -> void:
 	joueur.a_eclats = c.get_value("partie", "eclats_arme", false)
 	joueur.aimant = c.get_value("partie", "aimant", joueur.aimant)
 	radio = c.get_value("partie", "radio", false)
+	_butin = c.get_value("partie", "butin", [])
+	joueur.secours = c.get_value("partie", "secours", false)
 	chef_battu = c.get_value("partie", "chef", false)
 	# partie quittée avant d'avoir ramassé le module : il est donné
 	if chef_battu:

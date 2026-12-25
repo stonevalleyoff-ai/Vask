@@ -82,6 +82,7 @@ func _ready() -> void:
 		_noyau.position.y = 0.335
 		_corps.add_child(_noyau)
 	_bourdon = AudioStreamPlayer3D.new()
+	_bourdon.bus = &"Effets"
 	_bourdon.stream = Sons.boucle("bourdon")
 	_bourdon.pitch_scale = [1.25, 1.0, 0.72][modele]
 	_bourdon.volume_db = -9.0

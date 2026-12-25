@@ -4,16 +4,23 @@ extends Console
 ## Le message de Maar cache le code de l'armurerie : quatre nombres, dans l'ordre où ils sont dits.
 
 const CODE := [7, 2, 9, 4]
+## [fréquence, nom, [[texte, voix], ...]]
 const STATIONS := [
-	[90.6, "Cantine", ["« ...qui a encore mangé ma ration ? »", "« Demande au Ferrailleur. »", "« ...non merci. J'ai plus faim. »"]],
+	[90.6, "Cantine", [
+		["« ...qui a encore mangé ma ration ? »", "ra_ration"],
+		["« Demande au Ferrailleur. »", "ra_ferrailleur"],
+		["« ...non merci. J'ai plus faim. »", "ra_faim"]]],
 	[97.4, "Canal des lieutenants", [
-		"Une femme : « Relais, ici Delk. Il me faut sept hommes de plus au forage. »",
-		"Le Relais : « Refusé. Tu en as déjà perdu deux. »",
-		"Maar Delk : « Alors laisse-moi neuf jours. »",
-		"Le Relais : « Tu en as quatre. Le chef n'attend pas. »",
-		"Maar Delk : « Dis-lui que le Cœur est là-dessous. Dis-lui que c'est moi qui l'ai trouvé. »",
-		"Le Relais : « Il le saura si tu réussis. »"]],
-	[104.2, "Patrouille ouest", ["« La machine a encore bougé dans la cuvette. »", "« Laquelle ? »", "« Celle qui creuse. On n'y va plus. »"]],
+		["Une femme : « Relais, ici Delk. Il me faut sept hommes de plus au forage. »", "ra_delk"],
+		["Le Relais : « Refusé. Tu en as déjà perdu deux. »", "ra_deux"],
+		["Maar Delk : « Alors laisse-moi neuf jours. »", "ra_neuf"],
+		["Le Relais : « Tu en as quatre. Le chef n'attend pas. »", "ra_quatre"],
+		["Maar Delk : « Dis-lui que le Cœur est là-dessous. Dis-lui que c'est moi qui l'ai trouvé. »", "ra_coeur"],
+		["Le Relais : « Il le saura si tu réussis. »", "ra_saura"]]],
+	[104.2, "Patrouille ouest", [
+		["« La machine a encore bougé dans la cuvette. »", "ra_machine"],
+		["« Laquelle ? »", "ra_laquelle"],
+		["« Celle qui creuse. On n'y va plus. »", "ra_creuse"]]],
 ]
 const BROUILLAGE := "▚▞░▒#%&/\\|<>~=+*"
 
@@ -25,6 +32,8 @@ var _ligne := 0
 var _temps := 0.0
 var _net := 0.0
 var _souffle: AudioStreamPlayer
+var _voix: AudioStreamPlayer
+var _clair := 0.0                  # temps entendu sans parasites, pour la réplique en cours
 var _bouton: Button
 
 
@@ -59,10 +68,15 @@ func _construire() -> void:
 	_ligne = 0
 	_temps = 0.0
 	_souffle = AudioStreamPlayer.new()
+	_souffle.bus = &"Effets"
 	_souffle.stream = Sons.boucle("parasites")
 	_souffle.volume_db = -14.0
 	_couche.add_child(_souffle)
 	_souffle.play()
+	_voix = AudioStreamPlayer.new()
+	_voix.bus = &"Voix"
+	_couche.add_child(_voix)
+	_derniere = []
 
 
 func _station() -> Array:
@@ -82,33 +96,49 @@ func _process(dt: float) -> void:
 	var s := _station()
 	if s != _derniere:
 		_derniere = s
-		_ligne = 0
-		_temps = 0.0
+		_lancer(0)
 	var ecart := absf(s[0] - _curseur.value)
 	_net = clampf(1.0 - (ecart - 0.15) / 1.6, 0.0, 1.0)
 	_frequence.text = "%.1f MHz%s" % [_curseur.value, "     " + s[1] if _net > 0.92 else ""]
-	_souffle.volume_db = linear_to_db(0.03 + 0.35 * (1.0 - _net))
+	# la voix sort peu à peu des parasites
+	_souffle.volume_db = linear_to_db(0.02 + 0.38 * (1.0 - _net))
+	_voix.volume_db = linear_to_db(maxf(0.0001, _net * _net))
 	if _net <= 0.02:
 		_affiche.text = "Rien. Rien que du vent."
 	elif Engine.get_process_frames() % 4 == 0:
-		_affiche.text = _brouiller(s[2][_ligne], 1.0 - _net)
+		_affiche.text = _brouiller(s[2][_ligne][0], 1.0 - _net)
+	_temps += dt
 	if _net > 0.92:
-		var avant := _temps
-		_temps += dt
-		if fmod(avant, 0.09) > fmod(_temps, 0.09) and _temps < 1.6:
-			Sons.jouer("scan", -26.0, 0.5 if s[2][_ligne].begins_with("Le") else 0.8)
-		if _temps > 2.0 + s[2][_ligne].length() * 0.045:
-			_temps = 0.0
-			if _ligne < s[2].size() - 1:
-				_ligne += 1
-			else:
-				if s == STATIONS[1] and not region.radio:
-					_decode()
-				_ligne = 0
+		_clair += dt
+	var duree: float = _voix.stream.get_length()
+	if _temps > duree + 0.35:
+		# une réplique mal entendue est répétée
+		if _clair < duree * 0.7:
+			_lancer(_ligne)
+		elif _ligne < s[2].size() - 1:
+			_lancer(_ligne + 1)
+		else:
+			_lancer(0)
+			if s == STATIONS[1] and not region.radio:
+				_decode()
 	_onde.queue_redraw()
 
 
+func _lancer(l: int) -> void:
+	_ligne = l
+	_temps = 0.0
+	_clair = 0.0
+	_voix.stream = load("res://voix/%s.ogg" % _derniere[2][l][1])
+	_voix.play()
+
+
 func _decode() -> void:
+	# Soren reconnaît la voix, puis le message reprend
+	_voix.stream = load("res://voix/ra_soren.ogg")
+	_voix.play()
+	_temps = -0.8
+	_clair = 9.0
+	_ligne = _derniere[2].size() - 1
 	region.radio = true
 	Sons.jouer("energie", -4.0)
 	region._sauver()

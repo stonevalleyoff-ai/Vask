@@ -4,21 +4,28 @@ extends Node3D
 
 signal pris(o: Objet)
 
-enum Genre { RESERVE, FREIN, CHARGE, AIMANT, MOT, CLE, ECLAT, CARNET, ESQUIVE, PLAQUES, GLANDE, BOTTES, ECLATS }
-const COULEURS := [Color("ff7f73"), Color("8fe9ff"), Color("c9b6ff"), Color("c9b6ff"), Color("fff6df"), Color("f0cf4c"), Color("ff9d8a"), Color("d8c39a"), Color("c9b6ff"), Color("9fe0cf"), Color("8fe9ff"), Color("f4e26a"), Color("c9b6ff")]
+enum Genre { RESERVE, FREIN, CHARGE, AIMANT, MOT, CLE, ECLAT, CARNET, ESQUIVE, PLAQUES, GLANDE, BOTTES, ECLATS, SECOURS }
+const COULEURS := [Color("ff7f73"), Color("8fe9ff"), Color("c9b6ff"), Color("c9b6ff"), Color("fff6df"), Color("f0cf4c"), Color("ff9d8a"), Color("d8c39a"), Color("c9b6ff"), Color("9fe0cf"), Color("8fe9ff"), Color("f4e26a"), Color("c9b6ff"), Color("ff7f73")]
 ## Recharge du Frein, en secondes, une fois la glande de la raie récupérée.
 const RECHARGE_GLANDE := 3.2
 @export var genre := Genre.RESERVE
 @export_multiline var texte := ""
+## Ce qui reste du temps de charge avec un module.
+@export var facteur := 0.65
+## Vrai : il se pose tout seul sur le sol qu'il a sous lui.
+var poser := false
 var _t := 0.0
 
 
 func _ready() -> void:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = COULEURS[genre]
+	m.albedo_color = COULEURS[genre].darkened(0.42)
+	m.roughness = 0.22
+	m.rim_enabled = true
+	m.rim = 0.8
 	m.emission_enabled = true
 	m.emission = COULEURS[genre]
-	m.emission_energy_multiplier = 0.9
+	m.emission_energy_multiplier = 0.42
 	$Dessin.material_override = m
 	if genre == Genre.ECLAT:
 		$Dessin.scale *= 0.62
@@ -26,6 +33,11 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	_t += dt
+	if poser and _t > 0.2:
+		poser = false
+		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 4, 0), global_position - Vector3(0, 6, 0), 1))
+		if not r.is_empty():
+			global_position = r.position
 	$Dessin.rotation.y = _t * 1.4
 	$Dessin.position.y = 1.1 + sin(_t * 2.0) * 0.12
 	var j: Joueur = get_tree().get_first_node_in_group("joueur")
@@ -41,7 +53,9 @@ func _process(dt: float) -> void:
 		Genre.FREIN:
 			j.a_frein = true
 		Genre.CHARGE:
-			j.temps_charge *= 0.65
+			j.temps_charge *= facteur
+		Genre.SECOURS:
+			j.secours = true
 		Genre.ESQUIVE:
 			j.esquives_max = 2
 		Genre.PLAQUES:
@@ -57,7 +71,7 @@ func _process(dt: float) -> void:
 		Genre.BOTTES:
 			j.bottes = true
 	Sons.jouer("energie", -4.0)
-	if genre in [Genre.RESERVE, Genre.CHARGE, Genre.ESQUIVE, Genre.PLAQUES, Genre.GLANDE, Genre.BOTTES, Genre.AIMANT, Genre.ECLATS]:
+	if genre in [Genre.RESERVE, Genre.CHARGE, Genre.ESQUIVE, Genre.PLAQUES, Genre.GLANDE, Genre.BOTTES, Genre.AIMANT, Genre.ECLATS, Genre.SECOURS]:
 		# une vraie amélioration se fête
 		Sons.jouer("scan", -5.0, 0.8)
 		Etincelles.creer(get_parent(), global_position + Vector3(0, 1.4, 0), Color("f0cf4c"), 50, 9.0, 0.16)
