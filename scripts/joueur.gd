@@ -65,6 +65,9 @@ var scan := false
 var bottes := false               # Semelles de verre : surfer sur le verre et dans les pentes
 var aimant := 3.5                 # distance à laquelle les gouttes d'énergie viennent
 var paralysie := 0.0
+var bruit := 0.0                  # un tir vient de partir : les pirates l'entendent
+var a_eclats := false             # tir en éclats trouvé
+var arme := "normal"
 var prise: Node3D = null          # le Guetteur agrippé à l'armure
 
 var _lacet := 0.0
@@ -213,6 +216,7 @@ func _minuteurs(dt: float) -> void:
 	_temps_mur -= dt
 	invulnerable -= dt
 	paralysie -= dt
+	bruit -= dt
 	_piste -= dt
 	_regard_repos -= dt
 	recharge = maxf(0.0, recharge - dt)
@@ -605,6 +609,8 @@ func _armes(dt: float) -> void:
 		relacher()
 	if Input.is_action_just_pressed("frein"):
 		tirer_frein()
+	if Input.is_action_just_pressed("arme"):
+		changer_arme()
 	# relâche aussi quand l'appui a été perdu (fenêtre quittée, par exemple)
 	if _tenu and not tir_tactile and not Input.is_action_pressed("tirer"):
 		relacher()
@@ -621,8 +627,12 @@ func presser() -> void:
 	_tenu = true
 	_temps_tenu = 0.0
 	if _cadence <= 0.0:
-		_cadence = 0.13
-		_tirer("normal")
+		if arme == "eclats":
+			_cadence = 0.55
+			_gerbe(false)
+		else:
+			_cadence = 0.13
+			_tirer("normal")
 
 
 func relacher() -> void:
@@ -630,7 +640,11 @@ func relacher() -> void:
 		return
 	_tenu = false
 	if charge > 0.55:
-		_tirer("charge")
+		if arme == "eclats":
+			_cadence = 0.55
+			_gerbe(true)
+		else:
+			_tirer("charge")
 	charge = 0.0
 
 
@@ -658,7 +672,41 @@ func cible(angle_max: float) -> Node3D:
 	return mieux
 
 
+## Passe d'une forme de tir à l'autre.
+func changer_arme() -> void:
+	if not a_eclats:
+		return
+	arme = "eclats" if arme == "normal" else "normal"
+	charge = 0.0
+	_tenu = false
+	_recul = 0.6
+	Sons.jouer("pince", -10.0, 1.4)
+	message.emit("Tir en éclats" if arme == "eclats" else "Tir précis", 1.2)
+
+
+## Tir en éclats : une gerbe large et courte.
+func _gerbe(forte: bool) -> void:
+	bruit = 0.4
+	var b := camera.global_basis
+	var o := camera.global_position + b * Vector3(0.26, -0.2, -0.7)
+	var axe := -b.z
+	var c := cible(0.17 if DisplayServer.is_touchscreen_available() else 0.06)
+	if c and c.centre().distance_to(o) < 18.0:
+		axe = (c.centre() - o).normalized()
+	for i in (14 if forte else 8):
+		var a := randf() * TAU
+		var r := sqrt(randf()) * (0.10 if forte else 0.12)
+		var p: Projectile = PROJECTILE.instantiate()
+		get_parent().add_child(p)
+		p.lancer(o, (axe + b.x * cos(a) * r + b.y * sin(a) * r).normalized(), "eclats_forts" if forte else "eclats")
+		p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
+	_recul = 1.3
+	_secousse = maxf(_secousse, 0.14)
+	Sons.jouer("eclats", -5.0, 0.8 if forte else 1.0)
+
+
 func _tirer(genre: String) -> void:
+	bruit = 0.4
 	var b := camera.global_basis
 	var o := camera.global_position + b * Vector3(0.26, -0.2, -0.7)
 	var but := camera.global_position - b.z * 60.0

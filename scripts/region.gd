@@ -17,7 +17,9 @@ var mots := 0
 var _pris_noms: Array = []
 var colosse_battu := false
 var raie_battue := false
-## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie », « meute » ou « descente ».
+var chef_battu := false
+var radio := false                # le message de Maar a été décodé
+## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie », « meute », « descente », « camp » ou « chef ».
 static var essai := ""
 var temps := 0.0
 var _dehors := 0.0
@@ -61,6 +63,15 @@ func _ready() -> void:
 		joueur.orienter(0.0)
 		joueur.reset_physics_interpolation()
 		$Cour.deja_battu()
+		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre.", 4.0)
+	elif direct in ["camp", "chef"]:
+		joueur.bottes = true
+		_ouvrir_camp()
+		$Cour.deja_battu()
+		joueur.global_position = Vector3(217, 0.5, -150) if direct == "camp" else Vector3(260, 0.3, -156)
+		joueur.reprise = joueur.global_position
+		joueur.orienter(-1.57)
+		joueur.reset_physics_interpolation()
 		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre.", 4.0)
 	elif direct != "":
 		joueur.a_frein = true
@@ -165,7 +176,22 @@ func _creer(a: Apparition) -> Node3D:
 		e = Drone.new()
 		e.modele = ["guetteur", "crecelle", "cogneur"].find(a.genre)
 	e.position = a.global_position
+	e.rotation.y = a.rotation.y
+	if e is Pirate:
+		e.ronde = a.ronde
+		e.fixe = a.fixe
 	add_child(e)
+	return e
+
+
+## Renfort appelé par une alarme.
+func renfort(genre: String, p: Vector3) -> Node3D:
+	var a := Apparition.new()
+	a.genre = genre
+	add_child(a)
+	a.global_position = p
+	var e := _creer(a)
+	a.queue_free()
 	return e
 
 
@@ -224,7 +250,7 @@ func _sauver() -> void:
 		"salle": salle.code, "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": _salles.filter(func(s): return s.vue).map(func(s): return s.code),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
-		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts,
+		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu,
 	}
 	for k in d:
 		c.set_value("partie", k, d[k])
@@ -271,6 +297,13 @@ func _charger() -> void:
 	joueur.resistance = c.get_value("partie", "resistance", 1.0)
 	joueur.plaques = c.get_value("partie", "plaques", false)
 	joueur.bottes = c.get_value("partie", "bottes", false)
+	joueur.a_eclats = c.get_value("partie", "eclats_arme", false)
+	joueur.aimant = c.get_value("partie", "aimant", joueur.aimant)
+	radio = c.get_value("partie", "radio", false)
+	chef_battu = c.get_value("partie", "chef", false)
+	# partie quittée avant d'avoir ramassé le module : il est donné
+	if chef_battu:
+		joueur.aimant = 13.0
 	_ouverts = c.get_value("partie", "ouverts", [])
 	for o in _ouverts:
 		ouvrir_raccourci(o)

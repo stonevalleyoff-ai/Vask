@@ -160,7 +160,7 @@ func recevoir(genre: String, p: Vector3, dir: Vector3) -> Vector3:
 				_dit_vite = true
 				j.message.emit("Elle va trop vite. Tire le Frein quand elle plonge.", 3.0)
 		return (Vector3.UP * 0.7 - dir).normalized()
-	vie -= 5.0 if genre == "charge" else 1.0
+	vie -= {"charge": 5.0, "eclats": 0.4, "eclats_forts": 0.6}.get(genre, 1.0)
 	_flash = 0.07
 	Etincelles.creer(get_parent(), p, Color("ff7a2e"), 16 if genre == "charge" else 8, 7.0, 0.11)
 	Sons.jouer("degat", -11.0, randf_range(0.8, 0.95))

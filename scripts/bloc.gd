@@ -60,6 +60,9 @@ func _refaire() -> void:
 	(_dessin.mesh as BoxMesh).size = taille
 	(_forme.shape as BoxShape3D).size = taille
 	_dessin.material_override = materiau(matiere)
+	# les petits blocs ne se dessinent que de près
+	var l := taille.length()
+	_dessin.visibility_range_end = 24.0 + l * 16.0 if l < 5.0 else 0.0
 
 
 ## Fait disparaître le bloc (portes).

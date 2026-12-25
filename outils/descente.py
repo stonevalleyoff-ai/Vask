@@ -53,16 +53,19 @@ def ecrire_piste(chemin):
 CX0,CX1,CZ0,CZ1=0,360,-292,-120
 def relief(x,z):
     base=16+(bruit(x*.045,z*.045)-.5)*9+(bruit(x*.2,z*.2)-.5)*2
-    s=np.minimum(boite(x,z,278,-160,64,28,12),boite(x,z,235,-126,4.6,12,2))
+    s=np.minimum(boite(x,z,278,-161,64,31,8),boite(x,z,235,-126,4.6,12,2))
     h=base*lisse(0,9,s)
     ss=np.arange(0,LONG,3.);L=np.array([en(q) for q in ss]);f=x.shape;X=x.ravel();Z=z.ravel();D=np.hypot(X[:,None]-L[None,:,0],Z[:,None]-L[None,:,2]);i=D.argmin(1);dm=D.min(1).reshape(f);y=L[i,1].reshape(f)
     creux_=np.interp(np.abs(ss[i]-361),[17,25],[7.,0]).reshape(f)          # place pour le recoin sous la piste
     fond_=y-np.interp(y,[0,1,9],[.5,.8,5.5])-creux_;creuse=fond_+(h-fond_)*lisse(7.5+creux_,20+creux_,dm);h=np.minimum(h,creuse)
     return h
+# le puits du forage, l'entrée du conduit d'évacuation et sa trappe de sortie
+TROUS=((315,330,-166,-154),(309,315,-148,-145),(333,336,-148,-145))
+def trou(x,z):return any(a<x<b and c<z<d for a,b,c,d in TROUS)
 def ecrire_bassin(chemin):
     blocs.V.clear();blocs.N.clear();blocs.F.clear()
     xs=np.r_[CX0-.3,np.arange(CX0,CX1+.1,3.),CX1+.3];zs=np.r_[CZ0-.3,np.arange(CZ0,CZ1+.1,3.),CZ1+.3]
-    ajoute(xs,zs,lambda x,z:relief(x,z)-6.*((x<CX0)|(x>CX1)|(z<CZ0)))
+    ajoute(xs,zs,lambda x,z:relief(x,z)-6.*((x<CX0)|(x>CX1)|(z<CZ0)),trou)
     ecrire_relief(chemin)
 def lacet(h):return math.atan2(-h[0],-h[2])
 def travers(p,n,s,x,y,z,m):
@@ -76,7 +79,7 @@ def construire():
     for s in np.arange(16,LONG-40,24):
         if any(a-6<s<b+6 for a,b in VIDES):continue
         p=en(s);sol=float(relief(np.array([p[0]]),np.array([p[2]]))[0])
-        if p[1]-sol>3:B(g,'Pylone',(p[0]-.7,p[0]+.7),(sol-2,p[1]-.5),(p[2]-.7,p[2]+.7),SOMBRE)
+        if p[1]-sol>3 and not(208<p[0]<226 and -162<p[2]<-138):B(g,'Pylone',(p[0]-.7,p[0]+.7),(sol-2,p[1]-.5),(p[2]-.7,p[2]+.7),SOMBRE)
     for s in BARRES:
         travers(g,'Barre',s,(-6.6,6.6),(1.25,3.6),(-.5,.5),DORE)
         for k in(-1,1):travers(g,'Montant',s,(k*6.6-.4,k*6.6+.4),(-1.5,3.6),(-.5,.5),SOMBRE)

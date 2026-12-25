@@ -19,6 +19,8 @@ func _placer() -> Dictionary:
 	var d := {"Tir": [Vector2(s.x - 165, s.y - 165), 62.0], "Saut": [Vector2(s.x - 62, s.y - 120), 46.0], "Glisse": [Vector2(s.x - 66, s.y - 226), 44.0], "Dash": [Vector2(s.x - 180, s.y - 58), 44.0], "Scan": [Vector2(s.x - 66, s.y - 330), 40.0]}
 	if joueur and joueur.a_frein:
 		d["Frein"] = [Vector2(s.x - 165, s.y - 292), 46.0]
+	if joueur and joueur.a_eclats:
+		d["Arme"] = [Vector2(s.x - 282, s.y - 196), 40.0]
 	return d
 
 
@@ -72,6 +74,7 @@ func _appui(b: String, on: bool) -> void:
 		"Glisse": if on: joueur.demander_glisse()
 		"Dash": if on: joueur.esquiver()
 		"Frein": if on: joueur.tirer_frein()
+		"Arme": if on: joueur.changer_arme()
 		"Scan": if on: joueur.scan_tactile = not joueur.scan_tactile
 
 

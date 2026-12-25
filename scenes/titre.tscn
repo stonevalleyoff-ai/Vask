@@ -25,15 +25,15 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -316.0
-offset_right = 230.0
-offset_bottom = 316.0
-theme_override_constants/separation = 14
+offset_left = -400.0
+offset_top = -345.0
+offset_right = 400.0
+offset_bottom = 345.0
+theme_override_constants/separation = 11
 
 [node name="Nom" type="Label" parent="Boite"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 96
+theme_override_font_sizes/font_size = 88
 theme_override_colors/font_color = Color(0.957, 0.886, 0.416, 1)
 text = "VASK"
 horizontal_alignment = 1
@@ -41,6 +41,7 @@ horizontal_alignment = 1
 [node name="Region" type="Button" parent="Boite"]
 custom_minimum_size = Vector2(460, 74)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Les Dunes de verre"
@@ -48,64 +49,88 @@ text = "Les Dunes de verre"
 [node name="Recommencer" type="Button" parent="Boite"]
 custom_minimum_size = Vector2(460, 52)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.75, 0.85, 0.85, 1)
 text = "Recommencer au début"
+
+[node name="Direct" type="Label" parent="Boite"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.75, 0.85, 0.85, 1)
+text = "Accès directs, pour essayer"
+horizontal_alignment = 1
 
 [node name="Combats" type="HBoxContainer" parent="Boite"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Colosse" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Combat : le Colosse"
+text = "Le Colosse"
+
+[node name="Chef" type="Button" parent="Boite/Combats"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le Ferrailleur en chef"
 
 [node name="Arene" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Combat : la Fouisseuse"
+text = "La Fouisseuse"
 
 [node name="Betes" type="HBoxContainer" parent="Boite"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Raie" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Combat : la raie"
+text = "La raie"
 
 [node name="Meute" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Combat : la meute"
+text = "La meute de coyotes"
 
 [node name="Autres" type="HBoxContainer" parent="Boite"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Descente" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La grande descente"
 
+[node name="Camp" type="Button" parent="Boite/Autres"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le camp des pirates"
+
 [node name="Essai" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -115,6 +140,7 @@ text = "Zone d'essai"
 [node name="MiseAJour" type="Button" parent="Boite"]
 custom_minimum_size = Vector2(460, 58)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.75, 0.85, 0.85, 1)
 text = "Chercher une mise à jour"
@@ -122,6 +148,7 @@ text = "Chercher une mise à jour"
 [node name="Etat" type="Label" parent="Boite"]
 custom_minimum_size = Vector2(620, 60)
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(0.75, 0.85, 0.85, 1)
 horizontal_alignment = 1

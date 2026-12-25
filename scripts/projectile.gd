@@ -20,12 +20,16 @@ var _ricoche := false
 func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	genre = g
 	add_to_group("tirs")
-	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0}[g]
+	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0, "eclats": 70.0, "eclats_forts": 74.0}[g]
 	global_position = o
 	_depart = o
 	look_at(o + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
 	reset_physics_interpolation()
-	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6}[g]
+	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6, "eclats": 0.7, "eclats_forts": 0.9}[g]
+	if g.begins_with("eclats"):
+		_vie = 0.2 if g == "eclats" else 0.26
+		$Dessin.material_override = $Dessin.material_override.duplicate()
+		$Dessin.material_override.albedo_color = Color("d9c9ff")
 	if g == "frein":
 		$Dessin.material_override = $Dessin.material_override.duplicate()
 		$Dessin.material_override.albedo_color = Color("8fe9ff")
@@ -94,9 +98,9 @@ func _physics_process(dt: float) -> void:
 	elif _ricoche:
 		pass
 	elif not r.is_empty() and r.collider is Barriere and genre != "frein":
-		r.collider.frapper(genre, p)
+		r.collider.frapper("eclats" if genre.begins_with("eclats") else genre, p)
 	elif not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
-		r.collider.toucher(5.0 if genre == "charge" else 1.0, p)
+		r.collider.toucher({"charge": 5.0, "eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p)
 	if genre == "frein":
 		var c := CHAMP.instantiate()
 		get_parent().add_child(c)

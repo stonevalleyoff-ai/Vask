@@ -20,6 +20,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Esquiver | A | LB |
 | Tirer, maintenir pour charger | Clic gauche | RT |
 | Frein | Clic droit ou F | LT |
+| Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
 | Scanner | E | Y |
 | Libérer la souris | Échap | Start |
 
@@ -34,11 +35,11 @@ Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
 - `scripts/` : le code. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
-- `outils/region_dunes.py` et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
+- `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Quatre zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves et l'arène de la Fouisseuse, soit 22 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Cinq zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse, soit 28 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
 
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
@@ -46,18 +47,19 @@ Le Frein sera dans le temple, qui n'est pas encore construit. En attendant, les 
 
 ## Les recoins cachés
 
-La région cache 23 recoins, comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
+La région cache 27 recoins, comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
 
 | Pour entrer | Recoins |
 |---|---|
-| Rebond, glissade, saut | toit du cockpit, toit de la soute, coque ensablée, belvédère, canyon, linteau du temple, arches, niche du puits, sous la passerelle, chemin de ronde, conteneur, arrière-salle |
+| Rebond, glissade, saut | toit du cockpit, toit de la soute, coque ensablée, belvédère, canyon, linteau du temple, arches, niche du puits, sous la passerelle, chemin de ronde, conteneur, arrière-salle, toit des dortoirs, portique du hangar |
 | Tir chargé (fissures jaunes) | sous le rebord, la faille |
 | Interrupteur touché en plein saut | pont supérieur : **plaques trempées** |
-| Semelles de verre | corniche du saut, sous la piste : **réserve** |
+| Semelles de verre | corniche du saut, sous la piste : **réserve**, évacuation du forage |
+| Tir en éclats (cristaux violets) | la cellule de l'armurerie, la cache de la salle des moteurs : **réserve** |
 | Frein | les grandes lames : **réserve**, conduit de la turbine, chantier suspendu et son atelier : **module d'esquive** |
 | Scan | derrière la fausse paroi (après la turbine) |
 | Deux esquives | balcon de la coque : **réserve** |
-| Plus tard | cristaux violets (tir en éclats), blindage rouge (Percuteur), anneau doré (grappin) |
+| Plus tard | blindage rouge (Percuteur), anneau doré (grappin) |
 
 - **Rebond de mur en mur** : deux murs à 3 m l'un de l'autre se grimpent en sautant de l'un à l'autre, sans le joystick.
 - **Nacelle** (`scripts/nacelle.gd`) : elle éjecte Soren tant que le Frein ne l'a pas figée. Une esquive porte à 21 m depuis un mur, les vides en font 22,5 : garder cet écart si on déplace un appui.
@@ -84,6 +86,29 @@ Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. Le contour d
 - La descente fait 473 m, du haut de la cour du guet jusqu'au camp : trois sauts (balises dorées), trois barres basses, des pics, et six vagues de drones. Une chute coûte 8 points d'énergie et ramène au dernier repère.
 - Le tracé, les sauts et le relief du bassin sont dans `outils/descente.py`, les vagues de drones dans `scripts/descente.gd`, les sensations dans l'inspecteur du joueur (groupe Semelles de verre).
 - Le pont du camp ramène vers la cale. Sa grille ne s'ouvre que du côté du camp, puis reste ouverte.
+
+## Le camp de la Main Noire
+
+Au bout de la grande descente. Tout est dans `outils/camp.py`. Sept salles : la cour, les dortoirs, la salle radio, le hangar des drones, l'armurerie, le forage et le pied de la falaise.
+
+- **Les pirates** (`scripts/pirate.gd`) font leur ronde. Un « ? » : l'un d'eux a entendu un tir ou aperçu quelque chose. Un « ! » : il a vu Soren et prévient les autres. Touché par surprise, un pirate encaisse le double. En groupe, un seul attaque de près, un autre contourne, les autres tirent de derrière un abri. Ils contournent les obstacles grâce à `scripts/carte.gd`.
+- **La sirène** : le premier qui repère Soren court la déclencher, et trois renforts arrivent. Un tir la met hors service. **Le projecteur** du mirador se casse en trois tirs.
+- **La radio** : chercher la fréquence au curseur. Plus elle est proche, plus le texte devient lisible. Le message de Maar donne, dans l'ordre, les quatre chiffres du code de l'armurerie.
+- **L'armurerie** (porte au nord du hangar) : le **Tir en éclats**, une gerbe courte et large qui brise les cristaux violets.
+- **Le forage** : la grille du puits reste fermée, la suite passera par là. L'ascenseur de la falaise attend le Frein.
+- Les textes de la radio sont dans `scripts/radio.gd`. Radio et digicode partagent `scripts/console.gd`.
+
+### Le Ferrailleur en chef
+
+Il garde le hangar. Sa cuirasse renvoie les tirs, sa tête encaisse peu : son point faible est le compresseur orange, dans son dos. Tout se règle sur le nœud **Chef** (`scripts/chef.gd`).
+
+| Attaque | Ce qui l'annonce | Comment s'en sortir |
+|---|---|---|
+| Caisses lancées | il lève une caisse au-dessus de lui | se décaler, ou tirer dessus quand elle est près de lui |
+| Grappin | un trait rouge | se décaler : planté dans un mur, il reste coincé 2,6 secondes, et on passe derrière |
+| Tourbillon | il tend le bras et rugit | glisser dessous ou s'éloigner : il finit étourdi |
+
+À la moitié de sa vie, il lance trois caisses de suite et appelle deux drones. Il laisse le **module aimant** : l'énergie lâchée par les ennemis vient à Soren de 13 m à la ronde. Il ouvre aussi la porte du forage.
 
 ## Les drones de récup
 
@@ -145,8 +170,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre et la grande descente.
+**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, cinq zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
 **À porter depuis le prototype :** l'introduction, le scan et l'hologramme de Maar.
 
-**Ensuite :** les six autres zones en blocs, les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.
+**Ensuite :** les cinq autres zones en blocs (d'abord les grottes, sous le forage), les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.
