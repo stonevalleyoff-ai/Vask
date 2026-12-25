@@ -84,6 +84,10 @@ func _draw() -> void:
 	var l := _placer()
 	for n in l:
 		var on: bool = n in _boutons.values()
+		if n == "Dash" and joueur.prise:
+			# le Guetteur est accroché : c'est ce bouton qui le décroche
+			var b := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.014)
+			draw_circle(l[n][0], l[n][1] + 8.0 + b * 8.0, Color("ff7a59", 0.35 + 0.4 * b))
 		draw_circle(l[n][0], l[n][1], Color("f4e26a", 0.75) if on else Color(0.04, 0.12, 0.15, 0.5))
 		draw_arc(l[n][0], l[n][1], 0, TAU, 40, Color(1, 0.97, 0.86, 0.6), 2.0, true)
 		draw_string(f, l[n][0] + Vector2(-50, 6), n, HORIZONTAL_ALIGNMENT_CENTER, 100, 17, Color("0b1f27") if on else Color("fdf8dc"))

@@ -1,6 +1,6 @@
 class_name Apparition
 extends Marker3D
-## Un pirate attend ici. Il apparaît la première fois qu'on entre dans la salle.
+## Un pirate ou un drone attend ici. Il apparaît quand on entre dans la salle.
 
 @export var salle := ""
-@export var ferrailleur := false
+@export_enum("rodeur", "ferrailleur", "guetteur", "crecelle", "cogneur") var genre := "rodeur"

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtxjgabymr8th"
-path="res://.godot/imported/cogneur_cogneur_orm.jpg-59c214de049cafaecd30954d6b6108cc.ctex"
+path.s3tc="res://.godot/imported/cogneur_cogneur_orm.jpg-59c214de049cafaecd30954d6b6108cc.s3tc.ctex"
+path.etc2="res://.godot/imported/cogneur_cogneur_orm.jpg-59c214de049cafaecd30954d6b6108cc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "88c6ac8a4e18a012428d07801861d660"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://modeles/cogneur_cogneur_orm.jpg"
-dest_files=["res://.godot/imported/cogneur_cogneur_orm.jpg-59c214de049cafaecd30954d6b6108cc.ctex"]
+dest_files=["res://.godot/imported/cogneur_cogneur_orm.jpg-59c214de049cafaecd30954d6b6108cc.s3tc.ctex", "res://.godot/imported/cogneur_cogneur_orm.jpg-59c214de049cafaecd30954d6b6108cc.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

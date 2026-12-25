@@ -11,7 +11,7 @@ var charge: AudioStreamPlayer
 
 
 func _ready() -> void:
-	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle", "jappe", "grogne"]:
+	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle", "jappe", "grogne", "charge_elec", "decharge", "pince", "bidon", "bourdon"]:
 		_sons[n] = load("res://sons/%s.wav" % n)
 	for i in 14:
 		var v := AudioStreamPlayer.new()
@@ -29,10 +29,19 @@ func _ready() -> void:
 	_boucle("ambiance", -19.0)
 
 
+## Version qui tourne en boucle d'un son : bourdonnement des drones, sirène.
+func boucle(nom: String) -> AudioStreamWAV:
+	var cle := nom + "_boucle"
+	if not _sons.has(cle):
+		var s: AudioStreamWAV = load("res://sons/%s.wav" % nom).duplicate()
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_end = int(s.get_length() * s.mix_rate)
+		_sons[cle] = s
+	return _sons[cle]
+
+
 func _boucle(nom: String, db: float) -> AudioStreamPlayer:
-	var s: AudioStreamWAV = load("res://sons/%s.wav" % nom)
-	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	s.loop_end = int(s.get_length() * s.mix_rate)
+	var s := boucle(nom)
 	var v := AudioStreamPlayer.new()
 	v.stream = s
 	v.volume_db = db

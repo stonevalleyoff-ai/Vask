@@ -17,10 +17,15 @@ var mots := 0
 var _pris_noms: Array = []
 var colosse_battu := false
 var raie_battue := false
-## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie » ou « meute ».
+## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie », « meute » ou « descente ».
 static var essai := ""
 var temps := 0.0
 var _dehors := 0.0
+var _reveils := {}
+var _ouverts: Array = []
+var _gardes := {}
+## Secondes avant que les ennemis d'une salle reviennent.
+const RETOUR_ENNEMIS := 240.0
 var _salles: Array[Salle] = []
 @onready var joueur: Joueur = $Joueur
 @onready var hud: CanvasLayer = $HUD
@@ -48,6 +53,15 @@ func _ready() -> void:
 		joueur.reprise = joueur.global_position
 		joueur.orienter(0.0)
 		joueur.reset_physics_interpolation()
+	elif direct == "descente":
+		joueur.bottes = true
+		_ouvrir_camp()
+		joueur.global_position = Vector3(217.75, 41.5, -133.6)
+		joueur.reprise = joueur.global_position
+		joueur.orienter(0.0)
+		joueur.reset_physics_interpolation()
+		$Cour.deja_battu()
+		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre.", 4.0)
 	elif direct != "":
 		joueur.a_frein = true
 		joueur.global_position = Vector3(-20, 1.5, 4) if direct == "raie" else Vector3(44, 2, 12)
@@ -119,8 +133,8 @@ func _entrer(s: Salle) -> void:
 		else:
 			vues += 1
 			hud.dire(s.nom, 2.6)
-			if avec_pirates:
-				_reveiller(s.code)
+	if avec_pirates and not s.secret:
+		_reveiller(s.code)
 	_objectif()
 	_sauver()
 
@@ -132,12 +146,39 @@ func _objectif() -> void:
 	hud.objectif(t)
 
 
+## Les ennemis d'une salle arrivent à la première visite de la partie, puis reviennent
+## quand Soren repasse longtemps après.
 func _reveiller(code: String) -> void:
+	if temps < float(_reveils.get(code, -1.0)):
+		return
+	_reveils[code] = temps + RETOUR_ENNEMIS
 	for a in $Pirates.get_children():
-		if a is Apparition and a.salle == code:
-			var e: Pirate = (FERRAILLEUR if a.ferrailleur else RODEUR).instantiate()
-			e.position = a.global_position
-			add_child(e)
+		if a is Apparition and a.salle == code and not is_instance_valid(_gardes.get(a)):
+			_gardes[a] = _creer(a)
+
+
+func _creer(a: Apparition) -> Node3D:
+	var e: Node3D
+	if a.genre in ["rodeur", "ferrailleur"]:
+		e = (FERRAILLEUR if a.genre == "ferrailleur" else RODEUR).instantiate()
+	else:
+		e = Drone.new()
+		e.modele = ["guetteur", "crecelle", "cogneur"].find(a.genre)
+	e.position = a.global_position
+	add_child(e)
+	return e
+
+
+## Passage ouvert d'un seul côté : il le reste pour toute la partie.
+func ouvrir_raccourci(chemin_bloc: String) -> void:
+	if not chemin_bloc in _ouverts:
+		_ouverts.append(chemin_bloc)
+	(func(): get_node(chemin_bloc).ouvrir()).call_deferred()
+	_sauver()
+
+
+func _ouvrir_camp() -> void:
+	(func(): get_node("CourDuGuet/PorteCamp").ouvrir()).call_deferred()
 
 
 func _pris(o: Objet) -> void:
@@ -146,6 +187,8 @@ func _pris(o: Objet) -> void:
 		Objet.Genre.FREIN:
 			var m := int(temps) / 60
 			joueur.message.emit(o.texte + "\nTrajet jusqu'ici : %d min %02d." % [m, int(temps) % 60], 9.0)
+		Objet.Genre.BOTTES:
+			_ouvrir_camp()
 		Objet.Genre.ECLAT:
 			eclats += 1
 			if eclats % 4 == 0:
@@ -181,7 +224,7 @@ func _sauver() -> void:
 		"salle": salle.code, "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": _salles.filter(func(s): return s.vue).map(func(s): return s.code),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
-		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques,
+		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts,
 	}
 	for k in d:
 		c.set_value("partie", k, d[k])
@@ -227,4 +270,10 @@ func _charger() -> void:
 	joueur.esquives_max = c.get_value("partie", "esquives", 1)
 	joueur.resistance = c.get_value("partie", "resistance", 1.0)
 	joueur.plaques = c.get_value("partie", "plaques", false)
+	joueur.bottes = c.get_value("partie", "bottes", false)
+	_ouverts = c.get_value("partie", "ouverts", [])
+	for o in _ouverts:
+		ouvrir_raccourci(o)
+	if joueur.bottes:
+		_ouvrir_camp()
 	hud.dire("Partie reprise.", 2.5)

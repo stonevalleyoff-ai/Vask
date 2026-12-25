@@ -41,6 +41,8 @@ func _draw() -> void:
 	draw_polyline(pts, Color(OR, 0.55), 2.0, true)
 	if joueur.scan:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.35, 0.42, 0.28))
+	if joueur.paralysie > 0.0:
+		_parasites(pts)
 	# viseur
 	var cible := joueur.cible(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
 	var col := Color("ff7a59") if cible else OR
@@ -64,6 +66,18 @@ func _draw() -> void:
 		var y := size.y * 0.94
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
+
+
+## Décharge électrique : des éclairs courent sur le bord de la visière.
+func _parasites(pts: PackedVector2Array) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.56, 0.91, 1.0, 0.10 + randf() * 0.10))
+	for k in 7:
+		var i := randi() % 88
+		var l := PackedVector2Array()
+		for q in 9:
+			var p := pts[i + q]
+			l.append(p.lerp(size / 2.0, randf_range(0.0, 0.16)))
+		draw_polyline(l, Color(0.84, 0.97, 1.0, 0.9), randf_range(1.5, 4.0), true)
 
 
 ## Vie de la machine, coupée en trois : une part par phase.

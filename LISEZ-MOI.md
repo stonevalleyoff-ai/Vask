@@ -38,21 +38,22 @@ Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones. **Quatre zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves et l'arène de la Fouisseuse, soit 22 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Quatre zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves et l'arène de la Fouisseuse, soit 22 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
 
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
-Le Frein est posé au bout de la passerelle **seulement pour l'essai**. Dans le jeu, il sera dans le temple.
+Le Frein sera dans le temple, qui n'est pas encore construit. En attendant, les combats en accès direct le donnent pour l'essai.
 
 ## Les recoins cachés
 
-La région cache 21 recoins, comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
+La région cache 23 recoins, comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
 
 | Pour entrer | Recoins |
 |---|---|
 | Rebond, glissade, saut | toit du cockpit, toit de la soute, coque ensablée, belvédère, canyon, linteau du temple, arches, niche du puits, sous la passerelle, chemin de ronde, conteneur, arrière-salle |
 | Tir chargé (fissures jaunes) | sous le rebord, la faille |
 | Interrupteur touché en plein saut | pont supérieur : **plaques trempées** |
+| Semelles de verre | corniche du saut, sous la piste : **réserve** |
 | Frein | les grandes lames : **réserve**, conduit de la turbine, chantier suspendu et son atelier : **module d'esquive** |
 | Scan | derrière la fausse paroi (après la turbine) |
 | Deux esquives | balcon de la coque : **réserve** |
@@ -65,7 +66,7 @@ La région cache 21 recoins, comptés à part sur la visière. Les faciles donne
 
 ## Le Colosse de verre
 
-Mini-boss, dans la cour du guet, au bout de la passerelle. **Il garde le Frein : impossible de l'avoir sans le battre.** À l'entrée de Soren, une scène de 13 secondes le montre tomber sur deux pirates et les projeter contre les murs. Deux appuis la passent.
+Mini-boss, dans la cour du guet, au bout de la passerelle. **Il garde les Semelles de verre : impossible d'aller au camp sans le battre.** À l'entrée de Soren, une scène de 13 secondes le montre tomber sur deux pirates et les projeter contre les murs. Deux appuis la passent.
 
 - Ses plaques de verre renvoient les tirs. Seule la chair, dans les fentes, le blesse : il tressaille et vire au rouge.
 - Il charge en ligne droite. S'il finit dans un mur ou un pilier, il reste sonné et encaisse le double.
@@ -75,6 +76,26 @@ Mini-boss, dans la cour du guet, au bout de la passerelle. **Il garde le Frein :
 **Son allure :** une bête massive, bossue, la tête basse, la gueule ouverte sur des crocs dont un cassé, une crinière et des griffes de verre. Sa croûte est du verre brisé : dalles de toutes tailles, de travers, cassées, plus épaisses sur son bras droit et sur sa bosse. Rien n'est symétrique. La chair rougeoie au fond des fentes et dans quelques plaies ouvertes.
 
 Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. Le contour de chaque plaque et les points de chair viennent du modèle (`modeles/colosse_plaques.json`) : un tir ricoche sur la vraie forme de la dalle. Si le modèle change, les deux fichiers changent ensemble. Sculpture : `outils/blender/colosse_body.py`, export : `outils/blender/g_colosse.py`.
+
+## Les Semelles de verre et la grande descente
+
+- **Sur une piste** (bloc dans le groupe `piste`), Soren surfe tout seul, entre 50 et 97 km/h. Le joystick fait tourner ; tiré en arrière, il freine. Sans toucher à la visée, le regard suit la piste.
+- **Ailleurs**, une glissade lancée dans une pente continue tant que ça descend.
+- La descente fait 473 m, du haut de la cour du guet jusqu'au camp : trois sauts (balises dorées), trois barres basses, des pics, et six vagues de drones. Une chute coûte 8 points d'énergie et ramène au dernier repère.
+- Le tracé, les sauts et le relief du bassin sont dans `outils/descente.py`, les vagues de drones dans `scripts/descente.gd`, les sensations dans l'inspecteur du joueur (groupe Semelles de verre).
+- Le pont du camp ramène vers la cale. Sa grille ne s'ouvre que du côté du camp, puis reste ouverte.
+
+## Les drones de récup
+
+Ils gênent plus qu'ils ne blessent. Un seul script, `scripts/drone.gd`, et un poste par drone dans le nœud Pirates de la région (`genre`).
+
+| Drone | Ce qu'il fait | Comment s'en sortir |
+|---|---|---|
+| Guetteur | s'agrippe à l'armure, ralentit et draine un peu | une esquive le décroche et le sonne |
+| Crécelle | se charge une seconde, puis paralyse | s'éloigner ou se cacher |
+| Cogneur | recule, charge et repousse | se décaler : dans un mur, il reste sonné et encaisse le double |
+
+Pirates et drones lâchent des gouttes d'énergie. Les ennemis d'une salle reviennent à chaque partie reprise, ou après quatre minutes.
 
 ## La raie de verre
 
@@ -124,8 +145,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes.
+**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre et la grande descente.
 
-**À porter depuis le prototype :** l'introduction, les trois drones, le scan et l'hologramme de Maar.
+**À porter depuis le prototype :** l'introduction, le scan et l'hologramme de Maar.
 
 **Ensuite :** les six autres zones en blocs, les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.

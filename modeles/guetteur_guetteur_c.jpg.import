@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e3v7o4fovcy2"
-path="res://.godot/imported/guetteur_guetteur_c.jpg-2247196d081be0eefba14087ef3b5d5a.ctex"
+path.s3tc="res://.godot/imported/guetteur_guetteur_c.jpg-2247196d081be0eefba14087ef3b5d5a.s3tc.ctex"
+path.etc2="res://.godot/imported/guetteur_guetteur_c.jpg-2247196d081be0eefba14087ef3b5d5a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4b96136bf2a1b8bd7122b65f66e4c2d0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://modeles/guetteur_guetteur_c.jpg"
-dest_files=["res://.godot/imported/guetteur_guetteur_c.jpg-2247196d081be0eefba14087ef3b5d5a.ctex"]
+dest_files=["res://.godot/imported/guetteur_guetteur_c.jpg-2247196d081be0eefba14087ef3b5d5a.s3tc.ctex", "res://.godot/imported/guetteur_guetteur_c.jpg-2247196d081be0eefba14087ef3b5d5a.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

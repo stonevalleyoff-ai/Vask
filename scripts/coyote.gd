@@ -234,7 +234,7 @@ func _physics_process(dt_reel: float) -> void:
 	else:
 		_coince = 0.0
 	rotation.y = lerp_angle(rotation.y, atan2(regard.x, regard.z), 1.0 - exp(-10.0 * dt))
-	_haut = _haut.slerp(get_floor_normal() if is_on_floor() else Vector3.UP, 1.0 - exp(-9.0 * dt)).normalized()
+	_haut = _haut.lerp(get_floor_normal() if is_on_floor() else Vector3.UP, 1.0 - exp(-9.0 * dt)).normalized()
 	if global_position.y < meute.fond:
 		global_position = meute.point_libre(14.0, 22.0)
 		velocity = Vector3.ZERO

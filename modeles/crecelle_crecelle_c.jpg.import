@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3buljycv3pn2"
-path="res://.godot/imported/crecelle_crecelle_c.jpg-b874daad9918167b2915d1bd67f9f408.ctex"
+path.s3tc="res://.godot/imported/crecelle_crecelle_c.jpg-b874daad9918167b2915d1bd67f9f408.s3tc.ctex"
+path.etc2="res://.godot/imported/crecelle_crecelle_c.jpg-b874daad9918167b2915d1bd67f9f408.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b827591e50777c56fb20782c3824c885"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://modeles/crecelle_crecelle_c.jpg"
-dest_files=["res://.godot/imported/crecelle_crecelle_c.jpg-b874daad9918167b2915d1bd67f9f408.ctex"]
+dest_files=["res://.godot/imported/crecelle_crecelle_c.jpg-b874daad9918167b2915d1bd67f9f408.s3tc.ctex", "res://.godot/imported/crecelle_crecelle_c.jpg-b874daad9918167b2915d1bd67f9f408.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

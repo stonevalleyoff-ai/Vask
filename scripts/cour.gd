@@ -1,7 +1,7 @@
 class_name CourDuGuet
 extends Node3D
-## La cour du guet : deux pirates montent la garde devant le Frein. Le Colosse leur tombe dessus,
-## les envoie contre les murs, puis se tourne vers Soren. Le battre ouvre la grille du Frein.
+## La cour du guet : deux pirates montent la garde devant les Semelles de verre. Le Colosse leur tombe dessus,
+## les envoie contre les murs, puis se tourne vers Soren. Le battre ouvre la grille.
 ## Le nœud est au centre de la cour, au niveau du sol.
 
 enum { ATTENTE, SCENE, COMBAT, FINI }
@@ -9,7 +9,7 @@ enum { ATTENTE, SCENE, COMBAT, FINI }
 const PIRATE := preload("res://modeles/rodeur.glb")
 const ORBE := preload("res://scenes/orbe.tscn")
 
-@export var grilles: Array[NodePath] = []       # devant le Frein, ouvertes après la victoire
+@export var grilles: Array[NodePath] = []       # devant la récompense, ouvertes après la victoire
 @export var entree: NodePath                     # se ferme derrière Soren
 
 var etat := ATTENTE
@@ -43,7 +43,7 @@ func _ready() -> void:
 			colosse.recommencer())
 
 
-## Partie reprise après la victoire : plus de gardien, le Frein est libre.
+## Partie reprise après la victoire : plus de gardien, la grille est ouverte.
 func deja_battu() -> void:
 	etat = FINI
 	for g in grilles:
@@ -372,7 +372,7 @@ func _victoire() -> void:
 		Etincelles.creer(get_parent(), b.global_position, Color("ff7a59"), 8, 6.0, 0.16)
 	_entree.ouvrir()
 	Sons.jouer("porte", -3.0)
-	hud.dire("La grille du Frein est ouverte.", 4.0)
-	hud.objectif("Prends le Frein")
+	hud.dire("La grille est ouverte.", 4.0)
+	hud.objectif("Prends ce qu'il gardait")
 	get_parent().colosse_battu = true
 	get_parent()._sauver()

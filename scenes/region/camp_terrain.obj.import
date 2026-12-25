@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://begn2q8qlqf2u"
+path="res://.godot/imported/camp_terrain.obj-edd9cf5d368a4c0d893ff241f2b1b78c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/camp_terrain.obj-edd9cf5d368a4c0d893ff241f2b1b78c.mesh"]
+
+source_file="res://scenes/region/camp_terrain.obj"
+dest_files=["res://.godot/imported/camp_terrain.obj-edd9cf5d368a4c0d893ff241f2b1b78c.mesh", "res://.godot/imported/camp_terrain.obj-edd9cf5d368a4c0d893ff241f2b1b78c.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

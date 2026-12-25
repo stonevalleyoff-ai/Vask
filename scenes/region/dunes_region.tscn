@@ -22,9 +22,14 @@
 [ext_resource type="Script" path="res://scripts/barriere.gd" id="barriere"]
 [ext_resource type="Script" path="res://scripts/raie.gd" id="raie"]
 [ext_resource type="Script" path="res://scripts/meute.gd" id="meute"]
+[ext_resource type="Script" path="res://scripts/descente.gd" id="descente"]
+[ext_resource type="Script" path="res://scripts/raccourci.gd" id="raccourci"]
 [ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]
 [ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]
 [ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/piste.obj" id="piste"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/camp_terrain.obj" id="camp_relief"]
+[ext_resource type="Material" path="res://shaders/piste.tres" id="mpiste"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/terrain.obj" id="desert"]
 [ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="ciel"]
 [ext_resource type="Shader" path="res://shaders/dune.gdshader" id="dune"]
@@ -75,6 +80,13 @@ script = ExtResource("terrain")
 
 [node name="Dessin" type="MeshInstance3D" parent="Desert"]
 mesh = ExtResource("desert")
+material_override = SubResource("mdune")
+
+[node name="DesertCamp" type="StaticBody3D" parent="."]
+script = ExtResource("terrain")
+
+[node name="Dessin" type="MeshInstance3D" parent="DesertCamp"]
+mesh = ExtResource("camp_relief")
 material_override = SubResource("mdune")
 
 [node name="E1_Cockpit" type="Node3D" parent="."]
@@ -1908,136 +1920,82 @@ hauteur = 46.56
 rayon = 8.987
 
 [node name="Aiguille31" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(-0.9469, 0, 0.3215, 0, 1, -0, -0.3215, -0, -0.9469, 243.301, 9.400, -217.246)
-script = ExtResource("aiguille")
-hauteur = 72.67
-rayon = 8.016
-
-[node name="Aiguille32" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(-0.9791, 0, 0.2033, 0, 1, -0, -0.2033, -0, -0.9791, -82.215, 9.400, 226.353)
 script = ExtResource("aiguille")
 hauteur = 71.95
 rayon = 7.085
 
-[node name="Aiguille33" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(-0.6992, -0, -0.715, 0, 1, -0, 0.715, -0, -0.6992, 46.709, 9.400, -201.107)
-script = ExtResource("aiguille")
-hauteur = 54.53
-rayon = 11.95
-
-[node name="Aiguille34" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(0.8745, 0, 0.4851, 0, 1, -0, -0.4851, 0, 0.8745, 175.829, 9.400, -215.919)
-script = ExtResource("aiguille")
-hauteur = 66.87
-rayon = 7.774
-
-[node name="Aiguille35" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(0.123, -0, -0.9924, 0, 1, -0, 0.9924, 0, 0.123, 126.703, 9.400, -234.645)
-script = ExtResource("aiguille")
-hauteur = 73.97
-rayon = 11.94
-
-[node name="Aiguille36" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille32" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(0.9987, 0, 0.05176, 0, 1, -0, -0.05176, 0, 0.9987, -35.737, 9.400, 299.391)
 script = ExtResource("aiguille")
 hauteur = 44.66
 rayon = 10.98
 
-[node name="Aiguille37" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(0.9301, 0, 0.3674, 0, 1, -0, -0.3674, 0, 0.9301, 116.883, 9.400, -203.542)
-script = ExtResource("aiguille")
-hauteur = 73.1
-rayon = 10.69
-
-[node name="Aiguille38" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille33" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(0.1318, 0, 0.9913, 0, 1, -0, -0.9913, 0, 0.1318, -261.239, 9.400, -146.979)
 script = ExtResource("aiguille")
 hauteur = 78.46
 rayon = 13.83
 
-[node name="Aiguille39" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille34" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(-0.9768, -0, -0.2144, 0, 1, -0, 0.2144, -0, -0.9768, -218.795, 9.400, 112.679)
 script = ExtResource("aiguille")
 hauteur = 69.73
 rayon = 6.709
 
-[node name="Aiguille40" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille35" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(-0.04127, -0, -0.9991, 0, 1, -0, 0.9991, -0, -0.04127, 81.018, 9.400, 227.674)
 script = ExtResource("aiguille")
 hauteur = 75.26
 rayon = 9.935
 
-[node name="Aiguille41" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille36" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(0.9598, -0, -0.2808, 0, 1, -0, 0.2808, 0, 0.9598, -146.612, 9.400, -268.969)
 script = ExtResource("aiguille")
 hauteur = 58.57
 rayon = 5.114
 
-[node name="Aiguille42" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille37" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(-0.1607, 0, 0.987, 0, 1, -0, -0.987, -0, -0.1607, 110.031, 9.400, 309.439)
 script = ExtResource("aiguille")
 hauteur = 41.96
 rayon = 9.596
 
-[node name="Aiguille43" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille38" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(0.3723, -0, -0.9281, 0, 1, -0, 0.9281, 0, 0.3723, -85.822, 9.400, -175.563)
 script = ExtResource("aiguille")
 hauteur = 34.32
 rayon = 9.154
 
-[node name="Aiguille44" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille39" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(-0.2864, 0, 0.9581, 0, 1, -0, -0.9581, -0, -0.2864, -203.837, 9.400, 46.097)
 script = ExtResource("aiguille")
 hauteur = 89.58
 rayon = 5.952
 
-[node name="Aiguille45" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille40" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(0.05586, -0, -0.9984, 0, 1, -0, 0.9984, 0, 0.05586, -211.112, 9.400, -94.648)
 script = ExtResource("aiguille")
 hauteur = 71.95
 rayon = 8.773
 
-[node name="Aiguille46" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille41" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(0.1449, 0, 0.9894, 0, 1, -0, -0.9894, 0, 0.1449, 398.674, 9.400, 154.411)
 script = ExtResource("aiguille")
 hauteur = 84.17
 rayon = 7.286
 
-[node name="Aiguille47" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(-0.9885, -0, -0.1514, 0, 1, -0, 0.1514, -0, -0.9885, 295.847, 9.400, -173.414)
-script = ExtResource("aiguille")
-hauteur = 53.87
-rayon = 10.26
-
-[node name="Aiguille48" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(-0.9982, 0, 0.05924, 0, 1, -0, -0.05924, -0, -0.9982, 199.039, 9.400, -268.996)
-script = ExtResource("aiguille")
-hauteur = 72.34
-rayon = 8.874
-
-[node name="Aiguille49" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(-0.2456, 0, 0.9694, 0, 1, -0, -0.9694, -0, -0.2456, 302.605, 9.400, -251.715)
-script = ExtResource("aiguille")
-hauteur = 66.69
-rayon = 10.32
-
-[node name="Aiguille50" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille42" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(0.02447, 0, 0.9997, 0, 1, -0, -0.9997, 0, 0.02447, -221.142, 9.400, 28.301)
 script = ExtResource("aiguille")
 hauteur = 59.14
 rayon = 5.54
 
-[node name="Aiguille51" type="StaticBody3D" parent="Lointain"]
+[node name="Aiguille43" type="StaticBody3D" parent="Lointain"]
 transform = Transform3D(-0.7632, -0, -0.6462, 0, 1, -0, 0.6462, -0, -0.7632, -12.440, 9.400, 257.993)
 script = ExtResource("aiguille")
 hauteur = 70.93
 rayon = 5.88
-
-[node name="Aiguille52" type="StaticBody3D" parent="Lointain"]
-transform = Transform3D(-0.7944, -0, -0.6074, 0, 1, -0, 0.6074, -0, -0.7944, 103.237, 9.400, -219.845)
-script = ExtResource("aiguille")
-hauteur = 38.34
-rayon = 5.912
 
 [node name="S01_ToitDuCockpit" type="Node3D" parent="."]
 
@@ -3238,10 +3196,10 @@ taille = Vector3(6.5, 6, 0.6)
 matiere = 7
 
 [node name="Panneau" type="Marker3D" parent="CourDuGuet"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 217.700, 41.500, -132.600)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 217.700, 41.500, -132.200)
 script = ExtResource("panneau")
-texte = "La tour de guet du camp. Cette zone est la prochaine à construire."
-rayon = 4
+texte = "Une piste de verre descend vers le camp. Sans semelles spéciales, impossible d'y tenir debout."
+rayon = 3.4
 
 [node name="AlcoveSol" type="StaticBody3D" parent="CourDuGuet"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 40.650, -138.100)
@@ -3380,6 +3338,566 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 41.300, -116.000)
 script = ExtResource("cour")
 grilles = Array[NodePath]([NodePath("../CourDuGuet/Barreau1"), NodePath("../CourDuGuet/Barreau2"), NodePath("../CourDuGuet/Barreau3"), NodePath("../CourDuGuet/Barreau4"), NodePath("../CourDuGuet/Barreau5"), NodePath("../CourDuGuet/Barreau6")])
 entree = NodePath("../C6_Passerelle/GrilleEntree")
+
+[node name="GrandeDescente" type="Node3D" parent="."]
+
+[node name="Piste" type="StaticBody3D" parent="GrandeDescente" groups=["piste", "lisse"]]
+script = ExtResource("terrain")
+
+[node name="Dessin" type="MeshInstance3D" parent="GrandeDescente/Piste"]
+mesh = ExtResource("piste")
+material_override = ExtResource("mpiste")
+
+[node name="Seuil" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 217.750, 40.750, -136.900)
+script = ExtResource("bloc")
+taille = Vector3(8.5, 1.1, 2.6)
+matiere = 4
+
+[node name="Pylone" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 217.593, 18.483, -151.892)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 40.97, 1.4)
+matiere = 3
+
+[node name="Pylone2" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 211.433, 18.253, -174.761)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 35.05, 1.4)
+matiere = 3
+
+[node name="Pylone3" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 197.794, 21.514, -194.118)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 23.24, 1.4)
+matiere = 3
+
+[node name="Pylone4" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 177.171, 21.162, -205.914)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 19.64, 1.4)
+matiere = 3
+
+[node name="Pylone5" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 153.808, 19.958, -210.317)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 18.08, 1.4)
+matiere = 3
+
+[node name="Pylone6" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 131.140, 19.672, -203.288)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 15.15, 1.4)
+matiere = 3
+
+[node name="Pylone7" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 108.245, 19.622, -200.984)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 11.73, 1.4)
+matiere = 3
+
+[node name="Pylone8" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 88.727, 17.242, -214.765)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 13.35, 1.4)
+matiere = 3
+
+[node name="Pylone9" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 67.703, 15.907, -225.743)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 12.81, 1.4)
+matiere = 3
+
+[node name="Pylone10" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 34.657, 15.243, -197.934)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 7.74, 1.4)
+matiere = 3
+
+[node name="Pylone11" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 39.822, 13.948, -174.940)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 6.926, 1.4)
+matiere = 3
+
+[node name="Pylone12" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 57.769, 11.992, -160.261)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 6.913, 1.4)
+matiere = 3
+
+[node name="Pylone13" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 80.948, 10.115, -164.521)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 6.93, 1.4)
+matiere = 3
+
+[node name="Pylone14" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 125.848, 2.926, -175.138)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 13.91, 1.4)
+matiere = 3
+
+[node name="Pylone15" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 147.276, 4.471, -164.685)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 6.505, 1.4)
+matiere = 3
+
+[node name="Pylone16" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 168.875, 2.500, -154.871)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 4.839, 1.4)
+matiere = 3
+
+[node name="Barre" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.07613, 0, 0.9971, 0, 1, -0, -0.9971, -0, -0.07613, 117.913, 29.172, -199.043)
+script = ExtResource("bloc")
+taille = Vector3(13.2, 2.35, 1)
+matiere = 2
+
+[node name="Montant" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.07613, 0, 0.9971, 0, 1, -0, -0.9971, -0, -0.07613, 118.415, 27.797, -192.462)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.1, 1)
+matiere = 3
+
+[node name="Montant2" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.07613, 0, 0.9971, 0, 1, -0, -0.9971, -0, -0.07613, 117.410, 27.797, -205.624)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.1, 1)
+matiere = 3
+
+[node name="Barre2" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.9975, -0, -0.07107, 0, 1, -0, 0.07107, -0, -0.9975, 34.566, 21.622, -191.957)
+script = ExtResource("bloc")
+taille = Vector3(13.2, 2.35, 1)
+matiere = 2
+
+[node name="Montant3" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.9975, -0, -0.07107, 0, 1, -0, 0.07107, -0, -0.9975, 41.150, 20.247, -192.426)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.1, 1)
+matiere = 3
+
+[node name="Montant4" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.9975, -0, -0.07107, 0, 1, -0, 0.07107, -0, -0.9975, 27.983, 20.247, -191.487)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.1, 1)
+matiere = 3
+
+[node name="Barre3" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(0.2559, -0, -0.9667, 0, 1, -0, 0.9667, 0, 0.2559, 71.576, 17.228, -161.139)
+script = ExtResource("bloc")
+taille = Vector3(13.2, 2.35, 1)
+matiere = 2
+
+[node name="Montant5" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(0.2559, -0, -0.9667, 0, 1, -0, 0.9667, 0, 0.2559, 69.888, 15.853, -167.519)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.1, 1)
+matiere = 3
+
+[node name="Montant6" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(0.2559, -0, -0.9667, 0, 1, -0, 0.9667, 0, 0.2559, 73.265, 15.853, -154.758)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.1, 1)
+matiere = 3
+
+[node name="Balise" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(0.2676, 0, 0.9635, 0, 1, -0, -0.9635, 0, 0.2676, 169.005, 34.833, -202.551)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 5.5, 0.6)
+matiere = 2
+
+[node name="Balise2" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(0.2676, 0, 0.9635, 0, 1, -0, -0.9635, 0, 0.2676, 172.056, 34.833, -213.535)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 5.5, 0.6)
+matiere = 2
+
+[node name="Balise3" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.0518, 0, 0.9987, 0, 1, -0, -0.9987, -0, -0.0518, 63.031, 26.388, -220.359)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 5.5, 0.6)
+matiere = 2
+
+[node name="Balise4" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.0518, 0, 0.9987, 0, 1, -0, -0.9987, -0, -0.0518, 62.440, 26.388, -231.743)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 5.5, 0.6)
+matiere = 2
+
+[node name="Balise5" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(0.3682, -0, -0.9298, 0, 1, -0, 0.9298, 0, 0.3682, 99.393, 16.436, -180.019)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 5.5, 0.6)
+matiere = 2
+
+[node name="Balise6" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(0.3682, -0, -0.9298, 0, 1, -0, 0.9298, 0, 0.3682, 103.590, 16.436, -169.420)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 5.5, 0.6)
+matiere = 2
+
+[node name="Flanc" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.8454, -0, -0.5342, 0, 1, -0, 0.5342, -0, -0.8454, 46.256, 20.261, -176.647)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 5
+
+[node name="Flanc2" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.8454, -0, -0.5342, 0, 1, -0, 0.5342, -0, -0.8454, 35.436, 20.261, -169.810)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 5
+
+[node name="Toit" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.8454, -0, -0.5342, 0, 1, -0, 0.5342, -0, -0.8454, 40.846, 25.061, -173.228)
+script = ExtResource("bloc")
+taille = Vector3(13.6, 0.6, 4.8)
+matiere = 4
+
+[node name="Flanc3" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.7486, -0, -0.663, 0, 1, -0, 0.663, -0, -0.7486, 49.215, 19.798, -172.685)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 4
+
+[node name="Flanc4" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.7486, -0, -0.663, 0, 1, -0, 0.663, -0, -0.7486, 39.632, 19.798, -164.199)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 4
+
+[node name="Toit2" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.7486, -0, -0.663, 0, 1, -0, 0.663, -0, -0.7486, 44.423, 24.598, -168.442)
+script = ExtResource("bloc")
+taille = Vector3(13.6, 0.6, 4.8)
+matiere = 5
+
+[node name="Flanc5" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.6024, -0, -0.7982, 0, 1, -0, 0.7982, -0, -0.6024, 52.645, 19.311, -169.478)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 5
+
+[node name="Flanc6" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.6024, -0, -0.7982, 0, 1, -0, 0.7982, -0, -0.6024, 44.934, 19.311, -159.262)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 5
+
+[node name="Toit3" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.6024, -0, -0.7982, 0, 1, -0, 0.7982, -0, -0.6024, 48.790, 24.111, -164.370)
+script = ExtResource("bloc")
+taille = Vector3(13.6, 0.6, 4.8)
+matiere = 4
+
+[node name="Flanc7" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.378, -0, -0.9258, 0, 1, -0, 0.9258, -0, -0.378, 56.374, 18.798, -167.319)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 4
+
+[node name="Flanc8" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.378, -0, -0.9258, 0, 1, -0, 0.9258, -0, -0.378, 51.536, 18.798, -155.468)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 4
+
+[node name="Toit4" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.378, -0, -0.9258, 0, 1, -0, 0.9258, -0, -0.378, 53.955, 23.598, -161.393)
+script = ExtResource("bloc")
+taille = Vector3(13.6, 0.6, 4.8)
+matiere = 5
+
+[node name="Flanc9" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.1042, -0, -0.9946, 0, 1, -0, 0.9946, -0, -0.1042, 60.406, 18.275, -166.334)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 5
+
+[node name="Flanc10" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.1042, -0, -0.9946, 0, 1, -0, 0.9946, -0, -0.1042, 59.072, 18.275, -153.603)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 9, 4.8)
+matiere = 5
+
+[node name="Toit5" type="StaticBody3D" parent="GrandeDescente"]
+transform = Transform3D(-0.1042, -0, -0.9946, 0, 1, -0, 0.9946, -0, -0.1042, 59.739, 23.075, -159.968)
+script = ExtResource("bloc")
+taille = Vector3(13.6, 0.6, 4.8)
+matiere = 4
+
+[node name="Pics" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 193.354, 32.781, -194.848)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics2" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 139.471, 29.420, -209.304)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics3" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 90.386, 24.902, -210.430)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics4" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 86.553, 24.681, -218.580)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics5" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 37.264, 20.290, -207.518)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics6" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 83.766, 14.788, -163.239)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics7" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 88.823, 13.631, -170.939)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics8" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 138.649, 9.134, -169.657)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="Pics9" type="Node3D" parent="GrandeDescente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 157.072, 6.947, -161.995)
+script = ExtResource("verre")
+rayon = Vector2(1.1, 1.1)
+grands_pics = true
+degats = 10.0
+
+[node name="S22_CornicheDuSaut" type="Node3D" parent="."]
+
+[node name="Corniche" type="StaticBody3D" parent="S22_CornicheDuSaut"]
+transform = Transform3D(0.07662, 0, 0.9971, 0, 1, -0, -0.9971, 0, 0.07662, 156.963, 29.805, -199.511)
+script = ExtResource("bloc")
+taille = Vector3(6.4, 1, 16)
+matiere = 4
+
+[node name="Dossier" type="StaticBody3D" parent="S22_CornicheDuSaut"]
+transform = Transform3D(0.07662, 0, 0.9971, 0, 1, -0, -0.9971, 0, 0.07662, 156.694, 31.105, -196.021)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 3.6, 16)
+matiere = 5
+
+[node name="Bout" type="StaticBody3D" parent="S22_CornicheDuSaut"]
+transform = Transform3D(0.07662, 0, 0.9971, 0, 1, -0, -0.9971, 0, 0.07662, 148.687, 31.605, -200.146)
+script = ExtResource("bloc")
+taille = Vector3(6.4, 2.6, 0.6)
+matiere = 5
+
+[node name="S23_SousLaPiste" type="Node3D" parent="."]
+
+[node name="Plancher" type="StaticBody3D" parent="S23_SousLaPiste"]
+transform = Transform3D(0.1517, -0, -0.9884, 0, 1, -0, 0.9884, 0, 0.1517, 113.453, 3.872, -175.216)
+script = ExtResource("bloc")
+taille = Vector3(14.6, 0.8, 24)
+matiere = 3
+
+[node name="Fond" type="StaticBody3D" parent="S23_SousLaPiste"]
+transform = Transform3D(0.1517, -0, -0.9884, 0, 1, -0, 0.9884, 0, 0.1517, 124.668, 6.772, -179.265)
+script = ExtResource("bloc")
+taille = Vector3(10, 5, 0.6)
+matiere = 3
+
+[node name="Lame" type="StaticBody3D" parent="S23_SousLaPiste"]
+transform = Transform3D(0.1517, -0, -0.9884, 0, 1, -0, 0.9884, 0, 0.1517, 120.020, 9.872, -171.975)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 11.2, 8)
+matiere = 2
+
+[node name="Lame2" type="StaticBody3D" parent="S23_SousLaPiste"]
+transform = Transform3D(0.1517, -0, -0.9884, 0, 1, -0, 0.9884, 0, 0.1517, 120.536, 10.272, -168.614)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 12, 8)
+matiere = 2
+
+[node name="Descente" type="Node3D" parent="."]
+script = ExtResource("descente")
+trace = PackedVector3Array(217.75, 41.20, -136.00, 217.85, 40.90, -138.98, 217.92, 40.59, -141.97, 217.93, 40.28, -144.95, 217.86, 39.94, -147.93, 217.68, 39.59, -150.90, 217.37, 39.21, -153.86, 216.93, 38.82, -156.81, 216.37, 38.41, -159.72, 215.69, 38.00, -162.62, 214.89, 37.59, -165.48, 213.98, 37.18, -168.31, 212.96, 36.79, -171.10, 211.83, 36.40, -173.85, 210.60, 36.03, -176.56, 209.25, 35.68, -179.21, 207.78, 35.33, -181.81, 206.19, 34.99, -184.33, 204.47, 34.67, -186.77, 202.62, 34.35, -189.11, 200.64, 34.04, -191.34, 198.53, 33.73, -193.45, 196.28, 33.44, -195.41, 193.92, 33.15, -197.24, 191.46, 32.88, -198.94, 188.92, 32.60, -200.50, 186.30, 32.34, -201.94, 183.62, 32.08, -203.26, 180.88, 31.82, -204.47, 178.11, 31.57, -205.57, 175.29, 31.48, -206.57, 172.44, 31.73, -207.49, 169.57, 32.31, -208.30, 166.66, 30.57, -209.01, 163.73, 30.32, -209.58, 160.77, 30.07, -210.01, 157.79, 29.82, -210.27, 154.80, 29.58, -210.34, 151.82, 29.34, -210.20, 148.85, 29.10, -209.84, 145.92, 28.87, -209.24, 143.05, 28.65, -208.40, 140.24, 28.43, -207.37, 137.48, 28.22, -206.21, 134.76, 28.02, -204.97, 132.04, 27.81, -203.71, 129.32, 27.61, -202.46, 126.57, 27.40, -201.30, 123.75, 27.19, -200.28, 120.87, 26.97, -199.49, 117.91, 26.75, -199.04, 114.93, 26.52, -199.07, 111.99, 26.29, -199.62, 109.16, 26.06, -200.59, 106.46, 25.85, -201.87, 103.87, 25.64, -203.37, 101.37, 25.44, -205.02, 98.95, 25.24, -206.77, 96.57, 25.05, -208.59, 94.22, 24.86, -210.45, 91.87, 24.67, -212.31, 89.52, 24.48, -214.16, 87.13, 24.29, -215.97, 84.71, 24.10, -217.72, 82.23, 23.91, -219.41, 79.69, 23.71, -220.99, 77.07, 23.51, -222.44, 74.37, 23.31, -223.72, 71.57, 23.10, -224.77, 68.68, 22.96, -225.55, 65.72, 23.13, -226.00, 62.74, 23.64, -226.05, 59.77, 22.24, -225.69, 56.87, 22.04, -224.95, 54.07, 21.83, -223.88, 51.40, 21.64, -222.55, 48.86, 21.45, -220.96, 46.46, 21.25, -219.17, 44.23, 21.06, -217.18, 42.17, 20.87, -215.01, 40.30, 20.68, -212.67, 38.66, 20.49, -210.17, 37.26, 20.29, -207.52, 36.15, 20.09, -204.74, 35.32, 19.89, -201.87, 34.78, 19.68, -198.92, 34.51, 19.47, -195.94, 34.51, 19.27, -192.95, 34.76, 19.06, -189.97, 35.26, 18.85, -187.02, 35.97, 18.64, -184.12, 36.90, 18.42, -181.27, 38.03, 18.20, -178.50, 39.34, 17.98, -175.81, 40.85, 17.76, -173.23, 42.54, 17.53, -170.76, 44.42, 17.30, -168.44, 46.51, 17.06, -166.30, 48.79, 16.81, -164.37, 51.28, 16.56, -162.71, 53.95, 16.30, -161.39, 56.80, 16.04, -160.47, 59.74, 15.78, -159.97, 62.72, 15.52, -159.83, 65.71, 15.27, -160.02, 68.66, 15.03, -160.47, 71.58, 14.80, -161.14, 74.44, 14.58, -161.99, 77.26, 14.36, -162.99, 80.03, 14.15, -164.12, 82.76, 13.94, -165.36, 85.44, 13.74, -166.68, 88.10, 13.54, -168.06, 90.74, 13.34, -169.47, 93.38, 13.13, -170.88, 96.04, 13.00, -172.25, 98.74, 13.18, -173.54, 101.49, 13.69, -174.72, 104.31, 12.27, -175.73, 107.19, 12.04, -176.51, 110.14, 11.79, -177.02, 113.12, 11.53, -177.21, 116.11, 11.27, -177.10, 119.07, 11.00, -176.75, 122.00, 10.74, -176.18, 124.89, 10.47, -175.43, 127.74, 10.20, -174.51, 130.54, 9.94, -173.46, 133.29, 9.67, -172.29, 135.99, 9.40, -171.02, 138.65, 9.13, -169.66, 141.27, 8.87, -168.22, 143.85, 8.60, -166.72, 146.42, 8.32, -165.20, 148.99, 8.03, -163.67, 151.56, 7.73, -162.16, 154.16, 7.42, -160.69, 156.80, 7.09, -159.31, 159.50, 6.74, -158.04, 162.25, 6.37, -156.91, 165.06, 5.97, -155.94, 167.92, 5.56, -155.12, 170.80, 5.14, -154.42, 173.71, 4.71, -153.83, 176.64, 4.29, -153.32, 179.58, 3.87, -152.87, 182.52, 3.46, -152.46, 185.47, 3.07, -152.07, 188.42, 2.69, -151.68, 191.37, 2.34, -151.31, 194.33, 2.01, -150.95, 197.30, 1.69, -150.62, 200.27, 1.40, -150.35, 203.25, 1.13, -150.13, 206.24, 0.88, -149.99, 209.23, 0.65, -149.93, 212.22, 0.44, -149.93, 215.21, 0.24, -149.97)
+vides = PackedVector2Array(96, 106, 214, 228, 352, 367)
+
+[node name="PontDuCamp" type="Node3D" parent="."]
+
+[node name="Tablier" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, -0.340, -113.000)
+script = ExtResource("bloc")
+taille = Vector3(7, 0.72, 38)
+matiere = 4
+
+[node name="Tablier2" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, -0.340, -88.000)
+script = ExtResource("bloc")
+taille = Vector3(7, 0.72, 12)
+matiere = 5
+
+[node name="Tablier3" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, -0.340, -54.000)
+script = ExtResource("bloc")
+taille = Vector3(7, 0.72, 24)
+matiere = 4
+
+[node name="MurDore" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 239.100, 2.000, -74.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 10, 27)
+matiere = 2
+
+[node name="Arceau" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 231.100, 2.500, -98.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau2" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 238.900, 2.500, -98.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau3" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, 6.350, -98.000)
+script = ExtResource("bloc")
+taille = Vector3(8.6, 0.7, 1.2)
+matiere = 5
+
+[node name="Pylone" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, -7.850, -98.000)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 14.3, 1.6)
+matiere = 3
+
+[node name="Arceau4" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 231.100, 2.500, -84.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau5" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 238.900, 2.500, -84.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau6" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, 6.350, -84.000)
+script = ExtResource("bloc")
+taille = Vector3(8.6, 0.7, 1.2)
+matiere = 5
+
+[node name="Pylone2" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, -7.850, -84.000)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 14.3, 1.6)
+matiere = 3
+
+[node name="Arceau7" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 231.100, 2.500, -64.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau8" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 238.900, 2.500, -64.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau9" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, 6.350, -64.000)
+script = ExtResource("bloc")
+taille = Vector3(8.6, 0.7, 1.2)
+matiere = 5
+
+[node name="Pylone3" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, -7.850, -64.000)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 14.3, 1.6)
+matiere = 3
+
+[node name="Arceau10" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 231.100, 2.500, -50.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau11" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 238.900, 2.500, -50.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 1.2)
+matiere = 5
+
+[node name="Arceau12" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, 6.350, -50.000)
+script = ExtResource("bloc")
+taille = Vector3(8.6, 0.7, 1.2)
+matiere = 5
+
+[node name="Pylone4" type="StaticBody3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, -7.850, -50.000)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 14.3, 1.6)
+matiere = 3
+
+[node name="Raccourci" type="Marker3D" parent="PontDuCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.000, 0.600, -44.600)
+script = ExtResource("raccourci")
+bloc = "C7_Cale/Grille"
+rayon = 3.4
+texte = "La grille du camp est ouverte. Raccourci vers la cale."
+
+[node name="PalissadeProvisoire" type="Node3D" parent="."]
+
+[node name="Mur" type="StaticBody3D" parent="PalissadeProvisoire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 246.500, 3.000, -147.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 10, 50)
+matiere = 5
+
+[node name="Mur2" type="StaticBody3D" parent="PalissadeProvisoire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 226.000, 3.000, -172.500)
+script = ExtResource("bloc")
+taille = Vector3(42, 10, 1)
+matiere = 5
+
+[node name="Porte" type="StaticBody3D" parent="PalissadeProvisoire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 245.950, 2.500, -149.500)
+script = ExtResource("bloc")
+taille = Vector3(0.1, 5, 7)
+matiere = 7
+
+[node name="Panneau" type="Marker3D" parent="PalissadeProvisoire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 244.000, 0.600, -149.500)
+script = ExtResource("panneau")
+texte = "Le camp de la Main Noire. Cette zone est en chantier. Le pont, au sud, ramène vers la cale."
+rayon = 7
 
 [node name="Raie" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -48.000, 0.000, 4.500)
@@ -3587,6 +4105,28 @@ depart = Vector3(207.5, 0.120, -5)
 lacet = -1.57
 fond = -10.5
 conseil = "Une cache, derrière les conteneurs"
+
+[node name="K2" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 234.500, 13.500, -109.500)
+script = ExtResource("salle")
+code = "k2"
+nom = "Cour du camp"
+taille = Vector3(55, 39, 133)
+depart = Vector3(212, 0.350, -150)
+lacet = -1.57
+fond = -7.0
+conseil = "Le camp de la Main Noire"
+
+[node name="K0" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 112.000, 30.000, -198.850)
+script = ExtResource("salle")
+code = "k0"
+nom = "La grande descente"
+taille = Vector3(220, 68, 126.3)
+depart = Vector3(217.75, 41.350, -137)
+lacet = 0
+fond = -30.0
+conseil = "Glisse jusqu'au camp. Saute aux balises dorées, baisse-toi sous les barres"
 
 [node name="S01" type="Marker3D" parent="Salles"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.500, 5.000, 8.900)
@@ -3840,6 +4380,30 @@ fond = -10.5
 conseil = ""
 secret = true
 
+[node name="S22" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 156.963, 31.805, -199.511)
+script = ExtResource("salle")
+code = "s22"
+nom = "Corniche du saut"
+taille = Vector3(18, 4.2, 6.8)
+depart = Vector3(156.96, 30.605, -199.51)
+lacet = 1.4940995341186416
+fond = -30.0
+conseil = ""
+secret = true
+
+[node name="S23" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 113.453, 6.472, -175.216)
+script = ExtResource("salle")
+code = "s23"
+nom = "Sous la piste"
+taille = Vector3(26, 7.6, 26)
+depart = Vector3(113.45, 4.572, -175.22)
+lacet = -1.4185088560212644
+fond = -30.0
+conseil = ""
+secret = true
+
 [node name="Objets" type="Node3D" parent="."]
 
 [node name="ReserveLames" parent="Objets" instance=ExtResource("objet")]
@@ -3862,10 +4426,10 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 250.100, 9.000, -41.600)
 genre = 2
 texte = "Module de charge : le tir chargé se prépare plus vite."
 
-[node name="Frein" parent="Objets" instance=ExtResource("objet")]
+[node name="Bottes" parent="Objets" instance=ExtResource("objet")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 42.000, -138.600)
-genre = 1
-texte = "Le Frein : il ralentit tout autour de l'impact. Redescends : il ouvre la turbine, au sud de la salle des moteurs."
+genre = 11
+texte = "Semelles de verre : sur une piste, tu surfes tout seul. Dans une pente, une glissade continue tant que ça descend. La porte du nord est ouverte."
 
 [node name="Carnet01" parent="Objets" instance=ExtResource("objet")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.200, 3.200, 9.600)
@@ -3977,32 +4541,137 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 179.600, -2.950, 24.600)
 genre = 6
 texte = ""
 
+[node name="Eclat22" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 151.977, 30.305, -199.894)
+genre = 6
+texte = ""
+
+[node name="ReserveSousLaPiste" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 119.856, 4.272, -179.639)
+genre = 0
+texte = "Réserve d'énergie : 20 points de plus, pour toujours."
+
 [node name="Pirates" type="Node3D" parent="."]
 
 [node name="Rodeur1" type="Marker3D" parent="Pirates"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 201.000, 0.100, -5.000)
 script = ExtResource("apparition")
 salle = "c3"
+genre = "rodeur"
 
 [node name="Rodeur2" type="Marker3D" parent="Pirates"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 200.000, 0.100, 6.000)
 script = ExtResource("apparition")
 salle = "c3"
+genre = "rodeur"
 
 [node name="Rodeur3" type="Marker3D" parent="Pirates"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 197.000, 41.400, -83.500)
 script = ExtResource("apparition")
 salle = "c6"
+genre = "rodeur"
 
 [node name="Rodeur4" type="Marker3D" parent="Pirates"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 208.000, 41.400, -82.000)
 script = ExtResource("apparition")
 salle = "c6"
+genre = "rodeur"
 
 [node name="Rodeur5" type="Marker3D" parent="Pirates"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 240.000, 0.100, -24.000)
 script = ExtResource("apparition")
 salle = "c7"
+genre = "rodeur"
+
+[node name="Guetteur6" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -5.000, 2.600, 45.000)
+script = ExtResource("apparition")
+salle = "e3"
+genre = "guetteur"
+
+[node name="Guetteur7" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -31.000, 1.903, 20.000)
+script = ExtResource("apparition")
+salle = "d2"
+genre = "guetteur"
+
+[node name="Cogneur8" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -62.000, 5.413, 46.000)
+script = ExtResource("apparition")
+salle = "d3"
+genre = "cogneur"
+
+[node name="Guetteur9" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -73.000, 17.500, 56.000)
+script = ExtResource("apparition")
+salle = "d3"
+genre = "guetteur"
+
+[node name="Crecelle10" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 62.000, -6.400, 63.000)
+script = ExtResource("apparition")
+salle = "d8"
+genre = "crecelle"
+
+[node name="Cogneur11" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 66.000, -7.000, 74.000)
+script = ExtResource("apparition")
+salle = "d8"
+genre = "cogneur"
+
+[node name="Guetteur12" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.000, 2.200, -47.000)
+script = ExtResource("apparition")
+salle = "d6"
+genre = "guetteur"
+
+[node name="Cogneur13" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 112.000, 3.200, 2.000)
+script = ExtResource("apparition")
+salle = "c1"
+genre = "cogneur"
+
+[node name="Guetteur14" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 121.000, 5.200, -3.000)
+script = ExtResource("apparition")
+salle = "c1"
+genre = "guetteur"
+
+[node name="Guetteur15" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 157.000, 8.000, 0.000)
+script = ExtResource("apparition")
+salle = "c2"
+genre = "guetteur"
+
+[node name="Crecelle16" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 172.000, 5.000, 3.000)
+script = ExtResource("apparition")
+salle = "c2"
+genre = "crecelle"
+
+[node name="Guetteur17" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 196.000, 6.000, 0.000)
+script = ExtResource("apparition")
+salle = "c3"
+genre = "guetteur"
+
+[node name="Crecelle18" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 195.000, 14.000, -28.000)
+script = ExtResource("apparition")
+salle = "c5"
+genre = "crecelle"
+
+[node name="Cogneur19" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 203.000, 43.600, -84.000)
+script = ExtResource("apparition")
+salle = "c6"
+genre = "cogneur"
+
+[node name="Crecelle20" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 232.000, 4.600, -29.000)
+script = ExtResource("apparition")
+salle = "c7"
+genre = "crecelle"
 
 [node name="Joueur" parent="." instance=ExtResource("joueur")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 0.300, -2.000)

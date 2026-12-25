@@ -32,12 +32,18 @@ var _clignote := 0.0
 
 
 func _ready() -> void:
+	add_to_group("pirates")
 	_tir = randf_range(1.0, 2.4)
 	_sens = 1.0 if randf() < 0.5 else -1.0
 	_anim = modele.find_child("AnimationPlayer", true, false)
 	for n in ["repos", "course"]:
 		_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_anim.play("repos")
+
+
+## Un drone l'a prévenu.
+func reperer(_par_un_autre := false) -> void:
+	pass
 
 
 func centre() -> Vector3:
@@ -70,6 +76,7 @@ func _mourir() -> void:
 	_anim.play("mort", 0.08)
 	Sons.jouer("mort", -6.0)
 	Etincelles.creer(get_parent(), centre(), Color("ff7a59"), 22, 8.0, 0.12)
+	Goutte.creer(get_parent(), centre(), 3 if ferrailleur else 1, 8.0)
 	vaincu.emit(self)
 	await get_tree().create_timer(3.5).timeout
 	queue_free()

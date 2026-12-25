@@ -30,6 +30,10 @@ signal mort
 @export var duree_glisse := 0.7
 @export var pause_glisse := 0.4
 @export var vitesse_rampe := 4.2
+@export_group("Semelles de verre")
+@export var surf_min := 14.0
+@export var surf_max := 27.0
+@export var surf_direction := 30.0
 @export_group("Armes")
 @export var temps_charge := 0.75
 @export var recharge_frein := 5.0
@@ -58,6 +62,10 @@ var reprise := Vector3.ZERO
 var tactile := Vector2.ZERO
 var actif := true
 var scan := false
+var bottes := false               # Semelles de verre : surfer sur le verre et dans les pentes
+var aimant := 3.5                 # distance à laquelle les gouttes d'énergie viennent
+var paralysie := 0.0
+var prise: Node3D = null          # le Guetteur agrippé à l'armure
 
 var _lacet := 0.0
 var _tangage := 0.0
@@ -92,6 +100,11 @@ var _oeil := 1.6
 var _au_sol := false
 var _chute := 0.0
 var _saut_tenu := false
+var _surf := false
+var _piste := 0.0              # reste d'accroche après avoir quitté le verre
+var _regard_repos := 0.0
+var _pente_avant := 0.0
+var _bloque := 0.0
 
 @onready var tete: Node3D = $Tete
 @onready var camera: Camera3D = $Tete/Camera
@@ -119,6 +132,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func tourner(d: Vector2) -> void:
+	if d.length() > 0.0005:
+		_regard_repos = 0.7
 	_lacet -= d.x * sensibilite
 	_tangage = clampf(_tangage - d.y * sensibilite, -1.45, 1.45)
 
@@ -149,10 +164,13 @@ func _physics_process(dt: float) -> void:
 	var plat := Vector2(velocity.x, velocity.z)
 	var vit := plat.length()
 	_elan(dt, w, vit)
-	var maxi := vitesse_base + elan * vitesse_elan
+	var maxi := (vitesse_base + elan * vitesse_elan) * (0.12 if paralysie > 0.0 else 0.55 if prise else 1.0)
 	_glissade(dt, vit)
+	_etat_surf()
 	if _esquive > 0.0:
 		pass
+	elif _surf:
+		_surfer(dt, w)
 	elif _mur != Vector3.ZERO:
 		_courir_mur(dt, w)
 	elif bas and _au_sol:
@@ -171,7 +189,7 @@ func _physics_process(dt: float) -> void:
 		plat = plat.move_toward(cible, (acceleration_sol if _au_sol else acceleration_air) * dt)
 		velocity.x = plat.x
 		velocity.z = plat.y
-	if _mur == Vector3.ZERO and not _au_sol and _esquive <= 0.0:
+	if _mur == Vector3.ZERO and not _au_sol and _esquive <= 0.0 and paralysie <= 0.0:
 		_chercher_mur(w, vit)
 	_sauter()
 	if _mur == Vector3.ZERO and _esquive <= 0.0:
@@ -194,6 +212,9 @@ func _minuteurs(dt: float) -> void:
 	_pause_glisse -= dt
 	_temps_mur -= dt
 	invulnerable -= dt
+	paralysie -= dt
+	_piste -= dt
+	_regard_repos -= dt
 	recharge = maxf(0.0, recharge - dt)
 	if Input.is_action_just_pressed("sauter"):
 		demander_saut()
@@ -213,6 +234,8 @@ var tir_tactile := false
 
 
 func demander_saut() -> void:
+	if paralysie > 0.0:
+		return
 	_tampon = 0.14
 	_saut_tenu = true
 
@@ -235,11 +258,11 @@ func _elan(dt: float, w: Vector3, vit: float) -> void:
 
 
 func _glissade(dt: float, vit: float) -> void:
-	if _demande_glisse > 0.0 and _pause_glisse <= 0.0 and _au_sol and not bas and vit > 4.0:
+	if _demande_glisse > 0.0 and paralysie <= 0.0 and _pause_glisse <= 0.0 and (_au_sol or _surf) and not bas and (vit > 4.0 or _surf):
 		bas = true
 		_demande_glisse = 0.0
 		_glisse = duree_glisse
-		var f := minf(vit + 2.4, 13.0) / vit
+		var f := maxf(1.0, minf(vit + 2.4, 13.0) / maxf(vit, 0.5))
 		velocity.x *= f
 		velocity.z *= f
 		Sons.jouer("glisse", -14.0)
@@ -276,6 +299,70 @@ func _plafond_bas() -> bool:
 func _rayon(a: Vector3, b: Vector3, masque := 1) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(a, b, masque)
 	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+# --- Semelles de verre -------------------------------------------------------
+var _virage := 0.0
+
+
+## Sur une piste de verre, on surfe tout le temps. Ailleurs, une glissade lancée dans une pente
+## se prolonge tant que ça descend.
+func _etat_surf() -> void:
+	if not bottes:
+		return
+	var sur := _piste > 0.0
+	if not sur and _au_sol and (_surf or _glisse > 0.0) and is_on_floor():
+		var n := get_floor_normal()
+		var v := Vector3(velocity.x, 0, velocity.z)
+		# la normale penche vers le bas de la pente
+		sur = n.y < 0.99 and v.length() > 5.0 and v.normalized().dot(Vector3(n.x, 0, n.z)) > 0.07
+	if sur and not _surf:
+		Sons.jouer("glisse", -8.0, 0.8)
+	_surf = sur or (_surf and not _au_sol)
+	floor_max_angle = deg_to_rad(62.0 if _surf else 45.0)
+	floor_snap_length = 0.45 if _surf else 0.1
+
+
+func _surfer(dt: float, w: Vector3) -> void:
+	var v := Vector3(velocity.x, 0, velocity.z)
+	var vit := v.length()
+	var n := get_floor_normal() if is_on_floor() else Vector3.UP
+	var pente := Vector3(n.x, 0, n.z)
+	var h := v / vit if vit > 1.0 else (pente.normalized() if pente.length() > 0.02 else Basis(Vector3.UP, _lacet) * Vector3.FORWARD)
+	var cote := h.cross(Vector3.UP)
+	var lat := w.dot(cote)
+	if paralysie > 0.0:
+		lat = 0.0
+	# tirer le joystick en arrière freine, sans faire virer
+	lat *= clampf(1.0 + minf(0.0, w.dot(h)) * 1.3, 0.1, 1.0)
+	_virage = lerpf(_virage, lat, 1.0 - exp(-8.0 * dt))
+	if _au_sol:
+		# la pente pousse, sur les côtés aussi : la piste en creux ramène vers son milieu
+		v = h * vit + pente * 24.0 * dt
+		vit = v.length()
+		if prise:
+			vit = move_toward(vit, surf_min * 0.8, 16.0 * dt)
+		elif w.dot(h) < -0.5:
+			vit = move_toward(vit, surf_min * 0.7, 12.0 * dt)
+		elif vit < surf_min:
+			vit = move_toward(vit, surf_min, 13.0 * dt)
+		elif vit > surf_max:
+			vit = move_toward(vit, surf_max, 14.0 * dt)
+		h = v.normalized() if v.length() > 0.5 else h
+	# le joystick fait tourner sans freiner
+	h = (h * maxf(vit, 8.0) + cote * lat * (surf_direction if _au_sol else 13.0) * dt).normalized()
+	velocity.x = h.x * vit
+	velocity.z = h.z * vit
+	elan = minf(1.0, elan + dt * 0.4)
+	# sans toucher à la visée, le regard suit la piste
+	if _regard_repos <= 0.0 and vit > 9.0:
+		var k := 1.0 - exp(-2.6 * dt)
+		_lacet = lerp_angle(_lacet, atan2(-h.x, -h.z), k)
+		_tangage = lerpf(_tangage, -0.10, k)
+
+
+func surfe() -> bool:
+	return _surf
 
 
 # --- course murale ---------------------------------------------------------
@@ -404,6 +491,24 @@ func _rebondir() -> void:
 func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 	var etait := _au_sol
 	_au_sol = is_on_floor()
+	if bottes and _au_sol:
+		var r := _rayon(global_position + Vector3(0, 0.3, 0), global_position - Vector3(0, 0.7, 0))
+		if not r.is_empty() and r.collider.is_in_group("piste"):
+			_piste = 0.2
+			_pente_avant = -(r.normal.x * velocity.x + r.normal.z * velocity.z) / maxf(r.normal.y, 0.3)
+	if _surf and not _au_sol and Vector2(velocity.x, velocity.z).length() > 6.0 and get_real_velocity().length() < 2.0:
+		# coincé sur une arête de la piste : un petit rebond le remet dedans
+		_bloque += get_physics_process_delta_time()
+		if _bloque > 0.12:
+			_bloque = 0.0
+			_surf = false
+			_piste = 0.0
+			velocity = get_wall_normal() * 3.0 + Vector3(0, 6.5, 0) if is_on_wall() else Vector3(0, 6.5, 0)
+	else:
+		_bloque = 0.0
+	if _surf and etait and not _au_sol:
+		# un tremplin lance vers le haut
+		velocity.y = maxf(velocity.y, minf(_pente_avant, 8.0))
 	if _au_sol:
 		_coyote = 0.12
 		_dernier_mur = Vector3.ZERO
@@ -416,6 +521,8 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 			Sons.jouer("atterrir", -10.0)
 	if not is_on_wall():
 		return
+	if _surf and avant.length() > 1.0:
+		w = avant.normalized()
 	# le mur qu'on pousse vraiment, même en pleine course sur un autre
 	var pousse := 0.3
 	var face := Vector3.ZERO
@@ -435,7 +542,7 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
 	var h := global_position - n * (RAYON + 0.4) + Vector3(0, 2.7, 0)
 	var r := _rayon(h, h - Vector3(0, 2.75, 0))
-	if r.is_empty() or r.normal.y < 0.7 or r.collider.is_in_group("lisse"):
+	if r.is_empty() or r.normal.y < 0.7 or (r.collider.is_in_group("lisse") and not (_surf and r.collider.is_in_group("piste"))):
 		return
 	var monte: float = r.position.y - global_position.y
 	if monte < 0.05 or monte > (1.25 if _au_sol else 2.35) or (not _au_sol and velocity.y > 5.5 and monte > 0.5):
@@ -467,13 +574,21 @@ func _grimper(dt: float) -> void:
 
 
 func esquiver() -> void:
-	if _esquives < 1.0 or _esquive > 0.0 or not _escalade.is_empty() or not actif:
+	if _esquives < 1.0 or _esquive > 0.0 or not _escalade.is_empty() or not actif or paralysie > 0.0:
 		return
+	if prise:
+		prise.decrocher()
 	var w := _souhait()
 	if w.length() < 0.2:
 		w = Basis(Vector3.UP, _lacet) * Vector3.FORWARD
 	w = w.normalized()
-	velocity = Vector3(w.x * 21.0, maxf(velocity.y, 0.6), w.z * 21.0)
+	if _surf:
+		# en plein surf, l'esquive est un écart : elle garde la vitesse
+		var avance := Vector3(velocity.x, 0, velocity.z)
+		var ecart := w - avance.normalized() * w.dot(avance.normalized())
+		velocity = avance + ecart * 13.0 + Vector3(0, maxf(velocity.y, 0.6), 0)
+	else:
+		velocity = Vector3(w.x * 21.0, maxf(velocity.y, 0.6), w.z * 21.0)
 	_esquive = 0.15
 	_esquives -= 1.0
 	invulnerable = maxf(invulnerable, 0.25)
@@ -583,6 +698,35 @@ func blesser(n: float, origine := Vector3.INF) -> void:
 		reapparaitre("Armure à zéro. Reprise au dernier repère.")
 
 
+## Décharge de Crécelle : jambes coupées, mais Soren peut encore viser et tirer.
+func paralyser(t: float) -> void:
+	if not actif:
+		return
+	paralysie = t
+	invulnerable = maxf(invulnerable, 0.4)
+	energie = maxf(1.0, energie - 4.0)
+	_mur = Vector3.ZERO
+	_secousse = 0.25
+	if prise:
+		prise.decrocher()
+
+
+## Coup de bélier : ça repousse loin, sans vraiment blesser.
+func pousser(v: Vector3, degats := 0.0) -> void:
+	if invulnerable > 0.0 or not actif:
+		return
+	energie = maxf(1.0, energie - degats)
+	invulnerable = 0.6
+	_escalade = {}
+	_mur = Vector3.ZERO
+	velocity = Vector3(velocity.x, 0, velocity.z) + v if _surf else v
+	_au_sol = false
+	_coyote = 0.0
+	_sourd = 0.5
+	elan *= 0.4
+	_secousse = 0.4
+
+
 func secouer(force: float) -> void:
 	_secousse = maxf(_secousse, force)
 
@@ -596,6 +740,10 @@ func reapparaitre(texte := "") -> void:
 	_escalade = {}
 	_mur = Vector3.ZERO
 	bas = false
+	_surf = false
+	paralysie = 0.0
+	if prise:
+		prise.decrocher()
 	elan = 0.0
 	charge = 0.0
 	_tenu = false
@@ -609,17 +757,20 @@ func reapparaitre(texte := "") -> void:
 func _process(dt: float) -> void:
 	var vit := Vector2(velocity.x, velocity.z).length()
 	var k := 1.0 - exp(-10.0 * dt)
-	_oeil = lerpf(_oeil, 0.68 if bas else 1.6, 1.0 - exp(-14.0 * dt))
+	_oeil = lerpf(_oeil, 0.68 if bas else 1.35 if _surf else 1.6, 1.0 - exp(-14.0 * dt))
 	_affaisse = lerpf(_affaisse, 0.0, k)
 	_recul = lerpf(_recul, 0.0, 1.0 - exp(-11.0 * dt))
 	_secousse = maxf(0.0, _secousse - dt)
-	if (_au_sol and not bas) or _mur != Vector3.ZERO:
+	if (_au_sol and not bas and not _surf) or _mur != Vector3.ZERO:
 		_balancement += vit * dt * 1.05
-	var ampl := minf(1.0, vit / 9.0) if (_au_sol or _mur != Vector3.ZERO) and not bas else 0.0
+	var ampl := minf(1.0, vit / 9.0) if (_au_sol or _mur != Vector3.ZERO) and not bas and not _surf else 0.0
 	var monte := sin(minf(1.0, _escalade.t) * PI) if not _escalade.is_empty() else 0.0
 	var penche := 0.0
 	if _mur != Vector3.ZERO:
 		penche = -0.2 if _mur.dot(Basis(Vector3.UP, _lacet).x) > 0.0 else 0.2
+	elif _surf:
+		var h := Vector3(velocity.x, 0, velocity.z).normalized()
+		penche = clampf(-_virage * 0.22, -0.22, 0.22) if h != Vector3.ZERO else 0.0
 	elif bas:
 		penche = 0.07
 	_roulis = lerpf(_roulis, penche + monte * 0.07, k)
@@ -628,7 +779,7 @@ func _process(dt: float) -> void:
 	tete.rotation = Vector3(0, _lacet, 0)
 	camera.position.x = cos(_balancement) * 0.035 * ampl
 	camera.rotation = Vector3(_tangage - monte * 0.1, 0, _roulis)
-	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
+	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0) + 9.0 * clampf((vit - 15.0) / 11.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
 	canon.position = Vector3(0.33 + cos(_balancement) * 0.014 * ampl, -0.29 + absf(sin(_balancement)) * 0.02 * ampl - _affaisse * 0.25 - (0.3 if scan else 0.0) - monte * 0.12, -0.5 + _recul * 0.13)
 	canon.rotation = Vector3(0.05 + _recul * 0.16, 0.07, -_roulis * 1.2)
 	noyau.scale = Vector3.ONE * (0.7 + charge * 0.9 + _recul * 1.6)
