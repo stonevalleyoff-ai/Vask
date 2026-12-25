@@ -308,7 +308,7 @@ c_.bruit(.004,.05,3)
 NUIT,CIEL,NACRE,BRAISE=(.020,.050,.085),(.035,.22,.25),(.60,.52,.42),(1.,.42,.05)
 def dos(P,N,ub=None):
     x,y=np.abs(P[:,0]),P[:,1];b=bru(P*np.array([1,1,1]),.22)*.6+bru(P,.07)*.4;c=mel(np.tile(NUIT,(len(P),1)),CIEL,pas_(.40,.72,b));oc=np.abs(np.sin((x*2.1+y*1.3)*5+b*4));c=mel(c,(.10,.42,.40),pas_(.90,.99,oc)*.55)
-    v=pas_(.1,-.35,N[:,2]);c=mel(c,NACRE,v*.92);return mel(c,(.30,.12,.07),v*pas_(.55,.72,b)*.6)
+    v=pas_(.1,-.35,N[:,2]);x_,y_=np.abs(P[:,0]),P[:,1];ra=pas_(.35,.75,np.sin(x_*15-y_*5+b*3.2)*.5+.5)*pas_(.22,.40,x_);c=mel(c,mel(np.tile((.045,.215,.250),(len(P),1)),(.42,.80,.74),ra*.85),v*.94);c=mel(c,(.62,.80,.72),v*pas_(.30,.02,x_)*pas_(.25,.75,b)*.75);return mel(c,(1.,.34,.05),v*pas_(.62,.74,bru(P,.055))*pas_(.55,.10,x_)*.8)
 corps=c_.maille('bras','peau',dos,2)
 # ailes : grande lame arrière, bord d'attaque épais, bord de fuite déchiqueté
 nu,nv=46,22

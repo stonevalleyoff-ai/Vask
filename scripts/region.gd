@@ -3,6 +3,7 @@ extends Node3D
 ## Région des Dunes de verre : suit la salle où l'on se trouve, les reprises, les pirates et les objets.
 
 const RODEUR := preload("res://scenes/rodeur.tscn")
+const OBJET := preload("res://scenes/region/objet.tscn")
 const FERRAILLEUR := preload("res://scenes/ferrailleur.tscn")
 
 @export var avec_pirates := true
@@ -15,7 +16,8 @@ var eclats := 0
 var mots := 0
 var _pris_noms: Array = []
 var colosse_battu := false
-## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse ».
+var raie_battue := false
+## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie » ou « meute ».
 static var essai := ""
 var temps := 0.0
 var _dehors := 0.0
@@ -46,6 +48,38 @@ func _ready() -> void:
 		joueur.reprise = joueur.global_position
 		joueur.orienter(0.0)
 		joueur.reset_physics_interpolation()
+	elif direct != "":
+		joueur.a_frein = true
+		joueur.global_position = Vector3(-20, 1.5, 4) if direct == "raie" else Vector3(44, 2, 12)
+		joueur.reprise = joueur.global_position
+		joueur.orienter(1.57 if direct == "raie" else -1.57)
+		joueur.reset_physics_interpolation()
+		hud.dire("Accès direct, pour l'essai : Soren a déjà le Frein.", 4.0)
+	_betes()
+
+
+## La raie et les meutes suivent le même réglage que les pirates.
+func _betes() -> void:
+	for n in get_children():
+		if n is Meute and not avec_pirates or n is Raie and (raie_battue or not avec_pirates):
+			n.queue_free()
+		elif n is Raie:
+			n.vaincue.connect(_raie_vaincue)
+			joueur.mort.connect(n.souffler)
+
+
+func _raie_vaincue(p: Vector3) -> void:
+	raie_battue = true
+	var o: Objet = OBJET.instantiate()
+	o.name = "GlandeRaie"
+	o.genre = Objet.Genre.GLANDE
+	o.texte = "Glande de raie : le Frein se recharge presque deux fois plus vite."
+	# toujours à portée de marche : jamais en haut d'une aiguille
+	o.position = p if absf(p.y - joueur.global_position.y) < 3.5 else joueur.global_position + Vector3(0, 0.1, 0) - joueur.camera.global_basis.z * Vector3(3, 0, 3)
+	o.pris.connect(_pris)
+	$Objets.add_child(o)
+	hud.objectif("La raie est tombée\nRécupère sa glande")
+	_sauver()
 
 
 func _physics_process(dt: float) -> void:
@@ -146,7 +180,7 @@ func _sauver() -> void:
 	var d := {
 		"salle": salle.code, "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": _salles.filter(func(s): return s.vue).map(func(s): return s.code),
-		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "charge": joueur.temps_charge,
+		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques,
 	}
 	for k in d:
@@ -182,6 +216,11 @@ func _charger() -> void:
 	joueur.energie = joueur.energie_max
 	joueur.a_frein = c.get_value("partie", "frein", false)
 	colosse_battu = c.get_value("partie", "colosse", false)
+	raie_battue = c.get_value("partie", "raie", false)
+	joueur.recharge_frein = c.get_value("partie", "recharge_frein", joueur.recharge_frein)
+	# partie quittée avant d'avoir ramassé la glande : elle est donnée
+	if raie_battue:
+		joueur.recharge_frein = Objet.RECHARGE_GLANDE
 	if colosse_battu:
 		$Cour.deja_battu()
 	joueur.temps_charge = c.get_value("partie", "charge", joueur.temps_charge)

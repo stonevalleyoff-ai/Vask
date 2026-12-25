@@ -19,6 +19,7 @@ var _ricoche := false
 
 func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	genre = g
+	add_to_group("tirs")
 	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0}[g]
 	global_position = o
 	_depart = o
@@ -28,6 +29,10 @@ func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	if g == "frein":
 		$Dessin.material_override = $Dessin.material_override.duplicate()
 		$Dessin.material_override.albedo_color = Color("8fe9ff")
+
+
+func direction() -> Vector3:
+	return _v.normalized()
 
 
 ## Point de départ du trait visible : la bouche du canon, dans le repère de la caméra.

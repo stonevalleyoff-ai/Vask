@@ -55,9 +55,10 @@ func _draw() -> void:
 	var g := Vector2(size.x * 0.05, size.y * (0.12 if DisplayServer.is_touchscreen_available() else 0.93))
 	_jauge(g, joueur.energie / joueur.energie_max, Color("ff7a59") if joueur.energie < 30.0 else OR, 1.0)
 	_jauge(Vector2(size.x - g.x, g.y), joueur.elan, Color("ff7a59"), -1.0)
-	var boss = get_tree().get_first_node_in_group("boss")
-	if boss and boss.en_combat():
-		_vie_boss(Vector2(m.x, size.y * 0.155), boss)
+	for boss in get_tree().get_nodes_in_group("boss"):
+		if boss.en_combat():
+			_vie_boss(Vector2(m.x, size.y * 0.155), boss)
+			break
 	if joueur.a_frein:
 		var f := 1.0 - joueur.recharge / joueur.recharge_frein
 		var y := size.y * 0.94

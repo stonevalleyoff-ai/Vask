@@ -76,7 +76,29 @@ Mini-boss, dans la cour du guet, au bout de la passerelle. **Il garde le Frein :
 
 Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. Le contour de chaque plaque et les points de chair viennent du modèle (`modeles/colosse_plaques.json`) : un tir ricoche sur la vraie forme de la dalle. Si le modèle change, les deux fichiers changent ensemble. Sculpture : `outils/blender/colosse_body.py`, export : `outils/blender/g_colosse.py`.
 
-La raie de verre et les coyotes, les deux autres bêtes hostiles des Dunes, sont modélisés mais pas encore dans le jeu.
+## La raie de verre
+
+Elle règne sur la mer de verre et se voit de loin, en rond dans le ciel. Douze mètres d'envergure, 46 m/s en piqué.
+
+- **Trop rapide pour être blessée :** les tirs ricochent. Le Frein tiré pendant son plongeon la cloue 4,5 secondes, et là elle encaisse. Avant d'avoir le Frein, on ne peut que l'éviter : c'est une raison de revenir.
+- Elle se cabre et crie, puis plonge au ras du sol. On passe dessous en glissant, ou on se met derrière une aiguille. Sans couloir pour plonger, elle passe au-dessus et sème des éclats.
+- Sous la moitié de sa vie, elle enchaîne deux plongeons.
+- Elle chasse au ras du sable : au-dessus de 4,6 m et dans les recoins, elle laisse Soren tranquille.
+- Récompense : sa glande. Le Frein se recharge en 3,2 secondes au lieu de 5. Elle ne revient pas.
+
+Réglages dans `scripts/raie.gd`.
+
+## Les coyotes de verre
+
+Deux meutes : trois bêtes dans la dune creuse, cinq devant le temple. `scripts/meute.gd` est la tête (où est Soren, qui il regarde, qui il vise), `scripts/coyote.gd` le corps.
+
+- Elles hurlent, observent de loin, puis encerclent. Celui que Soren regarde sert de leurre et feinte ; un autre mord dans le dos. Il grogne juste avant : le son vient du bon côté.
+- Visé, un coyote se cache derrière une dune ou une aiguille. Il saute de côté quand il voit partir un tir, et contourne les bulles de Frein.
+- Si Soren se perche, ils se mettent à l'abri et attendent.
+- À chaque perte, la meute se replie. Le dernier s'enfuit et prévient les autres : les meutes suivantes esquivent mieux et attaquent plus vite, jusqu'à ce qu'on quitte le jeu.
+- Chaque coyote abattu rend 8 points d'énergie. Une meute vaincue est remplacée au bout de deux minutes et demie.
+
+Les deux bêtes sont animées os par os par `scripts/anime_os.gd`, sans animation enregistrée. Accès direct sur l'écran de départ, sans toucher à la partie en cours.
 
 ## La Fouisseuse
 
@@ -102,7 +124,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, le Colosse, la Fouisseuse.
+**En place :** déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, quatre zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes.
 
 **À porter depuis le prototype :** l'introduction, les trois drones, le scan et l'hologramme de Maar.
 

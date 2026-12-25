@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/interrupteur.gd" id="interrupteur"]
 [ext_resource type="Script" path="res://scripts/illusion.gd" id="illusion"]
 [ext_resource type="Script" path="res://scripts/barriere.gd" id="barriere"]
+[ext_resource type="Script" path="res://scripts/raie.gd" id="raie"]
+[ext_resource type="Script" path="res://scripts/meute.gd" id="meute"]
 [ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]
 [ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]
 [ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]
@@ -3378,6 +3380,24 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 205.000, 41.300, -116.000)
 script = ExtResource("cour")
 grilles = Array[NodePath]([NodePath("../CourDuGuet/Barreau1"), NodePath("../CourDuGuet/Barreau2"), NodePath("../CourDuGuet/Barreau3"), NodePath("../CourDuGuet/Barreau4"), NodePath("../CourDuGuet/Barreau5"), NodePath("../CourDuGuet/Barreau6")])
 entree = NodePath("../C6_Passerelle/GrilleEntree")
+
+[node name="Raie" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -48.000, 0.000, 4.500)
+script = ExtResource("raie")
+
+[node name="MeuteCreuse" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 60.000, 0.000, 15.500)
+script = ExtResource("meute")
+code_salle = "d5"
+nombre = 3
+demi_zone = Vector2(21, 20)
+
+[node name="MeuteTemple" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -75.000, 0.000, -77.000)
+script = ExtResource("meute")
+code_salle = "d1"
+nombre = 5
+demi_zone = Vector2(44, 38)
 
 [node name="Salles" type="Node3D" parent="."]
 

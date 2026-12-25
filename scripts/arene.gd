@@ -2,7 +2,6 @@ class_name Arene
 extends Region
 ## Arène de la Fouisseuse : réveille la machine, puis ouvre la suite et lance la radio de Maar.
 
-const OBJET := preload("res://scenes/region/objet.tscn")
 @onready var boss: Fouisseuse = $Fouisseuse
 
 

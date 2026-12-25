@@ -8,6 +8,7 @@ var _t := 0.0
 
 func ouvrir(p: Vector3) -> void:
 	global_position = p
+	add_to_group("bulles_frein")
 	reset_physics_interpolation()
 	Sons.jouer("bulle", -6.0)
 	for f in get_tree().get_nodes_in_group("freinable"):

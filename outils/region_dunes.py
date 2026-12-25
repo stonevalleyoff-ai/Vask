@@ -214,6 +214,9 @@ for x in(195,215):
 for x,z,y in((203.6,-119.6,.4),(207.4,-118.9,1.3)):inst(g,'Caisse','caisse',x,42,z,y,1.3)
 for x,z in((188,-100),(222,-100),(188,-133),(222,-133),(205,-116)):B(g,'Pylone',(x-1,x+1),(-15,40),(z-1,z+1),SOMBRE)
 O.append('[node name="Cour" type="Node3D" parent="."]\ntransform = '+tr(205,41.3,-116)+'\nscript = ExtResource("cour")\ngrilles = Array[NodePath](['+', '.join(f'NodePath("../CourDuGuet/Barreau{i+1}")' for i in range(6))+'])\nentree = NodePath("../C6_Passerelle/GrilleEntree")\n')
+# --- bêtes des dunes : la raie sur la mer de verre, une meute dans la dune creuse, une autre devant le temple
+O.append(f'[node name="Raie" type="Node3D" parent="."]\ntransform = {tr(-48,0,4.5)}\nscript = ExtResource("raie")\n')
+for n,c,k,x,z,a,b in(('MeuteCreuse','d5',3,60,15.5,21,20),('MeuteTemple','d1',5,-75,-77,44,38)):O.append(f'[node name="{n}" type="Node3D" parent="."]\ntransform = {tr(x,0,z)}\nscript = ExtResource("meute")\ncode_salle = "{c}"\nnombre = {k}\ndemi_zone = Vector2({a}, {b})\n')
 # --- salles
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
 S=[('e1','Cockpit',(-12,11),(-6,20),(-11,14),(0,-2),.84,'Fouille l\'épave, puis pars vers l\'est'),('e2','Soute éventrée',(11,31),(-6,20),(-8,18),(13.5,3),-1.57,''),('e3','Sillon du crash',(-15,5),(-8,20),(14,60),(-5,15.5),3.14,'Glisse sous la barre, puis agrippe les rebords'),
@@ -232,4 +235,4 @@ for a in OBJ:objet(*a)
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 for i,(s,x,y,z) in enumerate((('c3',201,.1,-5),('c3',200,.1,6),('c6',197,41.4,-83.5),('c6',208,41.4,-82),('c7',240,.1,-24))):O.append(f'[node name="Rodeur{i+1}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z)}\nscript = ExtResource("apparition")\nsalle = "{s}"\n')
 sy=h1(0,-2)+.3
-ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n[ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]\n')
+ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere','raie','meute'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n[ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]\n')
