@@ -1,5 +1,5 @@
 # suite de grottes_scene.py : salles, recoins, objets, bêtes, énigmes
-SCRIPTS=['bloc','panneau','salle','roche','parasol','rai','eau','apparition','illusion','barriere','harde','drefenain','lampions','cristaux','cristal_chanteur','rideau','montecharge','source']
+SCRIPTS=['bloc','panneau','salle','roche','parasol','rai','eau','apparition','illusion','barriere','harde','drefenain','lampions','cristaux','cristal_chanteur','rideau','montecharge','source','objet_libre']
 f_=lambda x,z,y:round(C.sol(x,z,y)+.12,2)
 RESERVE,MOT,ECLAT,CARNET,AUDIO=0,4,6,7,14
 def pose(p,n,m,x,y,z,yaw=0,e=1.,tan=0.,mat='mflore1',lum=None):O.append(f'[node name="{nom(n,p)}" type="MeshInstance3D" parent="{p}"]\ntransform = {tr(x,y,z,yaw,e,tan)}\nmesh = ExtResource("{res(m)}")\nmaterial_override = SubResource("{mat}")\n')
@@ -70,5 +70,9 @@ for n,x,y,z,k,t in(('GEclat1',366.5,-50,-158,ECLAT,''),('GEclat2',238,-36.65,-14
 ('GCarnet3',26,-41,8.5,CARNET,'Dernière page : « J\'ai fait repartir leur monte-charge une fois. Je suis monté à mi-hauteur. Puis je suis redescendu. »'),
 ('GMot1',178,-41,-81.5,MOT,'Un mot oumé, gravé très haut : « petit ». Barré, et remplacé par « suffisant ».'),('GMot2',46,-62,-75,MOT,'Un mot oumé, chuchoté par la pierre : « écoute ». Dit comme on parle à un élève lent.'),
 ('GMot3',86.5,-59.4,-150,MOT,'Un mot oumé, peint dans le crâne : « ancêtre ». Suivi de « probablement pas le nôtre ».')):objet(n,x,y,z,k,t)
+O.append('[node name="Libres" type="Node3D" parent="."]\n')
+for i,(k,x,z,yr,t_) in enumerate((('bidon',324,-143,-50,1),('caisse',329,-141,-50,1),('roche',318,-140,-50,1.1),('roche',309,-92,-56,1),('roche',282,-108,-54,.9),('roche',262,-96,-60,1.1),('roche',279,-104,-54,1),('roche',200.5,-66.5,-60,1),
+ ('roche',114,-70,-61,1.1),('roche',119,-67,-61,.9),('roche',108,-68,-61,1.),('roche',84,-108,-61,1.),('roche',90,-40,-65,1.),('roche',38,-92,-57,1.),('roche',33,-96,-57,.9),('caisse',12,-6,-60,1),('bidon',20,-8,-60,1))):
+    noeud('Libres',k.capitalize(),'RigidBody3D',x,C.sol(x,z,yr)+.6,z,'objet_libre',f'genre = "{k}"\ntaille = {float(t_)}',i*1.3)
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 for i,(x,y,z) in enumerate(((112,-52,-78),(84,-50,-94))):O.append(f'[node name="Guetteur{i+1}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z)}\nscript = ExtResource("apparition")\nsalle = "g6"\ngenre = "guetteur"\n')

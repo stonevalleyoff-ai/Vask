@@ -22,9 +22,21 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Frein | Clic droit ou F | LT |
 | Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
 | Scanner | E | Y |
+| Cibler une créature, attraper un objet | Clic du milieu ou T | Clic du stick droit |
 | Libérer la souris | Échap | Start |
 
-Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour du téléphone, touché deux fois, ramène au menu.
+Sur un écran tactile, les commandes s'affichent toutes seules. **Toucher une créature** la cible : la caméra reste sur elle. **Toucher un objet** proche l'attrape. Le bouton Retour du téléphone, touché deux fois, ramène au menu.
+
+## Le canon-bras
+
+Tout est calculé en jeu, rien n'est une animation enregistrée (`scripts/canon.gd`) : le bras a du poids et traîne derrière la visée, le fût recule, les bobines tournent, les volets s'ouvrent quand il chauffe et laissent sortir la vapeur.
+
+- **Les tirs** (`scripts/projectile.gd`) : un corps de plasma qui part de la bouche du canon. Le tir en éclats retombe avec la pesanteur. À l'impact, une onde, une marque qui rougeoie, et des débris de la couleur de ce qui est touché, qui rebondissent et roulent (`scripts/effets.gd`). Les tirs éclairent les parois des grottes.
+- **La charge** : les pinces s'écartent, des poussières sont aspirées en spirale, une boule grossit entre elles, reliée par des arcs. Au départ, la cellule vidée saute de la chambre et tombe par terre. L'explosion pousse les objets autour.
+- **Les pinces** remplacent les anciens pics. Elles s'ouvrent devant ce qu'elles peuvent saisir (coins jaunes dans la visière). **Tir** lance l'objet, avec une aide sur l'ennemi visé ; toucher l'objet, ou le bouton Frein, le repose. Caisses, bidons et pierres (`scripts/objet_libre.gd`) sont posés par `libre(…)` dans `outils/region_dunes.py` et par le groupe `Libres` dans `outils/grottes_jeu.py`. Un lancer vaut quatre à cinq tirs ; sur un boss, un tir chargé. Une caisse ou un bidon cassé laisse un peu d'énergie.
+- **Le ciblage** (`verrouiller`, `_suivre_verrou` dans `scripts/joueur.gd`) : anneau orange pour un ennemi, bleu pour une bête paisible. Le joystick fait alors tourner autour de la cible. Glisser le doigt décale la visée sans décrocher, pour chercher un point faible. On décroche en touchant de nouveau la cible ou d'un grand geste ; la cible se perd aussi si elle meurt, s'éloigne à plus de 70 mètres ou reste cachée deux secondes. Une bête se laisse cibler si elle est dans le groupe `cibles` ou `scannables` et possède `centre()` ; `rayon_cible` règle la taille de l'anneau, `visee_fine` coupe l'aide à la visée (chef, Colosse).
+
+Le modèle : `outils/blender/canon_body.py` (sculpture) et `outils/blender/g_canon.py` (export). Le bidon : `bidon_body.py`, `g_bidon.py`.
 
 ## Où trouver quoi
 

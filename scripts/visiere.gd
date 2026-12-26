@@ -3,6 +3,8 @@ extends Control
 ## Dessin de la visière de Soren : cadre, viseur, jauges.
 
 var joueur: Joueur
+var _verrou: Node3D = null
+var _serre := 0.0
 const OR := Color("f4e26a")
 const GEL := Color("8fe9ff")
 const NOIR := Color("071318")
@@ -44,6 +46,8 @@ func _draw() -> void:
 		_scan()
 	if joueur.paralysie > 0.0:
 		_parasites(pts)
+	_ciblage()
+	_prise()
 	# viseur
 	var cible := joueur.cible(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
 	var col := Color("ff7a59") if cible else OR
@@ -67,6 +71,51 @@ func _draw() -> void:
 		var y := size.y * 0.94
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
+
+
+## Quatre coins autour de l'objet à portée des pinces.
+func _prise() -> void:
+	var o := joueur.objet_vise
+	if o == null or not is_instance_valid(o) or joueur.camera.is_position_behind(o.global_position):
+		return
+	var p := joueur.camera.unproject_position(o.global_position) * size / Vector2(get_viewport_rect().size)
+	var r := clampf(o.rayon * 1.25 / joueur.camera.global_position.distance_to(o.global_position) * size.y * 0.62, 14.0, size.y * 0.2) + 3.0 * sin(Time.get_ticks_msec() * 0.006)
+	for a in [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]:
+		var q: Vector2 = p + a * r
+		draw_polyline(PackedVector2Array([q - Vector2(a.x * r * 0.4, 0), q, q - Vector2(0, a.y * r * 0.4)]), Color(1, 0.83, 0.42, 0.75), 2.0, true)
+
+
+## La cible verrouillée : trois mâchoires se referment dessus. Orange pour un ennemi, bleu pour une bête paisible.
+func _ciblage() -> void:
+	var v := joueur.verrou
+	if v == null or not is_instance_valid(v):
+		_verrou = null
+		return
+	if v != _verrou:
+		_verrou = v
+		_serre = 0.0
+	_serre = minf(1.0, _serre + get_process_delta_time() * 4.5)
+	var c := joueur.camera
+	var w: Vector3 = v.centre()
+	if c.is_position_behind(w):
+		return
+	var p := c.unproject_position(w) * size / Vector2(get_viewport_rect().size)
+	var d := maxf(1.0, c.global_position.distance_to(w))
+	var r := clampf(joueur._rayon_cible(v) / d * size.y * 0.62, 26.0, size.y * 0.20)
+	var e := 1.0 - pow(1.0 - _serre, 3.0)
+	r *= lerpf(2.6, 1.0, e)
+	var col := Color("ff8a3d") if v.is_in_group("cibles") else GEL
+	var t := Time.get_ticks_msec() * 0.001
+	var tour := t * 0.5 + (1.0 - e) * 3.0
+	for k in 3:
+		var a := tour + TAU * k / 3.0
+		draw_arc(p, r, a - 0.47, a + 0.47, 14, Color(0.02, 0.05, 0.08, 0.5 * e), 7.0, true)
+		draw_arc(p, r, a - 0.44, a + 0.44, 14, Color(col, 0.9 * e), 3.5, true)
+		var q := Transform2D(a, p)
+		draw_colored_polygon(PackedVector2Array([q * Vector2(r - 3, 0), q * Vector2(r + 10, -7), q * Vector2(r + 10, 7)]), Color(col, 0.95 * e))
+	draw_arc(p, r + 15.0, -tour * 1.7, -tour * 1.7 + 1.1, 16, Color(col, 0.35 * e), 1.5, true)
+	draw_arc(p, r + 15.0, -tour * 1.7 + PI, -tour * 1.7 + PI + 1.1, 16, Color(col, 0.35 * e), 1.5, true)
+	draw_string(ThemeDB.fallback_font, p + Vector2(r + 20, 6), "%d m" % roundi(d), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(col, 0.85 * e))
 
 
 ## Crochets autour de la bête scannée, avec l'avancée de l'analyse.

@@ -981,7 +981,7 @@ func _prendre_canon() -> void:
 	await w.finished
 	_canon_pose.visible = false
 	joueur.canon.visible = true
-	joueur._recul = 2.4
+	joueur.canon.claquer()
 	joueur.secouer(0.3)
 	Sons.jouer("verrou", -2.0, 1.1)
 	Sons.jouer("pince", -8.0)

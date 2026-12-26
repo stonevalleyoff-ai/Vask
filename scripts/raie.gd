@@ -29,6 +29,7 @@ const MODELE := preload("res://modeles/raie.glb")
 const GEL := Color("8fe9ff")
 const VERRE := Color("9fe8d8")
 
+var rayon_cible := 4.5             # pour le ciblage au doigt
 var etat := Etat.RONDE
 var vie := 46.0
 var marge_frein := 4.0

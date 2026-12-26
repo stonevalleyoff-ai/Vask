@@ -11,7 +11,7 @@ var _peur := 0.0
 
 
 class Une:
-	var n: MeshInstance3D
+	var n: Lumelin
 	var p: Vector3
 	var v: Vector3
 	var t: float
@@ -20,7 +20,6 @@ class Une:
 
 
 func _ready() -> void:
-	add_to_group("scannables")
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/lampion.gdshader")
 	m.set_shader_parameter("teinte", Vector3(teinte.r, teinte.g, teinte.b))
@@ -28,7 +27,7 @@ func _ready() -> void:
 	r.seed = hash(name)
 	for i in nombre:
 		var u := Une.new()
-		u.n = MeshInstance3D.new()
+		u.n = Lumelin.new()
 		u.n.mesh = load("res://scenes/region/grottes/lampion.res")
 		u.n.material_override = m
 		u.n.scale = Vector3.ONE * r.randf_range(0.55, 1.25)
@@ -37,22 +36,6 @@ func _ready() -> void:
 		u.but = u.p
 		u.t = r.randf() * 20.0
 		_l.append(u)
-
-
-func centre() -> Vector3:
-	var j: Joueur = get_tree().get_first_node_in_group("joueur")
-	var mieux := global_position
-	var dmin := INF
-	for u: Une in _l:
-		var d: float = j.global_position.distance_to(global_position + u.p)
-		if d < dmin:
-			dmin = d
-			mieux = global_position + u.p
-	return mieux
-
-
-func fiche() -> Array:
-	return ["lampion", "Lumelin", "Méduse de l'air. Elle se nourrit de poussière de verre et brille pour attirer les spores. Elle vient voir ce qui ne bouge pas."]
 
 
 func _physics_process(dt: float) -> void:

@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/rideau.gd" id="rideau"]
 [ext_resource type="Script" path="res://scripts/montecharge.gd" id="montecharge"]
 [ext_resource type="Script" path="res://scripts/source.gd" id="source"]
+[ext_resource type="Script" path="res://scripts/objet_libre.gd" id="objet_libre"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
@@ -2383,6 +2384,110 @@ texte = "Un mot oumé, chuchoté par la pierre : « écoute ». Dit comme on par
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 86.500, -59.400, -150.000)
 genre = 4
 texte = "Un mot oumé, peint dans le crâne : « ancêtre ». Suivi de « probablement pas le nôtre »."
+
+[node name="Libres" type="Node3D" parent="."]
+
+[node name="Bidon" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 324.000, -61.200, -143.000)
+script = ExtResource("objet_libre")
+genre = "bidon"
+taille = 1.0
+
+[node name="Caisse" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.2675, 0, 0.9636, 0, 1, -0, -0.9636, 0, 0.2675, 329.000, -61.000, -141.000)
+script = ExtResource("objet_libre")
+genre = "caisse"
+taille = 1.0
+
+[node name="Roche" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.8569, 0, 0.5155, 0, 1, -0, -0.5155, -0, -0.8569, 318.000, -62.000, -140.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.1
+
+[node name="Roche2" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.7259, -0, -0.6878, 0, 1, -0, 0.6878, -0, -0.7259, 309.000, -65.000, -92.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.0
+
+[node name="Roche3" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.4685, -0, -0.8835, 0, 1, -0, 0.8835, 0, 0.4685, 282.000, -53.500, -108.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 0.9
+
+[node name="Roche4" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.9766, 0, 0.2151, 0, 1, -0, -0.2151, 0, 0.9766, 262.000, -67.100, -96.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.1
+
+[node name="Roche5" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.05396, 0, 0.9985, 0, 1, -0, -0.9985, 0, 0.05396, 279.000, -53.500, -104.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.0
+
+[node name="Roche6" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.9477, 0, 0.3191, 0, 1, -0, -0.3191, -0, -0.9477, 200.500, -63.400, -66.500)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.0
+
+[node name="Roche7" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.561, -0, -0.8278, 0, 1, -0, 0.8278, -0, -0.561, 114.000, -61.200, -70.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.1
+
+[node name="Roche8" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.6476, -0, -0.762, 0, 1, -0, 0.762, 0, 0.6476, 119.000, -62.100, -67.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 0.9
+
+[node name="Roche9" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.9074, 0, 0.4202, 0, 1, -0, -0.4202, 0, 0.9074, 108.000, -61.300, -68.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.0
+
+[node name="Roche10" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.1621, 0, 0.9868, 0, 1, -0, -0.9868, -0, -0.1621, 84.000, -62.200, -108.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.0
+
+[node name="Roche11" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.9942, 0, 0.1078, 0, 1, -0, -0.1078, -0, -0.9942, 90.000, -64.500, -40.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.0
+
+[node name="Roche12" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.3698, -0, -0.9291, 0, 1, -0, 0.9291, -0, -0.3698, 38.000, -61.900, -92.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 1.0
+
+[node name="Roche13" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.7964, -0, -0.6048, 0, 1, -0, 0.6048, 0, 0.7964, 33.000, -61.700, -96.000)
+script = ExtResource("objet_libre")
+genre = "roche"
+taille = 0.9
+
+[node name="Caisse2" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(0.7958, 0, 0.6055, 0, 1, -0, -0.6055, 0, 0.7958, 12.000, -64.800, -6.000)
+script = ExtResource("objet_libre")
+genre = "caisse"
+taille = 1.0
+
+[node name="Bidon2" type="RigidBody3D" parent="Libres"]
+transform = Transform3D(-0.3706, 0, 0.9288, 0, 1, -0, -0.9288, -0, -0.3706, 20.000, -63.600, -8.000)
+script = ExtResource("objet_libre")
+genre = "bidon"
+taille = 1.0
 
 [node name="Pirates" type="Node3D" parent="."]
 

@@ -6,6 +6,7 @@ const MODELE := preload("res://modeles/ouramble.glb")
 const E := 3.0                                # taille en jeu / taille du modèle
 const DOS := 4.12                             # hauteur du dos
 const LENT := 0.55                            # une bête de six tonnes prend son temps
+var rayon_cible := 2.6             # pour le ciblage au doigt
 var harde: Harde
 var s := 0.0                                  # distance parcourue sur le sentier
 var allure := 1.0

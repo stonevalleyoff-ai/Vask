@@ -2,18 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/joueur.gd" id="1"]
 [ext_resource type="PackedScene" path="res://modeles/canon.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/canon.gd" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="f"]
 radius = 0.36
 height = 1.75
-
-[sub_resource type="SphereMesh" id="n"]
-radius = 0.045
-height = 0.09
-
-[sub_resource type="StandardMaterial3D" id="mat"]
-shading_mode = 0
-albedo_color = Color(0.957, 0.886, 0.416, 1)
 
 [node name="Joueur" type="CharacterBody3D" groups=["joueur"]]
 collision_layer = 2
@@ -38,12 +31,10 @@ transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
 
 [node name="Canon" type="Node3D" parent="Tete/Camera/Bras"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, -0.29, -0.5)
+script = ExtResource("3")
 
 [node name="Modele" parent="Tete/Camera/Bras/Canon" instance=ExtResource("2")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0.1)
 
-[node name="Noyau" type="MeshInstance3D" parent="Tete/Camera/Bras/Canon"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.29)
-material_override = SubResource("mat")
-cast_shadow = 0
-mesh = SubResource("n")
+[node name="Noyau" type="Marker3D" parent="Tete/Camera/Bras/Canon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)

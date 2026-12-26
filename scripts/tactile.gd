@@ -8,6 +8,7 @@ var _origine := Vector2.ZERO
 var _pos := Vector2.ZERO
 var _regards := {}
 var _boutons := {}
+var _appuis := {}                   # doigts posés ailleurs que sur un bouton : [moment, endroit]
 
 
 func _ready() -> void:
@@ -39,6 +40,8 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			var b := _bouton(e.position)
+			if b == "":
+				_appuis[e.index] = [Time.get_ticks_msec(), e.position]
 			if b != "":
 				_boutons[e.index] = b
 				_regards[e.index] = true
@@ -50,6 +53,12 @@ func _input(e: InputEvent) -> void:
 			else:
 				_regards[e.index] = true
 		else:
+			if _appuis.has(e.index):
+				# bref et sans glisser : c'est une touche, pas un regard
+				var q: Array = _appuis[e.index]
+				_appuis.erase(e.index)
+				if Time.get_ticks_msec() - int(q[0]) < 280 and e.position.distance_to(q[1]) < 22.0:
+					joueur.toucher_ecran(e.position)
 			if e.index == _stick:
 				_stick = -1
 				joueur.tactile = Vector2.ZERO

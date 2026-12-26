@@ -130,7 +130,9 @@ func reparer_montecharge() -> void:
 
 func _process(_dt: float) -> void:
 	var p := joueur.global_position
-	if _flore:
-		_flore.set_shader_parameter("joueur", p)
-	for m in Parasol._mats.values():
+	_roche.set_shader_parameter("lueur", Effets.lueur)
+	_roche.set_shader_parameter("lueur_teinte", Effets.lueur_teinte)
+	for m: ShaderMaterial in [_flore] + Parasol._mats.values():
 		m.set_shader_parameter("joueur", p)
+		m.set_shader_parameter("lueur", Effets.lueur)
+		m.set_shader_parameter("lueur_teinte", Effets.lueur_teinte)

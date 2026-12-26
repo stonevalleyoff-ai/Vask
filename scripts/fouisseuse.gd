@@ -36,6 +36,7 @@ const ROUGE := Color("ff4a2b")
 const GEL := Color("8fe9ff")
 const SABLE := Color("d9ab74")
 
+var rayon_cible := 3.0             # pour le ciblage au doigt
 var etat := Etat.DORT
 var vie := 90.0
 var phase := 1

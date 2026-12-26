@@ -3,6 +3,8 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 // Plantes des grottes : lumière du lieu dans INSTANCE_CUSTOM (rgb, sur 3 ; a : décalage), brillance dans COLOR.a.
 // uv.x : souplesse. uv.y : la fleur se referme quand Soren approche.
 uniform vec3 joueur = vec3(0.0, -999.0, 0.0);
+uniform vec4 lueur = vec4(0.0, -999.0, 0.0, 0.0);
+uniform vec3 lueur_teinte = vec3(1.0);
 uniform float souffle = 1.0;
 uniform bool seme = true;
 uniform vec3 lumiere = vec3(0.35, 0.45, 0.42);
@@ -12,6 +14,8 @@ varying float phase;
 void vertex() {
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	lum = seme ? INSTANCE_CUSTOM.rgb * 3.0 : lumiere;
+	float al = max(0.0, 1.0 - distance(o, lueur.xyz) / 11.0);
+	lum += lueur_teinte * lueur.w * al * al * 1.4;
 	phase = (seme ? INSTANCE_CUSTOM.a : fract(o.x * 0.13 + o.z * 0.17)) * 6.283;
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float pres = 1.0 - smoothstep(0.6, 3.6, distance(o, joueur));

@@ -34,6 +34,8 @@ const DURS := [
 	["machoire", Vector3(0.0, 1.43, 1.10), Vector3(0, -0.1, 1), 0.16],
 ]
 
+var rayon_cible := 1.8             # pour le ciblage au doigt
+var visee_fine := true            # cible verrouillée : on vise quand même le point faible soi-même
 var etat := Etat.SCENE
 var vie := 95.0
 var aide_max := AIDE_TACTILE

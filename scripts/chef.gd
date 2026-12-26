@@ -24,6 +24,8 @@ enum Etat { ATTEND, MARCHE, LANCER, VISE, GRAPPIN, COINCE, TOURNE, SONNE, APPEL,
 const MODELE := preload("res://modeles/chef.glb")
 const ORANGE := Color("ff7a3a")
 
+var rayon_cible := 1.3             # pour le ciblage au doigt
+var visee_fine := true            # cible verrouillée : on vise quand même le point faible soi-même
 var etat := Etat.ATTEND
 var vie := 75.0
 var aide_max := 0.02

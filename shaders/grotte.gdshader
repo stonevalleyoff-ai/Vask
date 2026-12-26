@@ -4,6 +4,8 @@ render_mode unshaded, cull_back, shadows_disabled;
 // a : verre du plafond, traversé par le jour. uv.x : veine dorée, qui s'allume avec l'énergie oumée.
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform float energie : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 lueur = vec4(0.0, -999.0, 0.0, 0.0);
+uniform vec3 lueur_teinte = vec3(1.0);
 uniform vec3 jour = vec3(1.0, 1.0, 0.66);
 varying vec3 pm;
 varying vec3 nm;
@@ -34,5 +36,10 @@ void fragment() {
 	float v = UV.x * smoothstep(0.35, 0.65, g.g);
 	c = mix(c, vec3(0.55, 0.38, 0.12) * (0.25 + length(c)), v * 0.8);
 	c += vec3(1.0, 0.72, 0.26) * v * energie * (1.3 + 0.7 * sin(TIME * 2.2 - pm.z * 0.25 + pm.x * 0.12));
+	// éclair d'un tir : les parois proches s'allument
+	vec3 vl = lueur.xyz - pm;
+	float dl = length(vl);
+	float al = max(0.0, 1.0 - dl / 11.0);
+	c += (vec3(0.10) + normalize(c + 0.02) * 0.22) * d * lueur_teinte * lueur.w * al * al * (0.35 + 0.65 * max(0.0, dot(nm, vl / max(dl, 0.1))));
 	ALBEDO = c;
 }

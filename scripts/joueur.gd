@@ -73,6 +73,13 @@ var arme := "normal"
 var calme := false                # ni escalade ni course murale
 var desarme := false              # pas encore de canon-bras (introduction)
 var roulis_libre := 0.0           # inclinaison ajoutée à la caméra par une mise en scène
+var verrou: Node3D = null        # la créature ciblée : la caméra reste sur elle
+var tenu: ObjetLibre = null      # l'objet serré dans les pinces du canon
+var objet_vise: ObjetLibre = null
+var _ecart := Vector2.ZERO       # visée libre autour de la cible
+var _cache := 0.0                # depuis quand la cible est masquée
+var _tenu_v := Vector3.ZERO
+var _tenu_p := Vector3.ZERO
 var lance := 0.0                  # élan donné par une plante : le saut n'est pas écourté
 var prise: Node3D = null          # le Guetteur agrippé à l'armure
 
@@ -100,7 +107,6 @@ var _escalade := {}
 var _tenu := false
 var _temps_tenu := 0.0
 var _cadence := 0.0
-var _recul := 0.0
 var _balancement := 0.0
 var _affaisse := 0.0
 var _roulis := 0.0
@@ -119,8 +125,8 @@ var _bloque := 0.0
 
 @onready var tete: Node3D = $Tete
 @onready var camera: Camera3D = $Tete/Camera
-@onready var canon: Node3D = $Tete/Camera/Bras/Canon
-@onready var noyau: MeshInstance3D = $Tete/Camera/Bras/Canon/Noyau
+@onready var canon: CanonBras = $Tete/Camera/Bras/Canon
+@onready var noyau: Node3D = $Tete/Camera/Bras/Canon/Noyau
 @onready var forme: CollisionShape3D = $Forme
 
 
@@ -145,6 +151,14 @@ func _unhandled_input(e: InputEvent) -> void:
 func tourner(d: Vector2) -> void:
 	if d.length() > 0.0005:
 		_regard_repos = 0.7
+	if verrou:
+		# la caméra tient la cible : le doigt décale seulement la visée, un grand geste décroche
+		_ecart -= d * sensibilite
+		_lacet -= d.x * sensibilite
+		_tangage = clampf(_tangage - d.y * sensibilite, -1.4, 1.4)
+		if absf(_ecart.x) > 0.62 or absf(_ecart.y) > 0.50:
+			liberer()
+		return
 	_lacet -= d.x * sensibilite
 	_tangage = clampf(_tangage - d.y * sensibilite, -1.45, 1.45)
 
@@ -415,7 +429,7 @@ func _surfer(dt: float, w: Vector3) -> void:
 	velocity.z = h.z * vit
 	elan = minf(1.0, elan + dt * 0.4)
 	# sans toucher à la visée, le regard suit la piste
-	if _regard_repos <= 0.0 and vit > 9.0:
+	if _regard_repos <= 0.0 and vit > 9.0 and verrou == null:
 		var k := 1.0 - exp(-2.6 * dt)
 		_lacet = lerp_angle(_lacet, atan2(-h.x, -h.z), k)
 		_tangage = lerpf(_tangage, -0.10, k)
@@ -678,6 +692,8 @@ func _armes(dt: float) -> void:
 		relacher()
 	if Input.is_action_just_pressed("frein"):
 		tirer_frein()
+	if Input.is_action_just_pressed("cibler"):
+		cibler_au_viseur()
 	if Input.is_action_just_pressed("arme"):
 		changer_arme()
 	# relâche aussi quand l'appui a été perdu (fenêtre quittée, par exemple)
@@ -691,6 +707,9 @@ func _armes(dt: float) -> void:
 
 
 func presser() -> void:
+	if tenu:
+		lancer_objet()
+		return
 	if scan or _tenu or not actif or desarme:
 		return
 	_tenu = true
@@ -718,6 +737,9 @@ func relacher() -> void:
 
 
 func tirer_frein() -> void:
+	if tenu:
+		poser_objet()
+		return
 	if not a_frein or recharge > 0.0 or scan or not actif:
 		return
 	recharge = recharge_frein
@@ -727,6 +749,9 @@ func tirer_frein() -> void:
 ## Ennemi le plus proche du viseur, pour l'aide à la visée.
 func cible(angle_max: float) -> Node3D:
 	var f := -camera.global_basis.z
+	# une cible verrouillée passe avant les autres, sauf si elle se vise au détail (plaques, point faible)
+	if verrou and is_instance_valid(verrou) and verrou.is_in_group("cibles") and verrou.get("visee_fine") != true and _ecart.length() < 0.16:
+		return verrou
 	var mieux: Node3D = null
 	for c in get_tree().get_nodes_in_group("cibles"):
 		var d: Vector3 = c.centre() - camera.global_position
@@ -748,7 +773,6 @@ func changer_arme() -> void:
 	arme = "eclats" if arme == "normal" else "normal"
 	charge = 0.0
 	_tenu = false
-	_recul = 0.6
 	Sons.jouer("pince", -10.0, 1.4)
 	message.emit("Tir en éclats" if arme == "eclats" else "Tir précis", 1.2)
 
@@ -769,7 +793,7 @@ func _gerbe(forte: bool) -> void:
 		get_parent().add_child(p)
 		p.lancer(o, (axe + b.x * cos(a) * r + b.y * sin(a) * r).normalized(), "eclats_forts" if forte else "eclats")
 		p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
-	_recul = 1.3
+	canon.tir("eclats_forts" if forte else "eclats")
 	_secousse = maxf(_secousse, 0.14)
 	Sons.jouer("eclats", -5.0, 0.8 if forte else 1.0)
 
@@ -790,10 +814,245 @@ func _tirer(genre: String) -> void:
 	get_parent().add_child(p)
 	p.lancer(o, (but - o).normalized(), genre)
 	p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
-	_recul = {"normal": 0.45, "charge": 1.0, "frein": 0.8}[genre]
+	canon.tir(genre)
 	Sons.jouer({"normal": "tir", "charge": "tir_charge", "frein": "frein"}[genre], -12.0 if genre == "normal" else -5.0)
 	if genre == "charge":
 		_secousse = 0.12
+
+
+# --- ciblage et prise -----------------------------------------------------------
+const PORTEE_VERROU := 60.0
+const PORTEE_PRISE := 9.0
+
+
+## Un doigt touche l'écran, à la place p : une créature se verrouille, un objet proche s'attrape.
+## Rend vrai si quelque chose a répondu.
+func toucher_ecran(p: Vector2, marge := 58.0) -> bool:
+	if not actif or calme or not is_inside_tree():
+		return false
+	if tenu and camera.unproject_position(tenu.global_position).distance_to(p) < 150.0:
+		poser_objet()
+		return true
+	var mieux: Node3D = null
+	var dmin := INF
+	for n: Node3D in _touchables():
+		var c: Vector3 = n.centre()
+		var d := camera.global_position.distance_to(c)
+		if camera.is_position_behind(c) or d > (PORTEE_PRISE if n is ObjetLibre else PORTEE_VERROU):
+			continue
+		var gros := _rayon_cible(n)
+		var px := gros / maxf(d, 0.5) * get_viewport().get_visible_rect().size.y * 0.62 + marge
+		var e := camera.unproject_position(c).distance_to(p)
+		if e > px or n != verrou and not _en_vue(n, c, gros):
+			continue
+		# à égalité, le plus proche du doigt, puis le plus près de Soren
+		var note := e / px + d * 0.006
+		if note < dmin:
+			dmin = note
+			mieux = n
+	if mieux == null:
+		return false
+	if mieux is ObjetLibre:
+		attraper(mieux)
+	elif mieux == verrou:
+		liberer()
+	else:
+		verrouiller(mieux)
+	return true
+
+
+## À la souris et à la manette : ce qui est le plus près du viseur.
+func cibler_au_viseur() -> void:
+	if verrou:
+		liberer()
+	elif tenu:
+		poser_objet()
+	else:
+		toucher_ecran(get_viewport().get_visible_rect().size / 2.0, 150.0)
+
+
+func _touchables() -> Array:
+	var l := get_tree().get_nodes_in_group("cibles") + get_tree().get_nodes_in_group("agrippables")
+	for n in get_tree().get_nodes_in_group("scannables"):
+		if not n in l:
+			l.append(n)
+	return l.filter(func(n): return n is Node3D and n != tenu and n.is_visible_in_tree() and n.has_method("centre") and not (n.has_method("fiche") and n.fiche().is_empty()))
+
+
+func _rayon_cible(n: Node) -> float:
+	var r = n.get("rayon_cible")
+	return r if r != null else (n as ObjetLibre).rayon if n is ObjetLibre else 1.0
+
+
+func _en_vue(n: Node, c: Vector3, gros: float) -> bool:
+	var o := camera.global_position
+	var r := _rayon(o, c)
+	return r.is_empty() or r.collider == n or r.position.distance_to(c) < gros + 0.6
+
+
+func verrouiller(n: Node3D) -> void:
+	verrou = n
+	_ecart = Vector2.ZERO
+	_cache = 0.0
+	Sons.jouer("bip", -9.0, 1.25)
+
+
+func liberer(son := true) -> void:
+	if verrou and son:
+		Sons.jouer("bip", -14.0, 0.8)
+	verrou = null
+	_ecart = Vector2.ZERO
+
+
+## La caméra tourne d'elle-même vers la cible. Le joystick fait alors tourner autour d'elle.
+func _suivre_verrou(dt: float) -> void:
+	if verrou == null:
+		return
+	if not is_instance_valid(verrou) or verrou.is_queued_for_deletion() or not verrou.is_inside_tree() or not verrou.is_visible_in_tree() or (verrou.has_method("fiche") and verrou.fiche().is_empty()) or (verrou.get("vie") != null and verrou.vie <= 0.0):
+		verrou = null
+		_ecart = Vector2.ZERO
+		return
+	var c: Vector3 = verrou.centre()
+	var d := c - camera.global_position
+	_cache = 0.0 if _en_vue(verrou, c, _rayon_cible(verrou)) else _cache + dt
+	if d.length() > PORTEE_VERROU * 1.2 or _cache > 1.8 or not actif:
+		liberer()
+		return
+	if _regard_repos <= 0.0:
+		_ecart = _ecart.move_toward(Vector2.ZERO, dt * 0.35)
+	var plat := Vector2(d.x, d.z).length()
+	if plat < 0.6:
+		return
+	var k := 1.0 - exp(-13.0 * dt)
+	_lacet = lerp_angle(_lacet, atan2(-d.x, -d.z) + _ecart.x, k)
+	_tangage = lerpf(_tangage, clampf(atan2(d.y, plat) + _ecart.y, -1.4, 1.4), k)
+
+
+## Ce que les pinces pourraient saisir, droit devant : elles s'ouvrent d'avance. Sert aussi aux conseils.
+var _t_reperer := 0.0
+static var _conseils := {}
+
+
+func _reperer(dt: float) -> void:
+	_t_reperer -= dt
+	if _t_reperer > 0.0:
+		return
+	_t_reperer = 0.12
+	objet_vise = null
+	if tenu or scan or calme or not actif or desarme:
+		return
+	var f := -camera.global_basis.z
+	var mieux := 0.90
+	for o in get_tree().get_nodes_in_group("agrippables"):
+		var v: Vector3 = o.global_position - camera.global_position
+		var c := v.normalized().dot(f)
+		if v.length() < 6.0 and c > mieux and _en_vue(o, o.global_position, o.rayon):
+			mieux = c
+			objet_vise = o
+	if objet_vise:
+		_conseiller("prise", "Touche l'objet : les pinces l'attrapent." if DisplayServer.is_touchscreen_available() else "Clic du milieu : attraper l'objet.")
+	if verrou == null and not _conseils.has("cible"):
+		var e := cible(0.35)
+		if e and camera.global_position.distance_to(e.centre()) < 22.0:
+			_conseiller("cible", "Touche un ennemi : la caméra reste sur lui." if DisplayServer.is_touchscreen_available() else "Clic du milieu : cibler un ennemi.")
+
+
+func _conseiller(cle: String, texte: String) -> void:
+	if not _conseils.has(cle):
+		_conseils[cle] = true
+		message.emit(texte, 3.5)
+
+
+## Les pinces attirent l'objet et le serrent.
+func attraper(o: ObjetLibre) -> void:
+	if tenu or desarme or scan:
+		return
+	_tenu = false
+	charge = 0.0
+	tenu = o
+	_tenu_v = Vector3.ZERO
+	_tenu_p = o.global_position
+	o.saisir()
+	Sons.jouer("pince", -5.0, 1.1)
+	Sons.jouer("aspire", -10.0, 1.2)
+	var e := Effets.ici(self)
+	e.gerbe(o.global_position, (noyau.global_position - o.global_position).normalized(), Color(1, 0.8, 0.5), 9, 7.0, 40.0, 0.04, 0.3)
+	e.fumee(o.global_position - Vector3(0, o.rayon, 0), Vector3.UP, 3, 0.35, 0.9, 0.7)
+	message.emit("Tir : lancer.  %s : reposer." % ("Touche l'objet" if DisplayServer.is_touchscreen_available() else "Clic du milieu"), 2.2)
+
+
+func _porter(dt: float) -> void:
+	if tenu == null:
+		return
+	if not is_instance_valid(tenu) or tenu.is_queued_for_deletion():
+		tenu = null
+		return
+	# le bras est dessiné en réduction près de l'œil. On calcule en vraie grandeur, puis on réduit :
+	# vu de la caméra, rien ne change, et l'objet n'entre pas dans les murs
+	var cam := camera.global_transform
+	var bras: Node3D = $Tete/Camera/Bras
+	var k := bras.scale.x
+	var but: Vector3 = cam * (bras.transform.affine_inverse() * (cam.affine_inverse() * noyau.global_position) + Vector3(0.0, 0.0, -0.10 - tenu.rayon * 0.80))
+	_tenu_p += velocity * dt
+	var ecart: Vector3 = but - _tenu_p
+	if ecart.length() > 0.5:
+		# il arrive, tiré par les pinces
+		_tenu_p += ecart * (1.0 - exp(-13.0 * dt))
+	else:
+		# il suit avec un peu de retard, comme un vrai poids
+		_tenu_v += (ecart * 420.0 - _tenu_v * 30.0) * minf(dt, 0.02)
+		_tenu_p = but - (but - _tenu_p - _tenu_v * minf(dt, 0.02)).limit_length(0.12)
+	tenu.reduire(k)
+	tenu.global_position = cam.origin + (_tenu_p - cam.origin) * k
+	tenu.global_basis = Basis(tenu.global_basis.get_rotation_quaternion().slerp(cam.basis.get_rotation_quaternion() * Quaternion(Vector3(1, 0.4, 0).normalized(), 0.35), 1.0 - exp(-7.0 * dt)))
+
+
+func lancer_objet() -> void:
+	var o := tenu
+	tenu = null
+	var b := camera.global_basis
+	var but := camera.global_position - b.z * 40.0
+	var c := cible(0.2)
+	if c:
+		but = c.centre()
+	# pas à travers un mur : on repart de devant les yeux
+	# il part de devant les yeux, comme les tirs, et on le voit quitter la main
+	var vu := _degager(o)
+	var depart := camera.global_position - b.z * 1.1
+	var mur := _rayon(camera.global_position, depart - b.z * o.rayon)
+	if not mur.is_empty():
+		depart = camera.global_position - b.z * maxf(0.0, camera.global_position.distance_to(mur.position) - o.rayon * 1.2)
+	o.global_position = depart
+	# sur une cible, la cloche est calculée ; sinon on jette droit devant, un peu vers le haut
+	var t := maxf(0.08, depart.distance_to(but) / 25.0)
+	if c:
+		o.lacher((but - depart) / t + Vector3(0, 0.5 * o.gravity_scale * float(ProjectSettings.get_setting("physics/3d/default_gravity")) * t, 0), true)
+		o.vers = c
+	else:
+		o.lacher((but - depart).normalized() * 25.0 + velocity * 0.6 + Vector3(0, 1.2, 0), true)
+	o.decaler(vu - depart)
+	canon.tir("lancer")
+	_cadence = 0.35
+	bruit = 0.4
+	Sons.jouer("dash", -6.0, 0.8)
+	Sons.jouer("pince", -6.0, 1.5)
+
+
+## L'objet quitte la main là où on le voit, sauf si un mur est entre deux.
+func _degager(o: ObjetLibre) -> Vector3:
+	var c := camera.global_position
+	var v := (_tenu_p - c).limit_length(1.4)
+	var r := _rayon(c, c + v + v.normalized() * o.rayon)
+	return c + v if r.is_empty() else c + v.normalized() * maxf(0.0, c.distance_to(r.position) - o.rayon * 1.1)
+
+
+func poser_objet() -> void:
+	var o := tenu
+	tenu = null
+	o.global_position = _degager(o)
+	o.lacher(velocity * 0.5 - camera.global_basis.z * 1.5)
+	canon.claquer()
+	Sons.jouer("pince", -10.0, 0.9)
 
 
 # --- dégâts --------------------------------------------------------------------
@@ -867,6 +1126,9 @@ func reapparaitre(texte := "") -> void:
 	_mur = Vector3.ZERO
 	bas = false
 	_surf = false
+	liberer(false)
+	if tenu:
+		poser_objet()
 	paralysie = 0.0
 	if prise:
 		prise.decrocher()
@@ -885,7 +1147,6 @@ func _process(dt: float) -> void:
 	var k := 1.0 - exp(-10.0 * dt)
 	_oeil = lerpf(_oeil, 0.68 if bas else 1.35 if _surf else 1.6, 1.0 - exp(-14.0 * dt))
 	_affaisse = lerpf(_affaisse, 0.0, k)
-	_recul = lerpf(_recul, 0.0, 1.0 - exp(-11.0 * dt))
 	_secousse = maxf(0.0, _secousse - dt)
 	if (_au_sol and not bas and not _surf) or _mur != Vector3.ZERO:
 		_balancement += vit * dt * 1.05
@@ -902,13 +1163,16 @@ func _process(dt: float) -> void:
 	_roulis = lerpf(_roulis, penche + monte * 0.07, k)
 	var s := (_secousse * 0.12) if secousses else 0.0
 	tete.position = Vector3(randf_range(-s, s), _oeil - _affaisse + absf(sin(_balancement)) * 0.075 * ampl, 0)
+	_suivre_verrou(dt)
 	tete.rotation = Vector3(0, _lacet, 0)
 	camera.position.x = cos(_balancement) * 0.035 * ampl
 	camera.rotation = Vector3(_tangage - monte * 0.1, 0, _roulis + roulis_libre)
 	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0) + 9.0 * clampf((vit - 15.0) / 11.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
-	canon.position = Vector3(0.33 + cos(_balancement) * 0.014 * ampl, -0.29 + absf(sin(_balancement)) * 0.02 * ampl - _affaisse * 0.25 - (0.3 if scan else 0.0) - monte * 0.12, -0.5 + _recul * 0.13)
-	canon.rotation = Vector3(0.05 + _recul * 0.16, 0.07, -_roulis * 1.2)
-	noyau.scale = Vector3.ONE * (0.7 + charge * 0.9 + _recul * 1.6)
+	if tenu and not is_instance_valid(tenu):
+		tenu = null
+	_reperer(dt)
+	canon.animer(dt, Vector3(0.33 + cos(_balancement) * 0.014 * ampl, -0.29 + absf(sin(_balancement)) * 0.02 * ampl - _affaisse * 0.25 - (0.3 if scan else 0.0) - monte * 0.12, -0.5), Vector3(0.05, 0.07, -_roulis * 1.2))
+	_porter(dt)
 	Sons.vent.volume_db = linear_to_db(0.012 + clampf(vit / 14.0, 0.0, 1.0) * 0.11)
 
 
