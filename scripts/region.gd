@@ -25,6 +25,7 @@ var _pris_noms: Array = []
 var colosse_battu := false
 var raie_battue := false
 var chef_battu := false
+var tympane_battue := false
 var forage := false               # le puits du forage est ouvert
 var montecharge := false          # le monte-charge oumé est réparé
 var fiches: Array = []            # ce que le scan a appris
@@ -267,13 +268,16 @@ func _analyser(dt: float) -> void:
 		return
 	scan_avance = 0.0
 	scan_cible = null
-	_scan_repos[fi[0]] = temps + 12.0
+	var repos = mieux.get("repos_scan")
+	_scan_repos[fi[0]] = temps + (repos if repos != null else 12.0)
 	Sons.jouer("scan", -5.0, 1.15)
 	var neuve: bool = not fi[0] in fiches
 	hud.dire("%s%s\n%s" % [fi[1], "  (nouvelle fiche)" if neuve else "", fi[2]], 9.0)
 	if neuve:
 		fiches.append(fi[0])
 		_sauver()
+	if mieux.has_method("scannee"):
+		mieux.scannee()
 
 
 ## Les cristaux sont accordés : le monte-charge relie les grottes à l'épave, pour toujours.
@@ -432,7 +436,7 @@ func _etat() -> Dictionary:
 		"vues": _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue,
 	}
 
 
@@ -509,7 +513,11 @@ func _appliquer(d: Dictionary) -> void:
 	forage = d.get("forage", false)
 	montecharge = d.get("montecharge", false)
 	fiches = d.get("fiches", [])
-	joueur.ecoute = d.get("ecoute", false)
+	# le scan audio se gagne sur la Tympane : une partie d'avant elle le rend. Quittée avant de l'avoir ramassé, il est donné
+	tympane_battue = d.get("tympane", false)
+	joueur.ecoute = tympane_battue
+	if not tympane_battue:
+		_pris_noms.erase("ScanAudio")
 	for o in _ouverts:
 		if has_node(o):
 			ouvrir_raccourci(o)

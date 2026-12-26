@@ -10,6 +10,7 @@ const TEINTES := [Color(0.35, 0.5, 1.0), Color(0.3, 0.95, 1.0), Color(0.45, 1.0,
 var lueur := 0.0
 var _mat: ShaderMaterial
 var _voix: AudioStreamPlayer3D
+var _dessin: MeshInstance3D
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_mat.set_shader_parameter("teinte", Vector3(t.r, t.g, t.b))
 	m.material_override = _mat
 	add_child(m)
+	_dessin = m
 	var f := CollisionShape3D.new()
 	f.shape = CapsuleShape3D.new()
 	f.shape.radius = haut * 0.19

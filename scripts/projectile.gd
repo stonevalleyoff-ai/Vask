@@ -251,6 +251,8 @@ func _physics_process(dt: float) -> void:
 		e.impact(p, r.normal, TEINTES[genre], gros, _matiere(r.collider) if dur else Color(0, 0, 0, 0), dur and genre != "frein")
 		if r.collider is RigidBody3D:
 			r.collider.apply_impulse(_v.normalized() * (9.0 if genre == "charge" else 2.6) * minf(1.0, r.collider.mass), p - r.collider.global_position)
+	if not r.is_empty() and not _ricoche:
+		Ouie.faire(self, p, {"charge": 0.85, "frein": 0.5}.get(genre, 0.3))
 	if _traine:
 		_lacher_traine()
 	queue_free()

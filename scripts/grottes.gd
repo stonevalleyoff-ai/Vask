@@ -5,7 +5,7 @@ extends Region
 ## Ce qu'on peut voir depuis chaque salle : le reste n'est pas dessiné, pour le téléphone.
 const VISIBLES := {
 	"g1": ["g1", "g2", "g3"], "g2": ["g2", "g1", "g3", "g4"], "g3": ["g3", "g1", "g2"], "g4": ["g4", "g2", "g5", "g6"], "g5": ["g5", "g4"],
-	"g6": ["g6", "g4", "g7", "g8", "g9"], "g7": ["g7", "g6"], "g8": ["g8", "g6"], "g9": ["g9", "g6", "g10"], "g10": ["g10", "g9"],
+	"g6": ["g6", "g4", "g7", "g8", "g11"], "g7": ["g7", "g6"], "g8": ["g8", "g6"], "g9": ["g9", "g11", "g10"], "g10": ["g10", "g9"], "g11": ["g11", "g9"],
 }
 ## Couleur du brouillard, sa densité, et la lumière ambiante des objets.
 const AIRS := {
@@ -14,11 +14,13 @@ const AIRS := {
 	"g5": [Color(0.24, 0.17, 0.10), 0.018, Color(0.84, 0.68, 0.48)], "g6": [Color(0.10, 0.17, 0.19), 0.0085, Color(0.52, 0.66, 0.66)],
 	"g7": [Color(0.10, 0.13, 0.17), 0.014, Color(0.58, 0.64, 0.72)], "g8": [Color(0.20, 0.14, 0.09), 0.018, Color(0.80, 0.66, 0.48)],
 	"g9": [Color(0.12, 0.08, 0.20), 0.013, Color(0.62, 0.54, 0.84)], "g10": [Color(0.13, 0.10, 0.09), 0.014, Color(0.80, 0.68, 0.50)],
+	"g11": [Color(0.08, 0.13, 0.21), 0.012, Color(0.78, 0.80, 0.94)],
 }
 var _air := ""
 var _env: Environment
 var _flore: ShaderMaterial
 var _roche: ShaderMaterial
+var _sombre := 0.0
 
 
 func _ready() -> void:
@@ -31,10 +33,11 @@ func _ready() -> void:
 	Sons.ambiance.stream = Sons.boucle("grotte")
 	Sons.ambiance.volume_db = -11.0
 	Sons.ambiance.play()
-	var direct := essai == "grottes"
+	var direct := essai in ["grottes", "tympane"]
+	var devant := essai == "tympane"
 	if direct:
 		essai = ""
-		passage = {"etat": {"bottes": true, "eclats_arme": true, "aimant": 13.0}, "sauvegarde": "", "entree": "chute", "energie": 100.0}
+		passage = {"etat": {"bottes": true, "eclats_arme": true, "aimant": 13.0}, "sauvegarde": "", "entree": "antre" if devant else "chute", "energie": 100.0}
 	super()
 	if direct:
 		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre et le Tir en éclats.", 4.0)
@@ -66,6 +69,8 @@ func _voir(code: String, tout_de_suite := false) -> void:
 	_air = code
 	for v in $Vues.get_children():
 		v.visible = String(v.name) in VISIBLES[code]
+	# la harde ne marche que si on peut la voir
+	$G6_Caverne/Harde.process_mode = Node.PROCESS_MODE_INHERIT if "g6" in VISIBLES[code] else Node.PROCESS_MODE_DISABLED
 	var a: Array = AIRS[code]
 	var t := create_tween().set_parallel()
 	var d := 0.01 if tout_de_suite else 1.6
@@ -87,7 +92,13 @@ func _entrer(s: Salle) -> void:
 
 
 func _arriver(entree: String) -> void:
-	if entree == "chute":
+	if entree == "antre":
+		for s in _salles:
+			if s.code == "g11":
+				joueur.global_position = s.depart
+				joueur.orienter(s.lacet)
+				joueur.reset_physics_interpolation()
+	elif entree == "chute":
 		joueur.global_position = Vector3(322.5, -19, -158.5)
 		joueur.velocity = Vector3(0, -16, 0)
 		joueur.orienter(0.6, -0.9)
@@ -115,6 +126,34 @@ func _atterrir() -> void:
 	Sons.jouer("eboule", -8.0, 0.8)
 	for i in 4:
 		Etincelles.creer(self, joueur.global_position + Vector3(randf_range(-1.5, 1.5), 0.2, randf_range(-1.5, 1.5)), Color("d9b27c"), 34, 6.0, 0.2)
+
+
+## La lumière de l'antre s'éteint (1) ou revient (0).
+func assombrir(k: float) -> void:
+	if k == _sombre:
+		return
+	_sombre = k
+	_env.ambient_light_energy = lerpf(0.8, 0.10, k)
+	_env.fog_light_color = (AIRS[_air][0] as Color).darkened(0.9 * k)
+	_env.background_color = (AIRS[_air][0] as Color).darkened(0.35 + 0.6 * k)
+	$JourVerre.light_energy = lerpf(0.75, 0.03, k)
+	_roche.set_shader_parameter("sombre", k)
+	_flore.set_shader_parameter("sombre", k)
+
+
+## La Tympane est morte : le passage s'ouvre, et le scan audio est à prendre.
+func tympane_vaincue(p: Vector3) -> void:
+	tympane_battue = true
+	var o: Objet = OBJET.instantiate()
+	o.name = "ScanAudio"
+	o.genre = Objet.Genre.AUDIO
+	o.texte = "Scan audio : la visière entend enfin la langue des Oumé. Passe en scan, et vise ce qui chante."
+	o.position = p
+	o.poser = true
+	o.pris.connect(_pris)
+	$Objets.add_child(o)
+	hud.objectif("La Tympane est tombée\nRécupère ce qu'elle avait avalé")
+	_sauver()
 
 
 ## Les veines dorées s'allument, de la grotte aux cristaux jusqu'au monte-charge.

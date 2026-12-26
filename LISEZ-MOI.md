@@ -78,7 +78,7 @@ La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Six zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse en blocs, et les grottes, déjà sculptées, soit 38 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Six zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse en blocs, et les grottes, déjà sculptées, soit 39 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
 
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
@@ -152,20 +152,44 @@ Il garde le hangar. Sa cuirasse renvoie les tirs, sa tête encaisse peu : son po
 
 ## Les grottes sous le verre
 
-Dix salles et onze recoins, presque sans combat. On y tombe par le forage du camp, on en ressort par un monte-charge qui rejoint la soute de l'épave. Accès direct sur l'écran de départ.
+Onze salles et onze recoins, presque sans combat, sauf un : la Tympane. On y tombe par le forage du camp, on en ressort par un monte-charge qui rejoint la soute de l'épave. Accès direct sur l'écran de départ.
 
-**Le chemin :** lac de sable, jardin lumineux, galerie des racines, grande caverne, grotte aux cristaux, monte-charge. **À côté :** les terriers, la cascade de sable, l'ossuaire, la source chaude. Trois passages attendent la suite : l'aqueduc (porte rouge), les profondeurs (sous la cascade) et le haut de la faille.
+**Le chemin :** lac de sable, jardin lumineux, galerie des racines, grande caverne, antre de la Tympane, grotte aux cristaux, monte-charge. **À côté :** les terriers, la cascade de sable, l'ossuaire, la source chaude. Trois passages attendent la suite : l'aqueduc (porte rouge), les profondeurs (sous la cascade) et le haut de la faille.
 
 | Nouveauté | Comment ça marche | Fichier |
 |---|---|---|
 | Champignons roses | ils font rebondir ; plus haut si on garde Saut appuyé. Les bleus et les verts portent sans rebond | `parasol.gd` |
 | Rideau de sable | il écrase et repousse ; seule une esquive le perce | `rideau.gd` |
-| Cristaux chanteurs | la stèle joue 3, 4 puis 5 notes, à rejouer en tirant sur les cristaux. Le scan montre lesquels répondent | `cristaux.gd` |
-| Scan audio | sur un socle, à l'entrée de la grotte aux cristaux ; sans lui, la stèle reste muette | `objet.gd` |
+| Cristaux chanteurs | on scanne la stèle, au milieu de la grotte : la visière joue 3, 4 puis 5 notes, à rejouer en tirant sur les cristaux. On peut la rescanner autant qu'on veut. Sans quitter le scan, on voit quel cristal donne quelle note | `cristaux.gd` |
+| Scan audio | la récompense de la Tympane ; sans lui, la stèle reste muette. Une partie d'avant la version 0.1.23 le rend, et la bête attend | `objet.gd`, `region.gd` |
 | Monte-charge | réparé par les cristaux, il marche ensuite dans les deux sens | `montecharge.gd` |
 | Source chaude | rend l'énergie | `source.gd` |
 
-**La faune.** Elle n'attaque jamais.
+### La Tympane
+
+Le mini-boss des grottes (`scripts/tympane.gd`), dans une grande salle ronde entre la grande caverne et les cristaux. Accès direct sur l'écran de départ. C'est une salamandre pâle de huit mètres, à six pattes, sans yeux. Un éventail de membranes lui sert d'oreille. Elle marche au sol, aux murs et au plafond.
+
+**Elle chasse au bruit** (`scripts/ouie.gd`). Un anneau violet marque ce qu'elle vient d'entendre.
+
+| Bruit | Force |
+|---|---|
+| Marcher lentement, rester immobile | rien |
+| Courir, glisser, retomber d'un saut | faible, entendu de près |
+| Tir normal | 0,5 |
+| Tir chargé | 0,75, et 0,85 là où il frappe |
+| Pierre lancée | 0,9 là où elle tombe |
+| Grand cristal qui sonne | 1 |
+
+- **La blesser :** debout, tout ricoche. Il faut l'attirer dans un des cinq grands cristaux (`carillon.gd`, ils repoussent en 26 secondes) ou contre la paroi. Sonnée, elle s'affale, et les quatre grappes de cristaux de son dos se brisent.
+- **Ses attaques :** la charge sur le bruit, la morsure si on la frôle, le coup de queue dans son dos, la chute depuis le plafond (rond rouge au sol) et le cri. Un cristal arrête l'onde du cri ; un tir chargé dans l'éventail le coupe avant.
+- **À la moitié :** son cri souffle la lumière. Il reste l'éventail, les cristaux et les tirs pour y voir.
+- **Si Soren tombe :** elle remonte au plafond, mais les grappes brisées le restent.
+- **La salle** (`scripts/antre.gd`) : une herse de cristal ferme la sortie tant qu'elle est là. L'ancien passage direct vers les cristaux est effondré.
+- **Son corps** suit le chemin de son cou, os par os, ce qui lui permet d'épouser le sol, le mur et la voûte. Le modèle sort de `outils/blender/g_tympane.py`. Les réglages du combat sont en haut de `tympane.gd`.
+
+### La faune
+
+Elle n'attaque jamais.
 
 - **Les ourambles** (`harde.gd`, `ouramble.gd`) : trois brouteurs de sept mètres, toujours sur le même sentier. Leur dos porte Soren, et c'est le seul moyen d'atteindre deux corniches. Un tir les arrête et leur fait dresser la tête.
 - **Les drefenains** (`drefenain.gd`) : ils ne sortent de leurs trous que si on reste immobile quelques secondes, et plongent au moindre geste.
@@ -287,7 +311,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, six zones de la région, dont les grottes, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, six zones de la région, dont les grottes, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

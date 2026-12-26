@@ -162,6 +162,7 @@ func _heurte(b: Node) -> void:
 	var v := linear_velocity.length()
 	if _choc <= 0.0 and v > 2.0:
 		_choc = 0.12
+		Ouie.faire(self, global_position, clampf(v / 16.0, 0.2, 0.9))
 		Sons.jouer_ici("bidon" if genre == "bidon" else "impact" if genre == "roche" else "boite", global_position, clampf(-20.0 + v, -18.0, -2.0), 0.9)
 	if _lance <= 0.0:
 		return

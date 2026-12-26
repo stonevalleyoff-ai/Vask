@@ -780,6 +780,7 @@ func changer_arme() -> void:
 ## Tir en éclats : une gerbe large et courte.
 func _gerbe(forte: bool) -> void:
 	bruit = 0.4
+	Ouie.faire(self, global_position, 0.75 if forte else 0.6)
 	var b := camera.global_basis
 	var o := camera.global_position + b * Vector3(0.26, -0.2, -0.7)
 	var axe := -b.z
@@ -800,6 +801,7 @@ func _gerbe(forte: bool) -> void:
 
 func _tirer(genre: String) -> void:
 	bruit = 0.4
+	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4}[genre])
 	var b := camera.global_basis
 	var o := camera.global_position + b * Vector3(0.26, -0.2, -0.7)
 	var but := camera.global_position - b.z * 60.0

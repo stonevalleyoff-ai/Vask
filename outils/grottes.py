@@ -26,8 +26,10 @@ def teinte(P,N):
     x,y,z=P.T;n=bx(P,7);b=bx(P,2.2,1);st=np.sin(y*1.15+bx(P,14,2)*2.6)*.5+.5
     c=mix((.105,.165,.215),(.20,.17,.27),L(-.6,.7,n));c=mix(c,(.24,.31,.34),st*.34);c=c*(1+.20*b[:,None])
     chaud=dans(P,322,-158,34,30)+dans(P,196,-62,18,18)+dans(P,311,-78,24,22)*.8;c=mix(c,(.36,.25,.20),np.clip(chaud,0,1)*.6)
+    an=dans(P,22,-148,28,26);c=mix(c,(.17,.22,.33),an*.55);c=mix(c,(.40,.44,.56),an*L(.72,.96,np.sin(y*.9+bx(P,9,6)*3.2)*.5+.5)*.45)
     haut=L(.45,.80,N[:,1]);sable=np.array([.60,.44,.30]);sol=np.tile((.27,.25,.27),(len(P),1));sol=mix(sol,sable,np.clip(chaud,0,1))
     mou=np.clip(dans(P,246,-104,52,44)+dans(P,84,-34,20,17)*.9+dans(P,100,-86,58,42)*.45*L(-.2,.6,n),0,1);sol=mix(sol,(.085,.20,.175),mou*.9);sol=mix(sol,(.17,.30,.19),mou*L(.1,1.2,b)*.7);sol=mix(sol,(.22,.19,.20),mou*L(.3,1.4,-b)*.6)
+    sol=mix(sol,(.23,.245,.31),an*.85);sol=mix(sol,(.16,.15,.22),an*L(.25,1.3,b)*.7)
     # le sentier usé de la harde
     d=np.min(np.linalg.norm(P[:,None,[0,2]]-CHEMIN[None,::3],axis=2),1) if len(P)<400000 else 9;sol=mix(sol,(.42,.35,.27),L(3.4,1.4,d+b*.6)*L(-56.,-58.5,y)*.85)
     c=mix(c,sol,haut);c=mix(c,(.10,.30,.22),mou*L(.05,.45,N[:,1])*.5*(1-haut))
@@ -66,15 +68,15 @@ np.random.seed(0);GR.remplir();C.racine=suit(SEG_O);GR.os();C.d=D
 SEG_O+=[((80,-57.6,-150),(94,-55.4,-150),4.6,6.6)]
 PROCHE_RACINE,PROCHE_OS=proche(SEG_R),proche(SEG_O)
 # ---------------------------------------------------------------- maillage, allégé puis éclairé
-v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',112000))/len(f));v=v.astype(float);N=C.pente(v)
+v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',122000))/len(f));v=v.astype(float);N=C.pente(v)
 k=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);s=np.sum(k*N[f].mean(1),1);f=f if np.median(s)<0 else f[:,::-1]    # Godot : face visible dans le sens horaire
 print('maillage',len(v),len(f),round(time.time()-t0))
 col,verre,veine=teinte(v,N);lum=C.eclaire(v,N,LAM,ambiant);lum=lum/(1+lum*.16);fin=col*lum*1.5
 print('lumière',round(time.time()-t0),np.percentile(fin,[5,50,95,99.5]).round(3))
 MA_,SE={},{}
 def code(c):return np.sqrt(np.clip(c,0,4)/4)
-SALLES3D=dict(g1=((322,-52,-158),(30,30,27)),g2=((246,-52,-104),(48,30,40)),g3=((311,-60,-84),(22,12,26)),g4=((181,-60,-100),(29,28,14)),g5=((196,-66,-60),(16,18,18)),g6=((100,-48,-86),(56,34,40)),g7=((112,-52,-150),(26,16,18)),g8=((78,-60,-34),(22,9,13)),g9=((20,-54,-90),(30,18,24)),g10=((16,-46,-10),(14,36,40)))
-cles=list(SALLES3D);cen=v[f].mean(1);dist=np.stack([np.max(np.abs(cen-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1);qui=dist.argmin(1)
+SALLES3D=dict(g1=((322,-52,-158),(30,30,27)),g2=((246,-52,-104),(48,30,40)),g3=((311,-60,-84),(22,12,26)),g4=((181,-60,-100),(29,28,14)),g5=((196,-66,-60),(16,18,18)),g6=((100,-48,-86),(56,34,40)),g7=((112,-52,-150),(26,16,18)),g8=((78,-60,-34),(22,9,13)),g9=((18,-54,-90),(27,18,24)),g10=((16,-46,-10),(14,36,40)),g11=((23,-54,-142),(30,20,40)))
+cles=list(SALLES3D);cen=v[f].mean(1);dist=np.stack([np.max(np.abs(cen-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1);qui=dist.argmin(1);qui[(cen[:,0]>30)&(cen[:,0]<48.8)&(cen[:,2]>-98.5)&(cen[:,2]<-70)]=cles.index('g9')    # l'alcôve et le recoin de la voix se voient depuis les cristaux
 for i,n in enumerate(cles):
     ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),verre[u]],np.c_[veine[u],np.zeros(len(u))],inv.reshape(-1,3));print(n,len(ff),end=' ')
 print()
@@ -104,6 +106,9 @@ semer('fougereB','fougere',plat*(zone(84,-34,17,14)*2+zone(311,-78,20,18)*.6+zon
 CR=lambda cx,cz,rx,rz:zone(cx,cz,rx,rz)
 semer('cristaux9','cristal_mauve',CR(18,-92,27,22)*(P_[:,1]<-50)*(nf[:,1]>-.2)*libre((18,-92,15),(44,-90,6),(20,-74,6)),46,(1.,2.8),.75,2.);semer('cristaux9b','cristal_bleu',CR(18,-92,27,22)*(nf[:,1]<.3)*(nf[:,1]>-.8),26,(2.4,5.),1.,4.,0,.35);semer('cristaux10','cristal_bleu',CR(24,-46,12,32)*(np.abs(nf[:,1])<.6),40,(.5,1.3),1.,1.4)
 semer('cristaux4','cristal_bleu',CR(180,-100,27,12)*(P_[:,1]<-79),70,(1.4,3.6),.7,1.4);semer('cristaux6','cristal_bleu',CR(100,-86,56,40)*(np.abs(nf[:,1])<.5)*(P_[:,1]<-46)*np.clip(NO-1,0,1),40,(.8,2.2),1.,2.);semer('cristaux11','cristal_rose',(CR(238,-141,10,7)*(P_[:,1]>-38)+CR(177,-84,7,6)*(P_[:,1]>-42)+CR(24,8.5,5,5)*(P_[:,1]>-42))*(np.abs(nf[:,1])<.7),26,(.5,1.3),1.,1.);semer('cristaux1','cristal_bleu',CR(322,-158,27,24)*(np.abs(nf[:,1])<.5)*(P_[:,1]<-50),26,(.6,1.8),1.,2.);print()
+AN_=CR(20,-150,27,27)*(P_[:,2]<-126);BORD_=np.hypot(P_[:,0]-20,P_[:,2]+150)
+semer('cristaux12','cristal_bleu',AN_*(P_[:,1]>-47)*(nf[:,1]<.1),34,(1.4,3.4),1.,3.);semer('cristaux13','cristal_mauve',AN_*(P_[:,1]<-55)*(BORD_>19.5)*(nf[:,1]>-.2)*libre((37,-135,6),(19,-131,5)),30,(.7,1.9),.7,1.6);semer('cristaux14','cristal_bleu',CR(46,-114,8,15)*(P_[:,2]<-101)*(np.abs(nf[:,1])<.6),14,(.5,1.2),1.,1.6)
+semer('champiA','champi',plat*AN_*(BORD_>17)*np.clip(NO-.7,0,1)+plat*CR(45,-114,7,14)*(P_[:,2]<-100),46,(.8,1.7),.5,.9)
 for n,m in FL.TOUT().items():MA_[n]=(m[0],m[1],m[2],m[3],m[4])
 # ---------------------------------------------------------------- fichiers
 os.makedirs('scenes/region/grottes',exist_ok=True)
