@@ -35,7 +35,11 @@ Les petits bruits du bord viennent aussi de Freesound par la collection FSD50K, 
 | Coque qui grince | EagleStealthTeam | 172407 |
 | Outils | GreekIrish | 265311 |
 | Vapeur | dersinnsspace | 424971 |
+| Soren à bout de souffle | Under7dude | 163383 |
+| Inspiration de surprise | jawbutch | 344415 |
+| Efforts | AbuNijmeh | 319104 |
+| Toux | Drkvixn91 | 318079 |
 
 Les autres sons et la musique de l'introduction, valse de la radio comprise, sont fabriqués par calcul (`outils/musique_intro.py`, `outils/musique_bord.py`, `outils/bruits_intro.py`).
 
-Les voix des personnages sont synthétiques : Qwen3-TTS, licence Apache 2.0, à partir de descriptions écrites.
+Les voix des personnages sont synthétiques : timbres créés avec Qwen3-TTS, jeu donné par VoxCPM2, tous deux sous licence Apache 2.0.

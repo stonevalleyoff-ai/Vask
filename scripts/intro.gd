@@ -12,29 +12,29 @@ const ENTREE := 11.0
 static var depart := ENTREE
 
 const REPLIQUES := [
-	[11.3, "creancier", "bo_comptes", "Ils repartent. Ils ont dû lire nos comptes."],
-	[14.6, "soren", "in_cible", "La cible."],
-	[15.7, "creancier", "in_devant", "Droit devant. Vaisseau de la Main Noire, prime de douze mille."],
-	[19.8, "soren", "bo_diner", "De quoi dîner."],
-	[33.6, "creancier", "in_planete", "Cette planète n'est pas répertoriée."],
-	[37.0, "soren", "in_unefois", "Si. Une fois."],
-	[39.6, "creancier", "in_pardon", "Pardon ?"],
-	[41.0, "soren", "in_rien", "Rien. Rapproche-nous."],
-	[45.0, "creancier", "bo_cimetiere", "Nous entrons dans un cimetière. Ce n'est pas une image."],
-	[50.2, "soren", "bo_dedans", "Dedans."],
-	[51.3, "creancier", "bo_quoi", "Dedans quoi ?"],
-	[59.0, "soren", "in_tiens", "Je le tiens."],
-	[66.0, "creancier", "in_onze", "Réacteur... arrêté. L'horloge de bord vient de perdre onze minutes."],
-	[74.0, "creancier", "in_patience", "Je perds la soute. Je perds l'aile. Je perds patience."],
-	[80.0, "soren", "in_cockpit", "Garde le cockpit entier."],
-	[82.6, "creancier", "in_objectif", "C'est un objectif ambitieux."],
-	[101.0, "maar", "in_maar", "...laissez-le tomber. Personne ne repart d'ici."],
-	[106.6, "creancier", "in_connaissez", "Vous connaissez cette voix ?"],
-	[109.2, "soren", "in_pilote", "Pilote."],
-	[112.0, "creancier", "bo_lumieres", "Il y a des lumières, en bas."],
-	[114.4, "soren", "bo_combien", "Combien ?"],
-	[115.6, "creancier", "bo_trop", "Trop."],
-	[118.8, "creancier", "bo_honneur", "Ce fut un honneur. Relatif."],
+	[11.3, "creancier", "bo_comptes", "Ils... ils repartent ? Ils ont dû lire nos comptes."],
+	[15.3, "soren", "in_cible", "Donne-moi... la cible."],
+	[18.5, "creancier", "in_devant", "Il est droit devant ! Vaisseau de la Main Noire... Une prime de douze mille !"],
+	[22.9, "soren", "bo_diner", "De quoi dîner."],
+	[33.6, "creancier", "in_planete", "C'est curieux... Cette planète n'est pas répertoriée."],
+	[38.7, "soren", "in_unefois", "Si. Une fois."],
+	[40.7, "creancier", "in_pardon", "Pardon ?!"],
+	[42.0, "soren", "in_rien", "Rien ! Rapproche-nous !"],
+	[45.6, "creancier", "bo_cimetiere", "Nous entrons dans un cimetière... Et ce n'est pas une image."],
+	[49.4, "soren", "bo_dedans", "Là ! On passe dedans !"],
+	[52.5, "creancier", "bo_quoi", "Dedans quoi ? Dedans quoi ?!"],
+	[57.2, "soren", "in_tiens", "Je le tiens... Je le tiens !"],
+	[66.0, "creancier", "in_onze", "Réacteur... arrêté. L'horloge de bord... vient de perdre onze minutes."],
+	[73.6, "creancier", "in_patience", "Je perds la soute ! Je perds l'aile ! Je perds patience !"],
+	[78.6, "soren", "in_cockpit", "Garde le cockpit entier !"],
+	[81.9, "creancier", "in_objectif", "C'est un objectif... ambitieux !"],
+	[101.0, "maar", "in_maar", "Laissez-le tomber. Personne... ne repart d'ici."],
+	[105.3, "creancier", "in_connaissez", "Vous... Vous connaissez cette voix ?"],
+	[108.2, "soren", "in_pilote", "Tais-toi... et pilote !"],
+	[111.4, "creancier", "bo_lumieres", "Il y a des lumières, en bas !"],
+	[113.2, "soren", "bo_combien", "Combien ?"],
+	[115.0, "creancier", "bo_trop", "Beaucoup trop."],
+	[116.6, "creancier", "bo_honneur", "Ce fut un honneur, monsieur ! Enfin... relatif."],
 ]
 const PRISE_EN_MAIN := 19.5
 const GEL_A := 61.0
@@ -402,7 +402,7 @@ func _sonoriser() -> void:
 	_musique.bus = &"Musique"
 	add_child(_musique)
 	_musique.play(t)
-	for b in [["reacteur", -80.0], ["respire", -30.0], ["rentree", -80.0]]:
+	for b in [["reacteur", -80.0], ["respire", -80.0], ["rentree", -80.0], ["halete", -10.0]]:
 		var v := AudioStreamPlayer.new()
 		v.stream = Sons.boucle(b[0])
 		v.volume_db = b[1]
@@ -1223,8 +1223,12 @@ func _ambiance(dr: float) -> void:
 	_boucles["reacteur"].volume_db = lerpf(-60.0, -15.0, smoothstep(depart, depart + 1.5, t)) if t < GEL_A else -80.0
 	_boucles["reacteur"].pitch_scale = 1.0 + _v.length() * 0.006
 	_boucles["rentree"].volume_db = lerpf(-50.0, -7.0, ch) if tombe and t < CRASH else -80.0
-	# sa respiration : seule au début, on la réentend quand tout se tait
-	_boucles["respire"].volume_db = lerpf(-12.0, -26.0, smoothstep(depart + 2.0, depart + 6.0, t)) if t < GEL_A else -10.0 if t < PANNE else -80.0 if t > CRASH else -22.0
+	# sa respiration : courte en sortant du couloir, elle se calme, revient quand tout se tait, s'affole dans la chute
+	var calme := smoothstep(depart + 4.0, depart + 14.0, t)
+	var peur := smoothstep(84.0, 100.0, t)
+	_boucles["respire"].volume_db = lerpf(-60.0, -25.0, calme) if t < GEL_A else -10.0 if t < PANNE else lerpf(-20.0, -60.0, peur) if t < CRASH else -80.0
+	_boucles["halete"].volume_db = lerpf(-11.0, -60.0, calme) if t < GEL_A else lerpf(-60.0, -13.0, peur) if t > PANNE and t < CRASH else -80.0
+	_boucles["halete"].pitch_scale = lerpf(0.98, 0.78, calme) if t < GEL_A else lerpf(0.9, 1.15, peur)
 	if tombe and t < CRASH:
 		_alarme -= dr
 		if _alarme < 0.0:

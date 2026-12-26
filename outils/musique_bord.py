@@ -67,3 +67,7 @@ t=np.arange(int(1.6*SR))/SR;y=np.sin(2*np.pi*np.cumsum(220*np.exp(-t*2.6)+28)/SR
 t=np.arange(int(1.0*SR))/SR;y=np.sin(2*np.pi*np.cumsum(60+300*np.minimum(1,t/.7)**2)/SR)*np.minimum(1,t/.1)*np.minimum(1,(1.-t)/.15)+.3*filt(R.normal(size=len(t)),400,3000)*(t/1.)**2;ecrire('servo',y,.7)
 t=np.arange(int(3.*SR))/SR;y=(np.sin(2*np.pi*(410+190*np.abs((t/1.5)%1*2-1))*t*0+2*np.pi*np.cumsum(430+200*(1-np.abs((t/1.5)%1*2-1)))/SR));y=np.tanh(filt(np.tanh(y*3),300,2400));ecrire('klaxon',y,.6)
 x=clip(172407);t=np.arange(int(5.5*SR))/SR;y=filt(R.normal(size=len(t)),30,260)*(1-np.abs(t/2.75-1))**1.5*2.4+np.sin(2*np.pi*np.cumsum(52-10*t/5.5)/SR)*(1-np.abs(t/2.75-1))**1.4;ecrire('survol',np.tanh(y*1.3),.9)
+# ---- le souffle et les efforts de Soren (vrais enregistrements CC0, passés dans le casque)
+ecrire('halete',boucle(casque(clip(163383,.44,3.82+.06)),.06),.7);ecrire('inspire',casque(clip(344415,.09,.62)),.7)
+for i,(a,b) in enumerate(((3.70,4.14),(6.08,6.52),(11.57,12.0))):ecrire('effort%d'%(i+1),casque(clip(319104,a,b)),.75)
+ecrire('tousse',casque(clip(318079,.45,4.1)),.8)

@@ -3,9 +3,10 @@ extends Node
 ## Après le crash : Soren se relève face à l'étoile, son vaisseau lui répond, le titre s'affiche, et le jeu commence.
 
 const REPLIQUES := [
-	["creancier", "in_mort", "Réacteur mort. Il me faudrait... beaucoup d'énergie.", 4.4],
-	["soren", "in_trouver", "Je vais en trouver.", 0.7],
-	["creancier", "in_temps", "Prenez votre temps.", 0.7],
+	["soren", "in_reveil", "Aïe... Ma tête.", 4.3],
+	["creancier", "in_mort", "Réacteur... mort. Il me faudrait... beaucoup... d'énergie.", 0.7],
+	["soren", "in_trouver", "Je vais... en trouver.", 0.6],
+	["creancier", "in_temps", "Prenez... votre temps.", 0.6],
 ]
 ## Vrai quand on revoit l'introduction depuis l'écran de départ : retour au menu à la fin.
 var revu := false
@@ -83,6 +84,7 @@ func _ready() -> void:
 	add_child(_souffle)
 	_souffle.play()
 	Sons.jouer("fige", -9.0, 1.6)
+	get_tree().create_timer(0.8, false).timeout.connect(func(): if not _fini and _t_titre < 0.0: Sons.jouer("tousse", -5.0, 0.92))
 
 
 func _unhandled_input(e: InputEvent) -> void:

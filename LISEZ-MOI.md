@@ -59,7 +59,16 @@ Pendant la chute, chaque série de débris bien passée (deux chocs au plus) sau
 
 ### Les voix
 
-Les voix sont dans `voix/`. Elles sont fabriquées avec Qwen3-TTS (gratuit, licence Apache 2.0), à partir d'une description écrite de chaque personnage. Personne de réel n'a été imité. Les outils sont dans `outils/voix/` : `roles.py` décrit les personnages et leurs textes, `casting.py` génère plusieurs prises, `juge.py` les note, `prises.py` garde les meilleures, `repliques_bord.py` clone la voix retenue pour de nouvelles répliques, `effets.py` et `effets_bord.py` les mettent dans un casque, dans les haut-parleurs du vaisseau ou dans une radio.
+Les voix sont dans `voix/`. Personne de réel n'a été imité.
+
+1. Les timbres ont été créés avec Qwen3-TTS, à partir d'une description écrite de chaque personnage (`outils/voix/roles.py`, `casting.py`).
+2. Les répliques sont jouées par VoxCPM2, qui reprend ces timbres et suit une indication de jeu. Tout est dans `outils/voix/jeu_acteur.py` : pour chaque réplique, le personnage, son état (« endormi », « paniqué », « à bout de souffle »…) et le texte avec ses hésitations.
+3. `juge_jeu.py` mesure chaque prise : texte compris, ressemblance avec le timbre, étendue de la mélodie. `choix.json` garde la meilleure.
+4. `effets_jeu.py` ajoute les vrais souffles de Soren, place chaque voix dans son casque, dans les haut-parleurs du vaisseau ou dans une radio, et règle la force : un cri est plus fort qu'un murmure.
+
+Les deux outils sont gratuits, sous licence Apache 2.0, utilisables dans un jeu vendu. `vox.py` et `codec.py` permettent de faire tourner VoxCPM2 avec 8 Go de mémoire, sans carte graphique.
+
+Soren respire aussi en dehors de ses répliques : il halète pendant la course, se calme aux commandes, s'affole dans la chute, grogne à l'effort et tousse après le crash.
 
 La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les voix sortent des parasites.
 
