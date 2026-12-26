@@ -42,6 +42,12 @@ def B(p,n,x,y,z,m,yaw=0):
 def P(p,n,x,z,haut,l,prof,m=ROCHE,ep=1.):B(p,n,(x-l/2,x+l/2),(haut-ep,haut),(z-prof/2,z+prof/2),m)
 def aig(p,x,z,h,r,y=None):O.append(f'[node name="{nom("Aiguille",p)}" type="StaticBody3D" parent="{p}"]\ntransform = {tr(x,(h1(x,z) if y is None else y)-.6,z,R.random()*6)}\nscript = ExtResource("aiguille")\nhauteur = {h:.4g}\nrayon = {r:.4g}\n')
 def inst(p,n,res,x,y,z,yaw=0,e=1,tan=0):O.append(f'[node name="{nom(n,p)}" parent="{p}" instance=ExtResource("{res}")]\ntransform = {tr(x,y,z,yaw,e,tan)}\n')
+def barricade(p,x,z,l=2.4,travers=False,y=0.):
+    """Muret de récup, à hauteur de poitrine : on s'accroupit derrière, on tire par-dessus, on saute par-dessus."""
+    a,b=(.42,l) if travers else (l,.42)
+    B(p,'Barricade',(x-a/2,x+a/2),(y,y+1.08),(z-b/2,z+b/2),ROUILLE);e=l/2-.12
+    for s in(-1,1):
+        u,v=(x,z+s*e) if travers else (x+s*e,z);B(p,'Montant',(u-.27,u+.27),(y,y+1.2),(v-.27,v+.27),SOMBRE)
 def panneau(p,x,y,z,t,r=5):O.append(f'[node name="{nom("Panneau",p)}" type="Marker3D" parent="{p}"]\ntransform = {tr(x,y,z)}\nscript = ExtResource("panneau")\ntexte = "{t}"\nrayon = {r:.4g}\n')
 def porte(p,x0,x1,y0,y1,z0,z1,m,ox=None,oz=None,oy=None):
     """mur percé d'une ouverture : ox ou oz = (début, fin), oy = (bas, haut)"""

@@ -131,7 +131,7 @@ Réglages dans `scripts/colosse.gd`, scène dans `scripts/cour.gd`. Le contour d
 
 Au bout de la grande descente. Tout est dans `outils/camp.py`. Sept salles : la cour, les dortoirs, la salle radio, le hangar des drones, l'armurerie, le forage et le pied de la falaise.
 
-- **Les pirates** (`scripts/pirate.gd`) font leur ronde. Un « ? » : l'un d'eux a entendu un tir ou aperçu quelque chose. Un « ! » : il a vu Soren et prévient les autres. Touché par surprise, un pirate encaisse le double. En groupe, un seul attaque de près, un autre contourne, les autres tirent de derrière un abri. Ils contournent les obstacles grâce à `scripts/carte.gd`.
+- **Les pirates** font leur ronde, discutent, réparent, dorment. Un « ? » : l'un d'eux a entendu un tir ou aperçu quelque chose. Un « ! » : il a vu Soren. Touché par surprise, un pirate encaisse le double. La suite est dans « Les pirates », plus bas.
 - **La sirène** : le premier qui repère Soren court la déclencher, et trois renforts arrivent. Un tir la met hors service. **Le projecteur** du mirador se casse en trois tirs.
 - **La radio** : chercher la fréquence au curseur. Plus elle est proche, plus le texte devient lisible. Le message de Maar donne, dans l'ordre, les quatre chiffres du code de l'armurerie.
 - **L'armurerie** (porte au nord du hangar) : le **Tir en éclats**, une gerbe courte et large qui brise les cristaux violets.
@@ -185,6 +185,43 @@ Dix salles et onze recoins, presque sans combat. On y tombe par le forage du cam
 Seules la salle où l'on est et ses voisines sont dessinées : la liste est dans `scripts/grottes.gd` (`VISIBLES`). Les modèles des bêtes sortent de `outils/blender/g_ouramble.py` et `g_drefenain.py`, les sons de `outils/sons_grottes.py`.
 
 **Passer d'une zone à l'autre.** `region.aller("grottes", "g1", "chute")` garde tout l'équipement et la sauvegarde. Une seule partie relie les deux zones, et « Continuer » reprend dans la bonne. Une nouvelle zone s'ajoute dans `SCENES`, en haut de `scripts/region.gd`.
+
+## Les pirates
+
+Un pirate seul se débrouille. À plusieurs, ils forment une bande qui réfléchit (`scripts/escouade.gd`).
+
+**Les caractères.** Chacun a un prénom et un tempérament, visible au scan :
+
+| Caractère | Courage | Comment il se bat |
+|---|---|---|
+| Recrue (`bleu`) | Faible | Sursaute, tremble, tire large. Fuit ou se rend quand les autres tombent. |
+| Pirate (`gars`) | Moyen | Solide à plusieurs, vacille seul. |
+| Ancien (`dur`) | Fort | Garde son calme, contourne, change souvent d'abri. |
+| Tête brûlée (`fou`) | Sans limite | Fonce à la lame, en zigzag. |
+| Meneur (`meneur`) | Fort | Porte un fanion jaune. Donne les ordres, relève ceux qui craquent. L'abattre fait peur à toute la bande. |
+
+**La peur.** Elle monte quand un camarade tombe (surtout le meneur), quand il est touché, contourné, ou près d'une grenade. Elle baisse à plusieurs, et quand Soren est touché. Elle fait trembler l'arme et rallonge le temps passé à couvert. Trop haute, il craque : il détale en regardant derrière lui, se terre dans un coin, ou s'agenouille les mains en l'air. Un pirate épargné laisse un peu d'énergie et s'en va ; un ancien peut reprendre son arme dès qu'on lui tourne le dos. Le dernier debout se rend, ou devient enragé.
+
+**Les tactiques.** La bande en change toutes les cinq à huit secondes, et le meneur l'annonce :
+
+- *Déborder* : un ou deux passent par le côté, hors de vue, pendant que les autres tirent autour de Soren.
+- *Bonds* : une moitié avance, l'autre couvre.
+- *Déloger* : Soren se cache ou ne bouge plus, une grenade arrive.
+- *Assaut* : Soren est faible, ou ils sont en confiance ; deux chargent.
+- *Repli* : le moral tombe, ils reculent d'un cran.
+- *Recherche* : ils l'ont perdu et fouillent, l'arme levée.
+
+Deux tireurs à la fois, trois quand ils sont cinq ou plus. Ils se découvrent pour tirer, rechargent, plongent quand un tir chargé les vise, et sautent les petits vides.
+
+**La grenade** (`scripts/grenade.gd`) est un bidon trafiqué qui clignote ; un cercle rouge montre sa portée. Les pinces l'attrapent, et Tir la renvoie. La garder plus d'une seconde et demie la fait sauter dans la main.
+
+**La radio.** La visière capte ce qu'ils se disent : le texte s'affiche au-dessus de celui qui parle, ou au bord de l'écran, de son côté. Les phrases sont dans `MOTS`, en haut de `scripts/escouade.gd`. Aucune voix, seulement un grésillement (`outils/sons_pirates.py`).
+
+**Les rencontres.** Les postes sont dans `PIR` (`outils/region_dunes.py`) et `app` (`outils/camp.py`) : `qui` pour le caractère, `fait` pour l'occupation avant l'alerte, `ronde`, et `vers` pour un messager. Dans la salle des moteurs, la recrue court prévenir la cale : si elle arrive, une embuscade attend Soren.
+
+**Les corps** (`scripts/corps_pirate.gd`). Les gestes viennent de vraies captures de mouvement, libres de droits, adaptées aux deux modèles. Par-dessus, tout est calculé : le pas s'allonge avec la vitesse sans glisser, les jambes courent dans un sens pendant que le buste vise dans l'autre, le corps plie là où le tir le touche, et la chute est physique. Les gardes de la scène du Colosse utilisent les mêmes.
+
+**Après avoir changé une salle où il y a des pirates**, refaire leur carte (cases, abris, sauts) : `godot --headless -s outils/carte.gd`. Pour les mouvements : `outils/mouvements/liste.py` (la liste), puis `adapter.py` et `ranger.gd`.
 
 ## Les drones de récup
 

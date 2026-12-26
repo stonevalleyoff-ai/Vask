@@ -17,7 +17,8 @@ var colosse: Colosse
 var _t := 0.0
 var _fait := {}
 var _p: Array[Node3D] = []
-var _anim: Array[AnimationPlayer] = []
+var _corps: Array[CorpsPirate] = []
+var _place := [Vector3.ZERO, Vector3.ZERO]
 var _vol := {}
 var _cam: Camera3D
 var _bandes: CanvasLayer
@@ -100,13 +101,12 @@ func _commencer() -> void:
 		add_child(p)
 		p.position = [Vector3(-1.5, 0, -1.2), Vector3(1.3, 0, -0.3)][i]
 		p.rotation.y = [1.25, -1.9][i]
-		var a: AnimationPlayer = p.find_child("AnimationPlayer", true, false)
-		a.get_animation("repos").loop_mode = Animation.LOOP_LINEAR
-		a.get_animation("course").loop_mode = Animation.LOOP_LINEAR
-		a.play("repos")
-		a.seek(i * 0.7)
+		p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		var c := CorpsPirate.new(p, false)
+		c.pose = ["ecoute", "parle"][i]
 		_p.append(p)
-		_anim.append(a)
+		_corps.append(c)
+		_place[i] = p.position
 	colosse = Colosse.new()
 	get_parent().add_child(colosse)
 	colosse.arene = global_position
@@ -160,6 +160,13 @@ func _plan(a: Vector3, b: Vector3, but_a: Vector3, but_b: Vector3, d: float, sui
 
 
 func _process(dt: float) -> void:
+	for i in _corps.size():
+		var c := _corps[i]
+		c.vitesse = (_p[i].position - _place[i]) / maxf(dt, 0.001) if not c.au_sol else Vector3.ZERO
+		_place[i] = _p[i].position
+		if colosse:
+			c.cible = colosse.global_position + Vector3(0, 1.9, 0)
+		c.image(dt)
 	if etat != SCENE or _cam == null:
 		return
 	_cam_t += dt
@@ -192,6 +199,7 @@ func _scene(dt: float) -> void:
 		_choc = 0.35
 	if _a("mot2", 1.9):
 		_texte.text = "« C'est le vent. C'est toujours le vent. »"
+		_corps[1].jouer("non", 1.3, 0.3)
 	# le Colosse, perché sur le mur
 	if _a("perche", 3.4):
 		_texte.text = ""
@@ -203,6 +211,11 @@ func _scene(dt: float) -> void:
 		colosse.pose_scene.brasD = Vector3(-0.9, 0, -0.5)
 		for i in 2:
 			_p[i].rotation.y = -2.0
+			_corps[i].pose = "garde"
+			_corps[i].regarder = true
+			_corps[i].tremble = 0.8
+		_corps[0].arreter()
+		_corps[1].jouer("degaine", 1.4, 0.2)
 	if _a("bond", 4.5):
 		colosse.bondir(global_position + Vector3(-0.2, 0, -2.6), 0.85)
 		colosse.pose_scene = {"brasG": Vector3(-2.0, 0, 0.3), "brasD": Vector3(-2.0, 0, -0.3), "cuisseG": Vector3(0.4, 0, 0), "cuisseD": Vector3(0.4, 0, 0)}
@@ -224,11 +237,12 @@ func _scene(dt: float) -> void:
 		colosse.pose_scene = {}
 		for i in 2:
 			_tourner(i)
+			_corps[i].arreter()
+		_corps[1].viser = true
 		_plan(Vector3(6.4, 1.6, 4.4), Vector3(5.6, 1.7, 3.8), Vector3(-0.2, 1.7, -2.4), Vector3(-0.8, 1.7, -2.4), 2.2)
 	for k in 3:
 		if _a("tir%d" % k, 6.15 + k * 0.32):
-			_anim[1].play("tir", 0.05)
-			_anim[1].seek(0.0)
+			_corps[1].recul(0.6)
 			var o := _p[1].position + Vector3(0, 1.25, 0)
 			var but := colosse.global_position - global_position + Vector3(0.5, 1.9 + k * 0.25, 0.6)
 			Sons.jouer("tir_pirate", -6.0)
@@ -239,10 +253,9 @@ func _scene(dt: float) -> void:
 					Sons.jouer("ricoche", -4.0, 0.9 + k * 0.1)
 					Etincelles.creer(get_parent(), to_global(but), Color("9fe8d8"), 12, 9.0, 0.1))
 	if _a("lame", 6.5):
-		_anim[0].play("course", 0.1, 1.5)
-		_vol[0] = {"a": _p[0].position, "b": Vector3(-1.9, 0, -1.6), "t": 0.0, "d": 0.45, "h": 0.0, "mur": false, "roule": false}
+		_vol[0] = {"a": _p[0].position, "b": Vector3(-1.9, 0, -1.6), "t": 0.0, "d": 0.45, "h": 0.0}
 	if _a("coup", 6.95):
-		_anim[0].play("lame", 0.05)
+		_corps[0].jouer("coup1", 0.7, 0.08)
 		Sons.jouer("lame", -6.0)
 	# revers du bras droit : le premier vole contre le mur ouest
 	if _a("arme1", 7.05):
@@ -259,8 +272,7 @@ func _scene(dt: float) -> void:
 	if _a("tourne", 8.35):
 		colosse.pose_scene = {"bassin": Vector3(0.15, 0, 0), "tete": Vector3(0.3, 0, 0)}
 		_plan(Vector3(9.0, 1.5, 6.5), Vector3(10.2, 1.7, 6.8), Vector3(2.0, 1.6, 0), Vector3(3.6, 1.6, 0.6), 0.8)
-		_anim[1].play("course", 0.1, -1.0)
-		_vol[1] = {"a": _p[1].position, "b": _p[1].position + Vector3(1.6, 0, 0.4), "t": 0.0, "d": 0.8, "h": 0.0, "mur": false, "roule": false}
+		_vol[1] = {"a": _p[1].position, "b": _p[1].position + Vector3(1.6, 0, 0.4), "t": 0.0, "d": 0.8, "h": 0.0}
 	if _fait.has("tourne") and not _fait.has("prise"):
 		var d := _p[1].position - to_local(colosse.global_position)
 		colosse.regarder(d, dt, 9.0)
@@ -304,8 +316,21 @@ func _tourner(i: int) -> void:
 
 
 func _lancer_corps(i: int, b: Vector3, d: float, h: float, mur: bool) -> void:
-	_vol[i] = {"a": _p[i].position, "b": b, "t": 0.0, "d": d, "h": h, "mur": mur, "roule": mur}
-	_anim[i].play("mort" if mur else "repos", 0.05, 1.6 if mur else 1.0)
+	if mur:
+		# il part comme une poupée de chiffon et s'écrase où la physique l'emmène
+		_vol.erase(i)
+		var v := (b - _p[i].position) / d
+		var c := _corps[i]
+		c.tomber(v + Vector3(0, h * 2.2, 0), c.tete(), v * 0.35)
+		get_tree().create_timer(d).timeout.connect(func():
+			_choc = 0.8
+			Sons.jouer("explose", -3.0, 1.25)
+			Sons.jouer("mort", -6.0)
+			Etincelles.creer(get_parent(), to_global(b), Color("ff7a59"), 24, 8.0, 0.14)
+			Etincelles.creer(get_parent(), to_global(b), Color("8d7a6e"), 20, 6.0, 0.26))
+		return
+	_vol[i] = {"a": _p[i].position, "b": b, "t": 0.0, "d": d, "h": h}
+	_corps[i].jouer("touche1", 0.9, 0.06)
 
 
 func _voler(i: int, dt: float) -> void:
@@ -317,20 +342,9 @@ func _voler(i: int, dt: float) -> void:
 	var p: Vector3 = (v.a as Vector3).lerp(v.b, u)
 	p.y += sin(u * PI) * v.h
 	_p[i].position = p
-	if v.roule:
-		_p[i].rotation.x = -u * 1.9
 	if u < 1.0:
 		return
-	if v.mur:
-		# il s'écrase contre le mur, puis glisse au sol
-		_choc = 0.8
-		Sons.jouer("explose", -3.0, 1.25)
-		Sons.jouer("mort", -6.0)
-		Etincelles.creer(get_parent(), to_global(v.b), Color("ff7a59"), 24, 8.0, 0.14)
-		Etincelles.creer(get_parent(), to_global(v.b), Color("8d7a6e"), 20, 6.0, 0.26)
-		_vol[i] = {"a": v.b, "b": Vector3(v.b.x - signf(v.b.x) * 0.9, 0.12, v.b.z), "t": 0.0, "d": 0.7, "h": 0.0, "mur": false, "roule": false}
-	else:
-		_vol.erase(i)
+	_vol.erase(i)
 
 
 ## Fin de la scène, ou scène passée : tout le monde est à sa place et Soren reprend la main.
@@ -338,10 +352,9 @@ func _finir() -> void:
 	etat = COMBAT
 	for i in 2:
 		_vol.erase(i)
-		_p[i].position = [Vector3(-16.1, 0.12, 2.5), Vector3(16.1, 0.12, 3.6)][i]
-		_p[i].rotation = Vector3(-1.9, _p[i].rotation.y, 0)
-		_anim[i].play("mort")
-		_anim[i].seek(_anim[i].get_animation("mort").length, true)
+		if not _corps[i].au_sol:
+			_p[i].position = [Vector3(-15.4, 0.02, 2.5), Vector3(15.4, 0.02, 3.6)][i]
+			_corps[i].tomber(Vector3([-2, 2][i], 1, 0), _corps[i].tete(), Vector3([-3, 3][i], 0, 0))
 	if not _fait.has("prise"):
 		colosse.global_position = global_position + Vector3(2.0, 0.05, -1.0)
 	colosse.visible = true

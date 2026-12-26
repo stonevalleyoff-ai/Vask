@@ -22,7 +22,7 @@ var _spirale := 0.0
 static var _fuseau: ArrayMesh
 static var _plasmas := {}
 static var _halos := {}
-const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0)}
+const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0), "pirate": Color(1.0, 0.30, 0.12)}
 
 
 ## Un fuseau d'un mètre, dressé sur Y : fin à l'arrière, renflé vers la tête. Rayon 1.

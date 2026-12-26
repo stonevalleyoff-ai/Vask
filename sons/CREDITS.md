@@ -41,3 +41,7 @@ Les autres sons et la musique de l'introduction, valse de la radio comprise, son
 Les voix des personnages sont synthétiques : Qwen3-TTS, licence Apache 2.0, à partir de descriptions écrites.
 
 Les sons des grottes (cristal, champignon, rideau de sable, ambiance, éboulement, cri du drefenain) sont calculés par `outils/sons_grottes.py`.
+
+Les grésillements de la radio des pirates sont calculés par `outils/sons_pirates.py`.
+
+Mouvements des pirates : Mesh2Motion (github.com/Mesh2Motion/mesh2motion-app), dont une partie vient de l'Universal Animation Library de Quaternius. Licence CC0, usage libre.

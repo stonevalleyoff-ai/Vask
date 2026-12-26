@@ -335,13 +335,28 @@ func _creer(a: Apparition) -> Node3D:
 	if e is Pirate:
 		e.ronde = a.ronde
 		e.fixe = a.fixe
+		e.caractere = a.caractere
+		e.activite = a.activite
+		e.prevenir = a.prevenir
+		Escouade.de(self, a.salle).ajouter(e)
 	add_child(e)
 	return e
+
+
+## Un messager arrive dans une salle : ceux qui y vivent sont là, et prévenus. Rend leur bande.
+func prevenir_salle(p: Vector3) -> Escouade:
+	for a in $Pirates.get_children():
+		if a is Apparition and a.genre in ["rodeur", "ferrailleur"] and a.global_position.distance_to(p) < 9.0:
+			_reveiller(a.salle)
+			return Escouade.de(self, a.salle)
+	return null
 
 
 ## Renfort appelé par une alarme.
 func renfort(genre: String, p: Vector3) -> Node3D:
 	var a := Apparition.new()
+	a.salle = salle.code if salle else ""
+	a.caractere = "dur" if randf() < 0.5 else "gars"
 	a.genre = genre
 	add_child(a)
 	a.global_position = p

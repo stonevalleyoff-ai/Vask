@@ -8,3 +8,9 @@ extends Marker3D
 @export var ronde := PackedVector3Array()
 ## Guetteur en hauteur : il ne quitte pas sa place.
 @export var fixe := false
+## Son tempérament : il fixe son courage, et ce qu'il fait quand ça tourne mal.
+@export_enum("gars", "bleu", "dur", "fou", "meneur") var caractere := "gars"
+## Ce qu'il fait tant que tout est calme : garde, parle, ecoute, radio, bras_croises, appuye, repare, assis, dort, essouffle.
+@export var activite := "garde"
+## Surpris, il court d'abord prévenir les autres à cet endroit. Zéro : personne à prévenir.
+@export var prevenir := Vector3.ZERO

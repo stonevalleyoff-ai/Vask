@@ -40,6 +40,7 @@ def cour():
     B(g,'CouloirMur',(258,264),(0,6),(-161,-160),SOMBRE);B(g,'CouloirMur',(258,264),(0,6),(-152,-151),SOMBRE);B(g,'CouloirToit',(258,264),(5,5.6),(-160,-152),SOMBRE)
     for a in((228.6,-161.5,6,2.5,2,0),(229,-141,6,2.5,1,1),(236.2,-150.4,2.5,6,1,2),(236.6,-160.4,6,2.5,1,1),(244.6,-144.8,6,2.5,2,0),(244.4,-156.6,2.5,6,2,2),(251.2,-148.4,6,2.5,1,1),(251.6,-164.6,2.5,6,1,0)):conteneur(g,*a)
     for x,z,y,e in((226.4,-150.6,.4,1.2),(227.6,-149.4,1.1,1),(240.6,-138.4,.2,1.2),(247.6,-168.4,.9,1),(232.4,-168.2,.5,1.1)):inst(g,'Caisse','caisse',x,.62*e,z,y,e)
+    for x,z,t in((226.6,-155.4,1),(232.6,-147.4,0),(233.2,-164.4,0),(240.6,-157.4,1),(246.6,-150.6,0),(248.2,-163,1),(231.4,-137.6,1),(254.6,-160.6,0)):barricade(g,x,z,2.4,bool(t))
     # mirador
     for x in(251.2,255.4):
         for z in(-138.8,-134.6):B(g,'Pied',(x-.2,x+.2),(0,5.2),(z-.2,z+.2),SOMBRE)
@@ -126,6 +127,7 @@ def forage(cache,secret):
     for z in(-162,-158):B(g,'Traverse',(315.2,329.8),(.05,.35),(z-.2,z+.2),FERME)
     O.append(f'[node name="GrilleInvisible" type="StaticBody3D" parent="{g}"]\ntransform = {tr(322.5,.3,-160)}\nvisible = false\nscript = ExtResource("bloc")\ntaille = Vector3(14.6, 0.3, 11.6)\nmatiere = {FERME}\n')
     lampe(g,322.5,-6,-160,VERT,17,4);lampe(g,322.5,3,-160,VERT,13,1.1)
+    for x,z,t in((306.4,-157,1),(306.8,-143,1),(311,-172.4,1),(336.2,-157,0),(324.6,-149.6,0)):barricade(g,x,z,2.4,bool(t))
     # la foreuse
     for x in(312.6,332.4):
         for z in(-168.4,-151.6):B(g,'Patte',(x-.6,x+.6),(0,20),(z-.6,z+.6),ROUILLE)
@@ -166,8 +168,11 @@ def construire(cache,secret):
     ('k6','Armurerie',(270,293),(-1,3.6),(-187.4,-176),(278.5,-177.4),0,''),('k5','Hangar des drones',(258.4,300),(-1,20),(-176,-138),(267,-156),-1.57,'Le Ferrailleur en chef règne ici'),
     ('k8','Pied de la falaise',(301,340),(-1,33),(-190,-175.5),(322.5,-177),0,'Un ascenseur oumé, bien trop rapide'),('k7','Le forage',(300,341),(-12,33),(-175.5,-132),(303.5,-157),-1.57,'La suite est sous la grille. Regarde la foreuse'),
     ('k2','Cour du camp',(214,258.4),(-6,33),(-187.5,-43),(212,-150),-1.57,'Traverse le camp. Le hangar est au fond, à l\'est')]
-    app=[('k2',225,.1,-137.6,'rodeur',dict(ronde=[(225,-137.4),(247.6,-138),(248,-151.6),(240.6,-153.6),(240.6,-165),(225,-165.6)])),
-    ('k2',249,.1,-153.6,'rodeur',dict(ronde=[(254.6,-155),(254.8,-169),(243.6,-169.6),(247.8,-161.4)])),('k2',231,.1,-169.4,'rodeur',dict(yaw=3.1)),('k2',253.2,5.7,-136.6,'rodeur',dict(yaw=-1.9,fixe=1)),
-    ('k7',332,5.4,-166,'crecelle',{}),('k3',236,.1,-181.6,'rodeur',dict(yaw=.4)),('k4',250,.1,-181.4,'rodeur',dict(yaw=3.14)),
-    ('k7',308,.1,-168,'rodeur',dict(ronde=[(308.4,-170.4),(320,-171.4),(335,-172.6),(320,-171.4)])),('k7',328,.1,-147,'rodeur',dict(ronde=[(330.6,-149),(311,-148.6),(308.4,-154)])),('k7',320,.1,-170,'ferrailleur',dict(yaw=1.6)),('k7',318,6,-150,'guetteur',{}),('k8',326,.1,-180,'rodeur',dict(yaw=3.0))]
+    app=[('k2',225,.1,-137.6,'rodeur',dict(qui='dur',ronde=[(225,-137.4),(247.6,-138),(248,-151.6),(240.6,-153.6),(240.6,-165),(225,-165.6)])),
+    ('k2',226.6,.1,-139,'rodeur',dict(qui='bleu',ronde=[(226.6,-139),(246,-136.4),(249.6,-150.4),(242,-155.2),(239,-166.4),(226.6,-164)])),
+    ('k2',249,.1,-153.6,'rodeur',dict(qui='gars',ronde=[(254.6,-155),(254.8,-169),(243.6,-169.6),(247.8,-161.4)])),
+    ('k2',230.6,.1,-170,'rodeur',dict(yaw=1.5,qui='meneur',fait='parle')),('k2',232.2,.1,-170,'rodeur',dict(yaw=-1.6,qui='gars',fait='bras_croises')),('k2',253.2,5.7,-136.6,'rodeur',dict(yaw=-1.9,fixe=1,qui='dur')),
+    ('k7',332,5.4,-166,'crecelle',{}),('k3',234.4,.6,-184.8,'rodeur',dict(yaw=0,qui='bleu',fait='dort')),('k3',229,.1,-180.4,'rodeur',dict(yaw=.7,qui='gars',fait='appuye')),('k4',250,.1,-181.4,'rodeur',dict(yaw=3.14,qui='gars',fait='radio')),
+    ('k7',308,.1,-168,'rodeur',dict(qui='gars',ronde=[(308.4,-170.4),(320,-171.4),(335,-172.6),(320,-171.4)])),('k7',328,.1,-147,'rodeur',dict(qui='meneur',ronde=[(330.6,-149),(311,-148.6),(308.4,-154)])),('k7',334.6,.1,-164,'rodeur',dict(yaw=-1.57,qui='dur',fait='repare')),
+    ('k7',320,.1,-170,'ferrailleur',dict(yaw=1.6,qui='dur')),('k7',318,6,-150,'guetteur',{}),('k8',326,.1,-180,'rodeur',dict(yaw=3.0,qui='bleu',fait='essouffle'))]
     return salles,app

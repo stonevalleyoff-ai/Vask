@@ -74,6 +74,7 @@ B(g,'SocleReacteur',(150,160),(-8,1.5),(-14.4,-8),SOMBRE);inst(g,'Reacteur','rea
 g=groupe('C3_SalleDesMoteurs');B(g,'Sol',(185,205),(-2,.05),(-10,10),SOMBRE)
 porte(g,184.5,185.5,0,12,-10,10,COQUE,oz=(-4,4),oy=(0,5));porte(g,204.5,205.5,0,12,-10,3,COQUE,oz=(-8,-2),oy=(0,5));porte(g,204.5,205.5,0,12,3,10,COQUE,oz=(5,7.4),oy=(0,2.4));porte(g,185,205,0,12,-10.5,-9.5,COQUE,ox=(192,198),oy=(0,5));porte(g,185,205,0,12,9.5,10.5,COQUE,ox=(191.5,198.5),oy=(0,12))
 B(g,'Moteur',(193,197.5),(0,3.6),(-2.4,2.4),ROUILLE);B(g,'Abri',(188.5,190.5),(0,1.2),(3.5,6.5),COQUE);B(g,'Abri',(188.5,191),(0,1.2),(-7,-5),COQUE);B(g,'Abri',(200.5,202.5),(0,1.2),(1,4),COQUE)
+barricade(g,203.2,-5.6,2.4,True);barricade(g,201.6,-8.2,2.2);barricade(g,203.3,7.6,2.2,True)
 g=groupe('C4_Turbine');B(g,'Couloir',(190.5,199.5),(-1,.05),(10,18),SOMBRE);B(g,'Paroi',(190.4,191.5),(0,17),(10.5,18),COQUE);B(g,'Paroi',(198.5,199.6),(0,17),(10.5,18),COQUE);inst(g,'Presse','presse',195,2.55,14)
 B(g,'Sol',(186,204),(-4,-2.95),(18,38),SOMBRE);B(g,'Mur',(185,186),(-3,8),(18,26.5),COQUE);B(g,'Mur',(185,186),(-.8,8),(26.5,28.5),COQUE);B(g,'Mur',(185,186),(-3,8),(28.5,38),COQUE);B(g,'Mur',(204,205),(-3,8),(18,34),COQUE);B(g,'Mur',(204,205),(-3,4.8),(34,36),COQUE);B(g,'Mur',(204,205),(6.05,8),(34,36),COQUE);B(g,'Mur',(204,205),(-3,8),(36,38),COQUE);B(g,'Mur',(185,205),(-3,8),(38,39),COQUE);B(g,'Mur',(185,191),(-3,8),(17.4,18.2),COQUE);B(g,'Mur',(199,205),(-3,8),(17.4,18.2),COQUE);inst(g,'Reacteur','reacteur',190,-1,34,.8,2.4)
 B(g,'Conduit',(200.2,201),(-3,4.5),(25.5,32.4),ROUILLE);B(g,'Corniche',(200.2,204),(2,4.8),(32.4,38),SOMBRE);B(g,'Parapet',(200.2,200.8),(4.8,5.9),(32.4,38),ROUILLE)
@@ -92,11 +93,13 @@ P(g,'Plateforme',201.5,-81,41.3,21,10,COQUE,1.4);P(g,'Arrivee',205,-94,41.3,16,7
 for x,z in((195.5,-79),(203,-82.5),(209,-78.6)):B(g,'Abri',(x-1.1,x+1.1),(41.3,42.5),(z-.6,z+.6),ROUILLE)
 for x,z in((195,-38),(201.5,-81),(205,-94),(196,-50.5)):B(g,'Pylone',(x-.8,x+.8),(-15,39.5),(z-.8,z+.8),SOMBRE)
 porte(g,197,213,41.3,50,-98.4,-97.4,SOMBRE,ox=(201,209),oy=(41.3,47.5));B(g,'GrilleEntree',(201,209),(41.3,47.5),(-98.2,-97.6),FERME)
+g='C6_Passerelle';barricade(g,200.6,-79.4,2.6,False,41.3);barricade(g,210.4,-79.2,2.6,False,41.3);barricade(g,204,-82.6,2.2,False,41.3)
 g=groupe('C7_Cale');B(g,'Quai',(205,210.5),(-1,.05),(-9,-1),SOMBRE);B(g,'Quai',(214.5,222),(-1,.05),(-15,-6),SOMBRE);B(g,'Sol',(222,249),(-2,.05),(-41,-9),SOMBRE)
 B(g,'Mur',(249,250),(0,9),(-41,-9),COQUE);B(g,'Mur',(222,249),(0,9),(-9,-8),COQUE);porte(g,221,222,0,9,-41,-15.5,COQUE,oz=(-27.6,-24.8),oy=(0,2.6));porte(g,222,249,0,9,-42,-41,COQUE,ox=(231,239),oy=(0,5));B(g,'Grille',(231,239),(0,5),(-41.8,-41.2),FERME);panneau(g,235,.5,-39,'La grille du camp. Elle s\'ouvre de l\'autre côté.',5)
 for x,z,l,p,n in((227,-14.7,6,2.5,1),(236,-13,6,2.5,1),(229,-23,2.5,6,1),(236,-21,6,2.5,2),(243.2,-27,2.5,6,1),(227,-34.7,6,2.5,1),(245.5,-18,2.5,6,2)):
     for k in range(n):B(g,'Conteneur',(x-l/2,x+l/2),(.05+k*2.6,.02+(k+1)*2.6),(z-p/2,z+p/2),[ROUILLE,COQUE,SOMBRE][int(x*7+k)%3])
 B(g,'Cache',(241.4,242.6),(0,5.2),(-41,-33),ROUILLE);B(g,'Cache',(242.6,249),(0,5.2),(-34.2,-33),COQUE)
+barricade(g,241.4,-14.6,2.4,True);barricade(g,235,-18,2.4,True);barricade(g,231.5,-30.6,2.4,True);barricade(g,239.2,-26.2,2.4);barricade(g,246.6,-13,2.2,True)
 g=groupe('HautesEpaves')
 B(g,'Coque',(143,167),(43.6,45),(-44,-24),COQUE);B(g,'Flanc',(143,167),(45,60),(-45,-44),COQUE);B(g,'Flanc',(143,160),(45,53),(-24,-23),COQUE);B(g,'Cabine',(124,137),(44,56),(-41,-28),ROUILLE);B(g,'Mat',(154,157),(45,86),(-45,-42),SOMBRE);B(g,'Vigie',(150,161),(64,65.2),(-64,-44),COQUE)
 for x,z in((149,-40),(162,-28),(130,-34)):B(g,'Pylone',(x-1.2,x+1.2),(-15,44),(z-1.2,z+1.2),SOMBRE)
@@ -254,11 +257,22 @@ for k,x,z in(('caisse',4.2,6.4),('caisse',5.1,6.9),('bidon',-5.6,3.2),('roche',-
 for k,x,y,z in(('caisse',138.4,.1,-3.6),('bidon',139,.1,4.4),('bidon',193,.1,6),('caisse',208.8,.05,-7.6),('bidon',231,.05,-19),('bidon',232,.05,-20),('caisse',239,.05,-29),('bidon',197.6,41.4,-85.4),('caisse',190,41.4,-106),('bidon',220,41.4,-128),
  ('bidon',226,.02,-146),('caisse',232,.02,-154),('caisse',233,.02,-155),('bidon',247,.02,-151),('bidon',241,.02,-165),('caisse',270,.04,-150),('bidon',269,.04,-164),('bidon',284,.04,-171),('caisse',284,.04,-143),('bidon',296,.04,-146)):libre(k,x,z,y,yaw=x)
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
-PIR=[('c3',201,.1,-5,'rodeur'),('c3',200,.1,6,'rodeur'),('c6',197,41.4,-83.5,'rodeur'),('c6',208,41.4,-82,'rodeur'),('c7',240,.1,-24,'rodeur'),
+# caractère : bleu, gars, dur, fou, meneur. activite : ce qu'il fait avant de voir Soren.
+PIR=[('c3',200,.1,-4.4,'rodeur',dict(yaw=1.2,qui='meneur',fait='parle')),('c3',201.5,.1,-3.8,'rodeur',dict(yaw=-1.9,qui='bleu',fait='ecoute',vers=(234.4,-29.8))),('c3',201.4,.1,5,'rodeur',dict(yaw=3.14,qui='gars',fait='repare')),
+('c6',197,41.4,-83.5,'rodeur',dict(yaw=.3,qui='dur')),('c6',211,41.4,-83.4,'rodeur',dict(yaw=-.4,qui='gars',fait='appuye')),('c6',203,41.4,-84.6,'rodeur',dict(yaw=.2,qui='meneur',fait='radio')),
+('c7',244.4,.1,-23,'rodeur',dict(qui='fou',ronde=[(244.4,-23),(244.4,-12.4),(238.4,-18.2)])),('c7',233.4,.1,-28.6,'rodeur',dict(yaw=1.3,qui='meneur',fait='bras_croises')),('c7',235.3,.1,-28.1,'rodeur',dict(yaw=-1.9,qui='gars',fait='assis')),
 # drones de récup : dans les dunes d'abord, puis dans les épaves
 ('e3',-5,2.6,45,'guetteur'),('d2',-31,h1(-31,20)+4.5,20,'guetteur'),('d3',-62,h1(-62,46)+2.4,46,'cogneur'),('d3',-73,17.5,56,'guetteur'),('d8',62,-6.4,63,'crecelle'),('d8',66,-7,74,'cogneur'),('d6',-108,2.2,-47,'guetteur'),
 ('c1',112,3.2,2,'cogneur'),('c1',121,5.2,-3,'guetteur'),('c2',157,8,0,'guetteur'),('c2',172,5,3,'crecelle'),('c3',196,6,0,'guetteur'),('c5',195,14,-28,'crecelle'),('c6',203,43.6,-84,'cogneur'),('c7',232,4.6,-29,'crecelle')]
-PIR=[a+({},) for a in PIR]+ACAMP
-for i,(s,x,y,z,k,o) in enumerate(PIR):O.append(f'[node name="{k.capitalize()}{i+1}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z,o.get("yaw",0))}\nscript = ExtResource("apparition")\nsalle = "{s}"\ngenre = "{k}"\n'+('ronde = PackedVector3Array('+', '.join(f'{a}, 0.1, {b}' for a,b in o['ronde'])+')\n' if 'ronde' in o else '')+('fixe = true\n' if 'fixe' in o else ''))
+PIR=[a if len(a)==6 else a+({},) for a in PIR]+ACAMP
+def poste(i,s,x,y,z,k,o):
+    t=f'[node name="{k.capitalize()}{i+1}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z,o.get("yaw",0))}\nscript = ExtResource("apparition")\nsalle = "{s}"\ngenre = "{k}"\n'
+    if 'ronde' in o:t+='ronde = PackedVector3Array('+', '.join(f'{a}, 0.1, {b}' for a,b in o['ronde'])+')\n'
+    if 'fixe' in o:t+='fixe = true\n'
+    if 'qui' in o:t+=f'caractere = "{o["qui"]}"\n'
+    if 'fait' in o:t+=f'activite = "{o["fait"]}"\n'
+    if 'vers' in o:t+=f'prevenir = Vector3({o["vers"][0]}, {y}, {o["vers"][1]})\n'
+    O.append(t)
+for i,a in enumerate(PIR):poste(i,*a)
 sy=h1(0,-2)+.3
 ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere','raie','meute','descente','raccourci','projecteur','sirene','radio','digicode','chef','hangar','ascenseur','montecharge','effondrement','objet_libre'))+''.join(f'[ext_resource type="PackedScene" path="res://modeles/{n}.glb" id="d_{n}"]\n' for n in('guetteur','crecelle','cogneur'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n[ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]\n[ext_resource type="ArrayMesh" path="res://scenes/region/coulee.obj" id="coulee"]\n[ext_resource type="ArrayMesh" path="res://scenes/region/camp_terrain.obj" id="camp_relief"]\n')
