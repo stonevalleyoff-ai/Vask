@@ -5,35 +5,33 @@ extends Node3D
 ## Repère : l'avant du vaisseau est vers -z. La cabine va de z = 3.2 à -3.2, le couloir de -3.5 à -46.5.
 
 const VOIX := {
-	"bo_six": ["creancier", "Il est six heures... quelque part."],
-	"bo_minutes": ["soren", "Mmh... Cinq minutes."],
-	"bo_hier": ["creancier", "Vous me les devez depuis hier !"],
-	"bo_cafe": ["creancier", "Le café est prêt ! Enfin... c'est un grand mot."],
-	"bo_buvez": ["creancier", "Un jour, vous me direz comment vous buvez, avec ce casque ?"],
-	"bo_lentement": ["soren", "Très... lentement."],
-	"in_relances": ["creancier", "Trois relances de paiement ! Dois-je... les lire ?"],
-	"in_non": ["soren", "Non !"],
-	"in_creatives": ["creancier", "Dommage. Elles sont de plus en plus créatives !"],
-	"bo_matins": ["creancier", "Vous la regardez... tous les matins."],
-	"bo_clou": ["soren", "Je... Je vérifie le clou."],
-	"bo_jamais": ["creancier", "Vous ne m'avez jamais dit... ce qu'il y avait, ici ?"],
+	"bo_six": ["creancier", "Il est six heures. Quelque part."],
+	"bo_minutes": ["soren", "Cinq minutes."],
+	"bo_hier": ["creancier", "Vous me les devez depuis hier."],
+	"bo_cafe": ["creancier", "Le café est prêt. C'est un grand mot."],
+	"bo_buvez": ["creancier", "Un jour, vous me direz comment vous buvez avec ce casque."],
+	"bo_lentement": ["soren", "Lentement."],
+	"in_relances": ["creancier", "Trois relances de paiement. Dois-je les lire ?"],
+	"in_non": ["soren", "Non."],
+	"in_creatives": ["creancier", "Elles sont de plus en plus créatives."],
+	"bo_matins": ["creancier", "Vous la regardez tous les matins."],
+	"bo_clou": ["soren", "Je vérifie le clou."],
+	"bo_jamais": ["creancier", "Vous ne m'avez jamais dit ce qu'il y avait ici."],
 	"bo_carte": ["soren", "Une carte. Vendue."],
-	"bo_bras": ["creancier", "Canon-bras, connecté ! Moral... introuvable."],
-	"bo_conserves": ["creancier", "Hé ! Pas sur les conserves ! C'est le dîner !"],
-	"bo_etait": ["creancier", "C'était... le dîner."],
-	"bo_monsieur": ["creancier", "Monsieur ? On vient... de frapper."],
+	"bo_bras": ["creancier", "Canon-bras connecté. Moral introuvable."],
+	"bo_conserves": ["creancier", "Pas sur les conserves. C'est le dîner."],
+	"bo_etait": ["creancier", "C'était le dîner."],
+	"bo_monsieur": ["creancier", "Monsieur. On vient de frapper."],
 	"bo_porte": ["soren", "À la porte ?"],
-	"bo_coque": ["creancier", "Non... À la coque."],
-	"bo_gravite": ["creancier", "Gravité perdue ! Éclairage perdu ! Oh non... Café perdu."],
-	"bo_qui": ["soren", "Qui c'est, ça ?"],
-	"bo_sonner": ["creancier", "La Main Noire ! Ils n'ont même pas sonné !"],
-	"bo_arrive": ["soren", "J'arrive... J'arrive !"],
-	"bo_couloir": ["creancier", "Le cockpit est au bout du couloir ! Le couloir est encore là ! Dépêchez-vous !"],
-	"bo_pont": ["creancier", "Décompression au pont deux ! Évitez le pont deux !"],
-	"bo_ysuis": ["soren", "J'y suis ! J'y suis !"],
-	"bo_remarque": ["creancier", "J'avais remarqué !"],
-	"bo_allez": ["soren", "Allez... Allez !"],
-	"bo_assis": ["soren", "C'est bon... Je suis là."],
+	"bo_coque": ["creancier", "À la coque."],
+	"bo_gravite": ["creancier", "Gravité perdue. Éclairage perdu. Café perdu."],
+	"bo_qui": ["soren", "Qui ?"],
+	"bo_sonner": ["creancier", "La Main Noire. Ils n'ont pas sonné."],
+	"bo_arrive": ["soren", "J'arrive."],
+	"bo_couloir": ["creancier", "Le cockpit est au bout du couloir. Le couloir est encore là. Dépêchez-vous."],
+	"bo_pont": ["creancier", "Décompression au pont deux. Évitez le pont deux."],
+	"bo_ysuis": ["soren", "J'y suis."],
+	"bo_remarque": ["creancier", "J'avais remarqué."],
 }
 const DEHORS := Vector3(0, 900, 0)          # le plateau des plans extérieurs
 const ETOILE := Vector3(-0.80, 0.42, -0.36)
@@ -95,8 +93,6 @@ var _bras_y := -0.6
 var _boit := 0.0
 var _courrier := 0
 var _suites := 0
-var _effort := 0.0
-var _etait_bas := false
 
 
 func _ready() -> void:
@@ -628,7 +624,7 @@ func _sonoriser() -> void:
 	_musique = AudioStreamPlayer.new()
 	_musique.bus = &"Musique"
 	add_child(_musique)
-	for b in [["reacteur", -80.0], ["respire", -80.0], ["fuite", -80.0], ["aspire", -80.0], ["klaxon", -80.0], ["halete", -80.0]]:
+	for b in [["reacteur", -80.0], ["respire", -80.0], ["fuite", -80.0], ["aspire", -80.0], ["klaxon", -80.0]]:
 		var v := AudioStreamPlayer.new()
 		v.stream = Sons.boucle(b[0])
 		v.volume_db = b[1]
@@ -1059,7 +1055,6 @@ func _impact() -> void:
 	_phase = "impact"
 	Sons.jouer("impact_coque", 5.0)
 	Sons.jouer("explose", -1.0, 0.7)
-	Sons.jouer("inspire", -1.0)
 	_ecran.teinte = Color("fff3dc")
 	_ecran.eclair = 1.0
 	joueur.actif = false
@@ -1085,7 +1080,7 @@ func _impact() -> void:
 	_glisser(self, "_k_secours", 1.0, 1.1)
 	_gyro.visible = true
 	await _attendre(1.0)
-	await _dire("bo_gravite", 0.1)
+	await _dire("bo_gravite", 0.4)
 	# leur vaisseau passe devant le hublot
 	_raider.visible = true
 	for f in _flammes:
@@ -1185,12 +1180,7 @@ func _course() -> void:
 	var tact := DisplayServer.is_touchscreen_available()
 	_vacille = 1.0
 	_faits["canon"] = true
-	# il court : le souffle devient court, et de plus en plus fort
-	_boucles["respire"].volume_db = -80.0
-	_boucles["halete"].volume_db = -22.0
-	_boucles["halete"].pitch_scale = 0.92
-	_glisser(_boucles["halete"], "volume_db", -9.0, 9.0)
-	_glisser(_boucles["halete"], "pitch_scale", 1.12, 14.0)
+	_boucles["respire"].volume_db = -18.0
 	_boucles["klaxon"].volume_db = -30.0
 	joueur.vitesse_base = 5.0
 	joueur.vitesse_elan = 0.7
@@ -1236,8 +1226,6 @@ func _course() -> void:
 			hud.get_node("Tactile").masques = ["Dash", "Scan"]
 			_ecran.consigne = "Saute !" if tact else "Saute : Espace."
 			Sons.jouer("grince", -6.0, 0.7)
-			if _suites == 0:
-				_suite(["bo_allez"])
 		if joueur.global_position.y < -1.3:
 			joueur.reprise = _reprise
 			joueur.reapparaitre()
@@ -1431,7 +1419,6 @@ func _arracher() -> void:
 		t.tween_property(n, "position", Vector3(16, randf_range(-3, 5), -28.5 + randf_range(-8, 8)), 0.7)
 		t.parallel().tween_property(n, "rotation", Vector3(9, 7, 5), 0.7)
 		t.tween_callback(n.queue_free)
-	Sons.jouer("effort2", -3.0, 0.9)
 	_suite(["bo_ysuis", "bo_remarque"])
 	await _attendre(3.4)
 	_volet.visible = true
@@ -1464,23 +1451,18 @@ func _asseoir() -> void:
 		joueur.global_position = p0.lerp(OEIL - Vector3(0, 1.6 + 0.30 * (1.0 - smoothstep(0.6, 1.0, k)), 0), k)
 		joueur.reset_physics_interpolation()
 		joueur.orienter(lerp_angle(l0, 0.0, minf(1.0, k * 2.0)), lerpf(t0, -0.12, k)), 0.0, 1.0, 1.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	for n in _boucles:
-		if n != "halete":
-			create_tween().tween_property(_boucles[n], "volume_db", -80.0, 1.6)
-	create_tween().tween_property(_boucles["halete"], "pitch_scale", 0.9, 2.0)
+	for b in _boucles.values():
+		create_tween().tween_property(b, "volume_db", -80.0, 1.6)
 	create_tween().tween_property(_musique, "volume_db", -40.0, 1.3)
 	await _attendre(1.15)
 	Sons.jouer("claque", -4.0, 0.9)
-	Sons.jouer("effort3", -4.0, 0.9)
 	joueur.secouer(0.12)
-	# assis, il reprend son souffle devant la verrière avant de rallumer sa visière
-	await _silence()
-	await _attendre(0.25)
+	await _attendre(0.30)
+	_glisser(_ecran, "noir", 1.0, 0.45)
 	Sons.jouer("verrou", -2.0, 1.2)
-	await _dire("bo_assis", 0.1)
-	_glisser(_ecran, "noir", 1.0, 0.4)
-	Sons.jouer("scan", -8.0, 0.7)
 	await _attendre(0.45)
+	Sons.jouer("scan", -8.0, 0.7)
+	await _attendre(0.25)
 	passer()
 
 
@@ -1510,11 +1492,6 @@ func _process(dt: float) -> void:
 	_ecrou.rotation = Vector3(sin(_t * 2.1) * am, sin(_t * 0.4) * 0.6, cos(_t * 1.7) * am * 0.6) if not _apesanteur else _ecrou.rotation.lerp(Vector3(2.4, 0.5, 0.6), dt * 0.7)
 	if _passe.has("ecrou"):
 		_passe["ecrou"] = maxf(0.0, _passe["ecrou"] - dt * 0.3)
-	if _phase == "course" and _t > _effort:
-		if joueur.bas and not _etait_bas or not joueur.au_sol() and joueur.velocity.y > 2.5:
-			_effort = _t + 1.3
-			Sons.jouer("effort%d" % (1 + randi() % 3), -5.0, randf_range(0.88, 0.96))
-	_etait_bas = joueur.bas
 	# bruits de pas sur la tôle
 	if joueur.actif and joueur.au_sol() and not joueur.bas:
 		var k := int(joueur._balancement / PI)

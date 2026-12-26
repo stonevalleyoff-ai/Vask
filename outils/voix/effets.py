@@ -13,7 +13,7 @@ def niveau(x,db):
 def fin(x,s):return np.r_[x,np.zeros(int(s*SR),np.float32)]
 def casque(x):
     """dans le casque de Soren : tout près, un peu enfermé"""
-    x=Pedalboard([HighpassFilter(70),LowShelfFilter(190,2.5),PeakFilter(480,2.2,1.1),PeakFilter(3100,2.0,.9),HighShelfFilter(8000,-4),Compressor(-20,2.0,6,110)])(fin(x,.12),SR)
+    x=Pedalboard([HighpassFilter(70),LowShelfFilter(190,2.5),PeakFilter(480,2.2,1.1),PeakFilter(3100,2.0,.9),HighShelfFilter(8000,-4),Compressor(-26,3.2,4,90)])(fin(x,.12),SR)
     h=np.zeros(int(.045*SR));h[0]=1
     for ms,g in((1.9,.30),(3.1,-.22),(5.3,.17),(8.2,-.11),(12.7,.07),(19,.04)):h[int(ms/1000*SR)]+=g
     return fftconvolve(x,h)[:len(x)].astype(np.float32)
@@ -29,7 +29,7 @@ def bord(x,panne=0.,fatigue=0.):
             if u<.5:x[i:i+k]*=.12                                                           # coupure
             else:
                 g=x[max(0,i-k):i].copy();x[i:i+len(g)]=g[:len(x[i:i+len(g)])]                  # hoquet
-    x=Pedalboard([HighpassFilter(230),PeakFilter(1500,3.5,.8),PeakFilter(2900,2.5,1.4),LowpassFilter(6200),LowpassFilter(7500),Compressor(-20,2.0,5,100),Distortion(9+7*panne),Reverb(room_size=.16,damping=.6,wet_level=.13,dry_level=.87,width=0)])(fin(x,.35),SR)
+    x=Pedalboard([HighpassFilter(230),PeakFilter(1500,3.5,.8),PeakFilter(2900,2.5,1.4),LowpassFilter(6200),LowpassFilter(7500),Compressor(-24,3,3,80),Distortion(9+7*panne),Reverb(room_size=.16,damping=.6,wet_level=.13,dry_level=.87,width=0)])(fin(x,.35),SR)
     if panne or fatigue:
         b=R.normal(size=len(x));b=sosfilt(butter(2,[1200,5200],'bp',fs=SR,output='sos'),b)*(R.random(len(x)//480+1).repeat(480)[:len(x)]>.90)*.10*max(panne,.4);e=np.convolve(np.abs(x),np.ones(2400)/2400,'same');x=x+(b*(e>.01)).astype(np.float32)
         x=x+(.006*max(panne,fatigue)*np.sin(2*np.pi*100*np.arange(len(x))/SR)*(e>.004)).astype(np.float32)

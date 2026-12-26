@@ -7,19 +7,19 @@ const CODE := [7, 2, 9, 4]
 ## [fréquence, nom, [[texte, voix], ...]]
 const STATIONS := [
 	[90.6, "Cantine", [
-		["« Bon ! Qui a encore mangé ma ration ?! »", "ra_ration"],
-		["« Demande au Ferrailleur, tiens ! »", "ra_ferrailleur"],
-		["« Ah... Non merci. J'ai plus faim. »", "ra_faim"]]],
+		["« ...qui a encore mangé ma ration ? »", "ra_ration"],
+		["« Demande au Ferrailleur. »", "ra_ferrailleur"],
+		["« ...non merci. J'ai plus faim. »", "ra_faim"]]],
 	[97.4, "Canal des lieutenants", [
-		["Une femme : « Relais, ici Delk ! Il me faut sept hommes de plus, au forage. »", "ra_delk"],
+		["Une femme : « Relais, ici Delk. Il me faut sept hommes de plus au forage. »", "ra_delk"],
 		["Le Relais : « Refusé. Tu en as déjà perdu deux. »", "ra_deux"],
-		["Maar Delk : « Alors... laisse-moi neuf jours ! »", "ra_neuf"],
-		["Le Relais : « Tu en as quatre. Le chef... n'attend pas. »", "ra_quatre"],
-		["Maar Delk : « Dis-lui que le Cœur est là-dessous ! Dis-lui... que c'est moi qui l'ai trouvé ! »", "ra_coeur"],
-		["Le Relais : « Il le saura... si tu réussis. »", "ra_saura"]]],
+		["Maar Delk : « Alors laisse-moi neuf jours. »", "ra_neuf"],
+		["Le Relais : « Tu en as quatre. Le chef n'attend pas. »", "ra_quatre"],
+		["Maar Delk : « Dis-lui que le Cœur est là-dessous. Dis-lui que c'est moi qui l'ai trouvé. »", "ra_coeur"],
+		["Le Relais : « Il le saura si tu réussis. »", "ra_saura"]]],
 	[104.2, "Patrouille ouest", [
-		["« La machine... a encore bougé, dans la cuvette. »", "ra_machine"],
-		["« La... laquelle ? »", "ra_laquelle"],
+		["« La machine a encore bougé dans la cuvette. »", "ra_machine"],
+		["« Laquelle ? »", "ra_laquelle"],
 		["« Celle qui creuse. On n'y va plus. »", "ra_creuse"]]],
 ]
 const BROUILLAGE := "▚▞░▒#%&/\\|<>~=+*"
