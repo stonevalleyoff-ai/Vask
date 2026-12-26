@@ -30,13 +30,14 @@ Sur un écran tactile, les commandes s'affichent toutes seules. Le bouton Retour
 
 - `scenes/titre.tscn` : l'écran de départ, avec le choix de la zone.
 - `scenes/region/dunes_region.tscn` : la vraie première région, en blocs simples. Un groupe par salle (`D2_MerDeVerre`, `C3_SalleDesMoteurs`...).
+- `scenes/region/grottes.tscn` : les grottes sous le verre, chargées à part.
 - `scenes/region/arene.tscn` : l'arène de la Fouisseuse. Clique sur le nœud **Fouisseuse** pour régler sa vie, sa vitesse, ses dégâts et la durée du Frein.
 - `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme.
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
 - `scenes/bord.tscn` puis `scenes/intro.tscn` : l'introduction, décrite plus bas.
 - `scripts/` : le code. `voix/` : les répliques. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
-- `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
+- `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. `outils/grottes.py` fait de même pour les grottes, voir plus bas. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
 
 ## L'introduction
 
@@ -65,7 +66,7 @@ La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Cinq zones sont construites en blocs :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse, soit 28 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Six zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse en blocs, et les grottes, déjà sculptées, soit 38 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
 
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
@@ -73,7 +74,7 @@ Le Frein sera dans le temple, qui n'est pas encore construit. En attendant, les 
 
 ## Les recoins cachés
 
-La région cache 27 recoins, comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
+La surface cache 27 recoins, et les grottes 11 autres. Ils sont comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
 
 | Pour entrer | Recoins |
 |---|---|
@@ -122,7 +123,7 @@ Au bout de la grande descente. Tout est dans `outils/camp.py`. Sept salles : la 
 - **La sirène** : le premier qui repère Soren court la déclencher, et trois renforts arrivent. Un tir la met hors service. **Le projecteur** du mirador se casse en trois tirs.
 - **La radio** : chercher la fréquence au curseur. Plus elle est proche, plus le texte devient lisible. Le message de Maar donne, dans l'ordre, les quatre chiffres du code de l'armurerie.
 - **L'armurerie** (porte au nord du hangar) : le **Tir en éclats**, une gerbe courte et large qui brise les cristaux violets.
-- **Le forage** : la grille du puits reste fermée, la suite passera par là. L'ascenseur de la falaise attend le Frein.
+- **Le forage** : casser les trois attaches orange, tout en haut, fait tomber la foreuse sur la grille (`scripts/effondrement.gd`). Le bord du puits cède et Soren tombe dans les grottes. L'ascenseur de la falaise attend le Frein.
 - Les textes de la radio sont dans `scripts/radio.gd`. Radio et digicode partagent `scripts/console.gd`.
 
 ### Le Ferrailleur en chef
@@ -136,6 +137,42 @@ Il garde le hangar. Sa cuirasse renvoie les tirs, sa tête encaisse peu : son po
 | Tourbillon | il tend le bras et rugit | glisser dessous ou s'éloigner : il finit étourdi |
 
 À la moitié de sa vie, il lance trois caisses de suite et appelle deux drones. Il laisse le **module aimant** : l'énergie lâchée par les ennemis vient à Soren de 13 m à la ronde. Il ouvre aussi la porte du forage.
+
+## Les grottes sous le verre
+
+Dix salles et onze recoins, presque sans combat. On y tombe par le forage du camp, on en ressort par un monte-charge qui rejoint la soute de l'épave. Accès direct sur l'écran de départ.
+
+**Le chemin :** lac de sable, jardin lumineux, galerie des racines, grande caverne, grotte aux cristaux, monte-charge. **À côté :** les terriers, la cascade de sable, l'ossuaire, la source chaude. Trois passages attendent la suite : l'aqueduc (porte rouge), les profondeurs (sous la cascade) et le haut de la faille.
+
+| Nouveauté | Comment ça marche | Fichier |
+|---|---|---|
+| Champignons roses | ils font rebondir ; plus haut si on garde Saut appuyé. Les bleus et les verts portent sans rebond | `parasol.gd` |
+| Rideau de sable | il écrase et repousse ; seule une esquive le perce | `rideau.gd` |
+| Cristaux chanteurs | la stèle joue 3, 4 puis 5 notes, à rejouer en tirant sur les cristaux. Le scan montre lesquels répondent | `cristaux.gd` |
+| Scan audio | sur un socle, à l'entrée de la grotte aux cristaux ; sans lui, la stèle reste muette | `objet.gd` |
+| Monte-charge | réparé par les cristaux, il marche ensuite dans les deux sens | `montecharge.gd` |
+| Source chaude | rend l'énergie | `source.gd` |
+
+**La faune.** Elle n'attaque jamais.
+
+- **Les ourambles** (`harde.gd`, `ouramble.gd`) : trois brouteurs de sept mètres, toujours sur le même sentier. Leur dos porte Soren, et c'est le seul moyen d'atteindre deux corniches. Un tir les arrête et leur fait dresser la tête.
+- **Les drefenains** (`drefenain.gd`) : ils ne sortent de leurs trous que si on reste immobile quelques secondes, et plongent au moindre geste.
+- **Les lumelins** (`lampions.gd`) : des méduses de l'air. Elles approchent quand on s'arrête et s'éparpillent au premier tir.
+- Les fleurs se referment et les plantes s'écartent au passage de Soren (`shaders/flore.gdshader`).
+
+**Le scan.** Garder une bête dans le viseur en mode scan ouvre sa fiche. Les fiches sont gardées dans la partie. Toute bête du groupe `scannables` qui a une fonction `fiche()` peut être scannée.
+
+**Les recoins :** balcon du lac et faille (rebond de mur en mur), canopée et nid des racines (champignons roses), derrière les fougères et sous la source (glissade), derrière le sable (esquive), au-dessus de la harde (à dos de bête), dans le crâne (Tir en éclats), la voix derrière le mur (scan), cage du monte-charge (sauter en route). Ils cachent quatre éclats, une réserve d'énergie, trois carnets et trois mots oumés.
+
+**Fabrication.** La caverne n'est pas en blocs : elle est creusée dans un champ de distance, puis maillée. Sa lumière et celle des plantes sont calculées d'avance, ce qui coûte très peu au téléphone.
+
+1. `outils/grottes_relief.py` : ce qui est creusé, ce qui est rempli, les lumières.
+2. `outils/grottes_flore.py` : les plantes. `outils/grottes_jeu.py` : salles, recoins, objets, bêtes.
+3. Pour tout refaire : `python3 outils/grottes.py`, puis `godot -s outils/vers_godot.gd -- /tmp/grottes.json /tmp/grottes.bin scenes/region/grottes/` (avec affichage : sans lui, les plantes sont perdues).
+
+Seules la salle où l'on est et ses voisines sont dessinées : la liste est dans `scripts/grottes.gd` (`VISIBLES`). Les modèles des bêtes sortent de `outils/blender/g_ouramble.py` et `g_drefenain.py`, les sons de `outils/sons_grottes.py`.
+
+**Passer d'une zone à l'autre.** `region.aller("grottes", "g1", "chute")` garde tout l'équipement et la sauvegarde. Une seule partie relie les deux zones, et « Continuer » reprend dans la bonne. Une nouvelle zone s'ajoute dans `SCENES`, en haut de `scripts/region.gd`.
 
 ## Les drones de récup
 
@@ -201,8 +238,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, cinq zones de la région, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, six zones de la région, dont les grottes, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
-**À porter depuis le prototype :** le scan et l'hologramme de Maar.
+**À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** les cinq autres zones en blocs (d'abord les grottes, sous le forage), les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.
+**Ensuite :** les quatre autres zones (d'abord l'aqueduc, derrière la porte rouge du monte-charge), les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.

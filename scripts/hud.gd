@@ -4,6 +4,8 @@ extends CanvasLayer
 var joueur: Joueur
 var _msg := 0.0
 var _voile := 0.0
+## Vrai : l'écran devient noir et le reste, le temps de changer de zone.
+var noir := false
 var _choc := 0.0
 var _retour := 0.0
 
@@ -43,7 +45,7 @@ func objectif(t: String) -> void:
 func _process(dt: float) -> void:
 	_msg -= dt
 	_retour -= dt
-	_voile = maxf(0.0, _voile - dt * 2.4)
+	_voile = minf(1.0, _voile + dt * 1.8) if noir else maxf(0.0, _voile - dt * 2.4)
 	$Message.modulate.a = clampf(_msg * 4.0, 0.0, 1.0)
 	$Voile.color.a = _voile
 	$Choc.modulate.a = clampf(joueur.invulnerable - 0.35, 0.0, 0.35) * 2.2 if joueur.invulnerable < 0.75 else 0.0

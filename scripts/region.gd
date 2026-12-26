@@ -9,6 +9,13 @@ const FERRAILLEUR := preload("res://scenes/ferrailleur.tscn")
 @export var avec_pirates := true
 ## Nom du fichier de sauvegarde. Vide : rien n'est gardé.
 @export var sauvegarde := "dunes"
+## Les zones chargées à part. Une seule partie les relie : même fichier, même équipement.
+const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes"}
+var zone := "dunes"
+## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
+static var passage := {}
+var en_route := false
 var salle: Salle
 var vues := 0
 var secrets := 0
@@ -18,6 +25,10 @@ var _pris_noms: Array = []
 var colosse_battu := false
 var raie_battue := false
 var chef_battu := false
+var forage := false               # le puits du forage est ouvert
+var montecharge := false          # le monte-charge oumé est réparé
+var fiches: Array = []            # ce que le scan a appris
+var _vues_ailleurs: Array = []
 var radio := false                # le message de Maar a été décodé
 ## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie », « meute », « descente », « camp » ou « chef ».
 static var essai := ""
@@ -52,6 +63,10 @@ func _ready() -> void:
 	sans_partie = false
 	if direct != "" or revu:
 		sauvegarde = ""
+	var venu := passage
+	passage = {}
+	if not venu.is_empty():
+		sauvegarde = venu.sauvegarde
 	joueur.message.connect(hud.dire)
 	var normales: Array[Salle] = []
 	for s in $Salles.get_children():
@@ -65,7 +80,12 @@ func _ready() -> void:
 	joueur.orienter(normales[0].lacet)
 	_butin = butin
 	butin = []
-	_charger()
+	if venu.is_empty():
+		_charger()
+	else:
+		_appliquer(venu.etat)
+		joueur.energie = venu.energie
+		_arriver(venu.entree)
 	_deposer_butin()
 	if not debout:
 		var r := Reveil.new()
@@ -103,6 +123,33 @@ func _ready() -> void:
 		joueur.reset_physics_interpolation()
 		hud.dire("Accès direct, pour l'essai : Soren a déjà le Frein.", 4.0)
 	_betes()
+
+
+## Soren vient d'une autre zone. entree : « chute », « monte-charge »...
+func _arriver(entree: String) -> void:
+	if entree == "monte-charge" and has_node("E2_Soute/MonteCharge"):
+		joueur.global_position = $E2_Soute/MonteCharge.global_position + Vector3(0, 0.5, 0)
+		joueur.reset_physics_interpolation()
+
+
+## Quitte la zone pour une autre. code : la salle où l'on arrive.
+func aller(z: String, code: String, entree := "") -> void:
+	if en_route:
+		return
+	en_route = true
+	var d := _etat()
+	d.zone = z
+	d.salle = code
+	if sauvegarde != "":
+		_ecrire(d)
+	passage = {"etat": d, "sauvegarde": sauvegarde, "entree": entree, "energie": joueur.energie}
+	hud.noir = true
+	ResourceLoader.load_threaded_request(SCENES[z])
+	await get_tree().create_timer(0.75).timeout
+	joueur.actif = false
+	while ResourceLoader.load_threaded_get_status(SCENES[z]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(SCENES[z]))
 
 
 ## Le matériel sauvé pendant la chute attend près de l'épave.
@@ -153,7 +200,10 @@ func _raie_vaincue(p: Vector3) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if en_route:
+		return
 	temps += dt
+	_analyser(dt)
 	var p := joueur.global_position
 	var pres := false
 	var ici: Salle = null
@@ -170,6 +220,66 @@ func _physics_process(dt: float) -> void:
 		if p.y < salle.fond:
 			joueur.energie = maxf(1.0, joueur.energie - 8.0)
 		joueur.reapparaitre("" if p.y < salle.fond else "Rien par ici pour l'instant.")
+
+
+# --- scan : garder une bête dans le viseur ouvre sa fiche ------------------------
+var scan_cible: Node3D = null
+var scan_avance := 0.0
+var scan_nom := ""
+var _scan_repos := {}
+
+
+func _analyser(dt: float) -> void:
+	if not joueur.scan or not joueur.actif:
+		scan_cible = null
+		scan_avance = 0.0
+		return
+	var c := joueur.camera
+	var mieux: Node3D = null
+	var ecart := 9.0
+	for n in get_tree().get_nodes_in_group("scannables"):
+		if not n.is_visible_in_tree():
+			continue
+		var f: Array = n.fiche()
+		if f.is_empty() or temps < float(_scan_repos.get(f[0], -1.0)):
+			continue
+		var d: Vector3 = n.centre() - c.global_position
+		var l := d.length()
+		var a := d.angle_to(-c.global_basis.z)
+		if l > 48.0 or a > 0.13 + 1.4 / maxf(l, 2.0) or a > ecart:
+			continue
+		var r := joueur._rayon(c.global_position, c.global_position + d * maxf(0.0, 1.0 - 2.6 / l))
+		if not r.is_empty() and r.collider != n:
+			continue
+		ecart = a
+		mieux = n
+	if mieux != scan_cible:
+		scan_cible = mieux
+		scan_avance = 0.0
+	if mieux == null:
+		return
+	var fi: Array = mieux.fiche()
+	scan_nom = fi[1] if fi[0] in fiches else "Analyse..."
+	if scan_avance == 0.0:
+		Sons.jouer("bip", -14.0, 1.2)
+	scan_avance += dt / 1.5
+	if scan_avance < 1.0:
+		return
+	scan_avance = 0.0
+	scan_cible = null
+	_scan_repos[fi[0]] = temps + 12.0
+	Sons.jouer("scan", -5.0, 1.15)
+	var neuve: bool = not fi[0] in fiches
+	hud.dire("%s%s\n%s" % [fi[1], "  (nouvelle fiche)" if neuve else "", fi[2]], 9.0)
+	if neuve:
+		fiches.append(fi[0])
+		_sauver()
+
+
+## Les cristaux sont accordés : le monte-charge relie les grottes à l'épave, pour toujours.
+func reparer_montecharge() -> void:
+	montecharge = true
+	_sauver()
 
 
 func _nombre(secret: bool) -> int:
@@ -249,7 +359,8 @@ func ouvrir_raccourci(chemin_bloc: String) -> void:
 
 
 func _ouvrir_camp() -> void:
-	(func(): get_node("CourDuGuet/PorteCamp").ouvrir()).call_deferred()
+	if has_node("CourDuGuet/PorteCamp"):
+		(func(): get_node("CourDuGuet/PorteCamp").ouvrir()).call_deferred()
 
 
 func _pris(o: Objet) -> void:
@@ -288,25 +399,53 @@ static func effacer(n := "dunes") -> void:
 
 
 func _sauver() -> void:
-	if sauvegarde == "" or salle == null:
+	if sauvegarde == "" or salle == null or en_route:
 		return
+	_ecrire(_etat())
+
+
+func _ecrire(d: Dictionary) -> void:
 	var c := ConfigFile.new()
-	var d := {
-		"salle": salle.code, "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
-		"vues": _salles.filter(func(s): return s.vue).map(func(s): return s.code),
-		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
-		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-	}
 	for k in d:
 		c.set_value("partie", k, d[k])
 	c.save(chemin(sauvegarde))
+
+
+func _etat() -> Dictionary:
+	return {
+		"zone": zone, "salle": salle.code if salle else "", "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
+		"vues": _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code),
+		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
+		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute,
+	}
+
+
+## La scène où reprendre la partie.
+static func scene_reprise(n := "dunes") -> String:
+	return SCENES.get(zone_reprise(n), SCENES.dunes)
+
+
+static func zone_reprise(n := "dunes") -> String:
+	var c := ConfigFile.new()
+	return c.get_value("partie", "zone", "dunes") if c.load(chemin(n)) == OK else "dunes"
 
 
 func _charger() -> void:
 	var c := ConfigFile.new()
 	if sauvegarde == "" or c.load(chemin(sauvegarde)) != OK:
 		return
-	var codes: Array = c.get_value("partie", "vues", [])
+	var d := {}
+	for k in c.get_section_keys("partie"):
+		d[k] = c.get_value("partie", k)
+	_appliquer(d)
+	hud.dire("Partie reprise.", 2.5)
+
+
+func _appliquer(d: Dictionary) -> void:
+	var codes: Array = d.get("vues", [])
+	var ici := _salles.map(func(s): return s.code)
+	_vues_ailleurs = codes.filter(func(k): return not k in ici)
 	for s in _salles:
 		if s.code in codes:
 			s.vue = true
@@ -314,46 +453,50 @@ func _charger() -> void:
 				secrets += 1
 			else:
 				vues += 1
-		if s.code == c.get_value("partie", "salle", ""):
+		if s.code == d.get("salle", ""):
 			joueur.global_position = s.depart
 			joueur.reset_physics_interpolation()
 			joueur.reprise = s.depart
 			joueur.orienter(s.lacet)
-	_pris_noms = c.get_value("partie", "objets", [])
+	_pris_noms = d.get("objets", [])
 	for o in $Objets.get_children():
 		if String(o.name) in _pris_noms:
 			o.queue_free()
-	temps = c.get_value("partie", "temps", 0.0)
-	eclats = c.get_value("partie", "eclats", 0)
-	mots = c.get_value("partie", "mots", 0)
-	joueur.energie_max = c.get_value("partie", "energie_max", 100.0)
+	temps = d.get("temps", 0.0)
+	eclats = d.get("eclats", 0)
+	mots = d.get("mots", 0)
+	joueur.energie_max = d.get("energie_max", 100.0)
 	joueur.energie = joueur.energie_max
-	joueur.a_frein = c.get_value("partie", "frein", false)
-	colosse_battu = c.get_value("partie", "colosse", false)
-	raie_battue = c.get_value("partie", "raie", false)
-	joueur.recharge_frein = c.get_value("partie", "recharge_frein", joueur.recharge_frein)
+	joueur.a_frein = d.get("frein", false)
+	colosse_battu = d.get("colosse", false)
+	raie_battue = d.get("raie", false)
+	joueur.recharge_frein = d.get("recharge_frein", joueur.recharge_frein)
 	# partie quittée avant d'avoir ramassé la glande : elle est donnée
 	if raie_battue:
 		joueur.recharge_frein = Objet.RECHARGE_GLANDE
-	if colosse_battu:
+	if colosse_battu and has_node("Cour"):
 		$Cour.deja_battu()
-	joueur.temps_charge = c.get_value("partie", "charge", joueur.temps_charge)
-	joueur.esquives_max = c.get_value("partie", "esquives", 1)
-	joueur.resistance = c.get_value("partie", "resistance", 1.0)
-	joueur.plaques = c.get_value("partie", "plaques", false)
-	joueur.bottes = c.get_value("partie", "bottes", false)
-	joueur.a_eclats = c.get_value("partie", "eclats_arme", false)
-	joueur.aimant = c.get_value("partie", "aimant", joueur.aimant)
-	radio = c.get_value("partie", "radio", false)
-	_butin = c.get_value("partie", "butin", [])
-	joueur.secours = c.get_value("partie", "secours", false)
-	chef_battu = c.get_value("partie", "chef", false)
+	joueur.temps_charge = d.get("charge", joueur.temps_charge)
+	joueur.esquives_max = d.get("esquives", 1)
+	joueur.resistance = d.get("resistance", 1.0)
+	joueur.plaques = d.get("plaques", false)
+	joueur.bottes = d.get("bottes", false)
+	joueur.a_eclats = d.get("eclats_arme", false)
+	joueur.aimant = d.get("aimant", joueur.aimant)
+	radio = d.get("radio", false)
+	_butin = d.get("butin", [])
+	joueur.secours = d.get("secours", false)
+	chef_battu = d.get("chef", false)
 	# partie quittée avant d'avoir ramassé le module : il est donné
 	if chef_battu:
 		joueur.aimant = 13.0
-	_ouverts = c.get_value("partie", "ouverts", [])
+	_ouverts = d.get("ouverts", [])
+	forage = d.get("forage", false)
+	montecharge = d.get("montecharge", false)
+	fiches = d.get("fiches", [])
+	joueur.ecoute = d.get("ecoute", false)
 	for o in _ouverts:
-		ouvrir_raccourci(o)
+		if has_node(o):
+			ouvrir_raccourci(o)
 	if joueur.bottes:
 		_ouvrir_camp()
-	hud.dire("Partie reprise.", 2.5)

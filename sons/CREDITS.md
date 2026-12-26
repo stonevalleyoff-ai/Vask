@@ -39,3 +39,5 @@ Les petits bruits du bord viennent aussi de Freesound par la collection FSD50K, 
 Les autres sons et la musique de l'introduction, valse de la radio comprise, sont fabriqués par calcul (`outils/musique_intro.py`, `outils/musique_bord.py`, `outils/bruits_intro.py`).
 
 Les voix des personnages sont synthétiques : Qwen3-TTS, licence Apache 2.0, à partir de descriptions écrites.
+
+Les sons des grottes (cristal, champignon, rideau de sable, ambiance, éboulement, cri du drefenain) sont calculés par `outils/sons_grottes.py`.

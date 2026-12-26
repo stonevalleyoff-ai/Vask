@@ -69,6 +69,7 @@ class Zone extends Area3D:
 
 
 func _ready() -> void:
+	add_to_group("scannables")
 	vie = vie_max
 	_centre = global_position
 	add_to_group("boss")
@@ -485,3 +486,7 @@ func _process(dt: float) -> void:
 	a.corneG = Vector3(0, ouvre + s * 0.05, 0)
 	a.corneD = Vector3(0, -ouvre - s * 0.05, 0)
 	_anime.poser(a, 1.0 - exp(-(10.0 if etat != Etat.PRISE else 5.0) * dt))
+
+
+func fiche() -> Array:
+	return ["raie", "Raie de verre", "Douze mètres d'envergure. Elle chasse au ras du sable et passe trop vite pour être touchée."]

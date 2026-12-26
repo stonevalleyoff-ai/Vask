@@ -1,0 +1,136 @@
+class_name Grottes
+extends Region
+## Les grottes sous le verre : zone à part, presque sans combat. On y tombe par le forage, on en sort par le monte-charge.
+
+## Ce qu'on peut voir depuis chaque salle : le reste n'est pas dessiné, pour le téléphone.
+const VISIBLES := {
+	"g1": ["g1", "g2", "g3"], "g2": ["g2", "g1", "g3", "g4"], "g3": ["g3", "g1", "g2"], "g4": ["g4", "g2", "g5", "g6"], "g5": ["g5", "g4"],
+	"g6": ["g6", "g4", "g7", "g8", "g9"], "g7": ["g7", "g6"], "g8": ["g8", "g6"], "g9": ["g9", "g6", "g10"], "g10": ["g10", "g9"],
+}
+## Couleur du brouillard, sa densité, et la lumière ambiante des objets.
+const AIRS := {
+	"g1": [Color(0.16, 0.20, 0.13), 0.010, Color(0.66, 0.74, 0.52)], "g2": [Color(0.07, 0.24, 0.20), 0.0085, Color(0.50, 0.78, 0.66)],
+	"g3": [Color(0.13, 0.10, 0.08), 0.018, Color(0.72, 0.60, 0.46)], "g4": [Color(0.09, 0.11, 0.17), 0.013, Color(0.62, 0.60, 0.66)],
+	"g5": [Color(0.24, 0.17, 0.10), 0.018, Color(0.84, 0.68, 0.48)], "g6": [Color(0.10, 0.17, 0.19), 0.0085, Color(0.52, 0.66, 0.66)],
+	"g7": [Color(0.10, 0.13, 0.17), 0.014, Color(0.58, 0.64, 0.72)], "g8": [Color(0.20, 0.14, 0.09), 0.018, Color(0.80, 0.66, 0.48)],
+	"g9": [Color(0.12, 0.08, 0.20), 0.013, Color(0.62, 0.54, 0.84)], "g10": [Color(0.13, 0.10, 0.09), 0.014, Color(0.80, 0.68, 0.50)],
+}
+var _air := ""
+var _env: Environment
+var _flore: ShaderMaterial
+var _roche: ShaderMaterial
+
+
+func _ready() -> void:
+	zone = "grottes"
+	_env = $Environnement.environment
+	for n in $Vues.find_children("*", "MultiMeshInstance3D", true, false):
+		_flore = n.material_override
+		break
+	_roche = $Vues/g1/Roche/Dessin.material_override
+	Sons.ambiance.stream = Sons.boucle("grotte")
+	Sons.ambiance.volume_db = -11.0
+	Sons.ambiance.play()
+	var direct := essai == "grottes"
+	if direct:
+		essai = ""
+		passage = {"etat": {"bottes": true, "eclats_arme": true, "aimant": 13.0}, "sauvegarde": "", "entree": "chute", "energie": 100.0}
+	super()
+	if direct:
+		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre et le Tir en éclats.", 4.0)
+	_roche.set_shader_parameter("energie", 1.0 if montecharge else 0.0)
+	_voir(piece(joueur.global_position), true)
+
+
+## Morceau de décor où se trouve un point : la salle, ou celle dont dépend le recoin.
+func piece(p: Vector3) -> String:
+	var mieux := "g1"
+	var dmin := INF
+	for s in _salles:
+		var k: String = PIECES.get(s.code, s.code)
+		var d := ((p - s.global_position).abs() - s.taille / 2.0)
+		var m := maxf(d.x, maxf(d.y, d.z)) - (2.0 if s.secret else 0.0)
+		if m < dmin:
+			dmin = m
+			mieux = k
+	return mieux
+
+
+## Recoins : la salle dont ils font partie, pour l'affichage.
+const PIECES := {"h1": "g1", "h2": "g2", "h3": "g2", "h4": "g4", "h5": "g5", "h6": "g6", "h7": "g7", "h8": "g8", "h9": "g9", "h10": "g10", "h11": "g6"}
+
+
+func _voir(code: String, tout_de_suite := false) -> void:
+	if code == _air:
+		return
+	_air = code
+	for v in $Vues.get_children():
+		v.visible = String(v.name) in VISIBLES[code]
+	var a: Array = AIRS[code]
+	var t := create_tween().set_parallel()
+	var d := 0.01 if tout_de_suite else 1.6
+	t.tween_property(_env, "fog_light_color", a[0], d)
+	t.tween_property(_env, "background_color", (a[0] as Color).darkened(0.35), d)
+	t.tween_property(_env, "fog_density", a[1], d)
+	t.tween_property(_env, "ambient_light_color", a[2], d)
+
+
+func _exit_tree() -> void:
+	Sons.ambiance.stream = Sons.boucle("ambiance")
+	Sons.ambiance.volume_db = -19.0
+	Sons.ambiance.play()
+
+
+func _entrer(s: Salle) -> void:
+	super(s)
+	_voir(PIECES.get(s.code, s.code))
+
+
+func _arriver(entree: String) -> void:
+	if entree == "chute":
+		joueur.global_position = Vector3(322.5, -19, -158.5)
+		joueur.velocity = Vector3(0, -16, 0)
+		joueur.orienter(0.6, -0.9)
+		joueur.reset_physics_interpolation()
+		_atterrir()
+	elif entree == "monte-charge":
+		var m: MonteCharge = $G10_MonteCharge/MonteCharge
+		(func():
+			m.depuis_le_haut()
+			joueur.global_position = m.global_position + Vector3(0, 0.45, 0)
+			joueur.orienter(0.0)
+			joueur.reset_physics_interpolation()).call_deferred()
+
+
+## Fin de la chute : un nuage de sable, et le silence.
+func _atterrir() -> void:
+	var t := 0.0
+	while is_inside_tree() and not joueur.au_sol() and t < 5.0:
+		t += get_process_delta_time()
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	joueur.secouer(0.9)
+	Sons.jouer("atterrir", 2.0, 0.6)
+	Sons.jouer("eboule", -8.0, 0.8)
+	for i in 4:
+		Etincelles.creer(self, joueur.global_position + Vector3(randf_range(-1.5, 1.5), 0.2, randf_range(-1.5, 1.5)), Color("d9b27c"), 34, 6.0, 0.2)
+
+
+## Les veines dorées s'allument, de la grotte aux cristaux jusqu'au monte-charge.
+func reparer_montecharge() -> void:
+	super()
+	Sons.jouer("eboule", -10.0, 0.5)
+	Sons.jouer("energie", -2.0, 0.6)
+	joueur.secouer(0.4)
+	create_tween().tween_method(func(v: float): _roche.set_shader_parameter("energie", v), 0.0, 1.0, 3.0)
+	hud.dire("Les veines de la roche s'allument. Au sud, une machine oumée se réveille.", 6.0)
+	hud.objectif("Le monte-charge fonctionne\nSuis les veines dorées, vers le sud")
+
+
+func _process(_dt: float) -> void:
+	var p := joueur.global_position
+	if _flore:
+		_flore.set_shader_parameter("joueur", p)
+	for m in Parasol._mats.values():
+		m.set_shader_parameter("joueur", p)

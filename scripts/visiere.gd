@@ -41,6 +41,7 @@ func _draw() -> void:
 	draw_polyline(pts, Color(OR, 0.55), 2.0, true)
 	if joueur.scan:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.35, 0.42, 0.28))
+		_scan()
 	if joueur.paralysie > 0.0:
 		_parasites(pts)
 	# viseur
@@ -66,6 +67,24 @@ func _draw() -> void:
 		var y := size.y * 0.94
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
+
+
+## Crochets autour de la bête scannée, avec l'avancée de l'analyse.
+func _scan() -> void:
+	var g := joueur.get_parent() as Region
+	if g == null or g.scan_cible == null or not is_instance_valid(g.scan_cible):
+		return
+	var c := joueur.camera
+	var w: Vector3 = g.scan_cible.centre()
+	if c.is_position_behind(w):
+		return
+	var p := c.unproject_position(w) * size / Vector2(get_viewport_rect().size)
+	var r := clampf(900.0 / maxf(4.0, c.global_position.distance_to(w)), 34.0, 120.0)
+	for k in 4:
+		var t := Transform2D(k * PI / 2.0, p)
+		draw_polyline(PackedVector2Array([t * Vector2(-r, -r + 16), t * Vector2(-r, -r), t * Vector2(-r + 16, -r)]), GEL, 2.5, true)
+	draw_arc(p, r * 0.8, -PI / 2.0, -PI / 2.0 + TAU * g.scan_avance, 48, OR, 4.0, true)
+	draw_string(ThemeDB.fallback_font, p + Vector2(r + 12, -r + 14), g.scan_nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GEL)
 
 
 ## Décharge électrique : des éclairs courent sur le bord de la visière.

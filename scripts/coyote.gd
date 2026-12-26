@@ -70,6 +70,7 @@ var _pas: AudioStreamPlayer3D
 
 
 func _ready() -> void:
+	add_to_group("scannables")
 	collision_layer = 4
 	collision_mask = 1
 	floor_max_angle = deg_to_rad(58.0)
@@ -542,3 +543,7 @@ func _mourir_anime(dt: float, base: Transform3D, pente: Basis) -> void:
 		mou[q.haut] = Vector3(q.bout.x * 1.1, 0.20 + s * q.cote, q.bout.z + (0.10 if q.bout.z > -0.2 else 0.16) + s)
 	_pattes.avancer(dt, corps, base * _modele.transform, Vector3.ZERO, 0.0, mou)
 	_souffle.volume_db = -60.0
+
+
+func fiche() -> Array:
+	return ["coyote", "Coyote de verre", "Chasseur en meute, six pattes. Celui que tu regardes n'est pas celui qui attaque."]

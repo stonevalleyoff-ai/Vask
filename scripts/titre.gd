@@ -13,6 +13,7 @@ func _ready() -> void:
 	$Boite/Autres/Intro.pressed.connect(func(): Intro.nouvelle_partie = false; _aller("res://scenes/bord.tscn"))
 	$Boite/Combats/Colosse.pressed.connect(func(): Region.essai = "colosse"; _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Combats/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
+	$Boite/Betes/Grottes.pressed.connect(func(): Region.essai = "grottes"; _aller("res://scenes/region/grottes.tscn"))
 	for b in ["Raie", "Meute"]:
 		$Boite/Betes.get_node(b).pressed.connect(func(): Region.essai = b.to_lower(); _aller("res://scenes/region/dunes_region.tscn"))
 	for b in ["Autres/Descente", "Autres/Camp", "Combats/Chef"]:
@@ -21,7 +22,7 @@ func _ready() -> void:
 	$Boite/Recommencer.visible = Region.existe()
 	$Boite/Recommencer.pressed.connect(_recommencer)
 	if Region.existe():
-		$Boite/Region.text = "Continuer les Dunes de verre"
+		$Boite/Region.text = "Continuer : %s" % Region.NOMS.get(Region.zone_reprise(), Region.NOMS.dunes)
 	$Boite/Region.grab_focus()
 	bouton.visible = OS.get_name() == "Android" or "maj" in OS.get_cmdline_user_args()
 	bouton.pressed.connect(_toucher)
@@ -33,7 +34,7 @@ func _ready() -> void:
 
 func _jouer() -> void:
 	if Region.existe():
-		_aller("res://scenes/region/dunes_region.tscn")
+		_aller(Region.scene_reprise())
 	else:
 		_commencer()
 
@@ -100,7 +101,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai]:
+	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

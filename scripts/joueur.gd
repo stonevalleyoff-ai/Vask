@@ -67,11 +67,13 @@ var aimant := 3.5                 # distance à laquelle les gouttes d'énergie 
 var paralysie := 0.0
 var bruit := 0.0                  # un tir vient de partir : les pirates l'entendent
 var a_eclats := false             # tir en éclats trouvé
+var ecoute := false               # scan audio : la visière entend la langue des Oumé
 var secours := false              # réserve de secours : relève Soren une fois
 var arme := "normal"
 var calme := false                # ni escalade ni course murale
 var desarme := false              # pas encore de canon-bras (introduction)
 var roulis_libre := 0.0           # inclinaison ajoutée à la caméra par une mise en scène
+var lance := 0.0                  # élan donné par une plante : le saut n'est pas écourté
 var prise: Node3D = null          # le Guetteur agrippé à l'armure
 
 var _lacet := 0.0
@@ -202,7 +204,7 @@ func _physics_process(dt: float) -> void:
 		_chercher_mur(w, vit)
 	_sauter()
 	if _mur == Vector3.ZERO and _esquive <= 0.0:
-		velocity.y -= (gravite_saut_court if velocity.y > 0.0 and not _saut_tenu else gravite) * dt
+		velocity.y -= (gravite_saut_court if velocity.y > 0.0 and not _saut_tenu and lance <= 0.0 else gravite) * dt
 	velocity.y = maxf(velocity.y, -34.0)
 	_chute = velocity.y
 	var avant := Vector3(velocity.x, 0, velocity.z)
@@ -225,6 +227,7 @@ func _minuteurs(dt: float) -> void:
 	bruit -= dt
 	_piste -= dt
 	_regard_repos -= dt
+	lance -= dt
 	recharge = maxf(0.0, recharge - dt)
 	if Input.is_action_just_pressed("sauter"):
 		demander_saut()
@@ -241,6 +244,7 @@ func _minuteurs(dt: float) -> void:
 
 var scan_tactile := false
 var tir_tactile := false
+var saut_tactile := false
 
 
 func demander_saut() -> void:
@@ -250,9 +254,40 @@ func demander_saut() -> void:
 	_saut_tenu = true
 
 
+## Bouton Saut de l'écran tactile.
+func appui_saut(on: bool) -> void:
+	saut_tactile = on
+	if on:
+		demander_saut()
+	else:
+		relacher_saut()
+
+
 ## Un appui = une glissade. Rester appuyé ne la prolonge pas.
 func demander_glisse() -> void:
 	_demande_glisse = 0.2
+
+
+## Une plante élastique renvoie Soren vers le haut. Sauter au bon moment donne un peu plus.
+func rebondir(hauteur: float) -> void:
+	var tenu := _tampon > 0.0 or _saut_tenu and (Input.is_action_pressed("sauter") or saut_tactile)
+	velocity.y = sqrt(2.0 * gravite * hauteur * (1.22 if tenu else 1.0))
+	lance = velocity.y / gravite
+	# l'élan de travers est limité : on garde le temps de viser le chapeau suivant
+	var plat := Vector2(velocity.x, velocity.z).limit_length(8.5)
+	velocity.x = plat.x
+	velocity.z = plat.y
+	_au_sol = false
+	_coyote = 0.0
+	_tampon = 0.0
+	_glisse = 0.0
+	_surf = false
+	_piste = 0.0
+	_dernier_mur = Vector3.ZERO
+	_rebonds = 0
+	_accroches = 0
+	_affaisse = 0.2
+	elan = minf(1.0, elan + 0.15)
 
 
 func relacher_saut() -> void:
@@ -569,15 +604,24 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
 	if calme:
 		return
-	var h := global_position - n * (RAYON + 0.4) + Vector3(0, 2.7, 0)
-	var r := _rayon(h, h - Vector3(0, 2.75, 0))
-	if r.is_empty() or r.normal.y < 0.7 or (r.collider.is_in_group("lisse") and not (_surf and r.collider.is_in_group("piste"))):
+	# un rebord de roche est arrondi : s'il est trop penché tout au bord, on cherche un peu plus loin
+	var r := {}
+	var monte := 0.0
+	var but := Vector3.ZERO
+	for e: float in [0.4, 0.85]:
+		var h := global_position - n * (RAYON + e) + Vector3(0, 2.7, 0)
+		r = _rayon(h, h - Vector3(0, 2.75, 0))
+		if r.is_empty() or r.normal.y < 0.7:
+			r = {}
+			continue
+		monte = r.position.y - global_position.y
+		but = Vector3(global_position.x, r.position.y + 0.02, global_position.z) - n * maxf(0.75, RAYON + e)
+		if not _occupe(but, BAISSE):
+			break
+		r = {}
+	if r.is_empty() or (r.collider.is_in_group("lisse") and not (_surf and r.collider.is_in_group("piste"))):
 		return
-	var monte: float = r.position.y - global_position.y
 	if monte < 0.05 or monte > (1.25 if _au_sol else 2.35) or (not _au_sol and velocity.y > 5.5 and monte > 0.5):
-		return
-	var but := Vector3(global_position.x, r.position.y + 0.02, global_position.z) - n * 0.75
-	if _occupe(but, BAISSE):
 		return
 	var vit := avant.length()
 	_escalade = {"a": global_position, "b": but, "t": 0.0, "d": clampf(0.09 + monte * 0.13 - vit * 0.004, 0.1, 0.36), "v": -n * maxf(vit * 0.95, 6.0)}

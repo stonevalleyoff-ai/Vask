@@ -1,0 +1,117 @@
+"""Fabrique les grottes sous le verre : relief sculpté, lumière calculée d'avance, plantes, salles et objets.
+Usage : python3 outils/grottes.py   puis   godot --headless -s outils/vers_godot.gd -- /tmp/grottes.json /tmp/grottes.bin scenes/region/grottes/
+Attention : relancer ce script remplace scenes/region/grottes.tscn. La forme est dans grottes_relief.py, les plantes dans grottes_flore.py."""
+import sys,os,json,math,time,numpy as np;sys.path.insert(0,os.path.dirname(__file__));os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..')
+import fast_simplification as fs,blocs,grottes_relief as GR,grottes_flore as FL
+from blocs import *
+C=GR.C;R=np.random.default_rng(21);t0=time.time();L=GR.L
+GR.creuser();GR.remplir();GR.os()
+# ---------------------------------------------------------------- parasols : x, z, hauteur du chapeau, rayon, teinte, rebond (mètres gagnés, 0 = on s'y pose)
+CY,TU,MA='cy','tu','ma';TEINTE=dict(cy=GR.CY,tu=GR.TU,ma=GR.MA)
+PARA=[(253,-91,-64.4,3.0,TU,0),(262,-101,-66.6,2.1,MA,9.2),(256,-108,-59.6,4.4,CY,0),(248,-115,-58.,2.7,MA,9.),(239,-109,-51.6,4.2,TU,0),(230.5,-115.5,-50.,3.6,CY,0),(235.5,-125,-47.4,2.5,MA,12.8),(272,-91,-65.2,2.4,MA,8.4),(279,-97.2,-59.4,2.3,MA,8.6),
+ (222,-103,-58.,4.6,TU,0),(231,-86,-61.,3.8,CY,0),(244,-78,-56.,5.2,TU,0),(216,-88,-55.,3.2,CY,0),(270,-108,-57.5,3.4,TU,0),(212,-116,-54.,3.6,TU,0),(262,-132,-60.5,3.2,CY,0),(240,-95,-65.8,1.5,CY,0),
+ (192,-100,-60.6,2.7,MA,6.4),(184,-104.6,-59.1,2.6,MA,6.6),(175.5,-97,-57.1,2.6,MA,8.8),(167.5,-101.5,-54.8,2.6,MA,7.2),(206,-62.8,-78.6,1.6,MA,18.6),(181,-100.5,-51.2,1.9,MA,13.4),(80,-24.5,-62.6,1.6,TU,0),(300,-70,-62.2,1.8,TU,0)]
+LAM=list(GR.LAMPES)
+for x,z,y,r,c,b in PARA:LAM.append(((x,y-.75-r*.12,z),TEINTE[c],7+r*4.2,1.1+r*.42,.7))
+AMB=dict()
+def ambiant(P,N):
+    """fond de lumière : bleu nuit, plus chaud vers les ouvertures du jardin et de la grande caverne"""
+    h=np.clip((P[:,1]+66)/40,0,1)[:,None];base=np.array([.17,.22,.30])*(1-h)+np.array([.17,.25,.27])*h
+    j=np.exp(-(((P[:,0]-246)/52)**2+((P[:,2]+104)/44)**2)**2)[:,None];c=np.exp(-(((P[:,0]-100)/60)**2+((P[:,2]+86)/44)**2)**2)[:,None];return base*1.5+j*np.array([.06,.16,.12])+c*np.array([.13,.17,.16])
+def bx(P,e,k=0,o=2):return C.bruit(P[:,0]+k*3.3,P[:,1],P[:,2],e,o)
+mix=lambda a,b,t:np.asarray(a)*(1-t[:,None])+np.asarray(b)*t[:,None]
+def dans(P,cx,cz,rx,rz):return np.clip(1.6-((np.abs(P[:,0]-cx)/rx)**3+(np.abs(P[:,2]-cz)/rz)**3)*1.2,0,1)
+def teinte(P,N):
+    """couleur de la roche, brillance du verre du plafond, veine dorée"""
+    x,y,z=P.T;n=bx(P,7);b=bx(P,2.2,1);st=np.sin(y*1.15+bx(P,14,2)*2.6)*.5+.5
+    c=mix((.105,.165,.215),(.20,.17,.27),L(-.6,.7,n));c=mix(c,(.24,.31,.34),st*.34);c=c*(1+.20*b[:,None])
+    chaud=dans(P,322,-158,34,30)+dans(P,196,-62,18,18)+dans(P,311,-78,24,22)*.8;c=mix(c,(.36,.25,.20),np.clip(chaud,0,1)*.6)
+    haut=L(.45,.80,N[:,1]);sable=np.array([.60,.44,.30]);sol=np.tile((.27,.25,.27),(len(P),1));sol=mix(sol,sable,np.clip(chaud,0,1))
+    mou=np.clip(dans(P,246,-104,52,44)+dans(P,84,-34,20,17)*.9+dans(P,100,-86,58,42)*.45*L(-.2,.6,n),0,1);sol=mix(sol,(.085,.20,.175),mou*.9);sol=mix(sol,(.17,.30,.19),mou*L(.1,1.2,b)*.7);sol=mix(sol,(.22,.19,.20),mou*L(.3,1.4,-b)*.6)
+    # le sentier usé de la harde
+    d=np.min(np.linalg.norm(P[:,None,[0,2]]-CHEMIN[None,::3],axis=2),1) if len(P)<400000 else 9;sol=mix(sol,(.42,.35,.27),L(3.4,1.4,d+b*.6)*L(-56.,-58.5,y)*.85)
+    c=mix(c,sol,haut);c=mix(c,(.10,.30,.22),mou*L(.05,.45,N[:,1])*.5*(1-haut))
+    os_=dans(P,113,-150,27,14)*L(-59.2,-58.4,y)*L(-.4,-1.4,((np.abs(z+150)-13.2)))*L(74,77,x)*(y<-41.5)*(np.hypot((y+46),0)<20);os_=np.where(PROCHE_OS(P)<.9,1,0);c=mix(c,(.68,.61,.47),os_*1.);c=mix(c,(.36,.30,.24),os_*L(.2,1.,b)*.6)
+    rc=np.where(PROCHE_RACINE(P)<.9,1.,0);c=mix(c,(.30,.17,.14),rc*.95);c=mix(c,(.46,.26,.17),rc*L(.1,1.,st))
+    verre=L(-.25,-.6,N[:,1])*np.maximum(L(-37,-31,y)*dans(P,246,-104,48,40),np.maximum(L(-36,-30,y)*dans(P,322,-158,26,24)*.5,L(-26,-20,y)*dans(P,100,-86,50,36)*.55))
+    veine=np.exp(-(np.abs(bx(P,11,5))/.045)**2)*L(.55,.2,np.abs(N[:,1]))*np.clip(dans(P,18,-92,34,30)+dans(P,14,5,20,22)+(x<34)*(z>-76)*1.,0,1)
+    return np.clip(c,0,1),verre,veine
+def proche(seg):
+    seg=[(np.array(a,float),np.array(b,float),ra,rb) for a,b,ra,rb in seg]
+    def f(P):
+        m=np.full(len(P),99.)
+        for a,b,ra,rb in seg:
+            i=np.flatnonzero(np.all((P>np.minimum(a,b)-4)&(P<np.maximum(a,b)+4),1))
+            if len(i):d=b-a;t=np.clip((P[i]-a)@d/(d@d+1e-9),0,1);m[i]=np.minimum(m[i],np.linalg.norm(P[i]-a-t[:,None]*d,axis=1)-(ra+(rb-ra)*t))
+        return m
+    return f
+# le chemin de la harde, dans la grande caverne : une boucle entre les piliers et les corniches
+PTS=np.array([(119,-78),(120,-91),(115.5,-102),(103,-107.6),(88,-108.6),(72,-113.4),(58,-104),(54.5,-88),(55.5,-72),(62,-61.5),(76,-59.6),(92,-62),(107,-61),(117,-63),(119.5,-69)],float)
+def boucle(p,n=12):
+    q=np.vstack([p[-1],p,p[:2]]);o=[]
+    for i in range(1,len(p)+1):
+        for t in np.arange(n)/n:a,b,c,d=q[i-1:i+3];o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    return np.array(o)
+CHEMIN=boucle(PTS)
+# les racines et les os gardent leur trace, pour la couleur
+SEG_R,SEG_O=[],[]
+_r=C.racine
+def suit(l):
+    def g(pts,r,*a,**k):
+        rr=r if isinstance(r,(list,tuple)) else [r]*len(pts);l.extend([(pts[i],pts[i+1],rr[i],rr[i+1]) for i in range(len(pts)-1)])
+    return g
+D=C.d.copy();SOL=C.sol;_p=C.pendentif;C.pendentif=lambda *a:None
+C.racine=lambda pts,r,k=.8,rug=.12,plat=None:suit(SEG_R)(pts,r) if max(r if isinstance(r,(list,tuple)) else [r])<3.1 and pts[0][1]>-86.5 and (pts[0][0]>140) else None
+np.random.seed(0);GR.remplir();C.racine=suit(SEG_O);GR.os();C.d=D
+SEG_O+=[((80,-57.6,-150),(94,-55.4,-150),4.6,6.6)]
+PROCHE_RACINE,PROCHE_OS=proche(SEG_R),proche(SEG_O)
+# ---------------------------------------------------------------- maillage, allégé puis éclairé
+v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',112000))/len(f));v=v.astype(float);N=C.pente(v)
+k=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);s=np.sum(k*N[f].mean(1),1);f=f if np.median(s)<0 else f[:,::-1]    # Godot : face visible dans le sens horaire
+print('maillage',len(v),len(f),round(time.time()-t0))
+col,verre,veine=teinte(v,N);lum=C.eclaire(v,N,LAM,ambiant);lum=lum/(1+lum*.16);fin=col*lum*1.5
+print('lumière',round(time.time()-t0),np.percentile(fin,[5,50,95,99.5]).round(3))
+MA_,SE={},{}
+def code(c):return np.sqrt(np.clip(c,0,4)/4)
+SALLES3D=dict(g1=((322,-52,-158),(30,30,27)),g2=((246,-52,-104),(48,30,40)),g3=((311,-60,-84),(22,12,26)),g4=((181,-60,-100),(29,28,14)),g5=((196,-66,-60),(16,18,18)),g6=((100,-48,-86),(56,34,40)),g7=((112,-52,-150),(26,16,18)),g8=((78,-60,-34),(22,9,13)),g9=((20,-54,-90),(30,18,24)),g10=((16,-46,-10),(14,36,40)))
+cles=list(SALLES3D);cen=v[f].mean(1);dist=np.stack([np.max(np.abs(cen-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1);qui=dist.argmin(1)
+for i,n in enumerate(cles):
+    ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),verre[u]],np.c_[veine[u],np.zeros(len(u))],inv.reshape(-1,3));print(n,len(ff),end=' ')
+print()
+# ---------------------------------------------------------------- semis : où poussent les plantes
+A=np.linalg.norm(k,axis=1)/2;nf=N[f].mean(1);nf/=np.linalg.norm(nf,axis=1,keepdims=True)
+def semer(nom,plante,masque,nombre,ech,incline=.0,ecart=.0,enfonce=.03,pend=False,cellule=26.):
+    """tire des points sur les faces voulues, avec leur lumière ; un paquet par carré de terrain pour ne dessiner que l'utile"""
+    w=A*masque
+    if w.sum()<1:print('vide',nom);return
+    i=R.choice(len(f),nombre,p=w/w.sum());a,b=np.sqrt(R.random(nombre)),R.random(nombre);p=v[f[i,0]]*(1-a)[:,None]+v[f[i,1]]*(a*(1-b))[:,None]+v[f[i,2]]*(a*b)[:,None];n=nf[i]
+    if ecart:
+        g=[];
+        for j in range(nombre):
+            if all((p[j]-p[q])@(p[j]-p[q])>ecart*ecart for q in g[-400:]):g.append(j)
+        p,n=p[g],n[g]
+    up=np.array([0,1,0.]) if not pend else np.array([0,1.,0]);ax=n*incline+up*(1-incline);ax/=np.linalg.norm(ax,axis=1,keepdims=True);q=R.random(len(p))*6.283;t=np.stack([np.cos(q),0*q,np.sin(q)],1);t-=ax*np.sum(t*ax,1)[:,None];t/=np.linalg.norm(t,axis=1)[:,None];b_=np.cross(ax,t);e=R.uniform(*ech,len(p))[:,None]
+    l=C.eclaire(p+n*.3,np.tile((0,1.,0),(len(p),1))*.6+n*.4,LAM,ambiant);l=l/(1+l*.12)
+    T_=np.c_[t*e,ax*e,b_*e,p-n*enfonce*0-ax*enfonce*e,np.clip(l/3,0,1),R.random(len(p))]
+    for cl in np.unique(np.floor(p[:,[0,2]]/cellule),axis=0):
+        j=np.all(np.floor(p[:,[0,2]]/cellule)==cl,1);SE['%s_%d_%d'%(nom,*[int(a)+20 for a in cl])]=(plante,T_[j])
+    print(nom,len(p),end=' ')
+P_=cen;zone=lambda cx,cz,rx,rz:((np.abs(P_[:,0]-cx)<rx)&(np.abs(P_[:,2]-cz)<rz));plat=np.clip((nf[:,1]-.72)/.2,0,1);JA=zone(246,-104,44,37);eau=np.hypot((P_[:,0]-240)/11,(P_[:,2]+104)/9);NO=1-C.bruit(P_[:,0],P_[:,1]*0,P_[:,2],7.,2)*.8;NO=np.clip(NO,0,2)
+bas=P_[:,1]<-55;libre=lambda *q:np.prod([np.hypot(P_[:,0]-a,P_[:,2]-b)>c for a,b,c in q],0)
+semer('fougere','fougere',plat*JA*bas*(eau>1.05)*NO**2,620,(.8,1.7),.25,.7);semer('mousse','mousse',plat*JA*(eau>.95),640,(.8,1.6),.6);semer('corolle','corolle',plat*JA*bas*(eau>1.05)*(eau<3.)*np.clip(NO-.6,0,1),260,(.8,1.5),.15,.6);semer('roseau','roseau',plat*JA*(eau>.72)*(eau<1.22),150,(.8,1.5),.1,.5)
+semer('lanterne','lanterne',JA*(nf[:,1]<-.7)*(P_[:,1]>-44),95,(.8,1.9),0,2.6,-.1,True);semer('champi','champi',(nf[:,1]>.3)*(P_[:,1]<-50)*(1-JA*.6)*np.clip(NO-.9,0,1)*(zone(100,-86,58,42)*.4+zone(311,-90,26,40)+zone(180,-100,34,16)+zone(295,-130,14,24)+zone(112,-128,12,16)+zone(24,-50,14,30)+JA*.5+zone(196,-62,20,24)),330,(.8,1.9),.6,.8)
+semer('fougereB','fougere',plat*(zone(84,-34,17,14)*2+zone(311,-78,20,18)*.6+zone(100,-86,52,37)*.35*NO**2)*(P_[:,1]<-60),260,(.7,1.4),.25,.9);semer('mousseB','mousse',plat*(zone(84,-34,17,14)*2+zone(100,-86,52,37)*.6*NO)*(P_[:,1]<-57),420,(.8,1.6),.6);semer('roseauB','roseau',plat*zone(80,-31,8,7),40,(.7,1.2),.1,.5)
+CR=lambda cx,cz,rx,rz:zone(cx,cz,rx,rz)
+semer('cristaux9','cristal_mauve',CR(18,-92,27,22)*(P_[:,1]<-50)*(nf[:,1]>-.2)*libre((18,-92,15),(44,-90,6),(20,-74,6)),46,(1.,2.8),.75,2.);semer('cristaux9b','cristal_bleu',CR(18,-92,27,22)*(nf[:,1]<.3)*(nf[:,1]>-.8),26,(2.4,5.),1.,4.,0,.35);semer('cristaux10','cristal_bleu',CR(24,-46,12,32)*(np.abs(nf[:,1])<.6),40,(.5,1.3),1.,1.4)
+semer('cristaux4','cristal_bleu',CR(180,-100,27,12)*(P_[:,1]<-79),70,(1.4,3.6),.7,1.4);semer('cristaux6','cristal_bleu',CR(100,-86,56,40)*(np.abs(nf[:,1])<.5)*(P_[:,1]<-46)*np.clip(NO-1,0,1),40,(.8,2.2),1.,2.);semer('cristaux11','cristal_rose',(CR(238,-141,10,7)*(P_[:,1]>-38)+CR(177,-84,7,6)*(P_[:,1]>-42)+CR(24,8.5,5,5)*(P_[:,1]>-42))*(np.abs(nf[:,1])<.7),26,(.5,1.3),1.,1.);semer('cristaux1','cristal_bleu',CR(322,-158,27,24)*(np.abs(nf[:,1])<.5)*(P_[:,1]<-50),26,(.6,1.8),1.,2.);print()
+for n,m in FL.TOUT().items():MA_[n]=(m[0],m[1],m[2],m[3],m[4])
+# ---------------------------------------------------------------- fichiers
+os.makedirs('scenes/region/grottes',exist_ok=True)
+for a in os.listdir('scenes/region/grottes'):os.remove('scenes/region/grottes/'+a)
+J=dict(maillages={},semis={})
+with open('/tmp/grottes.bin','wb') as h:
+    def ec(a,t):o=h.tell();h.write(np.ascontiguousarray(a,dtype=t).tobytes());return o
+    for n,(a,b,c,u,q) in MA_.items():J['maillages'][n]=dict(n=len(a),nf=len(q),v=ec(a,'f4'),nr=ec(b,'f4'),c=ec(c,'f4'),u=ec(u,'f4'),f=ec(q,'i4'))
+    for n,(pl,T_) in SE.items():J['semis'][n]=dict(plante=pl,n=len(T_),d=ec(T_,'f4'))
+json.dump(J,open('/tmp/grottes.json','w'));print('écrit',round(time.time()-t0))
+exec(open('outils/grottes_scene.py').read())

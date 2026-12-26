@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://scripts/chef.gd" id="chef"]
 [ext_resource type="Script" path="res://scripts/hangar.gd" id="hangar"]
 [ext_resource type="Script" path="res://scripts/ascenseur.gd" id="ascenseur"]
+[ext_resource type="Script" path="res://scripts/montecharge.gd" id="montecharge"]
+[ext_resource type="Script" path="res://scripts/effondrement.gd" id="effondrement"]
 [ext_resource type="PackedScene" path="res://modeles/guetteur.glb" id="d_guetteur"]
 [ext_resource type="PackedScene" path="res://modeles/crecelle.glb" id="d_crecelle"]
 [ext_resource type="PackedScene" path="res://modeles/cogneur.glb" id="d_cogneur"]
@@ -207,17 +209,12 @@ script = ExtResource("bloc")
 taille = Vector3(1.8, 1.6, 1.2)
 matiere = 4
 
-[node name="MonteCharge" type="StaticBody3D" parent="E2_Soute"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 16.500, 0.225, 8.500)
-script = ExtResource("bloc")
-taille = Vector3(3, 0.25, 3)
-matiere = 7
-
-[node name="Panneau" type="Marker3D" parent="E2_Soute"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 16.500, 0.500, 8.500)
-script = ExtResource("panneau")
-texte = "Un monte-charge oumé, bloqué. Il se répare depuis les grottes."
-rayon = 3.2
+[node name="MonteCharge" type="AnimatableBody3D" parent="E2_Soute"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 16.900, 0.120, 8.200)
+script = ExtResource("montecharge")
+course = 0.0
+vers = "grottes"
+code = "g10"
 
 [node name="Caisse3D" parent="E2_Soute" instance=ExtResource("caisse")]
 transform = Transform3D(1.105, 0, 0.4673, 0, 1.2, -0, -0.4673, 0, 1.105, 14.600, 0.700, 0.600)
@@ -5385,8 +5382,13 @@ transform = Transform3D(0.9801, 0, 0.1987, 0, 1, -0, -0.1987, 0, 0.9801, 318.000
 [node name="Panneau" type="Marker3D" parent="K7_Forage"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 322.500, 0.600, -152.000)
 script = ExtResource("panneau")
-texte = "La grille est verrouillée. En dessous, une lumière verte, et quelque chose qui chante. La suite passera par là."
+texte = "La grille est verrouillée. En dessous, une lumière verte, et quelque chose qui chante. La foreuse, elle, ne tient plus qu'à trois attaches."
 rayon = 4.6
+
+[node name="Effondrement" type="Node3D" parent="K7_Forage"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 322.500, 0.000, -160.000)
+script = ExtResource("effondrement")
+groupe = NodePath("..")
 
 [node name="S27_Evacuation" type="Node3D" parent="."]
 
@@ -5920,7 +5922,7 @@ taille = Vector3(41, 45, 43.5)
 depart = Vector3(303.5, 0.350, -157)
 lacet = -1.57
 fond = -20.0
-conseil = "La suite est sous la grille. Bientôt"
+conseil = "La suite est sous la grille. Regarde la foreuse"
 
 [node name="K2" type="Marker3D" parent="Salles"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 236.200, 13.500, -115.250)

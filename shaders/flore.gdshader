@@ -1,0 +1,39 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+// Plantes des grottes : lumière du lieu dans INSTANCE_CUSTOM (rgb, sur 3 ; a : décalage), brillance dans COLOR.a.
+// uv.x : souplesse. uv.y : la fleur se referme quand Soren approche.
+uniform vec3 joueur = vec3(0.0, -999.0, 0.0);
+uniform float souffle = 1.0;
+uniform bool seme = true;
+uniform vec3 lumiere = vec3(0.35, 0.45, 0.42);
+varying vec3 lum;
+varying float phase;
+
+void vertex() {
+	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	lum = seme ? INSTANCE_CUSTOM.rgb * 3.0 : lumiere;
+	phase = (seme ? INSTANCE_CUSTOM.a : fract(o.x * 0.13 + o.z * 0.17)) * 6.283;
+	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float pres = 1.0 - smoothstep(0.6, 3.6, distance(o, joueur));
+	// la fleur se referme
+	VERTEX.xz *= 1.0 - UV.y * pres * 0.78;
+	VERTEX.y += UV.y * pres * 0.10;
+	p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 vent = vec2(sin(TIME * 0.9 + phase + p.x * 0.35), cos(TIME * 0.7 + phase * 1.7 + p.z * 0.3)) * 0.07 * souffle;
+	vec2 ecart = p.xz - joueur.xz;
+	float l = length(ecart);
+	float pousse = (1.0 - smoothstep(0.25, 1.5, l)) * (1.0 - smoothstep(1.0, 2.6, abs(p.y - joueur.y - 0.6)));
+	vent += ecart / max(l, 0.05) * pousse * 0.55;
+	// le décalage est calculé dans le monde, puis ramené dans le repère de la plante
+	vec3 d = vec3(vent.x, -pousse * 0.25, vent.y) * UV.x;
+	mat3 m = mat3(MODEL_MATRIX);
+	VERTEX += (transpose(m) * d) / dot(m[0], m[0]);
+	NORMAL = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec3 n = normalize(NORMAL) * (FRONT_FACING ? 1.0 : -1.0);
+	float demi = 0.62 + 0.38 * n.y;
+	float bat = 0.86 + 0.14 * sin(TIME * 1.3 + phase * 3.0);
+	ALBEDO = COLOR.rgb * lum * demi * 1.25 + COLOR.rgb * COLOR.a * 1.05 * bat;
+}

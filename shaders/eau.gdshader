@@ -1,0 +1,21 @@
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+// Bassin : reflet du plafond, éclats qui bougent, bord qui se perd dans le sol.
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform vec3 fond = vec3(0.02, 0.16, 0.20);
+uniform vec3 reflet = vec3(0.45, 1.0, 0.85);
+varying vec3 pm;
+
+void vertex() {
+	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 u = pm.xz * 0.11;
+	float a = texture(grain, u + vec2(TIME * 0.012, TIME * 0.009)).r;
+	float b = texture(grain, u * 1.7 - vec2(TIME * 0.010, TIME * 0.015) + a * 0.12).b;
+	float rase = pow(1.0 - clamp(abs((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).y), 0.0, 1.0), 2.5);
+	float r = length(UV - 0.5) * 2.0;
+	ALBEDO = fond + reflet * (rase * 0.42 + smoothstep(0.82, 1.0, 1.0 - b) * 0.55 + (a - 0.5) * 0.12);
+	ALPHA = (0.62 + 0.3 * rase) * (1.0 - smoothstep(0.90, 1.0, r));
+}
