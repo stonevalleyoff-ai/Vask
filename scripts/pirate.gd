@@ -135,7 +135,6 @@ func _ready() -> void:
 		Escouade.de(get_parent(), "").ajouter(self)
 	_signe = Label3D.new()
 	_signe.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_signe.no_depth_test = true
 	_signe.font_size = 96
 	_signe.pixel_size = 0.007
 	_signe.outline_size = 22

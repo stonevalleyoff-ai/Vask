@@ -10,7 +10,7 @@ const GEL := Color("8fe9ff")
 const NOIR := Color("071318")
 
 
-## Ce que la radio des pirates laisse passer : [qui, prénom, texte, temps restant]
+## Ce que la radio des pirates laisse passer : [qui, prénom, texte, temps restant, âge, visible, prochaine vérification]
 var _radios: Array = []
 
 
@@ -22,52 +22,70 @@ func radio(qui: Node3D, prenom: String, texte: String) -> void:
 	for r in _radios.duplicate():
 		if r[0] == qui:
 			_radios.erase(r)
-	_radios.append([qui, prenom, texte, 2.6 + texte.length() * 0.035, 0.0])
+	_radios.append([qui, prenom, texte, 2.6 + texte.length() * 0.035, 0.0, false, 0.0])
 	if _radios.size() > 3:
 		_radios.pop_front()
 
 
-## Une bulle au-dessus de celui qui parle, ou au bord de l'écran, de son côté.
+## Celui qu'on voit parle dans une bulle, au-dessus de sa tête. Les autres s'entendent seulement à la radio :
+## leur phrase s'écrit en bas, toujours à la même place, sans rien dire d'où ils sont.
 func _paroles(dt: float) -> void:
 	var c := joueur.camera
 	var prises: Array[Rect2] = []
+	var f := ThemeDB.fallback_font
+	var bas := size.y * 0.80
 	for r in _radios.duplicate():
 		r[3] -= dt
 		r[4] += dt
+		r[6] -= dt
 		if is_instance_valid(r[0]) and r[0].get("mort"):
 			r[3] = minf(r[3], 0.3)
 		if r[3] <= 0.0 or not is_instance_valid(r[0]):
 			_radios.erase(r)
 			continue
 		var w: Vector3 = r[0].global_position + Vector3(0, 2.35, 0)
-		var vue := size / Vector2(get_viewport_rect().size)
-		var p := c.unproject_position(w) * vue
-		var dos := c.is_position_behind(w)
-		if dos:
-			p.x = size.x - p.x
-		var f := ThemeDB.fallback_font
+		var p := c.unproject_position(w) * size / Vector2(get_viewport_rect().size)
+		if r[6] <= 0.0:
+			r[6] = 0.15
+			r[5] = not c.is_position_behind(w) and p.x > size.x * 0.06 and p.x < size.x * 0.94 and _voit(r[0])
 		var t: String = "%s : %s" % [r[1], r[2]]
 		var l := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
-		var bord := size.x * 0.09 + l * 0.5
-		var dehors := dos or p.x < bord - l * 0.4 or p.x > size.x - bord + l * 0.4
-		p.x = clampf((0.0 if p.x < size.x * 0.5 else size.x) if dos else p.x, bord, size.x - bord)
-		p.y = clampf(size.y * 0.42 if dos else p.y, size.y * 0.20, size.y * 0.62)
-		var b := Rect2(p.x - l * 0.5 - 12, p.y - 34, l + 24, 30)
-		for q in prises:
-			if q.intersects(b):
-				b.position.y = q.position.y - 34
-		prises.append(b)
 		var a := minf(1.0, minf(r[4] * 8.0, r[3] * 2.5))
-		var col := Color("ffb37a")
+		var col := Color("ffb37a") if r[5] else Color("c9d6d2")
+		var b: Rect2
+		if r[5]:
+			var bord := size.x * 0.09 + l * 0.5
+			p = Vector2(clampf(p.x, bord, size.x - bord), clampf(p.y, size.y * 0.20, size.y * 0.62))
+			b = Rect2(p.x - l * 0.5 - 12, p.y - 34, l + 24, 30)
+			for q in prises:
+				if q.intersects(b):
+					b.position.y = q.position.y - 34
+			prises.append(b)
+		else:
+			b = Rect2((size.x - l) * 0.5 - 27, bas, l + 39, 30)
+			bas -= 34
 		draw_rect(b, Color(0.03, 0.07, 0.09, 0.62 * a))
-		draw_rect(Rect2(b.position, Vector2(3, b.size.y)), Color(col, a))
-		draw_string(f, b.position + Vector2(12, 21), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(col, a))
-		if dehors:
-			var g := p.x < size.x * 0.5
-			var x := b.position.x - 8 if g else b.end.x + 8
-			var y := b.position.y + 15
-			draw_colored_polygon(PackedVector2Array([Vector2(x, y - 8), Vector2(x, y + 8), Vector2(x + (-11 if g else 11), y)]), Color(col, a))
-	# grenade : où elle est, même hors de vue
+		if r[5]:
+			draw_rect(Rect2(b.position, Vector2(3, b.size.y)), Color(col, a))
+		else:
+			# trois ondes : ça vient de la radio
+			for k in 3:
+				draw_arc(b.position + Vector2(8, 15), 3.0 + k * 4.0, -0.8, 0.8, 8, Color(col, a * (0.9 - k * 0.22)), 1.8, true)
+		draw_string(f, b.position + Vector2(12 if r[5] else 27, 21), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(col, a))
+
+
+## Rien entre l'œil de Soren et sa tête, ou au moins sa poitrine.
+func _voit(q: Node3D) -> bool:
+	var tete: Vector3 = q.corps.tete() if q is Pirate and q.corps else q.global_position + Vector3(0, 1.6, 0)
+	for v in [tete, q.global_position + Vector3(0, 1.1, 0)]:
+		if joueur._rayon(joueur.camera.global_position, v).is_empty():
+			return true
+	return false
+
+
+## La grenade se signale toujours, même hors de vue : c'est un danger.
+func _grenades() -> void:
+	var c := joueur.camera
 	for g in get_tree().get_nodes_in_group("grenades"):
 		if g.tenu or g.global_position.distance_to(joueur.global_position) > 14.0:
 			continue
@@ -119,6 +137,7 @@ func _draw() -> void:
 	if joueur.paralysie > 0.0:
 		_parasites(pts)
 	_paroles(get_process_delta_time())
+	_grenades()
 	_ciblage()
 	_prise()
 	# viseur

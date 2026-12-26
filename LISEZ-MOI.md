@@ -215,7 +215,7 @@ Deux tireurs à la fois, trois quand ils sont cinq ou plus. Ils se découvrent p
 
 **La grenade** (`scripts/grenade.gd`) est un bidon trafiqué qui clignote ; un cercle rouge montre sa portée. Les pinces l'attrapent, et Tir la renvoie. La garder plus d'une seconde et demie la fait sauter dans la main.
 
-**La radio.** La visière capte ce qu'ils se disent : le texte s'affiche au-dessus de celui qui parle, ou au bord de l'écran, de son côté. Les phrases sont dans `MOTS`, en haut de `scripts/escouade.gd`. Aucune voix, seulement un grésillement (`outils/sons_pirates.py`).
+**La radio.** La visière capte ce qu'ils se disent : si Soren voit celui qui parle, le texte s'affiche au-dessus de sa tête ; sinon il s'écrit en bas de la visière, toujours au même endroit, pour ne pas trahir sa position. Les « ? » et les « ! » ne se voient pas non plus à travers les murs. Les phrases sont dans `MOTS`, en haut de `scripts/escouade.gd`. Aucune voix, seulement un grésillement (`outils/sons_pirates.py`).
 
 **Les rencontres.** Les postes sont dans `PIR` (`outils/region_dunes.py`) et `app` (`outils/camp.py`) : `qui` pour le caractère, `fait` pour l'occupation avant l'alerte, `ronde`, et `vers` pour un messager. Dans la salle des moteurs, la recrue court prévenir la cale : si elle arrive, une embuscade attend Soren.
 
