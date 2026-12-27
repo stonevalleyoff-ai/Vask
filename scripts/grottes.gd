@@ -19,7 +19,7 @@ const AIRS := {
 var _air := ""
 var _env: Environment
 var _flore: ShaderMaterial
-var _roche: ShaderMaterial
+var _roches: Array[ShaderMaterial] = []
 var _sombre := 0.0
 var _lampe: Lampe
 var _tombe := false
@@ -33,7 +33,9 @@ func _ready() -> void:
 	for n in $Vues.find_children("*", "MultiMeshInstance3D", true, false):
 		_flore = n.material_override
 		break
-	_roche = $Vues/g1/Roche/Dessin.material_override
+	for v in $Vues.get_children():
+		if not v.get_node("Roche/Dessin").material_override in _roches:
+			_roches.append(v.get_node("Roche/Dessin").material_override)
 	Sons.ambiance.stream = Sons.boucle("grotte")
 	Sons.ambiance.volume_db = -11.0
 	Sons.ambiance.play()
@@ -45,8 +47,8 @@ func _ready() -> void:
 	super()
 	if direct:
 		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre et le Tir en éclats.", 4.0)
-	_roche.set_shader_parameter("energie", 1.0 if montecharge else 0.0)
-	_lampe = Lampe.creer(self, _roche)
+	_regler("energie", 1.0 if montecharge else 0.0)
+	_lampe = Lampe.creer(self, _roches)
 	if _tombe:
 		_lampe.couper()
 	_air = ""
@@ -158,7 +160,7 @@ func assombrir(k: float) -> void:
 	_env.fog_light_color = (AIRS[_air][0] as Color).darkened(0.9 * k)
 	_env.background_color = (AIRS[_air][0] as Color).darkened(0.35 + 0.6 * k)
 	$JourVerre.light_energy = lerpf(0.75, 0.03, k)
-	_roche.set_shader_parameter("sombre", k)
+	_regler("sombre", k)
 	_flore.set_shader_parameter("sombre", k)
 
 
@@ -183,15 +185,21 @@ func reparer_montecharge() -> void:
 	Sons.jouer("eboule", -10.0, 0.5)
 	Sons.jouer("energie", -2.0, 0.6)
 	joueur.secouer(0.4)
-	create_tween().tween_method(func(v: float): _roche.set_shader_parameter("energie", v), 0.0, 1.0, 3.0)
+	create_tween().tween_method(func(v: float): _regler("energie", v), 0.0, 1.0, 3.0)
 	hud.dire("Les veines de la roche s'allument. Au sud, une machine oumée se réveille.", 6.0)
 	hud.objectif("Le monte-charge fonctionne\nSuis les veines dorées, vers le sud")
 
 
+## Toutes les matières de roche reçoivent les mêmes réglages.
+func _regler(nom: String, v: Variant) -> void:
+	for r in _roches:
+		r.set_shader_parameter(nom, v)
+
+
 func _process(_dt: float) -> void:
 	var p := joueur.global_position
-	_roche.set_shader_parameter("lueur", Effets.lueur)
-	_roche.set_shader_parameter("lueur_teinte", Effets.lueur_teinte)
+	_regler("lueur", Effets.lueur)
+	_regler("lueur_teinte", Effets.lueur_teinte)
 	for m: ShaderMaterial in [_flore] + Parasol._mats.values():
 		m.set_shader_parameter("joueur", p)
 		m.set_shader_parameter("lueur", Effets.lueur)

@@ -19,7 +19,7 @@ static var niveau := 2
 static var allumee := true
 var clarte := 1.0                             # chaque salle la règle : plus douce là où il fait jour
 var _joueur: Joueur
-var _roche: ShaderMaterial
+var _roches: Array[ShaderMaterial] = []
 var _force := 0.0
 var _hoquet := 0.0
 var _spot: SpotLight3D
@@ -40,11 +40,11 @@ var _poudre: MultiMeshInstance3D
 static var _noir: ShaderMaterial
 
 
-static func creer(region: Region, roche: ShaderMaterial) -> Lampe:
+static func creer(region: Region, roches: Array[ShaderMaterial]) -> Lampe:
 	var l := Lampe.new()
 	l.name = "Lampe"
 	l._joueur = region.joueur
-	l._roche = roche
+	l._roches = roches
 	region.add_child(l)
 	return l
 
@@ -92,7 +92,8 @@ func _ready() -> void:
 	_oeil.environment = e
 	_vue.add_child(_oeil)
 	_oeil.make_current()
-	_roche.set_shader_parameter("carte", _vue.get_texture())
+	for r in _roches:
+		r.set_shader_parameter("carte", _vue.get_texture())
 	_poudre = Poussiere.faisceau()
 	add_child(_poudre)
 	_recenser.call_deferred()
@@ -103,9 +104,9 @@ func _ready() -> void:
 func _recenser() -> void:
 	for m: MeshInstance3D in get_parent().find_children("*", "MeshInstance3D", true, false):
 		var s := m.material_override as ShaderMaterial
-		if s and s.shader and s.shader.resource_path.get_file() in ["grotte.gdshader", "flore.gdshader"]:
+		if s and s.shader and s.shader.resource_path.get_file() in ["grotte.gdshader", "grotte_dessin.gdshader", "flore.gdshader"]:
 			var d := _double(m)
-			if s == _roche:
+			if s in _roches:
 				_decor.append(d)
 	_couches()
 
@@ -113,7 +114,8 @@ func _recenser() -> void:
 func _couches() -> void:
 	for d in _decor:
 		d.visible = niveau == 2
-	_roche.set_shader_parameter("ombres", 1.0 if niveau > 0 else 0.0)
+	for r in _roches:
+		r.set_shader_parameter("ombres", 1.0 if niveau > 0 else 0.0)
 
 
 static func _double(m: MeshInstance3D) -> MeshInstance3D:

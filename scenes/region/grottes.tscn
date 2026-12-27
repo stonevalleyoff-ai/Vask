@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
 [ext_resource type="Shader" path="res://shaders/grotte.gdshader" id="sroche"]
+[ext_resource type="Shader" path="res://shaders/grotte_dessin.gdshader" id="sdessin"]
 [ext_resource type="Shader" path="res://shaders/flore.gdshader" id="sflore"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/grottes/roche_g1.res" id="x_roche_g1"]
@@ -58,7 +59,6 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougere_30_17.res" id="x_fougere_30_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougere_31_15.res" id="x_fougere_31_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougere_31_16.res" id="x_fougere_31_16"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougere_31_17.res" id="x_fougere_31_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/mousse_27_15.res" id="x_mousse_27_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/mousse_27_16.res" id="x_mousse_27_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/mousse_27_17.res" id="x_mousse_27_17"]
@@ -80,6 +80,7 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/corolle_28_14.res" id="x_corolle_28_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/corolle_28_15.res" id="x_corolle_28_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/corolle_28_16.res" id="x_corolle_28_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/corolle_29_14.res" id="x_corolle_29_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/corolle_29_15.res" id="x_corolle_29_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/corolle_29_16.res" id="x_corolle_29_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/corolle_29_17.res" id="x_corolle_29_17"]
@@ -103,20 +104,20 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/lanterne_30_15.res" id="x_lanterne_30_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/lanterne_30_16.res" id="x_lanterne_30_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/lanterne_30_17.res" id="x_lanterne_30_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/lanterne_31_16.res" id="x_lanterne_31_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_20_16.res" id="x_champi_20_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_20_17.res" id="x_champi_20_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_20_18.res" id="x_champi_20_18"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_20_19.res" id="x_champi_20_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_21_15.res" id="x_champi_21_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_21_17.res" id="x_champi_21_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_21_18.res" id="x_champi_21_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_22_15.res" id="x_champi_22_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_22_16.res" id="x_champi_22_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_22_17.res" id="x_champi_22_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_23_14.res" id="x_champi_23_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_23_15.res" id="x_champi_23_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_23_16.res" id="x_champi_23_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_23_17.res" id="x_champi_23_17"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_23_18.res" id="x_champi_23_18"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_24_14.res" id="x_champi_24_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_24_15.res" id="x_champi_24_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_24_16.res" id="x_champi_24_16"]
@@ -124,9 +125,7 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_25_15.res" id="x_champi_25_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_25_16.res" id="x_champi_25_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_25_17.res" id="x_champi_25_17"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_26_15.res" id="x_champi_26_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_26_16.res" id="x_champi_26_16"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_26_17.res" id="x_champi_26_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_27_15.res" id="x_champi_27_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_27_16.res" id="x_champi_27_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_27_17.res" id="x_champi_27_17"]
@@ -137,9 +136,7 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_28_17.res" id="x_champi_28_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_29_14.res" id="x_champi_29_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_29_15.res" id="x_champi_29_15"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_29_16.res" id="x_champi_29_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_29_17.res" id="x_champi_29_17"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_30_14.res" id="x_champi_30_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_30_15.res" id="x_champi_30_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_30_16.res" id="x_champi_30_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_30_17.res" id="x_champi_30_17"]
@@ -147,9 +144,12 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_31_15.res" id="x_champi_31_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_31_16.res" id="x_champi_31_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_31_17.res" id="x_champi_31_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_32_15.res" id="x_champi_32_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_32_16.res" id="x_champi_32_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champi_32_17.res" id="x_champi_32_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougereB_21_15.res" id="x_fougereB_21_15"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougereB_21_16.res" id="x_fougereB_21_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougereB_22_15.res" id="x_fougereB_22_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougereB_22_16.res" id="x_fougereB_22_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougereB_22_17.res" id="x_fougereB_22_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/fougereB_22_18.res" id="x_fougereB_22_18"]
@@ -191,16 +191,18 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/mousseB_25_16.res" id="x_mousseB_25_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/mousseB_25_17.res" id="x_mousseB_25_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/roseauB_22_18.res" id="x_roseauB_22_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/roseauB_22_19.res" id="x_roseauB_22_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/roseauB_23_18.res" id="x_roseauB_23_18"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/roseauB_23_19.res" id="x_roseauB_23_19"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_19_15.res" id="x_cristaux9_19_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_19_16.res" id="x_cristaux9_19_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_19_17.res" id="x_cristaux9_19_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_20_15.res" id="x_cristaux9_20_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_20_16.res" id="x_cristaux9_20_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_20_17.res" id="x_cristaux9_20_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_21_15.res" id="x_cristaux9_21_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_21_16.res" id="x_cristaux9_21_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9_21_17.res" id="x_cristaux9_21_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9b_19_15.res" id="x_cristaux9b_19_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9b_19_16.res" id="x_cristaux9b_19_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9b_20_15.res" id="x_cristaux9b_20_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux9b_20_16.res" id="x_cristaux9b_20_16"]
@@ -219,17 +221,15 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux4_27_16.res" id="x_cristaux4_27_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_21_16.res" id="x_cristaux6_21_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_21_17.res" id="x_cristaux6_21_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_22_15.res" id="x_cristaux6_22_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_22_17.res" id="x_cristaux6_22_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_23_15.res" id="x_cristaux6_23_15"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_23_16.res" id="x_cristaux6_23_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_23_18.res" id="x_cristaux6_23_18"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_24_15.res" id="x_cristaux6_24_15"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_24_17.res" id="x_cristaux6_24_17"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_24_18.res" id="x_cristaux6_24_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_25_15.res" id="x_cristaux6_25_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_25_16.res" id="x_cristaux6_25_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux6_25_17.res" id="x_cristaux6_25_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux11_20_20.res" id="x_cristaux11_20_20"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux11_21_20.res" id="x_cristaux11_21_20"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux11_26_16.res" id="x_cristaux11_26_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux11_27_16.res" id="x_cristaux11_27_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux11_28_14.res" id="x_cristaux11_28_14"]
@@ -240,24 +240,30 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux1_32_14.res" id="x_cristaux1_32_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux1_33_13.res" id="x_cristaux1_33_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux1_33_14.res" id="x_cristaux1_33_14"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/geant_259.res" id="x_geant_259"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/geant_211.res" id="x_geant_211"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/geant_249.res" id="x_geant_249"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/geant_210.res" id="x_geant_210"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/geant_286.res" id="x_geant_286"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/geant_284.res" id="x_geant_284"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux12_20_13.res" id="x_cristaux12_20_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux12_20_14.res" id="x_cristaux12_20_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux12_21_13.res" id="x_cristaux12_21_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux12_21_14.res" id="x_cristaux12_21_14"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_19_13.res" id="x_cristaux13_19_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_19_14.res" id="x_cristaux13_19_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_20_13.res" id="x_cristaux13_20_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_20_14.res" id="x_cristaux13_20_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_20_15.res" id="x_cristaux13_20_15"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_21_13.res" id="x_cristaux13_21_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_21_14.res" id="x_cristaux13_21_14"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux13_21_15.res" id="x_cristaux13_21_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux14_21_15.res" id="x_cristaux14_21_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux14_21_16.res" id="x_cristaux14_21_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux14_22_15.res" id="x_cristaux14_22_15"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/cristaux14_22_16.res" id="x_cristaux14_22_16"]
-[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_19_14.res" id="x_champiA_19_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_20_13.res" id="x_champiA_20_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_20_14.res" id="x_champiA_20_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_20_15.res" id="x_champiA_20_15"]
+[ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_21_13.res" id="x_champiA_21_13"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_21_14.res" id="x_champiA_21_14"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_21_15.res" id="x_champiA_21_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/grottes/champiA_21_16.res" id="x_champiA_21_16"]
@@ -267,6 +273,35 @@
 [sub_resource type="ShaderMaterial" id="mroche"]
 shader = ExtResource("sroche")
 shader_parameter/grain = ExtResource("grain")
+
+[sub_resource type="ShaderMaterial" id="mdessin"]
+shader = ExtResource("sdessin")
+shader_parameter/grain = ExtResource("grain")
+
+[sub_resource type="CylinderShape3D" id="geant1"]
+height = 6.36
+radius = 1.26
+
+[sub_resource type="CylinderShape3D" id="geant2"]
+height = 5.33
+radius = 1.05
+
+[sub_resource type="CylinderShape3D" id="geant3"]
+height = 5.85
+radius = 1.16
+
+[sub_resource type="CylinderShape3D" id="geant4"]
+height = 4.99
+radius = 0.99
+
+[sub_resource type="CylinderShape3D" id="geant5"]
+height = 5.16
+radius = 1.02
+
+[sub_resource type="CylinderShape3D" id="geant6"]
+height = 4.64
+radius = 0.92
+
 
 [sub_resource type="ShaderMaterial" id="mflore"]
 shader = ExtResource("sflore")
@@ -322,7 +357,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/g2/Roche"]
 mesh = ExtResource("x_roche_g2")
-material_override = SubResource("mroche")
+material_override = SubResource("mdessin")
 
 [node name="g3" type="Node3D" parent="Vues"]
 
@@ -490,11 +525,6 @@ multimesh = ExtResource("x_fougere_31_16")
 material_override = SubResource("mflore")
 visibility_range_end = 58.0
 
-[node name="fougere_31_17" type="MultiMeshInstance3D" parent="Vues/g2"]
-multimesh = ExtResource("x_fougere_31_17")
-material_override = SubResource("mflore")
-visibility_range_end = 58.0
-
 [node name="mousse_27_15" type="MultiMeshInstance3D" parent="Vues/g2"]
 multimesh = ExtResource("x_mousse_27_15")
 material_override = SubResource("mflore")
@@ -597,6 +627,11 @@ visibility_range_end = 48.0
 
 [node name="corolle_28_16" type="MultiMeshInstance3D" parent="Vues/g2"]
 multimesh = ExtResource("x_corolle_28_16")
+material_override = SubResource("mflore")
+visibility_range_end = 48.0
+
+[node name="corolle_29_14" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_corolle_29_14")
 material_override = SubResource("mflore")
 visibility_range_end = 48.0
 
@@ -715,6 +750,11 @@ multimesh = ExtResource("x_lanterne_30_17")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
+[node name="lanterne_31_16" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_lanterne_31_16")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
 [node name="champi_20_16" type="MultiMeshInstance3D" parent="Vues/g9"]
 multimesh = ExtResource("x_champi_20_16")
 material_override = SubResource("mflore")
@@ -730,11 +770,6 @@ multimesh = ExtResource("x_champi_20_18")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
-[node name="champi_20_19" type="MultiMeshInstance3D" parent="Vues/g10"]
-multimesh = ExtResource("x_champi_20_19")
-material_override = SubResource("mflore")
-visibility_range_end = 50.0
-
 [node name="champi_21_15" type="MultiMeshInstance3D" parent="Vues/g11"]
 multimesh = ExtResource("x_champi_21_15")
 material_override = SubResource("mflore")
@@ -747,6 +782,11 @@ visibility_range_end = 50.0
 
 [node name="champi_21_18" type="MultiMeshInstance3D" parent="Vues/g10"]
 multimesh = ExtResource("x_champi_21_18")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="champi_22_15" type="MultiMeshInstance3D" parent="Vues/g6"]
+multimesh = ExtResource("x_champi_22_15")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
@@ -777,11 +817,6 @@ visibility_range_end = 50.0
 
 [node name="champi_23_17" type="MultiMeshInstance3D" parent="Vues/g6"]
 multimesh = ExtResource("x_champi_23_17")
-material_override = SubResource("mflore")
-visibility_range_end = 50.0
-
-[node name="champi_23_18" type="MultiMeshInstance3D" parent="Vues/g6"]
-multimesh = ExtResource("x_champi_23_18")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
@@ -820,18 +855,8 @@ multimesh = ExtResource("x_champi_25_17")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
-[node name="champi_26_15" type="MultiMeshInstance3D" parent="Vues/g4"]
-multimesh = ExtResource("x_champi_26_15")
-material_override = SubResource("mflore")
-visibility_range_end = 50.0
-
 [node name="champi_26_16" type="MultiMeshInstance3D" parent="Vues/g4"]
 multimesh = ExtResource("x_champi_26_16")
-material_override = SubResource("mflore")
-visibility_range_end = 50.0
-
-[node name="champi_26_17" type="MultiMeshInstance3D" parent="Vues/g5"]
-multimesh = ExtResource("x_champi_26_17")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
@@ -870,7 +895,7 @@ multimesh = ExtResource("x_champi_28_16")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
-[node name="champi_28_17" type="MultiMeshInstance3D" parent="Vues/g2"]
+[node name="champi_28_17" type="MultiMeshInstance3D" parent="Vues/g5"]
 multimesh = ExtResource("x_champi_28_17")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
@@ -885,18 +910,8 @@ multimesh = ExtResource("x_champi_29_15")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
-[node name="champi_29_16" type="MultiMeshInstance3D" parent="Vues/g2"]
-multimesh = ExtResource("x_champi_29_16")
-material_override = SubResource("mflore")
-visibility_range_end = 50.0
-
 [node name="champi_29_17" type="MultiMeshInstance3D" parent="Vues/g2"]
 multimesh = ExtResource("x_champi_29_17")
-material_override = SubResource("mflore")
-visibility_range_end = 50.0
-
-[node name="champi_30_14" type="MultiMeshInstance3D" parent="Vues/g2"]
-multimesh = ExtResource("x_champi_30_14")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
@@ -935,6 +950,11 @@ multimesh = ExtResource("x_champi_31_17")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
+[node name="champi_32_15" type="MultiMeshInstance3D" parent="Vues/g3"]
+multimesh = ExtResource("x_champi_32_15")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
 [node name="champi_32_16" type="MultiMeshInstance3D" parent="Vues/g3"]
 multimesh = ExtResource("x_champi_32_16")
 material_override = SubResource("mflore")
@@ -945,8 +965,18 @@ multimesh = ExtResource("x_champi_32_17")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
-[node name="fougereB_21_15" type="MultiMeshInstance3D" parent="Vues/g6"]
+[node name="fougereB_21_15" type="MultiMeshInstance3D" parent="Vues/g11"]
 multimesh = ExtResource("x_fougereB_21_15")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="fougereB_21_16" type="MultiMeshInstance3D" parent="Vues/g6"]
+multimesh = ExtResource("x_fougereB_21_16")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="fougereB_22_15" type="MultiMeshInstance3D" parent="Vues/g6"]
+multimesh = ExtResource("x_fougereB_22_15")
 material_override = SubResource("mflore")
 visibility_range_end = 58.0
 
@@ -1155,6 +1185,11 @@ multimesh = ExtResource("x_roseauB_22_18")
 material_override = SubResource("mflore")
 visibility_range_end = 70.0
 
+[node name="roseauB_22_19" type="MultiMeshInstance3D" parent="Vues/g8"]
+multimesh = ExtResource("x_roseauB_22_19")
+material_override = SubResource("mflore")
+visibility_range_end = 70.0
+
 [node name="roseauB_23_18" type="MultiMeshInstance3D" parent="Vues/g8"]
 multimesh = ExtResource("x_roseauB_23_18")
 material_override = SubResource("mflore")
@@ -1165,13 +1200,13 @@ multimesh = ExtResource("x_roseauB_23_19")
 material_override = SubResource("mflore")
 visibility_range_end = 70.0
 
-[node name="cristaux9_19_15" type="MultiMeshInstance3D" parent="Vues/g9"]
-multimesh = ExtResource("x_cristaux9_19_15")
+[node name="cristaux9_19_16" type="MultiMeshInstance3D" parent="Vues/g9"]
+multimesh = ExtResource("x_cristaux9_19_16")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux9_19_16" type="MultiMeshInstance3D" parent="Vues/g9"]
-multimesh = ExtResource("x_cristaux9_19_16")
+[node name="cristaux9_19_17" type="MultiMeshInstance3D" parent="Vues/g9"]
+multimesh = ExtResource("x_cristaux9_19_17")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
@@ -1190,7 +1225,7 @@ multimesh = ExtResource("x_cristaux9_20_17")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux9_21_15" type="MultiMeshInstance3D" parent="Vues/g9"]
+[node name="cristaux9_21_15" type="MultiMeshInstance3D" parent="Vues/g11"]
 multimesh = ExtResource("x_cristaux9_21_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
@@ -1205,12 +1240,17 @@ multimesh = ExtResource("x_cristaux9_21_17")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
+[node name="cristaux9b_19_15" type="MultiMeshInstance3D" parent="Vues/g9"]
+multimesh = ExtResource("x_cristaux9b_19_15")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
 [node name="cristaux9b_19_16" type="MultiMeshInstance3D" parent="Vues/g9"]
 multimesh = ExtResource("x_cristaux9b_19_16")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux9b_20_15" type="MultiMeshInstance3D" parent="Vues/g11"]
+[node name="cristaux9b_20_15" type="MultiMeshInstance3D" parent="Vues/g9"]
 multimesh = ExtResource("x_cristaux9b_20_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
@@ -1285,13 +1325,18 @@ multimesh = ExtResource("x_cristaux4_27_16")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux6_21_16" type="MultiMeshInstance3D" parent="Vues/g11"]
+[node name="cristaux6_21_16" type="MultiMeshInstance3D" parent="Vues/g6"]
 multimesh = ExtResource("x_cristaux6_21_16")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
 [node name="cristaux6_21_17" type="MultiMeshInstance3D" parent="Vues/g6"]
 multimesh = ExtResource("x_cristaux6_21_17")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
+[node name="cristaux6_22_15" type="MultiMeshInstance3D" parent="Vues/g6"]
+multimesh = ExtResource("x_cristaux6_22_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
@@ -1305,11 +1350,6 @@ multimesh = ExtResource("x_cristaux6_23_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux6_23_16" type="MultiMeshInstance3D" parent="Vues/g6"]
-multimesh = ExtResource("x_cristaux6_23_16")
-material_override = SubResource("mflore")
-visibility_range_end = 0.0
-
 [node name="cristaux6_23_18" type="MultiMeshInstance3D" parent="Vues/g6"]
 multimesh = ExtResource("x_cristaux6_23_18")
 material_override = SubResource("mflore")
@@ -1320,13 +1360,8 @@ multimesh = ExtResource("x_cristaux6_24_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux6_24_17" type="MultiMeshInstance3D" parent="Vues/g6"]
-multimesh = ExtResource("x_cristaux6_24_17")
-material_override = SubResource("mflore")
-visibility_range_end = 0.0
-
-[node name="cristaux6_24_18" type="MultiMeshInstance3D" parent="Vues/g6"]
-multimesh = ExtResource("x_cristaux6_24_18")
+[node name="cristaux6_25_15" type="MultiMeshInstance3D" parent="Vues/g6"]
+multimesh = ExtResource("x_cristaux6_25_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
@@ -1345,17 +1380,12 @@ multimesh = ExtResource("x_cristaux11_20_20")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux11_21_20" type="MultiMeshInstance3D" parent="Vues/g10"]
-multimesh = ExtResource("x_cristaux11_21_20")
-material_override = SubResource("mflore")
-visibility_range_end = 0.0
-
 [node name="cristaux11_26_16" type="MultiMeshInstance3D" parent="Vues/g4"]
 multimesh = ExtResource("x_cristaux11_26_16")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux11_27_16" type="MultiMeshInstance3D" parent="Vues/g2"]
+[node name="cristaux11_27_16" type="MultiMeshInstance3D" parent="Vues/g4"]
 multimesh = ExtResource("x_cristaux11_27_16")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
@@ -1400,6 +1430,36 @@ multimesh = ExtResource("x_cristaux1_33_14")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
+[node name="geant_259" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_geant_259")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
+[node name="geant_211" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_geant_211")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
+[node name="geant_249" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_geant_249")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
+[node name="geant_210" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_geant_210")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
+[node name="geant_286" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_geant_286")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
+[node name="geant_284" type="MultiMeshInstance3D" parent="Vues/g2"]
+multimesh = ExtResource("x_geant_284")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
 [node name="cristaux12_20_13" type="MultiMeshInstance3D" parent="Vues/g11"]
 multimesh = ExtResource("x_cristaux12_20_13")
 material_override = SubResource("mflore")
@@ -1417,6 +1477,11 @@ visibility_range_end = 0.0
 
 [node name="cristaux12_21_14" type="MultiMeshInstance3D" parent="Vues/g11"]
 multimesh = ExtResource("x_cristaux12_21_14")
+material_override = SubResource("mflore")
+visibility_range_end = 0.0
+
+[node name="cristaux13_19_13" type="MultiMeshInstance3D" parent="Vues/g11"]
+multimesh = ExtResource("x_cristaux13_19_13")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
@@ -1440,13 +1505,13 @@ multimesh = ExtResource("x_cristaux13_20_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux13_21_14" type="MultiMeshInstance3D" parent="Vues/g11"]
-multimesh = ExtResource("x_cristaux13_21_14")
+[node name="cristaux13_21_13" type="MultiMeshInstance3D" parent="Vues/g11"]
+multimesh = ExtResource("x_cristaux13_21_13")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux13_21_15" type="MultiMeshInstance3D" parent="Vues/g11"]
-multimesh = ExtResource("x_cristaux13_21_15")
+[node name="cristaux13_21_14" type="MultiMeshInstance3D" parent="Vues/g11"]
+multimesh = ExtResource("x_cristaux13_21_14")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
@@ -1455,7 +1520,7 @@ multimesh = ExtResource("x_cristaux14_21_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
 
-[node name="cristaux14_21_16" type="MultiMeshInstance3D" parent="Vues/g9"]
+[node name="cristaux14_21_16" type="MultiMeshInstance3D" parent="Vues/g6"]
 multimesh = ExtResource("x_cristaux14_21_16")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
@@ -1464,16 +1529,6 @@ visibility_range_end = 0.0
 multimesh = ExtResource("x_cristaux14_22_15")
 material_override = SubResource("mflore")
 visibility_range_end = 0.0
-
-[node name="cristaux14_22_16" type="MultiMeshInstance3D" parent="Vues/g6"]
-multimesh = ExtResource("x_cristaux14_22_16")
-material_override = SubResource("mflore")
-visibility_range_end = 0.0
-
-[node name="champiA_19_14" type="MultiMeshInstance3D" parent="Vues/g11"]
-multimesh = ExtResource("x_champiA_19_14")
-material_override = SubResource("mflore")
-visibility_range_end = 50.0
 
 [node name="champiA_20_13" type="MultiMeshInstance3D" parent="Vues/g11"]
 multimesh = ExtResource("x_champiA_20_13")
@@ -1487,6 +1542,11 @@ visibility_range_end = 50.0
 
 [node name="champiA_20_15" type="MultiMeshInstance3D" parent="Vues/g11"]
 multimesh = ExtResource("x_champiA_20_15")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="champiA_21_13" type="MultiMeshInstance3D" parent="Vues/g11"]
+multimesh = ExtResource("x_champiA_21_13")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
@@ -1504,6 +1564,48 @@ visibility_range_end = 50.0
 multimesh = ExtResource("x_champiA_21_16")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
+
+[node name="Geant1" type="StaticBody3D" parent="Vues/g2"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 259.500, -66.100, -137.000)
+
+[node name="Forme" type="CollisionShape3D" parent="Vues/g2/Geant1"]
+transform = Transform3D(1, -0.200, 0, 0, 1, 0, 0, -0.280, 1, -0.67, 2.66, -0.93)
+shape = SubResource("geant1")
+
+[node name="Geant2" type="StaticBody3D" parent="Vues/g2"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 211.500, -56.200, -133.000)
+
+[node name="Forme" type="CollisionShape3D" parent="Vues/g2/Geant2"]
+transform = Transform3D(1, -0.280, 0, 0, 1, 0, 0, -0.080, 1, -0.78, 2.23, -0.22)
+shape = SubResource("geant2")
+
+[node name="Geant3" type="StaticBody3D" parent="Vues/g2"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 249.500, -63.500, -68.500)
+
+[node name="Forme" type="CollisionShape3D" parent="Vues/g2/Geant3"]
+transform = Transform3D(1, -0.000, 0, 0, 1, 0, 0, 0.240, 1, -0.00, 2.45, 0.73)
+shape = SubResource("geant3")
+
+[node name="Geant4" type="StaticBody3D" parent="Vues/g2"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 210.500, -60.700, -81.500)
+
+[node name="Forme" type="CollisionShape3D" parent="Vues/g2/Geant4"]
+transform = Transform3D(1, -0.280, 0, 0, 1, 0, 0, 0.120, 1, -0.73, 2.09, 0.31)
+shape = SubResource("geant4")
+
+[node name="Geant5" type="StaticBody3D" parent="Vues/g2"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 286.500, -50.000, -125.000)
+
+[node name="Forme" type="CollisionShape3D" parent="Vues/g2/Geant5"]
+transform = Transform3D(1, 0.240, 0, 0, 1, 0, 0, -0.200, 1, 0.65, 2.16, -0.54)
+shape = SubResource("geant5")
+
+[node name="Geant6" type="StaticBody3D" parent="Vues/g2"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 284.500, -58.600, -83.000)
+
+[node name="Forme" type="CollisionShape3D" parent="Vues/g2/Geant6"]
+transform = Transform3D(1, 0.240, 0, 0, 1, 0, 0, 0.160, 1, 0.58, 1.94, 0.39)
+shape = SubResource("geant6")
 
 [node name="Parasol" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 253.000, -64.400, -91.000)
@@ -1584,7 +1686,7 @@ rayon = 2.3
 haut = 8.30
 teinte = "ma"
 rebond = 8.6
-lumiere = Vector3(0.503, 0.646, 0.537)
+lumiere = Vector3(0.522, 0.651, 0.550)
 
 [node name="Parasol10" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 222.000, -58.000, -103.000)
@@ -1602,7 +1704,7 @@ rayon = 3.8
 haut = 7.30
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(0.986, 1.330, 1.038)
+lumiere = Vector3(0.985, 1.329, 1.038)
 
 [node name="Parasol12" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 244.000, -56.000, -78.000)
@@ -1611,7 +1713,7 @@ rayon = 5.2
 haut = 12.30
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(0.722, 0.819, 0.649)
+lumiere = Vector3(0.761, 0.841, 0.712)
 
 [node name="Parasol13" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 216.000, -55.000, -88.000)
@@ -1620,7 +1722,7 @@ rayon = 3.2
 haut = 8.90
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(0.970, 1.077, 0.805)
+lumiere = Vector3(1.109, 1.117, 0.906)
 
 [node name="Parasol14" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 270.000, -57.500, -108.000)
@@ -1638,7 +1740,7 @@ rayon = 3.6
 haut = 7.60
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(0.488, 0.588, 0.481)
+lumiere = Vector3(0.500, 0.594, 0.501)
 
 [node name="Parasol16" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 262.000, -60.500, -132.000)
@@ -1647,7 +1749,7 @@ rayon = 3.2
 haut = 6.90
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(0.446, 0.519, 0.442)
+lumiere = Vector3(0.589, 0.561, 0.542)
 
 [node name="Parasol17" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 240.000, -65.800, -95.000)

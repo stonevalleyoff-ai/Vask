@@ -62,7 +62,7 @@ func _ready() -> void:
 			_flots[f].front = _flots[f].long
 	_roche.set_shader_parameter("energie", 1.0 if eau else 0.0)
 	_niveaux(true)
-	_lampe = Lampe.creer(self, _roche)
+	_lampe = Lampe.creer(self, [_roche])
 	_air = ""
 	_voir(piece(joueur.global_position), true)
 

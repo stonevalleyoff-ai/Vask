@@ -38,7 +38,8 @@ def creuser():
 def remplir():
     # --- jardin : balcon d'arrivée, terrasses, grandes racines
     C.corniche((277,296),(-62,-54),(-123,-103));C.corniche((282,292),(-70,-61.2),(-103,-92));C.corniche((224,240),(-70,-63.4),(-146,-133));C.corniche((228,250),(-46,-37),(-150,-134),.6)
-    for p,r in(([(262,-22,-136),(258,-40,-131),(251,-56,-133),(253,-70,-127)],[2.6,1.8,1.5,2.2]),([(286,-30,-78),(275,-46,-76),(270,-60,-72),(262,-69,-70)],[2.2,1.5,1.3,2.]),([(214,-28,-124),(220,-44,-128),(219,-58,-125),(224,-70,-122)],[2.4,1.7,1.4,2.2]),([(232,-22,-72),(226,-40,-74),(229,-55,-76),(222,-68,-80)],[2.,1.5,1.2,1.8])):C.racine(p,r,1.4,.35)
+    paver()
+    for p,r in(([(262,-22,-136),(258,-40,-131),(251,-56,-133),(253,-70,-127)],[3.6,2.5,2.,3.1]),([(286,-30,-78),(275,-46,-76),(270,-60,-72),(262,-69,-70)],[3.1,2.2,1.8,2.9]),([(214,-28,-124),(220,-44,-128),(219,-58,-125),(224,-70,-122)],[3.3,2.4,1.9,3.]),([(232,-22,-72),(226,-40,-74),(229,-55,-76),(222,-68,-80)],[2.8,2.1,1.7,2.6])):C.racine(p,r,1.6,.12)
     # --- galerie des racines : la fosse, ses souches
     C.corniche((199,208.5),(-86,-60),(-110,-90));C.corniche((146,162.4),(-86,-52),(-109,-91),.25)
     for x,y,z,r in SOUCHES:C.racine([(x+2,-86,z+1.4),(x+.8,y-12,z-.6),(x,y-1.,z)],[r+1.,r*.62,r],1.,.2,.3)
@@ -84,6 +85,35 @@ def os():
     # l'antre : ce qu'il reste des repas de la Tympane, poussé contre la paroi
     for x,z,a,h in((2.5,-160.5,.7,4.6),(5.2,-163.4,.75,5.2),(8.4,-166.,.9,4.4),(33.5,-166.2,2.4,4.2),(36.4,-163.2,2.3,3.4)):
         u,w=np.cos(a),-np.sin(a);C.racine([(x-u*1.4,-62,z+w*1.4),(x-u*1.7,-61+h*.55,z+w*1.7),(x-u*.2,-61+h,z+w*.2),(x+u*1.9,-61+h*.9,z-w*1.9)],[.85,.75,.65,.4],.4,.1)
+# ---------------------------------------------------------------- la salle témoin en « réaliste cartoon » : le jardin (g2)
+# De grosses pierres rondes serrées les unes contre les autres, séparées par de vrais creux ; des formes épaisses, un peu trop grandes.
+PAVE=np.array([8.6,6.4,8.6]);_g=np.random.default_rng(77);_T=_g.random((64,64,64,4)).astype('f4')
+def pierres(P):
+    """pour chaque point : distance au creux entre deux pierres (m), et un nombre au hasard propre à la pierre"""
+    P=np.asarray(P,float);x,y,z=P.T;Q=P+np.stack([C.bruit(x+k*31.,y,z,7.,1) for k in range(3)],1)*.8;c=np.floor(Q/PAVE).astype(int);D=np.full((2,len(P)),1e9);W=np.zeros((2,len(P),3));I=np.zeros(len(P))
+    for i in range(-1,2):
+        for j in range(-1,2):
+            for k in range(-1,2):
+                q=c+(i,j,k);t=_T[q[:,0]%64,q[:,1]%64,q[:,2]%64];s=(q+.12+.76*t[:,:3])*PAVE;d=np.sum((Q-s)**2,1);a=d<D[0];b=~a&(d<D[1]);D[1]=np.where(a,D[0],np.where(b,d,D[1]));W[1]=np.where(a[:,None],W[0],np.where(b[:,None],s,W[1]));D[0]=np.where(a,d,D[0]);W[0]=np.where(a[:,None],s,W[0]);I=np.where(a,t[:,3],I)
+    return (D[1]-D[0])/(2*np.linalg.norm(W[1]-W[0],axis=1)+1e-6),I
+# rochers posés contre les parois (x, z, rayon) et stalactites (x, z, longueur, épaisseur)
+ROCHERS=[(253,-70.5,3.6),(259.5,-73,2.2),(281,-128.5,3.2),(256,-139,3.4),(249.5,-141.5,2.3),(214.5,-137,3.2),(219.5,-140,2.),(213,-77,3.4),(218,-73.5,2.1),(207,-88.5,2.4),(262,-116,1.7),(227.5,-94.5,1.6),(288,-86.5,2.4)]
+POINTES=[(270,-134,9.,2.5),(280,-122,7.,2.),(285,-98,8.,2.3),(276,-84,10.,2.6),(262,-73,8.,2.2),(241,-69,9.,2.4),(224,-72,7.,1.9),(210,-84,9.,2.5),(206,-104,7.,2.),(209,-126,10.,2.6),(222,-138,8.,2.2),(262,-140,7.,2.),(288,-110,6.,1.7)]
+def au_jardin(P):
+    x,y,z=np.asarray(P,float).T;m=np.clip(1.5-((np.abs(x-248)/47)**4+(np.abs(z+104)/41)**4)*1.5,0,1)*L(-75,-72,y)
+    for a,b in(((233,-71,-82),(242.5,-64,-54)),((228,-70,-62),(246,-60,-47)),((227,-39.5,-149),(249,-28,-133))):      # les recoins gardent leur forme
+        d=np.sqrt(sum(np.maximum(0,np.maximum(a[i]-q,q-b[i]))**2 for i,q in enumerate((x,y,z))));m*=L(0.,3.,d)
+    return m
+def styliser():
+    for x,z,r in ROCHERS:
+        y=C.sol(x,z,-52);sl,X,Y,Z=C.grille((x-r-3,y-r-3,z-r-3),(x+r+3,y+r+3,z+r+3));u=.6*np.sin(x);q=np.sqrt(((X-x)*np.cos(u)+(Z-z)*np.sin(u))**2/1.18**2+((Y-y-r*.22)/.86)**2+((Z-z)*np.cos(u)-(X-x)*np.sin(u))**2/.92**2);C.remplir(sl,q-r+C.bruit(X,Y,Z,3.4,1)*.22,.5)
+    for x,z,l,e in POINTES:
+        h=next((h for h in np.arange(-24,-52,-.5) if C.v(np.array([[x,h,z]],float))[0]<0),None)
+        if h is not None:C.racine([(x,h+2.,z),(x+.2,h-l*.45,z-.1),(x,h-l,z)],[e*1.25,e*.70,e*.24],2.,.10)
+def paver():
+    """gonfle les parois du jardin en grosses pierres rondes ; le sol, lui, ne bouge pas"""
+    sl,X,Y,Z=C.grille((199,-74,-148),(297,-20,-60));P=np.stack([X,Y,Z],-1).reshape(-1,3);d=C.d[sl].reshape(-1);i=np.flatnonzero((np.abs(d)<3.5)&(au_jardin(P)>0));p=P[i];n=C.pente(p,1.6);b,_=pierres(p)
+    w=au_jardin(p)*(1-L(.30,.68,n[:,1]))*(1-.72*L(-.35,-.7,n[:,1])*L(-40,-34,p[:,1]));d[i]+=w*(1.9*(1-np.exp(-(b/1.15)**1.3))-1.15);C.d[sl]=d.reshape(X.shape)
 SOUCHES=[(192,-61.5,-100,2.1),(184,-60,-105,1.9),(175.5,-58,-96.5,2.),(167,-55.5,-102,1.9)]
 # ---------------------------------------------------------------- lumières : position, couleur, portée, force, douceur
 JOUR,CY,TU,MA,VI,AM,OR,BL=(.98,1.,.62),(.25,.9,1.),(.2,1.,.72),(1.,.32,.78),(.62,.42,1.),(1.,.62,.25),(1.,.80,.38),(.35,.55,1.)

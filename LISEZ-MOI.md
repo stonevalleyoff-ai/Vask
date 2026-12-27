@@ -204,6 +204,12 @@ Elle n'attaque jamais.
 
 **Fabrication.** La caverne n'est pas en blocs : elle est creusée dans un champ de distance, puis maillée. Sa lumière et celle des plantes sont calculées d'avance, ce qui coûte très peu au téléphone.
 
+**Le style « réaliste cartoon », à l'essai dans le jardin lumineux seulement.** De grandes masses de couleur, peu de détails, des formes épaisses. Si l'essai plaît, les autres salles suivront.
+
+- *Les formes* : `paver` et `styliser`, dans `outils/grottes_relief.py`. Les parois sont gonflées en grosses pierres rondes (`PAVE` règle leur taille), sans toucher au sol. `ROCHERS` et `POINTES` posent les rochers et les grosses stalactites ; `GEANTS`, dans `outils/grottes.py`, les grands cristaux.
+- *Les couleurs* : la fin de `teinte`, dans `outils/grottes.py`.
+- *La matière* : `shaders/grotte_dessin.gdshader`. Lumière par paliers, creux sombres et arêtes claires entre les pierres, mousse aux bords nets, fissures rares et épaisses, ombres bleutées plutôt que noires. Ce qui est commun aux deux matières de roche est dans `shaders/roche.gdshaderinc`.
+
 1. `outils/grottes_relief.py` : ce qui est creusé, ce qui est rempli, les lumières.
 2. `outils/grottes_flore.py` : les plantes. `outils/grottes_jeu.py` : salles, recoins, objets, bêtes.
 3. Pour tout refaire : `python3 outils/grottes.py`, puis `godot -s outils/vers_godot.gd -- /tmp/grottes.json /tmp/grottes.bin scenes/region/grottes/` (avec affichage : sans lui, les plantes sont perdues).
