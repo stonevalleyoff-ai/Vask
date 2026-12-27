@@ -167,7 +167,6 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/temple/t11_jarre_casseep_17_15.res" id="x_t11_jarre_casseep_17_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/temple/t11_jarre_casseep_17_16.res" id="x_t11_jarre_casseep_17_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/temple/t11_lianep_16_15.res" id="x_t11_lianep_16_15"]
-[ext_resource type="MultiMesh" path="res://scenes/region/temple/t11_lianep_16_16.res" id="x_t11_lianep_16_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/temple/t11_lianep_17_15.res" id="x_t11_lianep_17_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/temple/t11_lianep_17_16.res" id="x_t11_lianep_17_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/temple/t12_potp_16_15.res" id="x_t12_potp_16_15"]
@@ -1082,11 +1081,6 @@ visibility_range_end = 44.0
 
 [node name="t11_lianep_16_15" type="MultiMeshInstance3D" parent="Vues/t11"]
 multimesh = ExtResource("x_t11_lianep_16_15")
-material_override = SubResource("mflore")
-visibility_range_end = 80.0
-
-[node name="t11_lianep_16_16" type="MultiMeshInstance3D" parent="Vues/t11"]
-multimesh = ExtResource("x_t11_lianep_16_16")
 material_override = SubResource("mflore")
 visibility_range_end = 80.0
 
