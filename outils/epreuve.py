@@ -59,7 +59,7 @@ def frein():
     g=groupe('E1_Presses');depart(g);B(g,'Sol',(-7,7),(-1.2,0),(-42,-8),SOMBRE)
     for a,b in((-7,-3.55),(3.55,7)):B(g,'Mur',(a,b),(0,9),(-33,-9),COQUE)
     for i,z in enumerate((-14,-21,-28)):O.append(f'[node name="Presse{i+1}" parent="{g}" instance=ExtResource("presse")]\ntransform = {tr(0,2.5,z)}\ndecalage = {i*1.3}\nmatiere = 1\n')
-    g=groupe('E2_Navettes');mobile(g,'Navette1',0,-.4,-48,(5,.8,5),'frein',(6,0,0),1.5);mobile(g,'Navette2',0,-.4,-57,(5,.8,5),'frein',(6,0,0),1.7,phase=.15)
+    g=groupe('E2_Navettes');mobile(g,'Navette1',0,-.4,-48,(5,.8,5),'frein',(6,0,0),1.6);mobile(g,'Navette2',0,-.4,-57,(5,.8,5),'frein',(6,0,0),1.6,phase=.08)
     g=groupe('E3_Rotor');B(g,'Sol',(-7,7),(-1.2,0),(-86,-63),SOMBRE);porte(g,-7,7,0,9,-73.3,-72.3,COQUE,ox=(-3.2,3.2),oy=(0,6.2));noeud(g,'Rotor',0,3.0,-72.8,'helice')
     for z in(-66,-79):
         for x in(-6,6):B(g,'Colonne',(x-.4,x+.4),(0,6.4),(z-.4,z+.4),PALE)
@@ -67,7 +67,7 @@ def frein():
     porte(g,-14,14,0,20,-87,-86,COQUE,ox=(-3,3),oy=(0,6));B(g,'Corniche',(-14,-5),(0,6.6),(-118,-109),SOMBRE);B(g,'Estrade',(0,8),(0,13),(-118,-109),SOMBRE)
     mobile(g,'Monte1',-9.5,3.0,-106.6,(3.6,.8,3.6),'frein',(0,3.2,0),1.2);mobile(g,'Monte2',-2.5,9.6,-112,(3.6,.8,3.6),'frein',(0,3.2,0),1.3,phase=.4)
     terminaux(11,7.8,0,-90,math.pi,(-10,0,-90))
-    ecrire('frein',[[(0,.05,4.5),99,"Passe les presses avec le Frein","Tire le Frein sur ce qui va trop vite : tout ralentit autour de l'impact."],
+    ecrire('frein',[[(0,.05,4.5),99,"Passe les presses avec le Frein","Charge le canon jusqu'au bip, puis tire le Frein sur ce qui va trop vite. Sans charge, il ne part pas."],
         [(0,.05,-38),-36,"Ralentis les navettes et traverse","Une seule bulle peut prendre les deux navettes."],
         [(0,.05,-65),-64,"Traverse le rotor entre deux pales","Attends que la pale soit passée, puis avance."],
         [(0,.05,-89.5),-88,"Salle libre : atteins le solide d'or","Les monte-charge sont trop rapides : ralentis-les pour grimper."]],

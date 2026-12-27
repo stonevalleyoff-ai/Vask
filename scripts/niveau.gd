@@ -56,7 +56,7 @@ func _physics_process(_dt: float) -> void:
 		$Porte2.ouvrir()
 		Sons.jouer("energie", -4.0)
 		Etincelles.creer(self, $Frein.global_position, Color("8fe9ff"), 40, 7.0, 0.12)
-		hud.dire("Frein obtenu. " + ("Bouton Frein" if DisplayServer.is_touchscreen_available() else "Clic droit ou F") + " : ralentit tout autour de l'impact.", 6.0)
+		hud.dire("Frein obtenu. Charge le canon jusqu'au bip, puis " + ("bouton Frein" if DisplayServer.is_touchscreen_available() else "clic droit ou F") + " : tout ralentit autour de l'impact.", 7.0)
 	hud.objectif(_objectif(d))
 
 

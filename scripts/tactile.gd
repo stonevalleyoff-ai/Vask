@@ -106,6 +106,15 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 
 
+## À l'arrêt, le bouton Glisse sert à se baisser et à se relever.
+func _nom(n: String) -> String:
+	if n != "Glisse":
+		return n
+	if joueur.accroupi:
+		return "Debout"
+	return "Baisser" if joueur.au_sol() and not joueur.bas and not joueur._surf and Vector2(joueur.velocity.x, joueur.velocity.z).length() <= 4.0 else n
+
+
 func _draw() -> void:
 	var f := get_theme_default_font()
 	var l := _placer()
@@ -122,12 +131,18 @@ func _draw() -> void:
 			var c := joueur.chaleur
 			var col := Color("ffd45a").lerp(Color("ff8a3c"), smoothstep(0.35, 0.75, c)) if c < Joueur.BASCULE and not joueur.surchauffe else Color("ff4a2b")
 			draw_arc(l[n][0], l[n][1] - 4.0, -PI / 2.0, -PI / 2.0 + TAU * c, 48, col, 6.0, true)
+		if n == "Frein":
+			# éteint tant que le canon n'est pas chargé
+			if joueur.armee and joueur.recharge <= 0.0:
+				draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Color("8fe9ff"), 5.0, true)
+			else:
+				draw_circle(l[n][0], l[n][1], Color(0.02, 0.05, 0.07, 0.45))
 		if n == "Portail":
 			# la couleur du prochain portail
 			draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Portails.TEINTES[joueur.portails.prochain], 5.0, true)
 		elif joueur.outil and n == joueur.outil.nom:
 			draw_arc(l[n][0], l[n][1] - 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(joueur.outil.jauge, 0.0, 1.0), 40, joueur.outil.teinte, 5.0, true)
-		draw_string(f, l[n][0] + Vector2(-50, 6), n, HORIZONTAL_ALIGNMENT_CENTER, 100, 14 if n == "Lampe" else 17, Color("0b1f27") if on else Color("fdf8dc"))
+		draw_string(f, l[n][0] + Vector2(-50, 6), _nom(n), HORIZONTAL_ALIGNMENT_CENTER, 100, 14 if n == "Lampe" else 17, Color("0b1f27") if on else Color("fdf8dc"))
 	if _stick >= 0:
 		draw_arc(_origine, 78, 0, TAU, 48, Color(1, 0.97, 0.86, 0.4), 2.0, true)
 		draw_circle(_origine + (_pos - _origine).limit_length(60.0), 30, Color(1, 0.97, 0.86, 0.5))

@@ -469,7 +469,7 @@ func _etat() -> Dictionary:
 	return {
 		"zone": zone, "salle": salle.code if salle else "", "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code),
-		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
+		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
 		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "lus": _lus, "vues_avant": _vues_avant,
 	}
@@ -524,13 +524,13 @@ func _appliquer(d: Dictionary) -> void:
 	joueur.a_frein = d.get("frein", false)
 	colosse_battu = d.get("colosse", false)
 	raie_battue = d.get("raie", false)
-	joueur.recharge_frein = d.get("recharge_frein", joueur.recharge_frein)
 	# partie quittée avant d'avoir ramassé la glande : elle est donnée
 	if raie_battue:
 		joueur.recharge_frein = Objet.RECHARGE_GLANDE
 	if colosse_battu and has_node("Cour"):
 		$Cour.deja_battu()
-	joueur.temps_charge = d.get("charge", joueur.temps_charge)
+	# les parties d'avant gardaient le temps de charge en secondes, pour 0,75 au départ
+	joueur.temps_charge = Joueur.TEMPS_CHARGE * float(d.get("part_charge", d.get("charge", 0.75) / 0.75))
 	joueur.esquives_max = d.get("esquives", 1)
 	joueur.resistance = d.get("resistance", 1.0)
 	joueur.plaques = d.get("plaques", false)

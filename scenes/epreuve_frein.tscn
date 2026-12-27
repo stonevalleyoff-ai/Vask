@@ -33,7 +33,7 @@ pouvoir = "frein"
 reprises = PackedVector3Array(0, 0.05, 4.5, 0, 0.05, -38, 0, 0.05, -65, 0, 0.05, -89.5)
 seuils = PackedFloat32Array(99, -36, -64, -88)
 titres = PackedStringArray("Passe les presses avec le Frein", "Ralentis les navettes et traverse", "Traverse le rotor entre deux pales", "Salle libre : atteins le solide d'or")
-conseils = PackedStringArray("Tire le Frein sur ce qui va trop vite : tout ralentit autour de l'impact.", "Une seule bulle peut prendre les deux navettes.", "Attends que la pale soit passée, puis avance.", "Les monte-charge sont trop rapides : ralentis-les pour grimper.")
+conseils = PackedStringArray("Charge le canon jusqu'au bip, puis tire le Frein sur ce qui va trop vite. Sans charge, il ne part pas.", "Une seule bulle peut prendre les deux navettes.", "Attends que la pale soit passée, puis avance.", "Les monte-charge sont trop rapides : ralentis-les pour grimper.")
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
@@ -163,7 +163,7 @@ script = ExtResource("mobile")
 taille = Vector3(5, 0.8, 5)
 regime = "frein"
 course = Vector3(6, 0, 0)
-periode = 1.5
+periode = 1.6
 
 
 [node name="Navette2" type="AnimatableBody3D" parent="E2_Navettes"]
@@ -172,8 +172,8 @@ script = ExtResource("mobile")
 taille = Vector3(5, 0.8, 5)
 regime = "frein"
 course = Vector3(6, 0, 0)
-periode = 1.7
-phase = 0.15
+periode = 1.6
+phase = 0.08
 
 [node name="E3_Rotor" type="Node3D" parent="."]
 

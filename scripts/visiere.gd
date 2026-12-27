@@ -175,7 +175,8 @@ func _draw() -> void:
 		var f := 1.0 - joueur.recharge / joueur.recharge_frein
 		var y := size.y * 0.94
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
-		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
+		# vive seulement quand il peut partir : rechargé, et le canon chargé
+		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL if joueur.armee and joueur.recharge <= 0.0 else Color(GEL, 0.35))
 
 
 ## La chaleur du canon : une jauge courbe à droite du viseur, avec un cran à la bascule.

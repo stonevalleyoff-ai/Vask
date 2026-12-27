@@ -16,10 +16,10 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Courir | ZQSD | Stick gauche |
 | Regarder | Souris ou flèches | Stick droit |
 | Sauter, rebondir de mur en mur | Espace | A |
-| Glisser | Maj ou C | B |
+| Glisser ; à l'arrêt, se baisser et se relever | Maj ou C | B |
 | Esquiver | A | LB |
 | Tirer ; maintenir pour charger, puis un nouvel appui pour tirer la charge | Clic gauche | RT |
-| Frein | Clic droit ou F | LT |
+| Frein (canon chargé) | Clic droit ou F | LT |
 | Pouvoir oumé des salles d'épreuve (portail, Ancre, Mémoire, Écho, Temps) | G, ou le bouton du Frein | Croix, gauche |
 | Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
 | Scanner | E | Y |
@@ -39,8 +39,9 @@ Tout est calculé en jeu, rien n'est une animation enregistrée (`scripts/canon.
   - *Sous 75 %*, elle retombe toute seule. Une charge relâchée trop tôt se perd.
   - *À 75 %*, un bip : la charge est prête. Relâcher ne tire pas, elle reste dans le canon ; un nouvel appui la tire et emporte presque toute la chaleur. Un canon rougi par une rafale en garde une aussi, dès qu'on le laisse souffler un instant.
   - *Au-dessus*, elle monte toute seule, plus vite encore si on reste appuyé, et les bips se pressent. À 100 %, **surchauffe** : le canon s'ouvre, crache de la vapeur et ne tire plus pendant un peu plus de deux secondes.
-  - *Les pouvoirs oumés* puisent dans cette chaleur et refroidissent le canon. Canon chaud, le Frein revient en trois secondes au lieu de cinq, l'Ancre et la Mémoire durent jusqu'à quatre secondes de plus, l'Écho revient plus vite. Le portail et le moteur du temps refroidissent seulement. Canon froid, tous marchent comme avant.
-  - Tout se règle sur le nœud **Joueur**, groupe Armes, « Chaleur du canon ». Repères : environ 22 tirs d'affilée pour surchauffer, trois secondes pour une charge oubliée.
+  - *Le Frein* a besoin d'une charge prête, et la dépense. Sans elle, il ne part pas : son bouton reste éteint, et s'entoure de bleu quand il peut servir. Il lui faut aussi trois secondes entre deux tirs.
+  - *Les autres pouvoirs oumés* marchent canon froid, mais puisent dans la chaleur et refroidissent le canon. Canon chaud, l'Ancre et la Mémoire durent jusqu'à quatre secondes de plus, l'Écho revient plus vite. Le portail et le moteur du temps refroidissent seulement. Canon froid, tous marchent comme avant.
+  - Tout se règle sur le nœud **Joueur**, groupe Armes, « Chaleur du canon ». Repères : environ 22 tirs d'affilée pour surchauffer, un peu moins de deux secondes pour charger (`TEMPS_CHARGE`), quatre pour une charge oubliée.
 - **Les pinces** remplacent les anciens pics. Elles s'ouvrent devant ce qu'elles peuvent saisir (coins jaunes dans la visière). **Tir** lance l'objet, avec une aide sur l'ennemi visé ; toucher l'objet, ou le bouton Frein, le repose. Caisses, bidons et pierres (`scripts/objet_libre.gd`) sont posés par `libre(…)` dans `outils/region_dunes.py` et par le groupe `Libres` dans `outils/grottes_jeu.py`. Un lancer vaut quatre à cinq tirs ; sur un boss, un tir chargé. Une caisse ou un bidon cassé laisse un peu d'énergie.
 - **Le ciblage** (`verrouiller`, `_suivre_verrou` dans `scripts/joueur.gd`) : anneau orange pour un ennemi, bleu pour une bête paisible. Le joystick fait alors tourner autour de la cible. Glisser le doigt décale la visée sans décrocher, pour chercher un point faible. On décroche en touchant de nouveau la cible ou d'un grand geste ; la cible se perd aussi si elle meurt, s'éloigne à plus de 70 mètres ou reste cachée deux secondes. Une bête se laisse cibler si elle est dans le groupe `cibles` ou `scannables` et possède `centre()` ; `rayon_cible` règle la taille de l'anneau, `visee_fine` coupe l'aide à la visée (chef, Colosse).
 
@@ -383,7 +384,7 @@ Elle règne sur la mer de verre et se voit de loin, en rond dans le ciel. Douze 
 - Elle se cabre et crie, puis plonge au ras du sol. On passe dessous en glissant, ou on se met derrière une aiguille. Sans couloir pour plonger, elle passe au-dessus et sème des éclats.
 - Sous la moitié de sa vie, elle enchaîne deux plongeons.
 - Elle chasse au ras du sable : au-dessus de 4,6 m et dans les recoins, elle laisse Soren tranquille.
-- Récompense : sa glande. Le Frein se recharge en 3,2 secondes au lieu de 5. Elle ne revient pas.
+- Récompense : sa glande. Le Frein se recharge en 1,8 seconde au lieu de 3. Elle ne revient pas.
 
 Réglages dans `scripts/raie.gd`.
 
@@ -435,7 +436,7 @@ Un essai, à part de l'aventure : on y teste chaque technologie oumée avant de 
 
 | Pouvoir | Ce qu'il fait | Limites | Les épreuves |
 |---|---|---|---|
-| **Frein** | ralentit tout autour de l'impact | cinq secondes de recharge | presses, navettes trop rapides, rotor, monte-charge |
+| **Frein** | ralentit tout autour de l'impact | il faut un canon chargé ; trois secondes entre deux tirs | presses, navettes trop rapides, rotor, monte-charge |
 | **Portail** | relie deux murs | des blocs à ramasser, quatre passages par paire | voir plus bas |
 | **Ancre** | fige en l'air une pierre qui tombe ou qu'on a lancée : elle devient une plateforme | trois à la fois, neuf secondes chacune ; un second tir la relâche | vide, paroi, pierres lancées en cloche, pluie de pierres |
 | **Mémoire** | rejoue le passé du lieu : ce qui a disparu est là, les Oumé marchent, et les gravats d'aujourd'hui s'effacent | dix secondes, puis une courte recharge ; un second appui revient au présent | pont disparu, mur contre porte, ordre des quatre signes, dalles sûres, vieil escalier |

@@ -39,24 +39,25 @@ signal touche(part: float, ou: Vector2)
 @export var surf_max := 27.0
 @export var surf_direction := 30.0
 @export_group("Armes")
-@export var temps_charge := 0.75
+@export var temps_charge := TEMPS_CHARGE
 @export_subgroup("Chaleur du canon")
 ## Ce que chauffe un tir : simple, puis en éclats. À 1, le canon surchauffe.
 @export var chauffe_tir := 0.045
 @export var chauffe_eclats := 0.15
 ## Sous la bascule, le canon refroidit tout seul (par seconde) ; au-dessus, il s'emballe tout seul.
 @export var refroidit := 0.30
-@export var emballe := 0.08
+@export var emballe := 0.06
 ## En restant appuyé au-delà de la bascule.
 @export var surcharge := 0.20
 ## Durée du blocage après une surchauffe.
 @export var duree_surchauffe := 2.2
 @export_subgroup("")
-@export var recharge_frein := 5.0
+@export var recharge_frein := 3.0
 @export_group("Confort")
 @export_range(0.1, 3.0) var sensibilite := 1.0
 @export var secousses := true
 
+const TEMPS_CHARGE := 1.6         # secondes pour charger le canon, sans module
 const RAYON := 0.36
 const DEBOUT := 1.75
 const BAISSE := 0.95
@@ -81,6 +82,7 @@ var _porte_charge := false
 var _depuis_tir := 9.0
 var _bip_chaud := 0.0
 var bas := false
+var accroupi := false             # baissé exprès, à l'arrêt : il le reste jusqu'au prochain appui
 var invulnerable := 0.0
 var reprise := Vector3.ZERO
 var tactile := Vector2.ZERO
@@ -238,7 +240,7 @@ func _physics_process(dt: float) -> void:
 			velocity.x = velocity.x * f + w.x * 3.0 * dt
 			velocity.z = velocity.z * f + w.z * 3.0 * dt
 		else:
-			# plafond trop bas pour se relever : Soren rampe
+			# baissé exprès, ou plafond trop bas pour se relever
 			plat = plat.move_toward(Vector2(w.x, w.z) * vitesse_rampe, 30.0 * dt)
 			velocity.x = plat.x
 			velocity.z = plat.y
@@ -312,7 +314,7 @@ func appui_saut(on: bool) -> void:
 		relacher_saut()
 
 
-## Un appui = une glissade. Rester appuyé ne la prolonge pas.
+## Un appui = une glissade. Rester appuyé ne la prolonge pas. À l'arrêt, il se baisse, et un nouvel appui le relève.
 func demander_glisse() -> void:
 	_demande_glisse = 0.2
 
@@ -360,11 +362,22 @@ func _glissade(dt: float, vit: float) -> void:
 		velocity.x *= f
 		velocity.z *= f
 		Sons.jouer("glisse", -14.0)
+	elif _demande_glisse > 0.0 and paralysie <= 0.0 and _au_sol and not _surf and _glisse <= 0.0:
+		_demande_glisse = 0.0
+		if not bas:
+			bas = true
+			accroupi = true
+			Sons.jouer("pas_mur", -20.0, 0.7)
+		else:
+			# relevé, sauf si le plafond l'en empêche : il se relèvera en sortant
+			accroupi = not accroupi
 	if bas:
 		_glisse -= dt
-		if _glisse <= 0.0 and not _plafond_bas():
+		if _glisse <= 0.0 and not accroupi and not _plafond_bas():
 			bas = false
 			_pause_glisse = pause_glisse
+	else:
+		accroupi = false
 	_hauteur(BAISSE if bas else DEBOUT)
 
 
@@ -629,6 +642,7 @@ func _sauter() -> void:
 		_coyote = 0.0
 		_tampon = 0.0
 		bas = false
+		accroupi = false
 		Sons.jouer("saut", -12.0)
 	else:
 		_rebondir()
@@ -852,7 +866,7 @@ func _chauffer(dt: float) -> void:
 	# à la bascule, la charge est prête. Un canon brûlant qu'on laisse souffler un instant en garde une aussi
 	if chaleur >= BASCULE and not tenu and (_porte_charge or _depuis_tir > 0.28):
 		if not armee:
-			_conseiller("charge", "Canon chargé : relâche, puis un nouvel appui tire.")
+			_conseiller("charge", "Canon chargé : relâche, puis un nouvel appui tire." + (" Le Frein peut s'en servir." if a_frein else ""))
 		armee = true
 		_porte_charge = true
 	elif chaleur < BASCULE - 0.05:
@@ -956,8 +970,17 @@ func tirer_frein() -> void:
 		return
 	if not a_frein or recharge > 0.0 or scan or not actif:
 		return
-	# la chaleur du canon nourrit le Frein : pris sur un canon chaud, il revient plus vite
-	recharge = maxf(2.2, recharge_frein * (1.0 - 0.4 * puiser_chaleur(0.45)))
+	if not armee:
+		# il se nourrit de la charge du canon : sans elle, rien ne part
+		Sons.jouer("pince", -10.0, 0.6)
+		message.emit("Le Frein a besoin d'un canon chargé : garde Tir appuyé jusqu'au bip.", 2.2)
+		return
+	armee = false
+	_porte_charge = false
+	charge = 0.0
+	chaleur = maxf(0.08, chaleur - 0.65)
+	_depuis_tir = 0.0
+	recharge = recharge_frein
 	_tirer("frein")
 
 
@@ -1376,6 +1399,7 @@ func reapparaitre(texte := "") -> void:
 	_escalade = {}
 	_mur = Vector3.ZERO
 	bas = false
+	accroupi = false
 	_surf = false
 	liberer(false)
 	if tenu:

@@ -7,7 +7,7 @@ signal pris(o: Objet)
 enum Genre { RESERVE, FREIN, CHARGE, AIMANT, MOT, CLE, ECLAT, CARNET, ESQUIVE, PLAQUES, GLANDE, BOTTES, ECLATS, SECOURS, AUDIO, GOURDE }
 const COULEURS := [Color("ff7f73"), Color("8fe9ff"), Color("c9b6ff"), Color("c9b6ff"), Color("fff6df"), Color("f0cf4c"), Color("ff9d8a"), Color("d8c39a"), Color("c9b6ff"), Color("9fe0cf"), Color("8fe9ff"), Color("f4e26a"), Color("c9b6ff"), Color("ff7f73"), Color("b2e386"), Color("8fd8ff")]
 ## Recharge du Frein, en secondes, une fois la glande de la raie récupérée.
-const RECHARGE_GLANDE := 3.2
+const RECHARGE_GLANDE := 1.8
 @export var genre := Genre.RESERVE
 @export_multiline var texte := ""
 ## Ce qui reste du temps de charge avec un module.
