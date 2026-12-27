@@ -43,6 +43,17 @@ def creuser():
     C.boite_vide((-38.6,-32.4),(-70.6,-3),(-58.6,-51.4),.1);C.galerie([(-50,-70.2,-60.4),(-44,-70.2,-57.2),(-36,-70.2,-55)],2.8);C.boite_vide((-33,-27.6),(-39.2,-35.9),(-57,-53),.1)
     # --- le seuil du temple
     C.boite_vide((-118.4,-100),(-72.9,-65.8),(-108.4,-99.6),.12)
+    paver()
+# --- la roche en grosses pierres rondes, comme dans les grottes. Elle ne fait que se creuser entre les pierres : la maçonnerie garde sa place
+import grottes_relief as GR
+pierres=GR.pierres
+RECOINS=(((-20,-11),(-65.4,-62),(7.5,19)),((-114,-105),(-51,-29),(26,36)),((-85,-79),(-87,-82),(-132,-121.5)),((-77,-70.6),(-70,-66),(-131,-120.5)),((-53,-44),(-64.4,-60),(-89,-83)),((-39.2,-31.8),(-72,-3),(-59.2,-50.8)),((-34,-27),(-39.6,-35.4),(-57.4,-52.6)),((-119,-99.5),(-73.2,-65.4),(-109,-99)))
+def paver():
+    d=C.d.reshape(-1);i=np.flatnonzero(np.abs(d)<3.5);k=np.stack(np.unravel_index(i,C.d.shape),1);p=C.lo+k*1.;n=C.pente(p,1.6);b,_=pierres(p);x,y,z=p.T;w=1-L(.30,.68,n[:,1])
+    for q in RECOINS:
+        e=np.sqrt(sum(np.maximum(0,np.maximum(a[0]-c,c-a[1]))**2 for a,c in zip(q,(x,y,z))));w=w*L(1.4,3.4,e)
+    # le vestibule, le canal et les galeries sont étroits : des creux moins profonds
+    et=np.maximum(((x>-28)&(z>0)&(z<11)&(y<-57))*1.,((z<-13)&(z>-60)&(x<-70))*.6);w=w*(1-.45*et);d[i]+=w*(1.55*(1-np.exp(-(b/1.1)**1.3))-1.30);C.d=d.reshape(C.d.shape)
 # ---------------------------------------------------------------- lampes : place, couleur, portée, force, douceur
 OR,JO,TQ,BL,VE=(1.,.70,.32),(1.,.90,.70),(.30,.92,.86),(.38,.56,1.),(.42,1.,.62)
 LAMPES=[((-6,-60.4,5.1),OR,17,2.6,.6),((-18,-60,5.1),OR,16,2.2,.6),((-15.4,-62.9,15.5),OR,9,1.5,.7),

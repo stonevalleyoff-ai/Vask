@@ -5,8 +5,8 @@ RESERVE,MOT,ECLAT,CARNET,AUDIO=0,4,6,7,14
 def pose(p,n,m,x,y,z,yaw=0,e=1.,tan=0.,mat='mflore1',lum=None):O.append(f'[node name="{nom(n,p)}" type="MeshInstance3D" parent="{p}"]\ntransform = {tr(x,y,z,yaw,e,tan)}\nmesh = ExtResource("{res(m)}")\nmaterial_override = SubResource("{mat}")\n')
 # --- lac de sable : la foreuse tombée avant Soren
 groupe('G1_Lac');yf=C.sol(330,-150,-50)
-for n_,sz,x,y,z,yaw,tan,mt in(('Tete',(8,6,8),332.5,yf+1.2,-149,.5,.42,ROUILLE),('Tige',(1.6,15,1.6),326.8,yf+2.6,-151.4,.55,1.12,COQUE),('Bras',(7,1,2),337,yf+3.8,-153,1.2,.7,SOMBRE)):O.append(f'[node name="{n_}" type="StaticBody3D" parent="G1_Lac"]\ntransform = {tr(x,y,z,yaw,1,tan)}\nscript = ExtResource("bloc")\ntaille = {v3(sz)}\nmatiere = {mt}\n')
-for i in range(5):O.append(f'[node name="Spire{i}" type="StaticBody3D" parent="G1_Lac"]\ntransform = {tr(326.8-(i-2)*1.25,yf+2.6-(i-2)*1.18*.0+(2-i)*.55,-151.4-(i-2)*2.05,.55,1,1.12)}\nscript = ExtResource("bloc")\ntaille = Vector3(2.6, 0.35, 2.6)\nmatiere = {SOMBRE}\n')
+for n_,sz,x,y,z,yaw,tan,mt in(('Foreuse',(8,6,8),332.5,yf+1.2,-149,.5,.42,ROUILLE),('Arbre',(1.6,15,1.6),326.8,yf+2.6,-151.4,.55,1.12,COQUE),('Bras',(7,1,2),337,yf+3.8,-153,1.2,.7,SOMBRE)):O.append(f'[node name="{n_}" type="StaticBody3D" parent="G1_Lac"]\ntransform = {tr(x,y,z,yaw,1,tan)}\nscript = ExtResource("bloc")\ntaille = {v3(sz)}\nmatiere = {mt}\n')
+for i in range(5):O.append(f'[node name="Helice{i}" type="StaticBody3D" parent="G1_Lac"]\ntransform = {tr(326.8-(i-2)*1.25,yf+2.6-(i-2)*1.18*.0+(2-i)*.55,-151.4-(i-2)*2.05,.55,1,1.12)}\nscript = ExtResource("bloc")\ntaille = Vector3(2.6, 0.35, 2.6)\nmatiere = {SOMBRE}\n')
 panneau('G1_Lac',318,f_(318,-152,-50),-152,'Trente mètres de chute, amortis par le sable. Impossible de remonter par là.',5)
 # --- racines basses du passage vers les terriers
 groupe('G3_Terriers')

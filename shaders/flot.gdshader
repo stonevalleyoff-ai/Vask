@@ -21,8 +21,10 @@ void fragment() {
 	float c = texture(grain, vec2(UV.x * 0.260 - TIME * v * 1.7, UV.y * 1.6)).g;
 	float bord = pow(abs(UV.y * 2.0 - 1.0), 5.0);
 	float tete = smoothstep(front - 3.0, front, UV.x);
-	float ecume = clamp(smoothstep(0.66, 1.0, 1.0 - b) * 0.55 + bord * 0.5 + tete + COLOR.a * (0.25 + 0.9 * smoothstep(0.35, 0.75, c)), 0.0, 1.0);
-	vec3 l = COLOR.rgb * 3.0 + 0.06 + vec3(1.0, 0.92, 0.78) * faisceau(pm) * 0.16;
-	ALBEDO = l * (vec3(0.035, 0.20, 0.22) + vec3(0.12, 0.26, 0.24) * a + vec3(0.72, 0.95, 0.90) * ecume * 0.85);
-	ALPHA = clamp(0.66 + 0.34 * ecume - bord * 0.35, 0.0, 1.0) * smoothstep(front, front - 0.8, UV.x) * smoothstep(fin, fin + 1.5, UV.x);
+	// trois bleus à bord net, et de longues traînées d'écume qui filent avec le courant
+	float ecume = clamp(smoothstep(0.655, 0.675, texture(grain, vec2(UV.x * 0.030 - TIME * v * 0.62, UV.y * 0.85 + a * 0.06)).r) * 0.8 + smoothstep(0.55, 0.62, bord) * 0.8 + tete + COLOR.a * (0.25 + 0.9 * smoothstep(0.50, 0.56, c)), 0.0, 1.0);
+	vec3 lc = COLOR.rgb * 3.0;
+	vec3 l = mix(lc, vec3(dot(lc, vec3(0.30, 0.50, 0.20))), 0.65) + 0.06 + vec3(1.0, 0.92, 0.78) * faisceau(pm) * 0.16;
+	ALBEDO = l * (mix(mix(vec3(0.05, 0.20, 0.36), vec3(0.09, 0.32, 0.48), smoothstep(0.44, 0.47, a)), vec3(0.18, 0.48, 0.62), smoothstep(0.60, 0.63, a)) + vec3(0.42, 0.52, 0.55) * smoothstep(0.30, 0.45, ecume) * (0.55 + 0.45 * ecume));
+	ALPHA = clamp(0.86 + 0.14 * ecume, 0.0, 1.0) * smoothstep(front, front - 0.8, UV.x) * smoothstep(fin, fin + 1.5, UV.x);
 }

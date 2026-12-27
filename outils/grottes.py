@@ -6,6 +6,7 @@ import fast_simplification as fs,blocs,grottes_relief as GR,grottes_flore as FL
 from blocs import *
 C=GR.C;R=np.random.default_rng(21);t0=time.time();L=GR.L
 GR.creuser();GR.remplir();GR.os();GR.styliser()
+import grottes_objets as OB
 # ---------------------------------------------------------------- parasols : x, z, hauteur du chapeau, rayon, teinte, rebond (mètres gagnés, 0 = on s'y pose)
 CY,TU,MA='cy','tu','ma';TEINTE=dict(cy=GR.CY,tu=GR.TU,ma=GR.MA)
 PARA=[(253,-91,-64.4,3.0,TU,0),(262,-101,-66.6,2.1,MA,9.2),(256,-108,-59.6,4.4,CY,0),(248,-115,-58.,2.7,MA,9.),(239,-109,-51.6,4.2,TU,0),(230.5,-115.5,-50.,3.6,CY,0),(235.5,-125,-47.4,2.5,MA,12.8),(272,-91,-65.2,2.4,MA,8.4),(279,-97.2,-59.4,2.3,MA,8.6),
@@ -29,6 +30,14 @@ def contraste(l):
 def bx(P,e,k=0,o=2):return C.bruit(P[:,0]+k*3.3,P[:,1],P[:,2],e,o)
 mix=lambda a,b,t:np.asarray(a)*(1-t[:,None])+np.asarray(b)*t[:,None]
 def dans(P,cx,cz,rx,rz):return np.clip(1.6-((np.abs(P[:,0]-cx)/rx)**3+(np.abs(P[:,2]-cz)/rz)**3)*1.2,0,1)
+# la pierre de chaque salle : ton sombre, ton clair, ton d'accent. Le sol, lui, est peint par la matière (MATIERES, dans grottes_scene.py)
+SALLES3D=dict(g1=((322,-52,-158),(30,30,27)),g2=((246,-52,-104),(48,30,40)),g3=((311,-60,-84),(22,12,26)),g4=((181,-60,-100),(29,28,14)),g5=((196,-66,-60),(16,18,18)),g6=((100,-48,-86),(56,34,40)),g7=((112,-52,-150),(26,16,18)),g8=((78,-60,-34),(22,9,13)),g9=((18,-54,-90),(27,18,24)),g10=((16,-46,-10),(14,36,40)),g11=((23,-54,-142),(30,20,40)))
+cles=list(SALLES3D)
+TONS=dict(g1=((.16,.24,.34),(.25,.30,.39),(.31,.27,.33)),g3=((.21,.20,.26),(.29,.26,.29),(.34,.25,.21)),g5=((.21,.22,.32),(.29,.27,.35),(.38,.28,.24)),g6=((.12,.22,.33),(.19,.27,.37),(.12,.31,.34)),g7=((.16,.19,.36),(.23,.24,.41),(.19,.29,.42)),
+ g8=((.26,.22,.27),(.33,.27,.29),(.42,.28,.20)),g9=((.18,.17,.38),(.26,.22,.45),(.13,.24,.45)),g10=((.18,.25,.34),(.26,.29,.38),(.30,.27,.32)),g11=((.11,.21,.37),(.17,.27,.43),(.22,.21,.42)))
+def salles_de(P):
+    """à quelle salle appartient chaque point : la plus proche, la distance à la frontière, et un mélange doux des voisines"""
+    d=np.stack([np.max(np.abs(P-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1);o=np.sort(d,1);w=np.exp(-(d-o[:,:1])*14);return d.argmin(1),o[:,1]-o[:,0],w/w.sum(1,keepdims=True)
 def teinte(P,N):
     """couleur de la roche, brillance du verre du plafond, veine dorée"""
     x,y,z=P.T;n=bx(P,7);b=bx(P,2.2,1);st=np.sin(y*1.15+bx(P,14,2)*2.6)*.5+.5
@@ -52,7 +61,16 @@ def teinte(P,N):
     gb=mix((.12,.20,.31),(.17,.24,.32),L(-80,-46,p[:,1]+g1*8));gb=mix(gb,(.24,.21,.35),L(.05,.4,g2_));gb=gb*(.80+.42*r_)[:,None];f=mix(f,gb,G_[i])
     s_=mix((.12,.31,.23),(.20,.41,.22),L(-.1,.1,bx(p,9,9)));f=mix(f,s_,L(.50,.72,n1)*.6*L(-72,-66,p[:,1]))       # la mousse et la terre sont peintes par la matière
     f=np.where((rc[i]>0)[:,None],mix((.42,.19,.14),(.72,.42,.22),L(-66,-50,p[:,1])*L(-24,-34,p[:,1])),f);c[i]=mix(c[i],f,J_[i])
-    global CREUX,BOIS,VERT;VERT=np.where(G_>0,L(-70,-64,y)*L(-47,-51,y),L(-35,-40,y));fi=FIBRES(P)*.5+.5;BOIS=(rc>0)*1.;CREUX=np.ones(len(P));CREUX[i]=np.maximum(np.clip(b_/3,0,1),L(.45,.70,n1));CREUX=np.where(rc>0,fi[:,0],CREUX);VERT=np.where(rc>0,fi[:,1],VERT)
+    # les autres salles, dans le même dessin
+    global CREUX,BOIS,VERT,VEINE;q,bord,w=salles_de(P);X=1-np.maximum(J_,0);i2=np.flatnonzero(X>0);p=P[i2];b2,r2=GR.pierres(p);h1=bx(p,17,7);h2=bx(p,12,8);f2=np.zeros((len(p),3))
+    for k,(n_,t_) in enumerate(TONS.items()):
+        ww=w[i2,cles.index(n_)][:,None];z_=mix(mix(t_[0],t_[1],L(-.3,.3,h1)),t_[2],L(.12,.42,h2));f2+=ww*z_
+    ww=w[i2][:,[cles.index('g2'),cles.index('g4')]].sum(1)[:,None];f2+=ww*mix((.13,.25,.36),(.24,.21,.36),L(-.25,.25,h1));f2=f2*(.80+.42*r2)[:,None]
+    ch=np.min(np.linalg.norm(p[:,None,[0,2]]-CHEMIN[None,::3],axis=2),1);ici=(q[i2]==cles.index('g6'))*L(4.0,2.4,ch+h2*.7)*(p[:,1]<-55)*(N[i2,1]>.6);f2=mix(f2,(.36,.28,.20),ici)      # la piste de la harde, tassée
+    src=np.hypot((p[:,0]-80)/1.15,p[:,2]+31);f2=mix(f2,(.60,.36,.19),(q[i2]==cles.index('g8'))*L(13,8.5,src+h2*1.5));os2=(os_[i2]>.5);f2=np.where(os2[:,None],mix((.54,.46,.35),(.72,.64,.49),L(-.35,.25,bx(p,3.4,3))),f2)
+    ra=rc[i2]>0;f2=np.where(ra[:,None],mix((.42,.19,.14),(.72,.42,.22),L(-68,-50,p[:,1])),f2);c[i2]=mix(c[i2],f2,X[i2])
+    VERT=np.where(G_>0,L(-70,-64,y)*L(-47,-51,y),L(-35,-40,y));fi=FIBRES(P)*.5+.5;BOIS=(rc>0)*1.;CREUX=np.ones(len(P));CREUX[i2]=np.where(os2,1.,np.maximum(np.clip(b2/3,0,1),L(.45,.70,N[i2,1])));CREUX[i]=np.where(J_[i]>.5,np.maximum(np.clip(b_/3,0,1),L(.45,.70,n1)),CREUX[i])
+    v2=L(.02,.10,bord)*(1-(os_>.5));v2[i2]*=1-ici;VERT=np.where(J_>.5,VERT,v2);VEINE=np.where((rc>0)|(os_>.5),0.,np.clip(dans(P,18,-92,34,30)+dans(P,14,5,20,22)+(x<34)*(z>-76)*1.+dans(P,-4,5,10,12),0,1))*(1-J_)*L(.55,.25,np.abs(N[:,1])-.3);CREUX=np.where(rc>0,fi[:,0],CREUX);VERT=np.where(rc>0,fi[:,1],VERT)
     return np.clip(c,0,1),verre,veine
 def proche(seg):
     seg=[(np.array(a,float),np.array(b,float),ra,rb) for a,b,ra,rb in seg]
@@ -75,7 +93,7 @@ def fibres(seg):
         return o
     return f
 # le chemin de la harde, dans la grande caverne : une boucle entre les piliers et les corniches
-PTS=np.array([(119,-78),(120,-91),(115.5,-102),(103,-107.6),(88,-108.6),(72,-113.4),(58,-104),(54.5,-88),(55.5,-72),(62,-61.5),(76,-59.6),(92,-62),(107,-61),(117,-63),(119.5,-69)],float)
+PTS=GR.HARDE
 def boucle(p,n=12):
     q=np.vstack([p[-1],p,p[:2]]);o=[]
     for i in range(1,len(p)+1):
@@ -92,25 +110,25 @@ def suit(l):
 D=C.d.copy();SOL=C.sol;_p=C.pendentif;C.pendentif=lambda *a:None
 C.racine=lambda pts,r,k=.8,rug=.12,plat=None:suit(SEG_R)(pts,r) if max(r if isinstance(r,(list,tuple)) else [r])<(4.4 if 143<pts[0][0]<290 and (pts[0][1]>-45 or pts[0][1]<-85) else 3.1) and pts[0][1]>-88.5 and (pts[0][0]>140) else None
 np.random.seed(0);GR.remplir();C.racine=suit(SEG_O);GR.os();C.d=D
+SEG_R+=[(p[i],p[i+1],r[i],r[i+1]) for p,r in GR.RACINES for i in range(3)]
 SEG_O+=[((80,-57.6,-150),(94,-55.4,-150),4.6,6.6)]
 PROCHE_RACINE,PROCHE_OS,FIBRES=proche(SEG_R),proche(SEG_O),fibres(SEG_R)
 # ---------------------------------------------------------------- maillage, allégé puis éclairé
-v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',188000))/len(f));v=v.astype(float);N=C.pente(v);J0=GR.dessin(v)[:,None];N=N*(1-J0)+C.pente(v,1.7)*J0;N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9      # normales plus rondes dans les salles dessinées
+v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',230000))/len(f));v=v.astype(float);N=C.pente(v);J0=(PROCHE_OS(v)>.9)[:,None]*1.;N=N*(1-J0)+C.pente(v,1.7)*J0;N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9      # normales plus rondes dans les salles dessinées
 k=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);s=np.sum(k*N[f].mean(1),1);f=f if np.median(s)<0 else f[:,::-1]    # Godot : face visible dans le sens horaire
 print('maillage',len(v),len(f),round(time.time()-t0))
 col,verre,veine=teinte(v,N);lum=C.eclaire(v,N,LAM,ambiant,DU_JOUR);part=C.part;lum=contraste(lum/(1+lum*.16));fin=col*lum*1.5
 print('lumière',round(time.time()-t0),np.percentile(fin,[5,50,95,99.5]).round(3))
 MA_,SE={},{}
 def code(c):return np.sqrt(np.clip(c,0,4)/4)
-SALLES3D=dict(g1=((322,-52,-158),(30,30,27)),g2=((246,-52,-104),(48,30,40)),g3=((311,-60,-84),(22,12,26)),g4=((181,-60,-100),(29,28,14)),g5=((196,-66,-60),(16,18,18)),g6=((100,-48,-86),(56,34,40)),g7=((112,-52,-150),(26,16,18)),g8=((78,-60,-34),(22,9,13)),g9=((18,-54,-90),(27,18,24)),g10=((16,-46,-10),(14,36,40)),g11=((23,-54,-142),(30,20,40)))
-DESSINEES=('g2','g4');cles=list(SALLES3D);cen=v[f].mean(1);dist=np.stack([np.max(np.abs(cen-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1);qui=dist.argmin(1);qui[(cen[:,0]>30)&(cen[:,0]<48.8)&(cen[:,2]>-98.5)&(cen[:,2]<-70)]=cles.index('g9')    # l'alcôve et le recoin de la voix se voient depuis les cristaux
+cen=v[f].mean(1);dist=np.stack([np.max(np.abs(cen-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1);qui=dist.argmin(1);qui[(cen[:,0]>30)&(cen[:,0]<48.8)&(cen[:,2]>-98.5)&(cen[:,2]<-70)]=cles.index('g9')    # l'alcôve et le recoin de la voix se voient depuis les cristaux
 qui[(cen[:,0]<209.5)&(cen[:,1]>-56)&(cen[:,2]>-95)&(cen[:,2]<-85)&(PROCHE_RACINE(cen)<1.)]=cles.index('g4')    # le bout de la racine de la galerie reste d'une seule matière
 for i,n in enumerate(cles):
-    ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),verre[u]],np.c_[(BOIS if n in DESSINEES else veine)[u],CREUX[u] if n in DESSINEES else np.zeros(len(u))],inv.reshape(-1,3),np.c_[np.clip(col[u],0,1),part[u],VERT[u] if n in DESSINEES else np.zeros(len(u))]);print(n,len(ff),end=' ')
+    ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),verre[u]],np.c_[np.where(BOIS[u]>.5,1.,-VEINE[u]),CREUX[u]],inv.reshape(-1,3),np.c_[np.clip(col[u],0,1),part[u],VERT[u]]);print(n,len(ff),end=' ')
 print()
 # ---------------------------------------------------------------- semis : où poussent les plantes
 A=np.linalg.norm(k,axis=1)/2;nf=N[f].mean(1);nf/=np.linalg.norm(nf,axis=1,keepdims=True)
-def semer(nom,plante,masque,nombre,ech,incline=.0,ecart=.0,enfonce=.03,pend=False,cellule=26.):
+def semer(nom,plante,masque,nombre,ech,incline=.0,ecart=.0,enfonce=.03,pend=False,cellule=26.,salle=None,droit=False):
     """tire des points sur les faces voulues, avec leur lumière ; un paquet par carré de terrain pour ne dessiner que l'utile"""
     w=A*masque
     if w.sum()<1:print('vide',nom);return
@@ -120,13 +138,13 @@ def semer(nom,plante,masque,nombre,ech,incline=.0,ecart=.0,enfonce=.03,pend=Fals
         for j in range(nombre):
             if all((p[j]-p[q])@(p[j]-p[q])>ecart*ecart for q in g[-400:]):g.append(j)
         p,n=p[g],n[g]
-    up=np.array([0,1,0.]) if not pend else np.array([0,1.,0]);ax=n*incline+up*(1-incline);ax/=np.linalg.norm(ax,axis=1,keepdims=True);q=R.random(len(p))*6.283;t=np.stack([np.cos(q),0*q,np.sin(q)],1);t-=ax*np.sum(t*ax,1)[:,None];t/=np.linalg.norm(t,axis=1)[:,None];b_=np.cross(ax,t);e=R.uniform(*ech,len(p))[:,None]
+    up=np.array([0,1,0.]) if not pend else np.array([0,1.,0]);ax=n*incline+up*(1-incline);ax/=np.linalg.norm(ax,axis=1,keepdims=True);q=R.random(len(p))*6.283;t=np.stack([np.cos(q),0*q,np.sin(q)],1) if not droit else np.cross((0,1.,0),ax)+1e-6;t-=ax*np.sum(t*ax,1)[:,None];t/=np.linalg.norm(t,axis=1)[:,None];b_=np.cross(ax,t);e=R.uniform(*ech,len(p))[:,None]
     l=C.eclaire(p+n*.3,np.tile((0,1.,0),(len(p),1))*.6+n*.4,LAM,ambiant);l=contraste(l/(1+l*.12))
     T_=np.c_[t*e,ax*e,b_*e,p-n*enfonce*0-ax*enfonce*e,np.clip(l/3,0,1),R.random(len(p))]
     for cl in np.unique(np.floor(p[:,[0,2]]/cellule),axis=0):
-        j=np.all(np.floor(p[:,[0,2]]/cellule)==cl,1);SE['%s_%d_%d'%(nom,*[int(a)+20 for a in cl])]=(plante,T_[j])
+        j=np.all(np.floor(p[:,[0,2]]/cellule)==cl,1);SE['%s_%d_%d'%(nom,*[int(a)+20 for a in cl])]=(plante,T_[j]);SALLE_DE['%s_%d_%d'%(nom,*[int(a)+20 for a in cl])]=salle
     print(nom,len(p),end=' ')
-P_=cen;zone=lambda cx,cz,rx,rz:((np.abs(P_[:,0]-cx)<rx)&(np.abs(P_[:,2]-cz)<rz));plat=np.clip((nf[:,1]-.72)/.2,0,1);JA=zone(246,-104,44,37);eau=np.hypot((P_[:,0]-240)/11,(P_[:,2]+104)/9);NO=1-C.bruit(P_[:,0],P_[:,1]*0,P_[:,2],7.,2)*.8;NO=np.clip(NO,0,2)
+SALLE_DE={};P_=cen;zone=lambda cx,cz,rx,rz:((np.abs(P_[:,0]-cx)<rx)&(np.abs(P_[:,2]-cz)<rz));plat=np.clip((nf[:,1]-.72)/.2,0,1);JA=zone(246,-104,44,37);eau=np.hypot((P_[:,0]-240)/11,(P_[:,2]+104)/9);NO=1-C.bruit(P_[:,0],P_[:,1]*0,P_[:,2],7.,2)*.8;NO=np.clip(NO,0,2)
 bas=P_[:,1]<-55;libre=lambda *q:np.prod([np.hypot(P_[:,0]-a,P_[:,2]-b)>c for a,b,c in q],0)
 semer('fougere','fougere',plat*JA*bas*(eau>1.05)*NO**2,620,(.8,1.7),.25,.7);GA=(zone(204.5,-100,6.5,11)+zone(154,-100,9,10))*(P_[:,1]>-63)*(P_[:,1]<-50);semer('fougereG','fougere',plat*GA,54,(.9,1.8),.25,.9);semer('mousseG','mousse',plat*GA,60,(.9,1.7),.6);semer('corolleG','corolle',plat*GA*np.clip(NO-.5,0,1),26,(.9,1.5),.15,.7);semer('mousse','mousse',plat*JA*(eau>.95),640,(.8,1.6),.6);semer('corolle','corolle',plat*JA*bas*(eau>1.05)*(eau<3.)*np.clip(NO-.6,0,1),260,(.8,1.5),.15,.6);semer('roseau','roseau',plat*JA*(eau>.72)*(eau<1.22),150,(.8,1.5),.1,.5)
 semer('lanterne','lanterne',JA*(nf[:,1]<-.7)*(P_[:,1]>-44),95,(.8,1.9),0,2.6,-.1,True);semer('champi','champi',(nf[:,1]>.3)*(P_[:,1]<-50)*(1-JA*.6)*np.clip(NO-.9,0,1)*(zone(100,-86,58,42)*.4+zone(311,-90,26,40)+zone(180,-100,34,16)+zone(295,-130,14,24)+zone(112,-128,12,16)+zone(24,-50,14,30)+JA*.5+zone(196,-62,20,24)),330,(.8,1.9),.6,.8)
@@ -143,7 +161,9 @@ for x,y,z,e,c,p in GEANTS:
 AN_=CR(20,-150,27,27)*(P_[:,2]<-126);BORD_=np.hypot(P_[:,0]-20,P_[:,2]+150)
 semer('cristaux12','cristal_bleu',AN_*(P_[:,1]>-47)*(nf[:,1]<.1),34,(1.4,3.4),1.,3.);semer('cristaux13','cristal_mauve',AN_*(P_[:,1]<-55)*(BORD_>19.5)*(nf[:,1]>-.2)*libre((37,-135,6),(19,-131,5)),30,(.7,1.9),.7,1.6);semer('cristaux14','cristal_bleu',CR(46,-114,8,15)*(P_[:,2]<-101)*(np.abs(nf[:,1])<.6),14,(.5,1.2),1.,1.6)
 semer('champiA','champi',plat*AN_*(BORD_>17)*np.clip(NO-.7,0,1)+plat*CR(45,-114,7,14)*(P_[:,2]<-100),46,(.8,1.7),.5,.9)
-for n,m in FL.TOUT().items():MA_[n]=(m[0],m[1],m[2],m[3],m[4])
+COLv=verre[f].mean(1)
+exec(open('outils/grottes_garnir.py').read())
+for n,m in {**FL.TOUT(),**OB.TOUT()}.items():MA_[n]=(m[0],m[1],m[2],m[3],m[4])
 # ---------------------------------------------------------------- fichiers
 os.makedirs('scenes/region/grottes',exist_ok=True)
 for a in os.listdir('scenes/region/grottes'):os.remove('scenes/region/grottes/'+a)

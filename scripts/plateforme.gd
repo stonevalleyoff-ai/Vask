@@ -12,6 +12,8 @@ var _x0 := 0.0
 
 func _ready() -> void:
 	_x0 = position.x
+	$Dessin.mesh = Bloc.boite(Vector3(5.5, 1.2, 7), Bloc.Matiere.DORE)
+	$Dessin.material_override = Bloc.peint()
 
 
 func freiner(t: float) -> void:

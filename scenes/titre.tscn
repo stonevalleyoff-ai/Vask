@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/titre.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/maj.gd" id="2"]
+[ext_resource type="Texture2D" path="res://modeles/fond_titre.jpg" id="fond"]
 
 [node name="Titre" type="Control"]
 layout_mode = 3
@@ -17,6 +18,24 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.043, 0.122, 0.153, 1)
+
+[node name="Image" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("fond")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Voile" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.05, 0.075, 0.46)
 
 [node name="Boite" type="VBoxContainer" parent="."]
 layout_mode = 1

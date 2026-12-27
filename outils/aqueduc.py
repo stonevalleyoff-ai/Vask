@@ -2,11 +2,12 @@
 Usage : python3 outils/aqueduc.py   puis   godot -s outils/vers_godot.gd -- /tmp/aqueduc.json /tmp/aqueduc.bin scenes/region/aqueduc/   (avec affichage)
 Relancer ce script remplace scenes/region/aqueduc.tscn. La roche est dans aqueduc_relief.py, la maçonnerie dans aqueduc_pierre.py, le jeu dans aqueduc_jeu.py."""
 import sys,os,json,math,time,copy,numpy as np;sys.path.insert(0,os.path.dirname(__file__));os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..')
-import fast_simplification as fs,blocs,grottes_flore as FL,aqueduc_pierre as AP
+import fast_simplification as fs,blocs,grottes_flore as FL,grottes_objets as OB,aqueduc_pierre as AP
 from scipy.ndimage import distance_transform_edt as edt
 from blocs import *
 from maconnerie import somme,sortir,occuper
 from aqueduc_relief import *
+from aqueduc_relief import pierres
 from aqueduc_pierre import PIERRE,OR_,LIT,LON,au_canal
 C=AP.C;R=np.random.default_rng(5);t0=time.time();LAM=LAMPES
 mix=lambda a,b,t:np.asarray(a)*(1-t[:,None])+np.asarray(b)*t[:,None]
@@ -21,22 +22,21 @@ def ambiant(P,N):
     h=np.clip((P[:,1]+86)/45,0,1)[:,None];return (np.array([.17,.25,.28])*(1-h)+np.array([.29,.31,.30])*h)*1.30+citerne(P)[:,None]*np.array([.07,.20,.185])
 # ---------------------------------------------------------------- couleurs
 def t_roche(P,N):
-    x,y,z=P.T;n=bx(P,7);b=bx(P,2.2,1);st=np.sin(y*1.0+bx(P,13,2)*2.4)*.5+.5
-    c=mix((.115,.150,.175),(.175,.180,.195),L(-.6,.7,n));c=mix(c,(.25,.29,.31),st*.36);c=c*(1+.2*b[:,None]);haut=L(.45,.80,N[:,1]);sol=mix(np.tile((.27,.265,.25),(len(P),1)),(.15,.16,.17),L(.0,1.2,b)*.6)
-    mou=np.clip(L(-.1,.9,n+b*.4)*(L(-60,-72,y)*.5+citerne(P)+dans(P,-16,-46,10,17)*.9),0,1);sol=mix(sol,(.10,.215,.165),mou*.85);c=mix(c,sol,haut);c=mix(c,(.085,.23,.19),mou*L(.0,.45,N[:,1])*.45*(1-haut))
-    v=L(-73.2,-74.2,y)*citerne(P);return np.clip(mix(c,(.06,.15,.14),v*.6),0,1)
+    """bleu canard et bleu gris, une pointe de violet ; plus vert dans la citerne. Le sol est peint par la matière"""
+    b,r=pierres(P);n=bx(P,17,7);m=bx(P,12,8);c=mix((.12,.22,.29),(.19,.27,.34),L(-.3,.3,n));c=mix(c,(.25,.24,.36),L(.12,.42,m));c=mix(c,mix((.10,.25,.27),(.16,.31,.31),L(-.3,.3,n)),citerne(P)*.8);return np.clip(c*(.80+.42*r)[:,None],0,1)
+def vert_roche(P):return np.clip(.55+bx(P,9,4)*.5+L(-58,-70,P[:,1])*.4,0,1)
 def t_pierre(P,N,lisse=False):
-    x,y,z=P.T;n=bx(P,5);b=bx(P,1.5,1);c=mix((.52,.445,.335),(.405,.375,.325),L(-.7,.8,n));c=c*(1+.15*b[:,None])
-    coul=C.bruit(x/1.0,y/8.,z/1.0,1.3,2);c=mix(c,(.215,.195,.175),L(.25,1.2,coul)*(1-np.abs(N[:,1]))*.62);dessus=L(.6,.9,N[:,1]);c=mix(c,(.36,.325,.265),dessus*.5)
-    mou=np.clip(L(.35,1.2,n+b*.5)*(L(-52,-74,y)*.75+citerne(P)*.6),0,1);mou=mou*(.35 if lisse else 1.);c=mix(c,(.115,.245,.18),mou*(.35+.5*dessus));cit=citerne(P)
-    c=mix(c,(.17,.275,.245),L(-73.3,-74.4,y)*cit*.62);c=mix(c,(.62,.60,.50),np.exp(-((y+73.35)/.35)**2)*cit*.7)
-    if lisse:c=mix(c,(.30,.37,.345),L(1.,.35,np.abs(b)*.2+.3)*.7)
-    return np.clip(c,0,1)
+    """pierre pâle des Oumé : crème, avec de grandes zones plus rosées ou plus grises ; noircie par l'eau en bas de la citerne"""
+    x,y,z=P.T;n=bx(P,11);m=bx(P,8,3);c=mix((.62,.54,.41),(.55,.49,.42),L(-.12,.12,n));c=mix(c,(.60,.47,.38),L(.18,.30,m));c=mix(c,(.49,.47,.47),L(.22,.34,-m));cit=citerne(P)
+    c=mix(c,(.30,.38,.36),L(-73.3,-74.2,y)*cit*.75);c=mix(c,(.74,.70,.58),np.exp(-((y+73.35)/.35)**2)*cit*.7);return np.clip(c*(.88 if lisse else 1.),0,1)
+def vert_pierre(P,N):
+    """la mousse : par plaques, surtout en bas et près de l'eau"""
+    y=P[:,1];return np.clip(-.12+bx(P,6,5)*.95+L(-54,-74,y)*.12,0,1)
 def code(c):return np.sqrt(np.clip(c,0,4)/4)
 # ---------------------------------------------------------------- volumes, puis ombres avec la maçonnerie dedans
 tout=sum(PIERRE.values(),[])+[AP.lit_];o=occuper(tout,C);plein=o|(C.d>0);sd=np.clip(edt(plein)-edt(~plein),-9,6)-.0;pres=edt(~o)<4;Cl=copy.copy(C);Cl.d=np.where(pres,sd,C.d).astype('f4');print('pierre',int(o.sum()),'m3',round(time.time()-t0))
 def lumiere(v,N):l=np.maximum(Cl.eclaire(v,N,LAM,ambiant,(JO,)),ambiant(v,N)*(.44+.14*N[:,1:2]));return contraste(l/(1+l*.16))
-v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',58000))/len(f));v=v.astype(float);N=C.pente(v)
+v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',84000))/len(f));v=v.astype(float);N=C.pente(v,1.7)+C.pente(v)*.4;N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
 k=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);s=np.sum(k*N[f].mean(1),1);f=f if np.median(s)<0 else f[:,::-1]
 # la roche cachée au cœur de la maçonnerie ne sert à rien
 ii=np.clip(np.round((v[f].mean(1)-C.lo)).astype(int),1,np.array(C.n)-2);dd=edt(o);garde=dd[ii[:,0],ii[:,1],ii[:,2]]<1.6;print('roche',len(f),'jetés',int((~garde).sum()));f=f[garde]
@@ -44,23 +44,24 @@ SALLES3D=dict(q1=((-14,-62,8),(13.5,6,14)),q2=((-58,-56,8),(35,30,27)),q3=((-112
 cles=list(SALLES3D);cen=v[f].mean(1);qui=np.stack([np.max(np.abs(cen-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1).argmin(1)
 alb=t_roche(v,N);fin=alb*lumiere(v,N)*1.5;part=Cl.part;print('lumière roche',round(time.time()-t0),np.percentile(fin,[5,50,95,99.5]).round(3));MA_,SE={},{}
 for i,n in enumerate(cles):
-    ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),np.zeros(len(u))],np.zeros((len(u),2)),inv.reshape(-1,3),np.c_[alb[u],part[u]])
+    ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);cr=np.maximum(np.clip(pierres(v[u])[0]/3,0,1),L(.45,.70,N[u,1]));MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),np.zeros(len(u))],np.c_[np.zeros(len(u)),cr],inv.reshape(-1,3),np.c_[alb[u],part[u],vert_roche(v[u])])
+FACES=[]
 def pose_pierre(nom_,m,pas=1.6,use=.05,lisse=False,dorure=None):
-    V,N_,F=sortir(m,pas,use,C);w=t_pierre(V,N_,lisse);c=w*lumiere(V+N_*.55,N_)*1.6;w=np.c_[np.clip(w,0,1),Cl.part];u=np.c_[np.zeros(len(V)),np.full(len(V),.5 if lisse else 1.)]
+    V,N_,F=sortir(m,pas,use,C);w=t_pierre(V,N_,lisse);c=w*lumiere(V+N_*.55,N_)*1.6;w=np.c_[np.clip(w,0,1),Cl.part,vert_pierre(V,N_)*(.0 if lisse else 1.)];u=np.zeros((len(V),2));FACES.append((V,N_,F,nom_.split("_")[-1]))
     if dorure:
-        W,Q,G=sortir(somme(dorure),3.,0,C);cc=np.tile((.62,.44,.15),(len(W),1))*np.clip(lumiere(W,Q),.25,3)*1.2;F=np.r_[F,G+len(V)];V=np.r_[V,W];N_=np.r_[N_,Q];c=np.r_[c,cc];w=np.r_[w,np.c_[np.tile((.75,.55,.20,.35,0),(len(W),1))]];u=np.r_[u,np.c_[np.ones(len(W)),np.zeros(len(W))]]
+        W,Q,G=sortir(somme(dorure),3.,0,C);cc=np.tile((.62,.44,.15),(len(W),1))*np.clip(lumiere(W,Q),.25,3)*1.2;F=np.r_[F,G+len(V)];V=np.r_[V,W];N_=np.r_[N_,Q];c=np.r_[c,cc];w=np.r_[w,np.c_[np.tile((.75,.55,.20,.35,0,0),(len(W),1))]];u=np.r_[u,np.c_[np.ones(len(W)),np.zeros(len(W))]]
     MA_[nom_]=(V,N_,np.c_[code(c),np.zeros(len(V))],u,F,w);print(nom_,len(F),end=' ')
 for s_ in PIERRE:pose_pierre('pierre_'+s_,somme(PIERRE[s_]),dict(q2=2.3,q5=2.5,q3=2.2,q4=2.).get(s_,1.7),dorure=OR_.get(s_))
 pose_pierre('lit_q4',AP.lit_,1.45,.02,True);print('\nlumière pierre',round(time.time()-t0))
 # pièces mobiles : couleur et modelé seulement, la lumière vient de la matière
 def piece_mobile(nom_,m,pas=1.2,teint=(1,1,1)):
-    V,N_,F=sortir(m,pas,0);b=C.bruit(V[:,0]*3+5,V[:,1]*3,V[:,2]*3,3.,2);c=mix((.50,.43,.33),(.33,.30,.26),L(-.6,.9,b))*np.array(teint)*(.72+.28*np.clip(N_[:,1:2],-1,1));MA_[nom_]=(V,N_,np.c_[c,np.zeros(len(V))],np.zeros((len(V),2)),F)
+    V,N_,F=sortir(m,pas,0);b=C.bruit(V[:,0]*3+5,V[:,1]*3,V[:,2]*3,3.,2);c=mix((.52,.45,.35),(.38,.34,.30),L(-.05,.05,b))*np.array(teint);MA_[nom_]=(V,N_,np.c_[c,np.zeros(len(V))],np.c_[np.zeros(len(V)),-np.ones(len(V))],F)
 piece_mobile('roue',AP.roue(),2.2,(.72,.60,.50));piece_mobile('auget',AP.auget(),1.6,(.95,.80,.62));piece_mobile('rigole',AP.rigole_t());piece_mobile('radeau',AP.radeau(),1.4,(.86,.98,.92));piece_mobile('flotteur',AP.flotteur(),1.4)
 def assemblage(nom_,parts,pas=1.4):
     V,N_,K,F=[],[],[],[];o_=0
     for m,c in parts:
-        a,b,q=sortir(m,pas,0,pli=.7);t=C.bruit(a[:,0]*4+5,a[:,1]*4,a[:,2]*4,3.,2);V.append(a);N_.append(b);K.append(np.array(c)*(1+.28*t[:,None])*(.75+.25*b[:,1:2]));F.append(q+o_);o_+=len(a)
-    V=np.concatenate(V);MA_[nom_]=(V,np.concatenate(N_),np.c_[np.clip(np.concatenate(K),0,1),np.zeros(len(V))],np.zeros((len(V),2)),np.concatenate(F))
+        a,b,q=sortir(m,pas,0,pli=.7);t=C.bruit(a[:,0]*4+5,a[:,1]*4,a[:,2]*4,3.,2);V.append(a);N_.append(b);K.append(np.array(c)*(.90+.22*(t[:,None]>0)));F.append(q+o_);o_+=len(a)
+    V=np.concatenate(V);MA_[nom_]=(V,np.concatenate(N_),np.c_[np.clip(np.concatenate(K),0,1),np.zeros(len(V))],np.c_[np.zeros(len(V)),-np.ones(len(V))],np.concatenate(F))
 assemblage('pompe',AP.pompe())
 # ---------------------------------------------------------------- l'eau qui court : des rubans. uv.x : le long, uv.y : en travers
 def ruban(nom_,pts,larg,h=.0,lum=None):
@@ -107,13 +108,14 @@ def semer(nom_,plante,masque,nombre,ech,incline=0.,ecart=0.,pend=False,cellule=3
 semer('mousseC','mousse',plat*zone_(-78,-101,25,24)*NO,240,(.9,1.8),.6);semer('roseauC','roseau',plat*zone_(-78,-101,24,23)*np.clip(NO-.7,0,1),90,(1.1,2.1),.1,.7);semer('lanterneC','lanterne',zone_(-78,-101,24,23)*(nf[:,1]<-.7)*(P_[:,1]>-68),26,(1.2,2.6),0,3.,True)
 semer('fougereG','fougere',plat*zone_(-15.5,-46,9,16)*(P_[:,1]<-58),90,(.8,1.5),.25,.7);semer('mousseG','mousse',plat*zone_(-15.5,-46,9,16)*(P_[:,1]<-58),120,(.8,1.5),.6);semer('champiG','champi',(nf[:,1]>.3)*(zone_(-17,-46,8,48)*(P_[:,1]>-60)+zone_(-34,-86,13,13)*NO)*np.clip(NO-.6,0,1),110,(.8,1.7),.5,.8)
 semer('champiH','champi',(nf[:,1]>.2)*zone_(-58,8,34,26)*np.clip(NO-.8,0,1),120,(1.,2.4),.6,1.);semer('lanterneH','lanterne',zone_(-58,8,32,24)*(nf[:,1]<-.7),30,(1.4,3.),0,3.5,True);semer('mousseS','mousse',plat*zone_(-120,8,12,20),60,(.8,1.6),.6);semer('champiD','champi',(nf[:,1]>.1)*zone_(-98,-36,20,22)*np.clip(NO-.6,0,1),60,(.8,1.6),.6,.8);print()
-FT=FL.TOUT();[MA_.__setitem__(n,FT[n]) for n in sorted({pl for pl,_ in SE.values()})]
+exec(open('outils/aqueduc_garnir.py').read())
+FT={**FL.TOUT(),**OB.TOUT()};[MA_.__setitem__(n,FT[n]) for n in sorted({pl for pl,_ in SE.values()})]
 os.makedirs('scenes/region/aqueduc',exist_ok=True)
 for a in os.listdir('scenes/region/aqueduc'):os.remove('scenes/region/aqueduc/'+a)
 J=dict(maillages={},semis={})
 with open('/tmp/aqueduc.bin','wb') as h:
     def ec(a,t):o_=h.tell();h.write(np.ascontiguousarray(a,dtype=t).tobytes());return o_
-    for n,(a,b,c,u,q,*w) in MA_.items():J['maillages'][n]=dict(n=len(a),nf=len(q),v=ec(a,'f4'),nr=ec(b,'f4'),c=ec(c,'f4'),u=ec(u,'f4'),f=ec(q,'i4'),**({'w':ec(w[0],'f4')} if w else {}))
+    for n,(a,b,c,u,q,*w) in MA_.items():J['maillages'][n]=dict(n=len(a),nf=len(q),v=ec(a,'f4'),nr=ec(b,'f4'),c=ec(c,'f4'),u=ec(u,'f4'),f=ec(q,'i4'),**({'w':ec(w[0],'f4'),'nw':w[0].shape[1]} if w else {}))
     for n,(pl,T_) in SE.items():J['semis'][n]=dict(plante=pl,n=len(T_),d=ec(T_,'f4'))
 json.dump(J,open('/tmp/aqueduc.json','w'));print('écrit',round(time.time()-t0),sum(len(m[4]) for m in MA_.values()),'triangles')
 if os.environ.get('SCENE','1')=='1':exec(open('outils/aqueduc_scene.py').read())

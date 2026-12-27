@@ -104,7 +104,7 @@ func _ready() -> void:
 func _recenser() -> void:
 	for m: MeshInstance3D in get_parent().find_children("*", "MeshInstance3D", true, false):
 		var s := m.material_override as ShaderMaterial
-		if s and s.shader and s.shader.resource_path.get_file() in ["grotte.gdshader", "grotte_dessin.gdshader", "flore.gdshader"]:
+		if s and s.shader and s.shader.resource_path.get_file() in ["grotte_dessin.gdshader", "pierre_dessin.gdshader", "flore.gdshader"]:
 			var d := _double(m)
 			if s in _roches:
 				_decor.append(d)

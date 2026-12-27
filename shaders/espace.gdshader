@@ -1,5 +1,6 @@
 shader_type sky;
 // Ciel de l'introduction : l'espace, puis le crépuscule d'Oumara quand on entre dans l'air (air de 0 à 1).
+#include "res://shaders/surface.gdshaderinc"
 uniform float air = 0.0;
 uniform vec3 direction_etoile = vec3(-0.36, 0.20, -0.86);
 uniform float penche = 0.0;
@@ -23,8 +24,14 @@ void sky() {
 	e += vec3(0.8, 0.95, 1.0) * s2 * (1.0 - smoothstep(0.0, 0.5, length(fract(q2) - 0.5))) * 1.6;
 	// air
 	float y = d.y + 0.06;
-	vec3 a = mix(vec3(0.941, 0.659, 0.518), vec3(0.165, 0.392, 0.439), smoothstep(0.02, 0.42, y));
-	a = mix(a, vec3(0.043, 0.169, 0.22), smoothstep(0.35, 0.95, y));
+	float az = atan(d.x, -d.z) * 0.1591549;
+	float w = bruit(vec3(az * 26.0, d.y * 7.0, 3.0)) - 0.5;
+	vec3 a = ciel_bandes(max(y, 0.0), w * 0.06);
+	// les mêmes nuages qu'au sol : des traits de pinceau couchés, éclairés par-dessous
+	float nu = bruit(vec3(az * 16.0, y * 30.0, 1.0)) * 0.7 + bruit(vec3(az * 44.0, y * 80.0, 5.0)) * 0.3;
+	vec3 cn = mix(vec3(0.62, 0.24, 0.16), vec3(0.20, 0.13, 0.17), smoothstep(0.05, 0.26, y));
+	cn = mix(cn, cn * 1.7 + 0.03, smoothstep(0.66, 0.68, nu));
+	a = mix(a, cn, smoothstep(0.58, 0.60, nu) * smoothstep(0.015, 0.06, y) * (1.0 - smoothstep(0.22, 0.44, y)) * 0.85);
 	vec3 c = mix(e, a, air);
 	float g = acos(clamp(dot(d, normalize(direction_etoile)), -1.0, 1.0));
 	vec3 et = vec3(1.0, 0.93, 0.78);

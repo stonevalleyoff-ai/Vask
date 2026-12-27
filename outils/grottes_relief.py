@@ -15,6 +15,10 @@ s9=lambda x,z:-62+b2(x,z,8,4)*.25
 s11=lambda x,z:-61+b2(x,z,10,6)*.22
 # le détour : de la grande caverne à l'antre de la Tympane, puis de l'antre aux cristaux
 VERS_ANTRE=[(55,-62,-98),(47.5,-62,-107),(44.5,-61.7,-120),(37,-61,-135)];VERS_CRISTAUX=[(19,-61,-132),(15.5,-61.5,-120),(17,-62,-106)]
+RECOINS=[]                          # les boîtes creusées : elles gardent leur forme exacte
+_bv=C.boite_vide
+def _boite(x,y,z,*a,**k):RECOINS.append((x,y,z));_bv(x,y,z,*a,**k)
+C.boite_vide=_boite
 def creuser():
     # --- salles
     C.salle((322,-56,-158),(28,27,24),s1);C.galerie([(322.5,-34,-160),(322.5,-13,-160)],6.4,plat=False)
@@ -54,6 +58,8 @@ def remplir():
     C.corniche((129,133),(-49,-46),(-47,-41),0,.3);C.corniche((121,125),(-41,-38),(-47,-41),0,.3);C.corniche((129,133),(-32.5,-29.5),(-47,-41),0,.3)
     # --- le vieux passage direct vers les cristaux : effondré. Le détour, lui, reste ouvert
     for y in(-63,-59.5,-56,-52.5,-49,-45.5,-42,-38.5):C.racine([(48.8,y,-97),(48.8,y,-84),(48.8,y,-72.5),(44,y,-68)],[2.3]*4,1.,.35)
+    paver((-24,-90,-194),(378,-6,26),ailleurs)
+    for p,r in RACINES:C.racine(p,r,1.4,.12)
     # --- cristaux et monte-charge
     C.corniche((12,24),(-64,-61.4),(-98,-86),0,.6)
     # stalactites
@@ -112,9 +118,49 @@ def a_la_galerie(P):
         d=np.sqrt(sum(np.maximum(0,np.maximum(a[i]-q,q-b[i]))**2 for i,q in enumerate((x,y,z))));m*=L(0.,3.,d)
     return m
 def dessin(P):return np.maximum(au_jardin(P),a_la_galerie(P))
+def ailleurs(P):
+    """toutes les autres salles ; les recoins, les puits et la galerie basse des terriers gardent leur forme"""
+    x,y,z=np.asarray(P,float).T;m=1.-((np.abs(x-248)<49)&(np.abs(z+97)<52)&(y>-76)|(x>146)&(x<211)&(np.abs(z+97)<23))      # le jardin et la galerie ont déjà leurs pierres
+    for q in RECOINS:
+        d=np.sqrt(sum(np.maximum(0,np.maximum(b[0]-c,c-b[1]))**2 for b,c in zip(q,(x,y,z))));m*=L(.4,2.6,d)
+    m*=1-L(8.5,6.5,np.hypot(x-16.5,z-8.5))*L(-59,-56,y);m*=1-L(9.5,7.5,np.hypot(x-322.5,z+160))*L(-36,-32,y)
+    return m
+# grandes racines des autres salles
+RACINES=[([(291,-49,-68),(301,-53,-73),(313,-51.5,-70),(329,-53,-77)],[2.2,1.3,1.5,2.1]),([(327,-47,-90),(322,-56,-90.5),(320,-62,-93.5),(322,-68,-96)],[2.4,1.3,1.2,1.9]),([(294,-49,-92),(297,-57,-91),(295.5,-63,-93.5),(297,-68,-95)],[2.2,1.2,1.1,1.8]),
+ ([(50,-20,-106),(47.5,-38,-110),(50.5,-52,-113),(54,-67,-118)],[3.6,2.3,1.9,2.9]),([(124,-20,-118),(130,-36,-121),(127,-50,-118),(131,-67,-116)],[3.2,2.1,1.7,2.7]),([(149,-22,-72),(144.5,-38,-64),(147,-52,-62),(142,-67,-58)],[3.4,2.2,1.8,2.8]),([(86,-22,-50),(80,-36,-49),(83,-50,-47),(78,-66,-50)],[2.9,1.9,1.6,2.4]),
+ ([(70,-49,-46),(72.5,-56,-44),(69.5,-62,-45),(67,-69,-47)],[1.9,1.1,1.,1.7]),([(97,-50,-24),(94,-57,-25),(97,-63,-23),(99,-69,-22)],[1.9,1.1,1.,1.7]),([(-1,-49,-6),(3.5,-54.5,-4),(1.5,-60,-6),(-1,-68,-8)],[2.,1.2,1.,1.8]),([(27,-48,-2),(25,-55,0),(27,-61,-2.5),(29,-68,-3)],[2.,1.1,1.,1.7])]
+# ce qui doit rester dégagé (x, z, rayon) : départs, objets, énigmes, passages
+HARDE=np.array([(119,-78),(120,-91),(115.5,-102),(103,-107.6),(88,-108.6),(72,-113.4),(58,-104),(54.5,-88),(55.5,-72),(62,-61.5),(76,-59.6),(92,-62),(107,-61),(117,-63),(119.5,-69)],float)
+LIBRES=[(316,-150,4),(322,-160,8),(332,-149,7),(327,-152,8),(337,-153,5),(347,-158,4),(303,-148,4),(318,-138,4),(311,-94,3),(311,-88,3),(306,-70,2.2),(312,-66,2.2),(319,-71,2.2),(322,-79,2.2),(315,-80,2.2),(304,-79,2.2),(310,-74,2.2),(300.5,-73,2.2),(317.5,-87,2.2),(300,-76,3),
+ (204,-70,4),(196,-60,6),(190,-54,3),(196,-55,4),(206,-84,3),(203,-73,3),(147,-98,5),(134,-86,5),(127,-77,4),(90,-56,5),(115,-114,5),(94,-119,8),(125,-49,7),(127,-44,5),(55,-98,4),(48,-88,4),(112,-136,5),(106,-150,12),(120,-150,10),(88,-150,11),(130,-152,8),(113,-139,4),(80,-31,8.5),(88,-44,4),(70,-33,4),(87,-45,3),
+ (18,-92,7),(3,-86,2.5),(8,-105.5,2.5),(24,-107,2.5),(34,-100,2.5),(27,-78.5,2.5),(17,-110,3),(42,-88,3.5),(42,-79,5),(36,-90,3),(20,-74,3.5),(24,-60,2.5),(24,-42,2.5),(18,-26,2.5),(16.5,-6,3),(16.5,8.5,6.5),(-2,5,5),(17,-12,3),(16,0,4),(20,-150,17.5),(42.6,-124.5,5),(40,-130,4),(19,-131,5),(37,-135,4)]
+LIBRES+=[(284,-112,7),(270,-100,7),(262,-84,11),(240,-95,8),(225,-90,7),(214,-100,8),(288,-77,6),(276,-84,8),(250,-120,8)]
+LIBRES+=[(a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t,5.4) for a,b in zip(HARDE,np.roll(HARDE,-1,0)) for t in(0,.25,.5,.75)]
+_L=np.array(LIBRES,float)
+def degage(x,z):
+    """distance au plus proche endroit à laisser libre"""
+    x,z=np.atleast_1d(np.asarray(x,float)),np.atleast_1d(np.asarray(z,float));return np.min(np.hypot(x[:,None]-_L[None,:,0],z[:,None]-_L[None,:,1])-_L[None,:,2],1)
+def adosser():
+    """groupes de rochers au pied des parois : un gros, un moyen, un petit, jamais sur le chemin (centre, demi-tailles, hauteur, groupes, rayon)"""
+    r=np.random.default_rng(31);o=[]
+    for cx,cz,rx,rz,y,n,e in((322,-158,27,23,-50,11,2.8),(311,-78,19,17,-55,6,1.7),(196,-62,13,12,-60,3,1.6),(100,-86,52,36,-52,15,3.1),(112,-150,23,16,-52,8,2.2),(84,-34,15,12,-60,6,1.6),(18,-92,25,21,-52,7,2.1),(14,3,13,12,-59,5,1.6),(20,-150,23,22,-50,9,2.2),(114,-128,3,9,-56,2,1.2)):
+        k=0
+        for _ in range(4000):
+            if k>=n:break
+            x,z=cx+rx*r.uniform(-1,1),cz+rz*r.uniform(-1,1);R=e*r.uniform(.65,1.2)
+            if degage(x,z)[0]<R*.9+.6 or C.v(np.array([[x,y,z]]))[0]>-1:continue
+            h=C.sol(x,z,y);w=-C.v(np.array([[x,h+1.6,z]]))[0]
+            if not .2<w<R*.95 or any(np.hypot(x-a,z-b)<R+c+2.2 for a,b,c,_ in o):continue
+            o.append((x,z,R,h));k+=1;q=r.random()*6.28
+            for t,f in((q,.55),(q+r.uniform(1.4,2.6),.36)):
+                u,v=x+np.cos(t)*R*1.35,z+np.sin(t)*R*1.35
+                if degage(u,v)[0]>R*f+.3 and C.v(np.array([[u,h+1.2,v]]))[0]<-.2:o.append((u,v,R*f,C.sol(u,v,h+1.2)))
+    return o
+PLUS=[]
 def styliser():
-    for x,z,r in ROCHERS:
-        y=C.sol(x,z,-52);sl,X,Y,Z=C.grille((x-r-3,y-r-3,z-r-3),(x+r+3,y+r+3,z+r+3));u=.6*np.sin(x);q=np.sqrt(((X-x)*np.cos(u)+(Z-z)*np.sin(u))**2/1.18**2+((Y-y-r*.22)/.86)**2+((Z-z)*np.cos(u)-(X-x)*np.sin(u))**2/.92**2);C.remplir(sl,q-r+C.bruit(X,Y,Z,3.4,1)*.22,.5)
+    PLUS.extend(adosser());print('rochers',len(PLUS))
+    for x,z,r,*h in ROCHERS+PLUS:
+        y=h[0] if h else C.sol(x,z,-52);sl,X,Y,Z=C.grille((x-r-3,y-r-3,z-r-3),(x+r+3,y+r+3,z+r+3));u=.6*np.sin(x);q=np.sqrt(((X-x)*np.cos(u)+(Z-z)*np.sin(u))**2/1.18**2+((Y-y-r*.22)/.86)**2+((Z-z)*np.cos(u)-(X-x)*np.sin(u))**2/.92**2);C.remplir(sl,q-r+C.bruit(X,Y,Z,3.4,1)*.22,.5)
     for x,z,l,e in POINTES:
         h=next((h for h in np.arange(-24,-52,-.5) if C.v(np.array([[x,h,z]],float))[0]<0),None)
         if h is not None:C.racine([(x,h+2.,z),(x+.2,h-l*.45,z-.1),(x,h-l,z)],[e*1.25,e*.70,e*.24],2.,.10)

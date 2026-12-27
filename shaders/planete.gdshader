@@ -31,10 +31,10 @@ void fragment() {
 	} else {
 		vec3 q = pm * vec3(1.7, 4.6, 1.7);
 		float c = champ(q + champ(q * 1.2 + 5.0) * 1.3);
-		vec3 verre = mix(vec3(0.06, 0.24, 0.26), vec3(0.20, 0.50, 0.46), smoothstep(0.3, 0.62, c));
-		vec3 sable = mix(vec3(0.62, 0.36, 0.22), vec3(0.94, 0.70, 0.46), smoothstep(0.42, 0.7, champ(q * 2.3 + 9.0)));
-		vec3 s = mix(verre, sable, smoothstep(0.43, 0.56, c));
-		float nuage = smoothstep(0.50, 0.72, champ(pm * vec3(3.0, 11.0, 3.0) + champ(pm * 5.0) * 1.2 + 21.0));
+		vec3 verre = mix(vec3(0.06, 0.24, 0.26), vec3(0.20, 0.50, 0.46), smoothstep(0.42, 0.45, c));
+		vec3 sable = mix(vec3(0.62, 0.36, 0.22), vec3(0.94, 0.70, 0.46), smoothstep(0.50, 0.53, champ(q * 2.3 + 9.0)));
+		vec3 s = mix(verre, sable, smoothstep(0.490, 0.505, c));
+		float nuage = smoothstep(0.555, 0.580, champ(pm * vec3(3.0, 11.0, 3.0) + champ(pm * 5.0) * 1.2 + 21.0));
 		s = mix(s, vec3(0.98, 0.86, 0.74), nuage * 0.62);
 		// une lueur verte dans la nuit : les Dunes de verre
 		float dune = (1.0 - smoothstep(0.0, 0.30, distance(pm, normalize(vec3(-0.25, 0.42, 0.86)))));

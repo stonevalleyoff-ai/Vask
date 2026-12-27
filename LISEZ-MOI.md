@@ -71,6 +71,8 @@ Une nouvelle partie commence par l'introduction, jouable et parlée. Elle dure e
 
 Le bouton **Passer** saute à la scène suivante. **L'introduction**, sur l'écran de départ, la rejoue sans toucher à la partie.
 
+**L'allure.** Dans le vaisseau, les textures sont en aplats (`outils/peindre_textures.py` enlève poussière et mouchetures d'une texture) et la lumière est posée par paliers (`shaders/bord.gdshader`). La chute survole le même désert que le jeu, verre noir et sable brûlé (`shaders/chute.gdshader`), sous le même ciel.
+
 La première scène apprend les gestes un par un : marcher, regarder, tirer (sur les conserves), glisser sous la porte, sauter le trou. Chaque bouton tactile n'apparaît que lorsqu'il sert.
 
 Pendant la chute, chaque série de débris bien passée (deux chocs au plus) sauve un objet, qu'on retrouve ensuite près de l'épave : **réserve de secours** (relève Soren une fois à mi-énergie), **module de charge** (tir chargé plus rapide), **journal de bord** (une page d'histoire). Le crash, lui, est inévitable.
@@ -94,6 +96,8 @@ Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Sept zo
 Les couleurs ont un sens : doré pour le chemin, rouge pour ce qui est fermé.
 
 ### L'allure de la surface
+
+La **zone d'essai** suit le même dessin. Pour le refaire : `python3 outils/zone_essai.py`, puis `godot --headless -s outils/habits.gd -- essai`. Ses blocs et son parcours ne bougent pas. L'image de l'écran de départ, `modeles/fond_titre.jpg`, est une vue du jeu.
 
 Le style suit la direction artistique : dessiné à la main, couleurs simples, décors très denses, sauf dans les dunes qui restent dépouillées.
 
@@ -236,16 +240,32 @@ Elle n'attaque jamais.
 
 **Fabrication.** La caverne n'est pas en blocs : elle est creusée dans un champ de distance, puis maillée. Sa lumière et celle des plantes sont calculées d'avance, ce qui coûte très peu au téléphone.
 
-**Le style « réaliste cartoon ».** Deux salles témoins pour l'instant : le jardin lumineux et la galerie des racines. De grandes masses de couleur, peu de détails, des formes épaisses, aucun trait de contour. Si l'essai plaît, les autres salles suivront : ajouter leur code à `DESSINEES` (`outils/grottes.py`), leur zone à `dessin` (`outils/grottes_relief.py`) et leur matière dans `outils/grottes_scene.py`.
+**Le style « réaliste cartoon ».** Toutes les salles y sont : de grandes masses de couleur, peu de détails dans les matières, des formes épaisses, aucun trait de contour, et une foule d'objets. Chacune a ses couleurs et ses éléments :
 
-- *Les formes* : `paver` et `styliser`, dans `outils/grottes_relief.py`. Les parois sont gonflées en grosses pierres rondes (`PAVE` règle leur taille), sans toucher au sol. `ROCHERS` et `POINTES` posent les rochers et les grosses stalactites ; `GEANTS`, dans `outils/grottes.py`, les grands cristaux.
-- *Les couleurs* : la fin de `teinte`, dans `outils/grottes.py`.
-- *Les racines* : leurs fibres suivent le bois, même couché (`fibres`, dans `outils/grottes.py`). *La pénombre* : `penombre`, sur la matière de la salle ; 1 au jardin, 0,42 dans la galerie, où la lampe doit servir.
-- *La matière* : `shaders/grotte_dessin.gdshader`. Lumière par paliers, creux sombres et arêtes claires entre les pierres, mousse aux bords nets, fissures rares et épaisses, ombres bleutées plutôt que noires. La terre est brune et l'eau bleue, pour qu'on ne confonde pas l'une avec l'autre ; `dessin` sur un nœud `Eau` lui donne ce style. L'avant-dernière ligne « un ton en dessous » règle la force générale des couleurs (0,84 ; 1 pour des couleurs pleines). Ce qui est commun aux deux matières de roche est dans `shaders/roche.gdshaderinc`.
+| Salle | Ce qui la distingue |
+|---|---|
+| Lac de sable | sable doré à longues vagues, éclats noirs tombés de la dune, carcasses à demi enterrées, foreuse échouée |
+| Jardin lumineux | mousse, fleurs, parasols, mare bleue |
+| Terriers | terre brune, grosses racines orange au plafond, nids, bulbes dorés |
+| Galerie des racines | souches orange et champignons roses dans la pénombre |
+| Cascade de sable | coulées de sable en trois tons, étagères orange, stalagmites |
+| Grande caverne | forêt de fougères arborescentes, lianes, piste de terre de la harde |
+| Ossuaire | pierre bleu violet, os crème, corail pâle |
+| Source chaude | bassin turquoise, pierre rouille, cheminées à lèvre crème |
+| Grotte aux cristaux | cristaux partout, filons d'or dans la roche, jarres et colonnes couchées |
+| Monte-charge | réserve oumée : jarres, colonnes, racines ; filons d'or qui s'allument avec le monte-charge |
+| Antre de la Tympane | pierre bleue, stalactites, restes de repas ; le milieu reste nu pour le combat |
+
+- *Les formes* : `paver`, `styliser` et `adosser`, dans `outils/grottes_relief.py`. Les parois sont gonflées en grosses pierres rondes (`PAVE` règle leur taille), sans toucher au sol, ni aux recoins ni aux puits. `ROCHERS` et `POINTES` posent les rochers et les stalactites du jardin et de la galerie, `adosser` des groupes de rochers au pied des parois ailleurs, `RACINES` les grandes racines. `LIBRES` garde dégagés les chemins, les objets et les énigmes.
+- *Les couleurs* : `TONS` (la pierre de chaque salle) et `teinte`, dans `outils/grottes.py`. `MATIERES`, dans `outils/grottes_scene.py` : ce qui couvre le sol de chaque salle, la clarté des ombres (`penombre`) et la part de blanc dans les lumières (`neutre`).
+- *Ce qui remplit les salles* : `outils/grottes_garnir.py`, une ligne par élément (où, combien, quelle taille). Les modèles sont dans `outils/grottes_flore.py` et `outils/grottes_objets.py`. Tout est répété par paquets et disparaît au loin ; rien de cela n'a de collision.
+- *Les racines* : leurs fibres suivent le bois, même couché (`fibres`, dans `outils/grottes.py`).
+- *La matière* : `shaders/dessin_sous_sol.gdshaderinc`, commune à la roche (`grotte_dessin`) et à la pierre taillée (`pierre_dessin`). Lumière par paliers, creux sombres et arêtes claires entre les pierres, couverture du sol aux bords nets, fissures rares et épaisses, filons d'or, ombres bleutées plutôt que noires. La terre est brune et l'eau bleue, pour qu'on ne confonde pas l'une avec l'autre ; `dessin` sur un nœud `Eau` lui donne ce style. La ligne « un ton en dessous » règle la force générale des couleurs (0,84 ; 1 pour des couleurs pleines).
+- *Ce qui est construit* (foreuse, stèle, portique) est habillé comme la surface, par `decor_grottes`.
 
 1. `outils/grottes_relief.py` : ce qui est creusé, ce qui est rempli, les lumières.
 2. `outils/grottes_flore.py` : les plantes. `outils/grottes_jeu.py` : salles, recoins, objets, bêtes.
-3. Pour tout refaire : `python3 outils/grottes.py`, puis `godot -s outils/vers_godot.gd -- /tmp/grottes.json /tmp/grottes.bin scenes/region/grottes/` (avec affichage : sans lui, les plantes sont perdues).
+3. Pour tout refaire : `python3 outils/grottes.py`, puis `godot -s outils/vers_godot.gd -- /tmp/grottes.json /tmp/grottes.bin scenes/region/grottes/` (avec affichage : sans lui, les plantes sont perdues), et `godot --headless -s outils/habits.gd -- grottes`.
 
 Seules la salle où l'on est et ses voisines sont dessinées : la liste est dans `scripts/grottes.gd` (`VISIBLES`). Les modèles des bêtes sortent de `outils/blender/g_ouramble.py` et `g_drefenain.py`, les sons de `outils/sons_grottes.py`.
 
@@ -277,11 +297,13 @@ Dix salles et sept recoins, sous la dune du temple. On y entre par les grottes, 
 
 **La suite :** la porte du temple, au bout de la citerne, au ras des hautes eaux. Elle reste fermée pour l'instant.
 
+**L'allure.** Le même dessin que les grottes. La roche est bleu canard, en grosses pierres rondes. La pierre des Oumé est crème et rosée : de gros blocs aux coins arrondis, chacun d'un seul ton, de longueurs inégales, un sur quinze gravé de cercles, et des filets d'or qui s'allument avec l'eau (`shaders/pierre_dessin.gdshader`). L'eau est bleue, par larges nappes, avec des traînées d'écume dans le courant. Jarres, colonnes couchées, lianes, racines et mousse sont posées par `outils/aqueduc_garnir.py` ; rien ne pend à hauteur de tête. La station a reçu les guirlandes, les étendards et les tourets des pirates (`decor_aqueduc`, dans `outils/aqueduc_scene.py`).
+
 **Fabrication.** La roche est creusée comme les grottes ; la maçonnerie est taillée au cordeau, pierre par pierre.
 
 1. `outils/aqueduc_relief.py` : ce qui est creusé, et les lampes. `outils/maconnerie.py` : arcs, colonnes, murs, cassures. `outils/aqueduc_pierre.py` : la maçonnerie de chaque salle et les pièces qui bougent.
 2. `outils/aqueduc_jeu.py` : salles, recoins, objets, machines, pirates.
-3. Pour tout refaire : `python3 outils/aqueduc.py` (il faut `pip install manifold3d mapbox_earcut`), puis `godot -s outils/vers_godot.gd -- /tmp/aqueduc.json /tmp/aqueduc.bin scenes/region/aqueduc/`, avec affichage. Si la station change, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
+3. Pour tout refaire : `python3 outils/aqueduc.py` (il faut `pip install manifold3d mapbox_earcut`), puis `godot -s outils/vers_godot.gd -- /tmp/aqueduc.json /tmp/aqueduc.bin scenes/region/aqueduc/`, avec affichage, et `godot --headless -s outils/habits.gd -- aqueduc`. Si la station change, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
 
 Le modèle du filambule sort de `outils/blender/g_filambule.py` (sculpture : `filambule_body.py`), les sons de l'eau de `outils/sons_eau.py`.
 
@@ -482,7 +504,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
-**Style dessiné :** toute la surface, l'arène, le jardin lumineux, la galerie des racines et toutes les bêtes. Les autres salles des grottes et l'aqueduc ont encore l'ancien style.
+**Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 

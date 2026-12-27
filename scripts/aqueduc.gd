@@ -22,6 +22,7 @@ const SORTIES := ["citerne", "roue", "puits"]
 var _air := ""
 var _env: Environment
 var _roche: ShaderMaterial
+var _pierre: ShaderMaterial
 var _flore: ShaderMaterial
 var _flots := {}
 var _biefs: Array = []
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_mats = _mats.filter(func(m): return false)
 	_env = $Environnement.environment
 	_roche = $Vues/q1/Roche/Dessin.material_override
+	_pierre = $Vues/q1/Pierre/Dessin.material_override
 	for n in $Vues.find_children("*", "MultiMeshInstance3D", true, false):
 		_flore = n.material_override
 		break
@@ -60,9 +62,9 @@ func _ready() -> void:
 	if eau:
 		for f in ["station", "canal", "haut", "pont", "partiteur", SORTIES[eau_vers]]:
 			_flots[f].front = _flots[f].long
-	_roche.set_shader_parameter("energie", 1.0 if eau else 0.0)
+	_pierre.set_shader_parameter("energie", 1.0 if eau else 0.0)
 	_niveaux(true)
-	_lampe = Lampe.creer(self, [_roche])
+	_lampe = Lampe.creer(self, [_roche, _pierre])
 	_air = ""
 	_voir(piece(joueur.global_position), true)
 
@@ -129,7 +131,7 @@ func eau_revenue() -> void:
 	for f in ["station", "canal", "haut", "pont", "partiteur", "citerne"]:
 		couler(f, 18.0)
 	_niveaux()
-	create_tween().tween_method(func(v: float): _roche.set_shader_parameter("energie", v), 0.0, 1.0, 4.0)
+	create_tween().tween_method(func(v: float): _pierre.set_shader_parameter("energie", v), 0.0, 1.0, 4.0)
 	hud.dire("L'eau est revenue dans l'aqueduc. Les filets dorés s'allument.", 5.0)
 	hud.objectif("La citerne se remplit\nRemonte vers le partiteur, par l'escalier")
 	_sauver()
@@ -273,8 +275,9 @@ func _process(_dt: float) -> void:
 		noye = noye or b.hauteur(c) > 0.0
 	if noye != _sous:
 		_plonger(noye)
-	_roche.set_shader_parameter("lueur", Effets.lueur)
-	_roche.set_shader_parameter("lueur_teinte", Effets.lueur_teinte)
+	for m: ShaderMaterial in [_roche, _pierre]:
+		m.set_shader_parameter("lueur", Effets.lueur)
+		m.set_shader_parameter("lueur_teinte", Effets.lueur_teinte)
 	for m: ShaderMaterial in [_flore] + _mats:
 		m.set_shader_parameter("joueur", joueur.global_position)
 		m.set_shader_parameter("lueur", Effets.lueur)

@@ -279,10 +279,10 @@ func _decor() -> void:
 	s.extra_cull_margin = 200.0
 	# des aiguilles de verre filent de chaque côté ; tout au bout, une haute dune où tout s'arrête
 	var verre := StandardMaterial3D.new()
-	verre.albedo_color = Color("4fae9c")
-	verre.roughness = 0.25
+	verre.albedo_color = Color("1c2733")
+	verre.roughness = 0.55
 	verre.emission_enabled = true
-	verre.emission = Color("1d5a55")
+	verre.emission = Color("0f1d26")
 	verre.disable_fog = true
 	verre.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 	verre.distance_fade_min_distance = 640.0
@@ -1059,9 +1059,9 @@ func _montrer(dt: float, dr: float) -> void:
 	_air = clampf((t - PANNE - 5.0) / 15.0, 0.0, 1.0)
 	_planete.visible = _air < 1.0
 	_ciel.set_shader_parameter("air", smoothstep(0.0, 1.0, _air))
-	_env.fog_light_color = Color("0b2b38").lerp(Color("e8a184"), _air)
+	_env.fog_light_color = Color("0b2b38").lerp(Color("8f6664"), _air)
 	_env.fog_density = lerpf(0.0016, 0.0030, _air)
-	_env.ambient_light_color = Color("5d8f96").lerp(Color("d9a58c"), _air)
+	_env.ambient_light_color = Color("5d8f96").lerp(Color("9c93a8"), _air)
 	# les dunes montent
 	var a_sol := 88.0
 	_sol.visible = t > a_sol or t < depart + CHAUFFE
@@ -1070,7 +1070,7 @@ func _montrer(dt: float, dr: float) -> void:
 		_sol.position.y = lerpf(lerpf(-330.0, -34.0, 1.0 - pow(1.0 - u, 1.7)), -20.0, _plonge)
 		_chute.set_shader_parameter("avance", (t - a_sol) * VITESSE_SOL)
 		_defiler_aiguilles(u)
-		_chute.set_shader_parameter("brume", Color("e8a184"))
+		_chute.set_shader_parameter("brume", Color("8f6664"))
 	# le vaisseau pirate
 	if t < PANNE + 4.0:
 		_pirate.visible = true

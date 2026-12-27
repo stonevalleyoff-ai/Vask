@@ -9,8 +9,8 @@ extends Node3D
 ## Mètres par seconde.
 @export var montee := 0.45
 @export var descente := 1.1
-@export var couleur := Vector3(0.02, 0.15, 0.16)
-@export var reflet := Vector3(0.42, 0.95, 0.84)
+@export var couleur := Vector3(0.03, 0.19, 0.34)
+@export var reflet := Vector3(0.16, 0.50, 0.66)
 @export var rond := false
 var niveau := -99.0
 var _voulu := -99.0
@@ -22,6 +22,7 @@ func _ready() -> void:
 	_plan.taille = taille
 	_plan.fond = couleur
 	_plan.reflet = reflet
+	_plan.dessin = true
 	add_child(_plan)
 	(_plan.material_override as ShaderMaterial).set_shader_parameter("rond", rond)
 	_plan.top_level = true

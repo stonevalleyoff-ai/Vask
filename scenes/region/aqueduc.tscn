@@ -25,7 +25,9 @@
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
-[ext_resource type="Shader" path="res://shaders/grotte.gdshader" id="sroche"]
+[ext_resource type="Shader" path="res://shaders/grotte_dessin.gdshader" id="sroche"]
+[ext_resource type="Shader" path="res://shaders/pierre_dessin.gdshader" id="spierre"]
+[ext_resource type="PackedScene" path="res://scenes/region/aqueduc_habits.scn" id="habits"]
 [ext_resource type="Shader" path="res://shaders/flore.gdshader" id="sflore"]
 [ext_resource type="Shader" path="res://shaders/flot.gdshader" id="sflot"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
@@ -56,9 +58,9 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseC_17_15.res" id="x_mousseC_17_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseC_17_16.res" id="x_mousseC_17_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseC_17_17.res" id="x_mousseC_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseC_18_15.res" id="x_mousseC_18_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseC_18_16.res" id="x_mousseC_18_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseC_18_17.res" id="x_mousseC_18_17"]
-[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/roseauC_16_15.res" id="x_roseauC_16_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/roseauC_16_16.res" id="x_roseauC_16_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/roseauC_16_17.res" id="x_roseauC_16_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/roseauC_17_15.res" id="x_roseauC_17_15"]
@@ -66,15 +68,18 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/roseauC_17_17.res" id="x_roseauC_17_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/roseauC_18_16.res" id="x_roseauC_18_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/roseauC_18_17.res" id="x_roseauC_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_16_15.res" id="x_lanterneC_16_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_16_16.res" id="x_lanterneC_16_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_16_17.res" id="x_lanterneC_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_17_15.res" id="x_lanterneC_17_15"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_17_16.res" id="x_lanterneC_17_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_17_17.res" id="x_lanterneC_17_17"]
-[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_18_17.res" id="x_lanterneC_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneC_18_16.res" id="x_lanterneC_18_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/fougereG_19_18.res" id="x_fougereG_19_18"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseG_19_18.res" id="x_mousseG_19_18"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiG_18_16.res" id="x_champiG_18_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiG_18_17.res" id="x_champiG_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiG_19_16.res" id="x_champiG_19_16"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiG_19_17.res" id="x_champiG_19_17"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiG_19_18.res" id="x_champiG_19_18"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiG_19_19.res" id="x_champiG_19_19"]
@@ -85,11 +90,13 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiH_18_19.res" id="x_champiH_18_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiH_18_20.res" id="x_champiH_18_20"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiH_18_21.res" id="x_champiH_18_21"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiH_19_19.res" id="x_champiH_19_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiH_19_20.res" id="x_champiH_19_20"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneH_17_19.res" id="x_lanterneH_17_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneH_17_20.res" id="x_lanterneH_17_20"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneH_18_19.res" id="x_lanterneH_18_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneH_18_20.res" id="x_lanterneH_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/lanterneH_19_20.res" id="x_lanterneH_19_20"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseS_15_19.res" id="x_mousseS_15_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseS_15_20.res" id="x_mousseS_15_20"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/mousseS_16_19.res" id="x_mousseS_16_19"]
@@ -97,6 +104,363 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiD_16_18.res" id="x_champiD_16_18"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiD_16_19.res" id="x_champiD_16_19"]
 [ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/champiD_17_18.res" id="x_champiD_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_lianep_19_20.res" id="x_q1_lianep_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_moussep_19_20.res" id="x_q1_moussep_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_cailloup_19_20.res" id="x_q1_cailloup_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_caillour_19_20.res" id="x_q1_caillour_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_mousser_19_20.res" id="x_q1_mousser_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_mousser_20_20.res" id="x_q1_mousser_20_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_stalacr_19_20.res" id="x_q1_stalacr_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_stalacr_20_20.res" id="x_q1_stalacr_20_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_racinesr_19_20.res" id="x_q1_racinesr_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_racinesr_20_20.res" id="x_q1_racinesr_20_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_etagerer_19_19.res" id="x_q1_etagerer_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_etagerer_19_20.res" id="x_q1_etagerer_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_etagerer_20_20.res" id="x_q1_etagerer_20_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_lianep_17_20.res" id="x_q2_lianep_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_lianep_18_20.res" id="x_q2_lianep_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_lianep_19_20.res" id="x_q2_lianep_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_moussep_17_20.res" id="x_q2_moussep_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_moussep_18_20.res" id="x_q2_moussep_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_moussep_19_20.res" id="x_q2_moussep_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_cailloup_17_20.res" id="x_q2_cailloup_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_cailloup_18_20.res" id="x_q2_cailloup_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_cailloup_19_20.res" id="x_q2_cailloup_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_caillour_17_19.res" id="x_q2_caillour_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_caillour_17_20.res" id="x_q2_caillour_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_caillour_18_19.res" id="x_q2_caillour_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_caillour_18_20.res" id="x_q2_caillour_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_caillour_19_20.res" id="x_q2_caillour_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_mousser_17_19.res" id="x_q2_mousser_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_mousser_17_20.res" id="x_q2_mousser_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_mousser_18_19.res" id="x_q2_mousser_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_mousser_18_20.res" id="x_q2_mousser_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_mousser_19_19.res" id="x_q2_mousser_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_mousser_19_20.res" id="x_q2_mousser_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_stalacr_17_19.res" id="x_q2_stalacr_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_stalacr_17_20.res" id="x_q2_stalacr_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_stalacr_18_19.res" id="x_q2_stalacr_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_stalacr_18_20.res" id="x_q2_stalacr_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_stalacr_19_19.res" id="x_q2_stalacr_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_stalacr_19_20.res" id="x_q2_stalacr_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_racinesr_17_19.res" id="x_q2_racinesr_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_racinesr_17_20.res" id="x_q2_racinesr_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_racinesr_18_19.res" id="x_q2_racinesr_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_racinesr_18_20.res" id="x_q2_racinesr_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_racinesr_19_19.res" id="x_q2_racinesr_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_racinesr_19_20.res" id="x_q2_racinesr_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_etagere_br_17_19.res" id="x_q2_etagere_br_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_etagere_br_17_20.res" id="x_q2_etagere_br_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_etagere_br_18_19.res" id="x_q2_etagere_br_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_etagere_br_18_20.res" id="x_q2_etagere_br_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_etagere_br_18_21.res" id="x_q2_etagere_br_18_21"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_etagere_br_19_19.res" id="x_q2_etagere_br_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_etagere_br_19_20.res" id="x_q2_etagere_br_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_lianep_16_19.res" id="x_q3_lianep_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_lianep_17_19.res" id="x_q3_lianep_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_lianep_17_20.res" id="x_q3_lianep_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_moussep_16_19.res" id="x_q3_moussep_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_moussep_16_20.res" id="x_q3_moussep_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_moussep_17_19.res" id="x_q3_moussep_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_moussep_17_20.res" id="x_q3_moussep_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_cailloup_16_19.res" id="x_q3_cailloup_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_cailloup_16_20.res" id="x_q3_cailloup_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_cailloup_17_19.res" id="x_q3_cailloup_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_cailloup_17_20.res" id="x_q3_cailloup_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_caillour_16_19.res" id="x_q3_caillour_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_caillour_16_20.res" id="x_q3_caillour_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_caillour_17_20.res" id="x_q3_caillour_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_mousser_16_19.res" id="x_q3_mousser_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_mousser_16_20.res" id="x_q3_mousser_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_mousser_16_21.res" id="x_q3_mousser_16_21"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_mousser_17_19.res" id="x_q3_mousser_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_mousser_17_20.res" id="x_q3_mousser_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_stalacr_16_19.res" id="x_q3_stalacr_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_stalacr_16_20.res" id="x_q3_stalacr_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_stalacr_17_19.res" id="x_q3_stalacr_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_stalacr_17_20.res" id="x_q3_stalacr_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_racinesr_16_19.res" id="x_q3_racinesr_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_racinesr_16_20.res" id="x_q3_racinesr_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_racinesr_17_19.res" id="x_q3_racinesr_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_racinesr_17_20.res" id="x_q3_racinesr_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_etagerer_16_19.res" id="x_q3_etagerer_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_etagerer_16_20.res" id="x_q3_etagerer_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_etagerer_17_19.res" id="x_q3_etagerer_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_etagerer_17_20.res" id="x_q3_etagerer_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_lianep_16_18.res" id="x_q4_lianep_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_lianep_16_19.res" id="x_q4_lianep_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_lianep_17_18.res" id="x_q4_lianep_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_moussep_16_18.res" id="x_q4_moussep_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_moussep_16_19.res" id="x_q4_moussep_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_moussep_17_18.res" id="x_q4_moussep_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_cailloup_16_18.res" id="x_q4_cailloup_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_cailloup_16_19.res" id="x_q4_cailloup_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_cailloup_17_18.res" id="x_q4_cailloup_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_caillour_16_18.res" id="x_q4_caillour_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_caillour_16_19.res" id="x_q4_caillour_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_caillour_17_18.res" id="x_q4_caillour_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_caillour_17_19.res" id="x_q4_caillour_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_mousser_16_18.res" id="x_q4_mousser_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_mousser_16_19.res" id="x_q4_mousser_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_mousser_17_18.res" id="x_q4_mousser_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_mousser_17_19.res" id="x_q4_mousser_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_stalacr_16_18.res" id="x_q4_stalacr_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_stalacr_16_19.res" id="x_q4_stalacr_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_stalacr_17_18.res" id="x_q4_stalacr_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_racinesr_16_18.res" id="x_q4_racinesr_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_racinesr_16_19.res" id="x_q4_racinesr_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_racinesr_17_18.res" id="x_q4_racinesr_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_etagerer_16_18.res" id="x_q4_etagerer_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_etagerer_16_19.res" id="x_q4_etagerer_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_etagerer_17_18.res" id="x_q4_etagerer_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_etagerer_17_19.res" id="x_q4_etagerer_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_lianep_16_16.res" id="x_q5_lianep_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_lianep_16_17.res" id="x_q5_lianep_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_lianep_17_16.res" id="x_q5_lianep_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_lianep_17_17.res" id="x_q5_lianep_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_lianep_18_16.res" id="x_q5_lianep_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_lianep_18_17.res" id="x_q5_lianep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_moussep_16_17.res" id="x_q5_moussep_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_moussep_17_16.res" id="x_q5_moussep_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_moussep_17_17.res" id="x_q5_moussep_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_moussep_18_16.res" id="x_q5_moussep_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_moussep_18_17.res" id="x_q5_moussep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_cailloup_16_16.res" id="x_q5_cailloup_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_cailloup_17_16.res" id="x_q5_cailloup_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_cailloup_17_17.res" id="x_q5_cailloup_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_cailloup_18_16.res" id="x_q5_cailloup_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_cailloup_18_17.res" id="x_q5_cailloup_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_caillour_16_17.res" id="x_q5_caillour_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_caillour_17_16.res" id="x_q5_caillour_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_caillour_17_17.res" id="x_q5_caillour_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_caillour_18_16.res" id="x_q5_caillour_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_caillour_18_17.res" id="x_q5_caillour_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_mousser_16_16.res" id="x_q5_mousser_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_mousser_17_16.res" id="x_q5_mousser_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_mousser_17_17.res" id="x_q5_mousser_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_mousser_18_16.res" id="x_q5_mousser_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_mousser_18_17.res" id="x_q5_mousser_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_stalacr_17_16.res" id="x_q5_stalacr_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_stalacr_17_17.res" id="x_q5_stalacr_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_stalacr_18_16.res" id="x_q5_stalacr_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_stalacr_18_17.res" id="x_q5_stalacr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_racinesr_16_17.res" id="x_q5_racinesr_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_racinesr_17_16.res" id="x_q5_racinesr_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_racinesr_17_17.res" id="x_q5_racinesr_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_racinesr_18_16.res" id="x_q5_racinesr_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_racinesr_18_17.res" id="x_q5_racinesr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_br_16_16.res" id="x_q5_etagere_br_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_br_16_17.res" id="x_q5_etagere_br_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_br_17_16.res" id="x_q5_etagere_br_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_br_17_17.res" id="x_q5_etagere_br_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_br_18_16.res" id="x_q5_etagere_br_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_br_18_17.res" id="x_q5_etagere_br_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_lianep_17_18.res" id="x_q6_lianep_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_lianep_18_17.res" id="x_q6_lianep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_lianep_18_18.res" id="x_q6_lianep_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_moussep_17_18.res" id="x_q6_moussep_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_moussep_18_17.res" id="x_q6_moussep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_moussep_18_18.res" id="x_q6_moussep_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_cailloup_17_18.res" id="x_q6_cailloup_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_cailloup_18_17.res" id="x_q6_cailloup_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_cailloup_18_18.res" id="x_q6_cailloup_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_caillour_17_18.res" id="x_q6_caillour_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_caillour_18_17.res" id="x_q6_caillour_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_caillour_18_18.res" id="x_q6_caillour_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_mousser_18_17.res" id="x_q6_mousser_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_mousser_18_18.res" id="x_q6_mousser_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_racinesr_17_17.res" id="x_q6_racinesr_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_racinesr_17_18.res" id="x_q6_racinesr_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_racinesr_18_17.res" id="x_q6_racinesr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_racinesr_18_18.res" id="x_q6_racinesr_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_etagerer_17_17.res" id="x_q6_etagerer_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_etagerer_17_18.res" id="x_q6_etagerer_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_etagerer_18_17.res" id="x_q6_etagerer_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_etagerer_18_18.res" id="x_q6_etagerer_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_lianep_18_17.res" id="x_q7_lianep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_moussep_18_17.res" id="x_q7_moussep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_moussep_19_17.res" id="x_q7_moussep_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_cailloup_18_17.res" id="x_q7_cailloup_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_cailloup_19_17.res" id="x_q7_cailloup_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_caillour_18_17.res" id="x_q7_caillour_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_caillour_19_17.res" id="x_q7_caillour_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_mousser_18_17.res" id="x_q7_mousser_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_mousser_19_17.res" id="x_q7_mousser_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_stalacr_18_17.res" id="x_q7_stalacr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_stalacr_19_17.res" id="x_q7_stalacr_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_racinesr_18_17.res" id="x_q7_racinesr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_racinesr_19_17.res" id="x_q7_racinesr_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_etagerer_18_17.res" id="x_q7_etagerer_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_etagerer_19_17.res" id="x_q7_etagerer_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_lianep_19_17.res" id="x_q8_lianep_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_lianep_19_18.res" id="x_q8_lianep_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_lianep_19_19.res" id="x_q8_lianep_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_moussep_19_17.res" id="x_q8_moussep_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_moussep_19_18.res" id="x_q8_moussep_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_moussep_19_19.res" id="x_q8_moussep_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_cailloup_19_17.res" id="x_q8_cailloup_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_cailloup_19_18.res" id="x_q8_cailloup_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_cailloup_19_19.res" id="x_q8_cailloup_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_caillour_19_17.res" id="x_q8_caillour_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_caillour_19_18.res" id="x_q8_caillour_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_caillour_19_19.res" id="x_q8_caillour_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_mousser_19_17.res" id="x_q8_mousser_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_mousser_19_18.res" id="x_q8_mousser_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_mousser_19_19.res" id="x_q8_mousser_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_mousser_19_20.res" id="x_q8_mousser_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_stalacr_19_17.res" id="x_q8_stalacr_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_stalacr_19_18.res" id="x_q8_stalacr_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_stalacr_19_19.res" id="x_q8_stalacr_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_stalacr_19_20.res" id="x_q8_stalacr_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_racinesr_19_17.res" id="x_q8_racinesr_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_racinesr_19_18.res" id="x_q8_racinesr_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_racinesr_19_19.res" id="x_q8_racinesr_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_racinesr_19_20.res" id="x_q8_racinesr_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_etagere_br_19_17.res" id="x_q8_etagere_br_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_etagere_br_19_18.res" id="x_q8_etagere_br_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_etagere_br_19_19.res" id="x_q8_etagere_br_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_etagere_br_19_20.res" id="x_q8_etagere_br_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_lianep_18_18.res" id="x_q9_lianep_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_lianep_19_18.res" id="x_q9_lianep_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_moussep_18_18.res" id="x_q9_moussep_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_moussep_19_18.res" id="x_q9_moussep_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_cailloup_18_18.res" id="x_q9_cailloup_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_cailloup_19_18.res" id="x_q9_cailloup_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_caillour_18_18.res" id="x_q9_caillour_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_mousser_18_18.res" id="x_q9_mousser_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_mousser_19_18.res" id="x_q9_mousser_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_racinesr_18_18.res" id="x_q9_racinesr_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_racinesr_19_18.res" id="x_q9_racinesr_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_etagerer_18_18.res" id="x_q9_etagerer_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q9_etagerer_19_18.res" id="x_q9_etagerer_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_lianep_16_16.res" id="x_q10_lianep_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_lianep_16_17.res" id="x_q10_lianep_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_caillour_16_16.res" id="x_q10_caillour_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_caillour_16_17.res" id="x_q10_caillour_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_mousser_16_16.res" id="x_q10_mousser_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_mousser_16_17.res" id="x_q10_mousser_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_stalacr_16_16.res" id="x_q10_stalacr_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_stalacr_16_17.res" id="x_q10_stalacr_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_racinesr_16_16.res" id="x_q10_racinesr_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_etagerer_16_16.res" id="x_q10_etagerer_16_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_etagerer_16_17.res" id="x_q10_etagerer_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_jarrep_19_20.res" id="x_q1_jarrep_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_jarre_casseep_19_20.res" id="x_q1_jarre_casseep_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_tambourp_19_20.res" id="x_q1_tambourp_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q1_champip_19_20.res" id="x_q1_champip_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_rocailler_17_20.res" id="x_q2_rocailler_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_rocailler_18_19.res" id="x_q2_rocailler_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_rocailler_18_20.res" id="x_q2_rocailler_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_tambourr_17_19.res" id="x_q2_tambourr_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_tambourr_17_20.res" id="x_q2_tambourr_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_tambourr_18_19.res" id="x_q2_tambourr_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_tambourr_18_20.res" id="x_q2_tambourr_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_grande_fougerer_17_20.res" id="x_q2_grande_fougerer_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_grande_fougerer_18_19.res" id="x_q2_grande_fougerer_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_grande_fougerer_18_20.res" id="x_q2_grande_fougerer_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_grande_fougerer_19_19.res" id="x_q2_grande_fougerer_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_fougerer_17_19.res" id="x_q2_fougerer_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_fougerer_17_20.res" id="x_q2_fougerer_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_fougerer_18_19.res" id="x_q2_fougerer_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_fougerer_18_20.res" id="x_q2_fougerer_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_fougerer_19_19.res" id="x_q2_fougerer_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_fougerer_19_20.res" id="x_q2_fougerer_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_jarre_casseep_17_20.res" id="x_q2_jarre_casseep_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_jarre_casseep_18_20.res" id="x_q2_jarre_casseep_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_jarre_casseep_19_20.res" id="x_q2_jarre_casseep_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_bulbesp_17_20.res" id="x_q2_bulbesp_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_bulbesp_18_20.res" id="x_q2_bulbesp_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_bulbesr_17_20.res" id="x_q2_bulbesr_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_bulbesr_18_19.res" id="x_q2_bulbesr_18_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_bulbesr_18_20.res" id="x_q2_bulbesr_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_bulbesr_19_20.res" id="x_q2_bulbesr_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_tambourp_17_20.res" id="x_q2_tambourp_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q2_tambourp_18_20.res" id="x_q2_tambourp_18_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarre_casseep_16_19.res" id="x_q3_jarre_casseep_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarre_casseep_16_20.res" id="x_q3_jarre_casseep_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarre_casseep_17_19.res" id="x_q3_jarre_casseep_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarre_casseep_17_20.res" id="x_q3_jarre_casseep_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_tambourp_17_19.res" id="x_q3_tambourp_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_tambourp_17_20.res" id="x_q3_tambourp_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_rocailler_16_19.res" id="x_q3_rocailler_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_rocailler_16_20.res" id="x_q3_rocailler_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_rocailler_17_20.res" id="x_q3_rocailler_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarrep_16_19.res" id="x_q3_jarrep_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarrep_16_20.res" id="x_q3_jarrep_16_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarrep_17_19.res" id="x_q3_jarrep_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q3_jarrep_17_20.res" id="x_q3_jarrep_17_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_bulbesr_16_18.res" id="x_q4_bulbesr_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_bulbesr_16_19.res" id="x_q4_bulbesr_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_bulbesr_17_18.res" id="x_q4_bulbesr_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_bulbesr_17_19.res" id="x_q4_bulbesr_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_fougerer_16_18.res" id="x_q4_fougerer_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_fougerer_16_19.res" id="x_q4_fougerer_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_fougerer_17_18.res" id="x_q4_fougerer_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_rocailler_16_18.res" id="x_q4_rocailler_16_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_rocailler_16_19.res" id="x_q4_rocailler_16_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q4_rocailler_17_19.res" id="x_q4_rocailler_17_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_jarrep_17_17.res" id="x_q5_jarrep_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_jarrep_18_17.res" id="x_q5_jarrep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_jarre_casseep_17_16.res" id="x_q5_jarre_casseep_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_jarre_casseep_17_17.res" id="x_q5_jarre_casseep_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_jarre_casseep_18_17.res" id="x_q5_jarre_casseep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_tambourr_16_17.res" id="x_q5_tambourr_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_tambourr_17_16.res" id="x_q5_tambourr_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_tambourr_17_17.res" id="x_q5_tambourr_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_tambourr_18_17.res" id="x_q5_tambourr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_corailr_17_16.res" id="x_q5_corailr_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_corailr_17_17.res" id="x_q5_corailr_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_corailr_18_16.res" id="x_q5_corailr_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_corailr_18_17.res" id="x_q5_corailr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_rocailler_16_17.res" id="x_q5_rocailler_16_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_rocailler_17_16.res" id="x_q5_rocailler_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_rocailler_17_17.res" id="x_q5_rocailler_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_rocailler_18_16.res" id="x_q5_rocailler_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_rocailler_18_17.res" id="x_q5_rocailler_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_bulbesp_17_16.res" id="x_q5_bulbesp_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_bulbesp_17_17.res" id="x_q5_bulbesp_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_bulbesp_18_16.res" id="x_q5_bulbesp_18_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_bulbesp_18_17.res" id="x_q5_bulbesp_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_bp_17_16.res" id="x_q5_etagere_bp_17_16"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_bp_17_17.res" id="x_q5_etagere_bp_17_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q5_etagere_bp_18_17.res" id="x_q5_etagere_bp_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_jarrep_17_18.res" id="x_q6_jarrep_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_jarrep_18_17.res" id="x_q6_jarrep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_jarrep_18_18.res" id="x_q6_jarrep_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_jarre_casseep_17_18.res" id="x_q6_jarre_casseep_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_jarre_casseep_18_18.res" id="x_q6_jarre_casseep_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_tambourp_17_18.res" id="x_q6_tambourp_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_tambourp_18_17.res" id="x_q6_tambourp_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_tambourp_18_18.res" id="x_q6_tambourp_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_bulbesp_17_18.res" id="x_q6_bulbesp_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_bulbesp_18_17.res" id="x_q6_bulbesp_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_bulbesp_18_18.res" id="x_q6_bulbesp_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_fougerep_17_18.res" id="x_q6_fougerep_17_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_fougerep_18_17.res" id="x_q6_fougerep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q6_fougerep_18_18.res" id="x_q6_fougerep_18_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_fougerer_18_17.res" id="x_q7_fougerer_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_fougerer_19_17.res" id="x_q7_fougerer_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_jarrep_18_17.res" id="x_q7_jarrep_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_jarrep_19_17.res" id="x_q7_jarrep_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_rocailler_18_17.res" id="x_q7_rocailler_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_rocailler_19_17.res" id="x_q7_rocailler_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_tambourr_18_17.res" id="x_q7_tambourr_18_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q7_tambourr_19_17.res" id="x_q7_tambourr_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_bulbesr_19_17.res" id="x_q8_bulbesr_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_bulbesr_19_18.res" id="x_q8_bulbesr_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_bulbesr_19_19.res" id="x_q8_bulbesr_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_jarre_casseer_19_17.res" id="x_q8_jarre_casseer_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_jarre_casseer_19_18.res" id="x_q8_jarre_casseer_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_jarre_casseer_19_19.res" id="x_q8_jarre_casseer_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_jarre_casseer_19_20.res" id="x_q8_jarre_casseer_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_fougerer_19_17.res" id="x_q8_fougerer_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_fougerer_19_18.res" id="x_q8_fougerer_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_fougerer_19_19.res" id="x_q8_fougerer_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_lianer_19_17.res" id="x_q8_lianer_19_17"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_lianer_19_18.res" id="x_q8_lianer_19_18"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_lianer_19_19.res" id="x_q8_lianer_19_19"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q8_lianer_19_20.res" id="x_q8_lianer_19_20"]
+[ext_resource type="MultiMesh" path="res://scenes/region/aqueduc/q10_bulbesr_16_16.res" id="x_q10_bulbesr_16_16"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/aqueduc/flot_station.res" id="x_flot_station"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/aqueduc/flot_canal.res" id="x_flot_canal"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/aqueduc/flot_haut.res" id="x_flot_haut"]
@@ -109,6 +473,19 @@
 [sub_resource type="ShaderMaterial" id="mroche"]
 shader = ExtResource("sroche")
 shader_parameter/grain = ExtResource("grain")
+shader_parameter/neutre = 0.35
+shader_parameter/penombre = 0.92
+shader_parameter/plaques = 0.600
+
+[sub_resource type="ShaderMaterial" id="mpierre"]
+shader = ExtResource("spierre")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/neutre = 0.30
+shader_parameter/penombre = 0.85
+shader_parameter/plaques = 0.900
+shader_parameter/pale = 0.90
+shader_parameter/monte = 0.42
+shader_parameter/touffes = 0.6
 
 [sub_resource type="ShaderMaterial" id="mflore"]
 shader = ExtResource("sflore")
@@ -185,7 +562,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q1/Pierre"]
 mesh = ExtResource("x_pierre_q1")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q2" type="Node3D" parent="Vues"]
 
@@ -201,7 +578,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q2/Pierre"]
 mesh = ExtResource("x_pierre_q2")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q3" type="Node3D" parent="Vues"]
 
@@ -217,7 +594,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q3/Pierre"]
 mesh = ExtResource("x_pierre_q3")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q4" type="Node3D" parent="Vues"]
 
@@ -233,7 +610,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q4/Pierre"]
 mesh = ExtResource("x_pierre_q4")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q5" type="Node3D" parent="Vues"]
 
@@ -249,7 +626,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q5/Pierre"]
 mesh = ExtResource("x_pierre_q5")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q6" type="Node3D" parent="Vues"]
 
@@ -265,7 +642,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q6/Pierre"]
 mesh = ExtResource("x_pierre_q6")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q7" type="Node3D" parent="Vues"]
 
@@ -281,7 +658,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q7/Pierre"]
 mesh = ExtResource("x_pierre_q7")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q8" type="Node3D" parent="Vues"]
 
@@ -297,7 +674,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q8/Pierre"]
 mesh = ExtResource("x_pierre_q8")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q9" type="Node3D" parent="Vues"]
 
@@ -313,7 +690,7 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q9/Pierre"]
 mesh = ExtResource("x_pierre_q9")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="q10" type="Node3D" parent="Vues"]
 
@@ -329,14 +706,14 @@ script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q10/Pierre"]
 mesh = ExtResource("x_pierre_q10")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="Lit" type="StaticBody3D" parent="Vues/q4" groups=["verre", "piste"]]
 script = ExtResource("roche")
 
 [node name="Dessin" type="MeshInstance3D" parent="Vues/q4/Lit"]
 mesh = ExtResource("x_lit_q4")
-material_override = SubResource("mroche")
+material_override = SubResource("mpierre")
 
 [node name="mousseC_16_15" type="MultiMeshInstance3D" parent="Vues/q5"]
 multimesh = ExtResource("x_mousseC_16_15")
@@ -368,6 +745,11 @@ multimesh = ExtResource("x_mousseC_17_17")
 material_override = SubResource("mflore")
 visibility_range_end = 32.0
 
+[node name="mousseC_18_15" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_mousseC_18_15")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
 [node name="mousseC_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
 multimesh = ExtResource("x_mousseC_18_16")
 material_override = SubResource("mflore")
@@ -377,11 +759,6 @@ visibility_range_end = 32.0
 multimesh = ExtResource("x_mousseC_18_17")
 material_override = SubResource("mflore")
 visibility_range_end = 32.0
-
-[node name="roseauC_16_15" type="MultiMeshInstance3D" parent="Vues/q5"]
-multimesh = ExtResource("x_roseauC_16_15")
-material_override = SubResource("mflore")
-visibility_range_end = 70.0
 
 [node name="roseauC_16_16" type="MultiMeshInstance3D" parent="Vues/q5"]
 multimesh = ExtResource("x_roseauC_16_16")
@@ -418,30 +795,40 @@ multimesh = ExtResource("x_roseauC_18_17")
 material_override = SubResource("mflore")
 visibility_range_end = 70.0
 
+[node name="lanterneC_16_15" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_lanterneC_16_15")
+material_override = SubResource("mflore")
+visibility_range_end = 70.0
+
 [node name="lanterneC_16_16" type="MultiMeshInstance3D" parent="Vues/q5"]
 multimesh = ExtResource("x_lanterneC_16_16")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
 
 [node name="lanterneC_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
 multimesh = ExtResource("x_lanterneC_16_17")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
+
+[node name="lanterneC_17_15" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_lanterneC_17_15")
+material_override = SubResource("mflore")
+visibility_range_end = 70.0
 
 [node name="lanterneC_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
 multimesh = ExtResource("x_lanterneC_17_16")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
 
 [node name="lanterneC_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
 multimesh = ExtResource("x_lanterneC_17_17")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
 
-[node name="lanterneC_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
-multimesh = ExtResource("x_lanterneC_18_17")
+[node name="lanterneC_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_lanterneC_18_16")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
 
 [node name="fougereG_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
 multimesh = ExtResource("x_fougereG_19_18")
@@ -460,6 +847,11 @@ visibility_range_end = 50.0
 
 [node name="champiG_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
 multimesh = ExtResource("x_champiG_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="champiG_19_16" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_champiG_19_16")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
@@ -513,6 +905,11 @@ multimesh = ExtResource("x_champiH_18_21")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
 
+[node name="champiH_19_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_champiH_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
 [node name="champiH_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
 multimesh = ExtResource("x_champiH_19_20")
 material_override = SubResource("mflore")
@@ -521,22 +918,27 @@ visibility_range_end = 50.0
 [node name="lanterneH_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
 multimesh = ExtResource("x_lanterneH_17_19")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
 
 [node name="lanterneH_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
 multimesh = ExtResource("x_lanterneH_17_20")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
 
 [node name="lanterneH_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
 multimesh = ExtResource("x_lanterneH_18_19")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
 
 [node name="lanterneH_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
 multimesh = ExtResource("x_lanterneH_18_20")
 material_override = SubResource("mflore")
-visibility_range_end = 0.0
+visibility_range_end = 70.0
+
+[node name="lanterneH_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_lanterneH_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 70.0
 
 [node name="mousseS_15_19" type="MultiMeshInstance3D" parent="Vues/q3"]
 multimesh = ExtResource("x_mousseS_15_19")
@@ -572,6 +974,1791 @@ visibility_range_end = 50.0
 multimesh = ExtResource("x_champiD_17_18")
 material_override = SubResource("mflore")
 visibility_range_end = 50.0
+
+[node name="q1_lianep_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_lianep_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q1_moussep_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_moussep_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q1_cailloup_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_cailloup_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q1_caillour_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_caillour_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q1_mousser_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_mousser_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q1_mousser_20_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_mousser_20_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q1_stalacr_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_stalacr_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q1_stalacr_20_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_stalacr_20_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q1_racinesr_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_racinesr_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q1_racinesr_20_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_racinesr_20_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q1_etagerer_19_19" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_etagerer_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q1_etagerer_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_etagerer_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q1_etagerer_20_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_etagerer_20_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q2_lianep_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_lianep_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_lianep_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_lianep_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_lianep_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_lianep_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_moussep_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_moussep_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_moussep_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_moussep_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_moussep_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_moussep_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_cailloup_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_cailloup_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_cailloup_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_cailloup_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_cailloup_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_cailloup_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_caillour_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_caillour_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_caillour_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_caillour_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_caillour_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_caillour_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_caillour_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_caillour_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_caillour_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_caillour_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q2_mousser_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_mousser_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_mousser_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_mousser_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_mousser_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_mousser_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_mousser_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_mousser_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_mousser_19_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_mousser_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_mousser_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_mousser_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q2_stalacr_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_stalacr_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_stalacr_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_stalacr_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_stalacr_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_stalacr_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_stalacr_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_stalacr_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_stalacr_19_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_stalacr_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_stalacr_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_stalacr_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q2_racinesr_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_racinesr_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_racinesr_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_racinesr_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_racinesr_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_racinesr_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_racinesr_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_racinesr_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_racinesr_19_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_racinesr_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_racinesr_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_racinesr_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_etagere_br_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_etagere_br_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q2_etagere_br_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_etagere_br_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q2_etagere_br_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_etagere_br_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q2_etagere_br_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_etagere_br_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q2_etagere_br_18_21" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_etagere_br_18_21")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q2_etagere_br_19_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_etagere_br_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q2_etagere_br_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_etagere_br_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q3_lianep_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_lianep_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q3_lianep_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_lianep_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q3_lianep_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_lianep_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q3_moussep_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_moussep_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_moussep_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_moussep_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_moussep_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_moussep_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_moussep_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_moussep_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_cailloup_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_cailloup_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q3_cailloup_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_cailloup_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q3_cailloup_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_cailloup_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q3_cailloup_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_cailloup_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q3_caillour_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_caillour_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q3_caillour_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_caillour_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q3_caillour_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_caillour_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q3_mousser_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_mousser_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_mousser_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_mousser_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_mousser_16_21" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_mousser_16_21")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_mousser_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_mousser_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_mousser_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_mousser_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q3_stalacr_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_stalacr_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q3_stalacr_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_stalacr_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q3_stalacr_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_stalacr_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q3_stalacr_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_stalacr_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q3_racinesr_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_racinesr_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_racinesr_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_racinesr_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_racinesr_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_racinesr_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_racinesr_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_racinesr_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_etagerer_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_etagerer_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q3_etagerer_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_etagerer_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q3_etagerer_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_etagerer_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q3_etagerer_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_etagerer_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q4_lianep_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_lianep_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q4_lianep_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_lianep_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q4_lianep_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_lianep_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q4_moussep_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_moussep_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q4_moussep_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_moussep_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q4_moussep_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_moussep_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q4_cailloup_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_cailloup_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q4_cailloup_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_cailloup_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q4_cailloup_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_cailloup_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q4_caillour_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_caillour_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q4_caillour_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_caillour_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q4_caillour_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_caillour_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q4_caillour_17_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_caillour_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q4_mousser_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_mousser_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q4_mousser_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_mousser_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q4_mousser_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_mousser_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q4_mousser_17_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_mousser_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q4_stalacr_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_stalacr_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q4_stalacr_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_stalacr_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q4_stalacr_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_stalacr_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q4_racinesr_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_racinesr_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q4_racinesr_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_racinesr_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q4_racinesr_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_racinesr_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q4_etagerer_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_etagerer_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q4_etagerer_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_etagerer_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q4_etagerer_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_etagerer_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q4_etagerer_17_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_etagerer_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_lianep_16_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_lianep_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_lianep_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_lianep_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_lianep_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_lianep_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_lianep_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_lianep_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_lianep_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_lianep_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_lianep_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_lianep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_moussep_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_moussep_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_moussep_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_moussep_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_moussep_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_moussep_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_moussep_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_moussep_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_moussep_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_moussep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_cailloup_16_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_cailloup_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_cailloup_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_cailloup_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_cailloup_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_cailloup_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_cailloup_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_cailloup_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_cailloup_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_cailloup_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_caillour_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_caillour_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_caillour_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_caillour_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_caillour_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_caillour_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_caillour_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_caillour_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_caillour_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_caillour_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q5_mousser_16_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_mousser_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_mousser_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_mousser_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_mousser_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_mousser_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_mousser_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_mousser_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_mousser_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_mousser_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q5_stalacr_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_stalacr_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_stalacr_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_stalacr_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_stalacr_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_stalacr_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_stalacr_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_stalacr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q5_racinesr_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_racinesr_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_racinesr_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_racinesr_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_racinesr_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_racinesr_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_racinesr_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_racinesr_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_racinesr_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_racinesr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_etagere_br_16_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_br_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_etagere_br_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_br_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_etagere_br_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_br_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_etagere_br_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_br_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_etagere_br_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_br_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_etagere_br_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_br_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q6_lianep_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_lianep_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q6_lianep_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_lianep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q6_lianep_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_lianep_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q6_moussep_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_moussep_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q6_moussep_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_moussep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q6_moussep_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_moussep_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q6_cailloup_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_cailloup_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q6_cailloup_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_cailloup_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q6_cailloup_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_cailloup_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q6_caillour_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_caillour_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q6_caillour_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_caillour_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q6_caillour_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_caillour_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q6_mousser_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_mousser_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q6_mousser_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_mousser_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q6_racinesr_17_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_racinesr_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q6_racinesr_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_racinesr_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q6_racinesr_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_racinesr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q6_racinesr_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_racinesr_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q6_etagerer_17_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_etagerer_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q6_etagerer_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_etagerer_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q6_etagerer_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_etagerer_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q6_etagerer_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_etagerer_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q7_lianep_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_lianep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q7_moussep_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_moussep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q7_moussep_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_moussep_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q7_cailloup_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_cailloup_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q7_cailloup_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_cailloup_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q7_caillour_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_caillour_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q7_caillour_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_caillour_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q7_mousser_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_mousser_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q7_mousser_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_mousser_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q7_stalacr_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_stalacr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q7_stalacr_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_stalacr_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q7_racinesr_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_racinesr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q7_racinesr_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_racinesr_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q7_etagerer_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_etagerer_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q7_etagerer_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_etagerer_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q8_lianep_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_lianep_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_lianep_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_lianep_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_lianep_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_lianep_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_moussep_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_moussep_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q8_moussep_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_moussep_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q8_moussep_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_moussep_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q8_cailloup_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_cailloup_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q8_cailloup_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_cailloup_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q8_cailloup_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_cailloup_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q8_caillour_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_caillour_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q8_caillour_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_caillour_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q8_caillour_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_caillour_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q8_mousser_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_mousser_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q8_mousser_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_mousser_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q8_mousser_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_mousser_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q8_mousser_19_20" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_mousser_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q8_stalacr_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_stalacr_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_stalacr_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_stalacr_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_stalacr_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_stalacr_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_stalacr_19_20" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_stalacr_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_racinesr_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_racinesr_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q8_racinesr_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_racinesr_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q8_racinesr_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_racinesr_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q8_racinesr_19_20" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_racinesr_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q8_etagere_br_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_etagere_br_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q8_etagere_br_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_etagere_br_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q8_etagere_br_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_etagere_br_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q8_etagere_br_19_20" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_etagere_br_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q9_lianep_18_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_lianep_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q9_lianep_19_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_lianep_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q9_moussep_18_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_moussep_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q9_moussep_19_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_moussep_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q9_cailloup_18_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_cailloup_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q9_cailloup_19_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_cailloup_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q9_caillour_18_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_caillour_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q9_mousser_18_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_mousser_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q9_mousser_19_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_mousser_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q9_racinesr_18_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_racinesr_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q9_racinesr_19_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_racinesr_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q9_etagerer_18_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_etagerer_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q9_etagerer_19_18" type="MultiMeshInstance3D" parent="Vues/q9"]
+multimesh = ExtResource("x_q9_etagerer_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q10_lianep_16_16" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_lianep_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q10_lianep_16_17" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_lianep_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q10_caillour_16_16" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_caillour_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q10_caillour_16_17" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_caillour_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 46.0
+
+[node name="q10_mousser_16_16" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_mousser_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q10_mousser_16_17" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_mousser_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 32.0
+
+[node name="q10_stalacr_16_16" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_stalacr_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q10_stalacr_16_17" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_stalacr_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q10_racinesr_16_16" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_racinesr_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q10_etagerer_16_16" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_etagerer_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q10_etagerer_16_17" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_etagerer_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q1_jarrep_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_jarrep_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q1_jarre_casseep_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_jarre_casseep_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q1_tambourp_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_tambourp_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q1_champip_19_20" type="MultiMeshInstance3D" parent="Vues/q1"]
+multimesh = ExtResource("x_q1_champip_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q2_rocailler_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_rocailler_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_rocailler_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_rocailler_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_rocailler_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_rocailler_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_tambourr_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_tambourr_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_tambourr_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_tambourr_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_tambourr_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_tambourr_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_tambourr_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_tambourr_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_grande_fougerer_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_grande_fougerer_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 105.0
+
+[node name="q2_grande_fougerer_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_grande_fougerer_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 105.0
+
+[node name="q2_grande_fougerer_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_grande_fougerer_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 105.0
+
+[node name="q2_grande_fougerer_19_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_grande_fougerer_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 105.0
+
+[node name="q2_fougerer_17_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_fougerer_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q2_fougerer_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_fougerer_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q2_fougerer_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_fougerer_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q2_fougerer_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_fougerer_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q2_fougerer_19_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_fougerer_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q2_fougerer_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_fougerer_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q2_jarre_casseep_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_jarre_casseep_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q2_jarre_casseep_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_jarre_casseep_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q2_jarre_casseep_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_jarre_casseep_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q2_bulbesp_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_bulbesp_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q2_bulbesp_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_bulbesp_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q2_bulbesr_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_bulbesr_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q2_bulbesr_18_19" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_bulbesr_18_19")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q2_bulbesr_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_bulbesr_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q2_bulbesr_19_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_bulbesr_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q2_tambourp_17_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_tambourp_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q2_tambourp_18_20" type="MultiMeshInstance3D" parent="Vues/q2"]
+multimesh = ExtResource("x_q2_tambourp_18_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_jarre_casseep_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarre_casseep_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q3_jarre_casseep_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarre_casseep_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q3_jarre_casseep_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarre_casseep_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q3_jarre_casseep_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarre_casseep_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q3_tambourp_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_tambourp_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_tambourp_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_tambourp_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_rocailler_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_rocailler_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_rocailler_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_rocailler_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_rocailler_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_rocailler_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q3_jarrep_16_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarrep_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q3_jarrep_16_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarrep_16_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q3_jarrep_17_19" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarrep_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q3_jarrep_17_20" type="MultiMeshInstance3D" parent="Vues/q3"]
+multimesh = ExtResource("x_q3_jarrep_17_20")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q4_bulbesr_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_bulbesr_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q4_bulbesr_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_bulbesr_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q4_bulbesr_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_bulbesr_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q4_bulbesr_17_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_bulbesr_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q4_fougerer_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_fougerer_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q4_fougerer_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_fougerer_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q4_fougerer_17_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_fougerer_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q4_rocailler_16_18" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_rocailler_16_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q4_rocailler_16_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_rocailler_16_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q4_rocailler_17_19" type="MultiMeshInstance3D" parent="Vues/q4"]
+multimesh = ExtResource("x_q4_rocailler_17_19")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_jarrep_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_jarrep_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q5_jarrep_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_jarrep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q5_jarre_casseep_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_jarre_casseep_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q5_jarre_casseep_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_jarre_casseep_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q5_jarre_casseep_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_jarre_casseep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q5_tambourr_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_tambourr_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_tambourr_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_tambourr_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_tambourr_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_tambourr_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_tambourr_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_tambourr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_corailr_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_corailr_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q5_corailr_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_corailr_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q5_corailr_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_corailr_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q5_corailr_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_corailr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q5_rocailler_16_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_rocailler_16_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_rocailler_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_rocailler_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_rocailler_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_rocailler_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_rocailler_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_rocailler_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_rocailler_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_rocailler_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q5_bulbesp_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_bulbesp_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q5_bulbesp_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_bulbesp_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q5_bulbesp_18_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_bulbesp_18_16")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q5_bulbesp_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_bulbesp_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q5_etagere_bp_17_16" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_bp_17_16")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_etagere_bp_17_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_bp_17_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q5_etagere_bp_18_17" type="MultiMeshInstance3D" parent="Vues/q5"]
+multimesh = ExtResource("x_q5_etagere_bp_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 62.0
+
+[node name="q6_jarrep_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_jarrep_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q6_jarrep_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_jarrep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q6_jarrep_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_jarrep_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q6_jarre_casseep_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_jarre_casseep_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q6_jarre_casseep_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_jarre_casseep_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q6_tambourp_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_tambourp_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q6_tambourp_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_tambourp_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q6_tambourp_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_tambourp_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q6_bulbesp_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_bulbesp_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q6_bulbesp_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_bulbesp_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q6_bulbesp_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_bulbesp_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q6_fougerep_17_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_fougerep_17_18")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q6_fougerep_18_17" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_fougerep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q6_fougerep_18_18" type="MultiMeshInstance3D" parent="Vues/q6"]
+multimesh = ExtResource("x_q6_fougerep_18_18")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q7_fougerer_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_fougerer_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q7_fougerer_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_fougerer_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q7_jarrep_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_jarrep_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q7_jarrep_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_jarrep_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q7_rocailler_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_rocailler_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q7_rocailler_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_rocailler_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q7_tambourr_18_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_tambourr_18_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q7_tambourr_19_17" type="MultiMeshInstance3D" parent="Vues/q7"]
+multimesh = ExtResource("x_q7_tambourr_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 75.0
+
+[node name="q8_bulbesr_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_bulbesr_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q8_bulbesr_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_bulbesr_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q8_bulbesr_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_bulbesr_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
+
+[node name="q8_jarre_casseer_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_jarre_casseer_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q8_jarre_casseer_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_jarre_casseer_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q8_jarre_casseer_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_jarre_casseer_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q8_jarre_casseer_19_20" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_jarre_casseer_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 50.0
+
+[node name="q8_fougerer_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_fougerer_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q8_fougerer_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_fougerer_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q8_fougerer_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_fougerer_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 58.0
+
+[node name="q8_lianer_19_17" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_lianer_19_17")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_lianer_19_18" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_lianer_19_18")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_lianer_19_19" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_lianer_19_19")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q8_lianer_19_20" type="MultiMeshInstance3D" parent="Vues/q8"]
+multimesh = ExtResource("x_q8_lianer_19_20")
+material_override = SubResource("mflore")
+visibility_range_end = 85.0
+
+[node name="q10_bulbesr_16_16" type="MultiMeshInstance3D" parent="Vues/q10"]
+multimesh = ExtResource("x_q10_bulbesr_16_16")
+material_override = SubResource("mflore")
+visibility_range_end = 60.0
 
 [node name="Flot_station" type="MeshInstance3D" parent="Vues/q3"]
 mesh = ExtResource("x_flot_station")
@@ -754,126 +2941,147 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -105.000, -46.700, -13.550)
 script = ExtResource("bloc")
 taille = Vector3(5.8, 6.6, 0.4)
 matiere = 5
+nu = true
 
 [node name="Barricade" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.600, -49.440, 3.200)
 script = ExtResource("bloc")
 taille = Vector3(0.42, 1.08, 2.6)
 matiere = 5
+nu = true
 
 [node name="Montant" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.600, -49.380, 2.020)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Montant2" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.600, -49.380, 4.380)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Barricade2" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.800, -49.440, 12.600)
 script = ExtResource("bloc")
 taille = Vector3(0.42, 1.08, 2.6)
 matiere = 5
+nu = true
 
 [node name="Montant3" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.800, -49.380, 11.420)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Montant4" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.800, -49.380, 13.780)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Barricade3" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -101.200, -49.440, -5.600)
 script = ExtResource("bloc")
 taille = Vector3(2.6, 1.08, 0.42)
 matiere = 5
+nu = true
 
 [node name="Montant5" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -102.380, -49.380, -5.600)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Montant6" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -100.020, -49.380, -5.600)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Barricade4" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -109.600, -49.440, 15.600)
 script = ExtResource("bloc")
 taille = Vector3(2.6, 1.08, 0.42)
 matiere = 5
+nu = true
 
 [node name="Montant7" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -110.780, -49.380, 15.600)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Montant8" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.420, -49.380, 15.600)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Barricade5" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -111.600, -49.440, -1.200)
 script = ExtResource("bloc")
 taille = Vector3(0.42, 1.08, 2.4)
 matiere = 5
+nu = true
 
 [node name="Montant9" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -111.600, -49.380, -2.280)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Montant10" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -111.600, -49.380, -0.120)
 script = ExtResource("bloc")
 taille = Vector3(0.54, 1.2, 0.54)
 matiere = 3
+nu = true
 
 [node name="Caisse" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -95.900, -49.230, -1.700)
 script = ExtResource("bloc")
 taille = Vector3(1.4, 1.5, 1.4)
 matiere = 4
+nu = true
 
 [node name="Caisse2" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -95.600, -49.430, -3.200)
 script = ExtResource("bloc")
 taille = Vector3(1.2, 1.1, 1.2)
 matiere = 4
+nu = true
 
 [node name="Caisse3" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -100.600, -49.130, 17.400)
 script = ExtResource("bloc")
 taille = Vector3(1.6, 1.7, 1.6)
 matiere = 4
+nu = true
 
 [node name="Caisse4" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -112.700, -49.280, -3.900)
 script = ExtResource("bloc")
 taille = Vector3(1.4, 1.4, 1.4)
 matiere = 4
+nu = true
 
 [node name="Caisse5" type="StaticBody3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -103.700, -49.380, 17.500)
 script = ExtResource("bloc")
 taille = Vector3(1.4, 1.2, 1.4)
 matiere = 4
+nu = true
 
 [node name="Panneau" type="Marker3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -94.600, -49.900, 8.000)
@@ -1047,6 +3255,7 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.190, -69.500, -104.000
 script = ExtResource("bloc")
 taille = Vector3(0.1, 6.2, 0.12)
 matiere = 2
+nu = true
 
 [node name="Panneau" type="Marker3D" parent="Q10_Seuil"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -113.400, -72.600, -104.000)
@@ -1421,6 +3630,8 @@ salle = "q7"
 genre = "cogneur"
 caractere = "gars"
 activite = "garde"
+
+[node name="Habits" parent="." instance=ExtResource("habits")]
 
 [node name="Joueur" parent="." instance=ExtResource("joueur")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.000, -64.800, 5.100)

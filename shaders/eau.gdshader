@@ -24,7 +24,16 @@ void fragment() {
 	float f = faisceau(pm);
 	ALBEDO += vec3(1.0, 0.92, 0.78) * f * (0.010 + 0.16 * smoothstep(0.70, 1.0, 1.0 - b) * (0.3 + a)) + fond * feux(pm, vec3(0.0, 1.0, 0.0)) * 2.0;
 	ALPHA = (0.62 + 0.3 * rase) * (rond ? 1.0 - smoothstep(0.90, 1.0, r) : 1.0);
-	if (dessin) {
+	if (dessin && !rond) {
+		// grand bassin : deux bleus par larges nappes, des reflets qui glissent, un trait clair le long des murs
+		float n1 = texture(grain, pm.xz * 0.021 + vec2(TIME * 0.004, TIME * 0.003) + a * 0.02).r;
+		float n2 = texture(grain, pm.xz * 0.050 + vec2(-TIME * 0.007, TIME * 0.005) + a * 0.03).b;
+		vec3 c = mix(fond, reflet * 0.62, smoothstep(0.46, 0.49, n1) * 0.55 + smoothstep(0.58, 0.61, n1) * 0.35);
+		c += vec3(0.18, 0.30, 0.34) * (1.0 - smoothstep(0.03, 0.08, n2)) * smoothstep(0.45, 0.55, a);
+		c += vec3(0.08, 0.17, 0.21) * smoothstep(0.35, 0.40, rase);
+		ALBEDO = c + vec3(1.0, 0.92, 0.78) * f * 0.045 + reflet * feux(pm, vec3(0.0, 1.0, 0.0)) * 0.8;
+		ALPHA = 0.84 + 0.12 * rase;
+	} else if (dessin) {
 		// clair au bord, profond au milieu, par paliers ; de larges reflets qui glissent
 		float bord = r + (a - 0.5) * 0.10;
 		vec3 c = mix(reflet, fond, 1.0 - smoothstep(0.50, 0.56, bord) * 0.5 - smoothstep(0.76, 0.81, bord) * 0.5);

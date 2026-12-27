@@ -10,18 +10,32 @@ def piece(x,y,z):return cles[int(np.argmin([max(abs(x-c[0])/r[0],abs(y-c[1])/r[1
 groupe('Vues')
 for n in cles:
     O.append(f'[node name="{n}" type="Node3D" parent="Vues"]\n');p='Vues/'+n
-    for nn,mm in(('Roche','roche_'),('Pierre','pierre_')):O.append(f'[node name="{nn}" type="StaticBody3D" parent="{p}"]\nscript = ExtResource("roche")\n');O.append(f'[node name="Dessin" type="MeshInstance3D" parent="{p}/{nn}"]\nmesh = ExtResource("{res(mm+n)}")\nmaterial_override = SubResource("mroche")\n')
-O.append('[node name="Lit" type="StaticBody3D" parent="Vues/q4" groups=["verre", "piste"]]\nscript = ExtResource("roche")\n');O.append(f'[node name="Dessin" type="MeshInstance3D" parent="Vues/q4/Lit"]\nmesh = ExtResource("{res("lit_q4")}")\nmaterial_override = SubResource("mroche")\n')
+    for nn,mm in(('Roche','roche_'),('Pierre','pierre_')):O.append(f'[node name="{nn}" type="StaticBody3D" parent="{p}"]\nscript = ExtResource("roche")\n');O.append(f'[node name="Dessin" type="MeshInstance3D" parent="{p}/{nn}"]\nmesh = ExtResource("{res(mm+n)}")\nmaterial_override = SubResource("{dict(Roche="mroche",Pierre="mpierre")[nn]}")\n')
+O.append('[node name="Lit" type="StaticBody3D" parent="Vues/q4" groups=["verre", "piste"]]\nscript = ExtResource("roche")\n');O.append(f'[node name="Dessin" type="MeshInstance3D" parent="Vues/q4/Lit"]\nmesh = ExtResource("{res("lit_q4")}")\nmaterial_override = SubResource("mpierre")\n')
 for n,(pl,T_) in SE.items():
-    c=T_[:,9:12].mean(0);O.append(f'[node name="{n}" type="MultiMeshInstance3D" parent="Vues/{piece(*c)}"]\nmultimesh = ExtResource("{res(n,"MultiMesh")}")\nmaterial_override = SubResource("mflore")\nvisibility_range_end = {dict(mousse=32,champi=50,fougere=58,roseau=70).get(pl,0)}.0\n')
+    c=T_[:,9:12].mean(0);O.append(f'[node name="{n}" type="MultiMeshInstance3D" parent="Vues/{SALLE_DE.get(n) or piece(*c)}"]\nmultimesh = ExtResource("{res(n,"MultiMesh")}")\nmaterial_override = SubResource("mflore")\nvisibility_range_end = {PORTEES.get(pl,70)}.0\n')
 exec(open('outils/aqueduc_jeu.py').read())
+# --- ce que les pirates ont installé : même dessin que la surface (outils/habillage.py)
+import habillage as ha, mises_en_scene as mi
+from formes import *
+def terre(x,z):
+    h=next((h for h in(-48.5,-62.,-68.5,-72.,-84.) if Cl.v(np.array([[x,h,z]],float))[0]<0),None);return -1e3 if h is None else Cl.sol(x,z,h)
+def decor_aqueduc(ch):
+    r=np.random.default_rng(4);m=ha.MAILLES.setdefault('grand_station',M());X,Y,Z=A([1.,0,0]),A([0,1.,0]),A([0,0,1.]);y=-49.97
+    mi.touret(m,-97.,y,6.6,.4,.85,.8,r);mi.touret(m,-114.2,y,8.4,1.9,.7,.7,r,'#5b6d86')
+    mi.banniere(m,(-93.05,-43.2,15.4),-Z,2.2,4.2,'#2f3e58',r);mi.banniere(m,(-93.05,-43.2,.6),-Z,2.2,4.2,'#c8703a',r)
+    for a,b_,f in(((-105,y+4,9),(-97,y+.1,6.8),1.2),((-107,y+5,4),(-114,y+.1,8.2),1.4),((-104,y+3,3),(-96.5,y+1.2,-1.8),.9)):tube(m,pend(a,b_,f,9),.08,'#1d1e24',MAT,5)
+    for a,b_ in(((-93.6,-43.6,2),(-93.6,-43.6,14)),((-97.5,-41,-8),(-97.5,-41,16)),((-97.5,-41,-8),(-105,-42,-12.6))):mi.ampoules(m,a,b_,1.1,r,8)
+ha.habiller('aqueduc',terre,{'Q3_':dict(genre='camp',dens=1.,propre=1,galerie=1),'':dict(genre='oume',propre=1,galerie=1)},decor_aqueduc)
 ENT='''[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/aqueduc.gd" id="region"]
 '''+''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in SCRIPTS)+'''[ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
-[ext_resource type="Shader" path="res://shaders/grotte.gdshader" id="sroche"]
+[ext_resource type="Shader" path="res://shaders/grotte_dessin.gdshader" id="sroche"]
+[ext_resource type="Shader" path="res://shaders/pierre_dessin.gdshader" id="spierre"]
+[ext_resource type="PackedScene" path="res://scenes/region/aqueduc_habits.scn" id="habits"]
 [ext_resource type="Shader" path="res://shaders/flore.gdshader" id="sflore"]
 [ext_resource type="Shader" path="res://shaders/flot.gdshader" id="sflot"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
@@ -29,6 +43,19 @@ ENT='''[gd_scene format=3]
 [sub_resource type="ShaderMaterial" id="mroche"]
 shader = ExtResource("sroche")
 shader_parameter/grain = ExtResource("grain")
+shader_parameter/neutre = 0.35
+shader_parameter/penombre = 0.92
+shader_parameter/plaques = 0.600
+
+[sub_resource type="ShaderMaterial" id="mpierre"]
+shader = ExtResource("spierre")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/neutre = 0.30
+shader_parameter/penombre = 0.85
+shader_parameter/plaques = 0.900
+shader_parameter/pale = 0.90
+shader_parameter/monte = 0.42
+shader_parameter/touffes = 0.6
 
 [sub_resource type="ShaderMaterial" id="mflore"]
 shader = ExtResource("sflore")
