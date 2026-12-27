@@ -11,12 +11,12 @@ var _trame: MeshInstance3D
 
 func _ready() -> void:
 	_mur = MeshInstance3D.new()
-	_mur.mesh = BoxMesh.new()
-	_mur.mesh.size = taille
-	_mur.material_override = Bloc.materiau(matiere)
+	_mur.mesh = Bloc.boite(taille, matiere)
+	_mur.material_override = Bloc.peint()
 	add_child(_mur)
 	_trame = MeshInstance3D.new()
-	_trame.mesh = _mur.mesh
+	_trame.mesh = BoxMesh.new()
+	_trame.mesh.size = taille
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

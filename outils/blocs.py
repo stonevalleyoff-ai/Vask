@@ -78,9 +78,12 @@ T='''[gd_scene format=3]
 @RES[ext_resource type="ArrayMesh" path="res://scenes/region/@RELIEF" id="desert"]
 [ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="ciel"]
 [ext_resource type="Shader" path="res://shaders/dune.gdshader" id="dune"]
+[ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
+[ext_resource type="Texture2D" path="res://modeles/facettes.png" id="facettes"]
 
 [sub_resource type="ShaderMaterial" id="mciel"]
 shader = ExtResource("ciel")
+shader_parameter/grain = ExtResource("grain")
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("mciel")
@@ -89,17 +92,19 @@ radiance_size = 2
 [sub_resource type="Environment" id="env"]
 background_mode = 2
 sky = SubResource("sky")
-ambient_light_source = 3
-ambient_light_energy = 0.5
-tonemap_mode = 3
-tonemap_white = 6.0
+ambient_light_source = 2
+ambient_light_color = Color(0.56, 0.58, 0.74, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 0
 fog_enabled = true
-fog_light_color = Color(0.86, 0.6, 0.5, 1)
-fog_density = 0.0016
+fog_light_color = Color(0.56, 0.40, 0.40, 1)
+fog_density = 0.0015
 fog_sky_affect = 0.0
 
 [sub_resource type="ShaderMaterial" id="mdune"]
 shader = ExtResource("dune")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/facettes = ExtResource("facettes")
 
 [node name="@NOM" type="Node3D"]
 script = ExtResource("region")
@@ -109,10 +114,12 @@ environment = SubResource("env")
 
 [node name="Etoile" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.809017, 0.415627, -0.415627, 0, 0.707107, 0.707107, 0.587785, -0.572061, 0.572061, 0, 40, 0)
-light_color = Color(1, 0.886, 0.69, 1)
-light_energy = 0.8
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 0.95
 shadow_enabled = true
 shadow_bias = 0.06
+directional_shadow_mode = 1
+directional_shadow_pancake_size = 60.0
 directional_shadow_max_distance = 80.0
 
 [node name="Contrejour" type="DirectionalLight3D" parent="."]
@@ -124,6 +131,7 @@ light_energy = 0.22
 script = ExtResource("terrain")
 
 [node name="Dessin" type="MeshInstance3D" parent="Desert"]
+cast_shadow = 0
 mesh = ExtResource("desert")
 material_override = SubResource("mdune")
 

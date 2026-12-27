@@ -51,7 +51,7 @@ Le modèle : `outils/blender/canon_body.py` (sculpture) et `outils/blender/g_can
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
 - `scenes/bord.tscn` puis `scenes/intro.tscn` : l'introduction, décrite plus bas.
 - `scripts/` : le code. `voix/` : les répliques. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
-- `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. `outils/grottes.py` et `outils/aqueduc.py` font de même pour les grottes et l'aqueduc, voir plus bas. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
+- `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. `outils/grottes.py` et `outils/aqueduc.py` font de même pour les grottes et l'aqueduc, voir plus bas. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes, et l'habillage est décrit dans « L'allure de la surface ».
 
 ## L'introduction
 
@@ -80,9 +80,32 @@ La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Sept zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse en blocs, puis les grottes et l'aqueduc, déjà sculptés, soit 49 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Sept zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse, puis les grottes et l'aqueduc, soit 49 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
 
-Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
+Les couleurs ont un sens : doré pour le chemin, rouge pour ce qui est fermé.
+
+### L'allure de la surface
+
+Le style suit la direction artistique : dessiné à la main, couleurs simples, décors très denses, sauf dans les dunes qui restent dépouillées.
+
+- **Les dunes** sont du verre noir, comme de l'obsidienne : de grands éclats, des arêtes vives, le reflet du ciel. Du sable brûlé reste par langues. Quelques éléments forts seulement : des vagues de verre figées au moment de déferler, une cage thoracique géante à la sortie du cockpit, un crâne, des arbres de verre laissés par la foudre, un grand anneau oumé brisé au loin.
+- **Les épaves et le camp** sont en plaques de récup : tôles ondulées, trous, ventilateurs, câbles, tuyaux, affiches et étendards de la Main Noire, étagères, armes, guirlandes, ferraille. **L'usure est de la rouille** : elle coule sous les joints, par endroits seulement. Pas de taches sombres semées partout.
+- **Les Oumé** : pierre claire aux bords arrondis, filets et disques dorés, niches, gardiens ronds.
+
+Les blocs de la scène ne servent plus qu'aux collisions (`nu = true`). Leur dessin est fabriqué à part, d'un seul tenant :
+
+1. `python3 outils/region_dunes.py` (ou `outils/arene.py`) écrit la scène et calcule l'habillage ;
+2. `godot --headless -s outils/habits.gd -- dunes` (ou `arene`) le range dans `scenes/region/dunes_habits.scn`.
+
+Les deux étapes sont à refaire dès qu'un bloc bouge. Où régler quoi :
+
+- `outils/habillage.py` : le dessin de chaque matière (`PAL` pour les couleurs) et la dispersion des objets.
+- `outils/details.py` : les objets eux-mêmes, et les listes `MURS`, `PIEDS`, `HAUTS` qui disent lesquels vont où.
+- `outils/mises_en_scene.py` : `STYLES` règle chaque salle (`dens` pour la densité), et `decor` contient les pièces uniques.
+- `outils/formes.py` : les formes de base.
+- `shaders/decor.gdshader` : peinture, rouille, métal, pierre. `shaders/dune.gdshader` : le sol. `shaders/ciel.gdshader` : le ciel. `shaders/surface.gdshaderinc` : l'obsidienne et la lumière par paliers.
+
+Pour le téléphone, chaque morceau existe en trois finesses selon la distance, et les ombres viennent de volumes très simples. En moyenne, une salle demande deux fois moins d'objets à dessiner qu'avant, et un cinquième de triangles en moins.
 
 Le Frein sera dans le temple, qui n'est pas encore construit. En attendant, les combats en accès direct le donnent pour l'essai.
 
@@ -400,6 +423,20 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
+**Style dessiné :** toute la surface, l'arène, le jardin lumineux et la galerie des racines. Les autres salles des grottes et l'aqueduc ont encore l'ancien style.
+
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** les trois autres zones (d'abord le temple, dont la porte est au bout de la citerne), les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.
+**Ensuite :** les trois autres zones (d'abord le temple, dont la porte est au bout de la citerne), les événements et les énigmes, les autres améliorations et la faune.
+
+## Idées gardées pour plus tard
+
+Rien de tout cela n'est dans le jeu : ce sont des notes.
+
+**Les portails.** Deux passages reliés, avec un dessin propre aux Oumé. Jamais illimités : des munitions à trouver régulièrement, et un usage compté.
+
+**La chaleur du canon.** Une seule jauge pour le canon et les pouvoirs oumés.
+- Elle monte quand Soren tire en rafale, et plus vite quand il charge. Au bout, le canon surchauffe.
+- Le Frein, et peut-être le portail, puisent dedans : se servir d'un pouvoir refroidit le canon.
+- Rester appuyé charge et chauffe. Si on relâche, le canon reste chargé et on peut utiliser les pouvoirs ; un nouvel appui tire.
+- Bascule à 75 % : en dessous, la charge retombe toute seule ; au-dessus, elle s'emballe jusqu'à la surchauffe. Un bip marque les 75 %, et il s'accélère vers 95 %.

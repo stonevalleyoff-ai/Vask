@@ -1,5 +1,5 @@
 """Fabrique l'arène de la Fouisseuse : terrasse ouest, couloir de l'hélice, cuvette, terrier et sortie vers les Chutes.
-Usage : python3 outils/arene.py   (depuis la racine du projet)
+Usage : python3 outils/arene.py   (depuis la racine du projet), puis  godot --headless -s outils/habits.gd -- arene
 Attention : relancer ce script remplace scenes/region/arene.tscn."""
 import blocs
 from blocs import *
@@ -79,8 +79,13 @@ salle('ar2','Cuvette',(-97.6,-44),(-24,50),(-34,34),(-58,-19.9,0),W,-40.,'Survis
 O.append('[node name="Objets" type="Node3D" parent="."]\n')
 objet('ReserveTerrier',CX-7.6,-20,38.6,0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
+# --- habillage : ce qu'on voit (outils/habillage.py)
+import habillage as ha, mises_en_scene as mi
+def extra(ch,pose=mi.decor_arene(h1,CX,FOND)):pose(ch);ha.ombre_relief(hauteur,-160,40,-60,60,3.,trou)
+ha.habiller('arene',h1,mi.STYLES_ARENE,extra)
 R_='''[ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
 [ext_resource type="Script" path="res://scripts/fouisseuse.gd" id="fouisseuse"]
 [ext_resource type="PackedScene" path="res://modeles/helice.glb" id="pales"]
+[ext_resource type="PackedScene" path="res://scenes/region/arene_habits.scn" id="habits"]
 '''
 ecrire_scene('scenes/region/arene.tscn','Arene','arene.gd','arene_terrain.obj',(8,.1,0),R_)

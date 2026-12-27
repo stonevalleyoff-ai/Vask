@@ -19,6 +19,8 @@ func _ready() -> void:
 	_base = position.y
 	_lisere = $Lisere.material_override.duplicate()
 	$Lisere.material_override = _lisere
+	$Dessin.mesh = Bloc.boite(Vector3(6.9, 20, 3), Bloc.Matiere.COQUE)
+	$Dessin.material_override = Bloc.peint()
 
 
 func freiner(t: float) -> void:

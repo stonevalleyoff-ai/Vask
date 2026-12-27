@@ -1,5 +1,5 @@
 """Fabrique la région des Dunes en blocs simples : relief du désert et scène Godot.
-Usage : python3 outils/region_dunes.py   (depuis la racine du projet)
+Usage : python3 outils/region_dunes.py   (depuis la racine du projet), puis  godot --headless -s outils/habits.gd -- dunes
 Attention : relancer ce script remplace scenes/region/dunes_region.tscn."""
 import blocs
 from blocs import *
@@ -28,7 +28,7 @@ bz=np.unique(np.r_[np.linspace(-520,de.CZ0,10),np.linspace(de.CZ0,de.CZ1,8),np.l
 for a in((np.linspace(-520,x0,16),np.linspace(-520,470,40)),(np.unique(np.r_[np.linspace(x1,de.CX1,4),np.linspace(de.CX1,640,13)]),bz),(np.unique(np.r_[np.linspace(x0,0,9),np.linspace(0,x1,14)]),np.unique(np.r_[np.linspace(-520,de.CZ0,10),np.linspace(de.CZ0,z0,8)])),(np.linspace(x0,x1,20),np.linspace(z1,470,16))):ajoute(*a,loin,camp)
 ecrire_relief('scenes/region/terrain.obj')
 de.ecrire_bassin('scenes/region/camp_terrain.obj','scenes/region/coulee.obj')
-O.append('[node name="DesertCamp" type="StaticBody3D" parent="."]\nscript = ExtResource("terrain")\n\n[node name="Dessin" type="MeshInstance3D" parent="DesertCamp"]\nmesh = ExtResource("camp_relief")\nmaterial_override = SubResource("mdune")\n')
+O.append('[node name="DesertCamp" type="StaticBody3D" parent="."]\nscript = ExtResource("terrain")\n\n[node name="Dessin" type="MeshInstance3D" parent="DesertCamp"]\ncast_shadow = 0\nmesh = ExtResource("camp_relief")\nmaterial_override = SubResource("mdune")\n')
 # --- épave
 g=groupe('E1_Cockpit');B(g,'Plancher',(1,8),(-.6,.12),(3,11),SOMBRE);B(g,'FlancG',(.6,1.2),(0,2.8),(3,11),ROUILLE);B(g,'FlancD',(7.8,8.4),(0,2.2),(4,11),ROUILLE);B(g,'Fond',(.6,8.4),(0,3),(10.6,11.4),SOMBRE);B(g,'Toit',(.6,8.4),(2.9,3.2),(6.5,11.4),ROUILLE)
 inst(g,'Aile','aile',-7,1.2,6,.7,2.2,.25);inst(g,'Tole','tole',9.5,.2,-6,1.1,2);inst(g,'Reacteur','reacteur',-10,1.2,-2.2,2.2,2.2)
@@ -46,12 +46,17 @@ O.append(f'[node name="Margelle" type="Node3D" parent="{g}"]\ntransform = {tr(-3
 aig(g,-53,-74,16,2.2);aig(g,-90,-62,11,1.8)
 g=groupe('D2_MerDeVerre')
 for a in((-74,-4,20,2.6),(-24,37,15,2),(-30,-10,12,1.8),(-60,31,9,1.4),(-66,39,24,3),(-47,6,7,1.2)):aig(g,*a)
+# le grand squelette et les arbres de foudre (dessinés par outils/mises_en_scene.py)
+y=h1(-75,10);B(g,'Crane',(-79,-70.6),(y-1,y+3.2),(8,12),PALE)
+for x,z,h in((-79,27,6.5),(-21,-25.5,5.5),(-9.6,12.2,4.6),(-70,-33,5.)):y=h1(x,z);B(g,'Fulgurite',(x-.22,x+.22),(y-1,y+h),(z-.22,z+.22),PALE)
 g=groupe('D3_AiguillesHautes')
 for n,x,z,h in(('Palier1',-58,56,8),('Palier2',-66,54,11),('Palier3',-74,54,14),('Palier4',-82,56,17),('Palier6',-73,76,20)):P(g,n,x,z,h,5,5,VERRE,h-3.5)
 P(g,'Palier5',-82,75.5,17,5,9,VERRE,13.5)
 P(g,'Belvedere',-64,74,23,7,7,VERRE,19);B(g,'MurDore',(-87,-84.1),(11,24.5),(53,77),DORE);panneau(g,-64,23.5,74,'Le nid des Ririrard est plus haut. Il faudra figer les débris qui tombent : outil Ancre.',4.5)
 P(g,'Nid',-105,70,40,12,12,VERRE,2);aig(g,-105,70,36,6,4);aig(g,-54,70,19,2.4);aig(g,-90,66,26,3)
-g=groupe('D5_DuneCreuse');aig(g,47,28,14,2);aig(g,74,0,18,2.4);aig(g,60,-1,8,1.3)
+g=groupe('D5_DuneCreuse')
+for x,z,h in((79,22,6.),(42,-3.4,5.)):y=h1(x,z);B(g,'Fulgurite',(x-.22,x+.22),(y-1,y+h),(z-.22,z+.22),PALE)
+aig(g,47,28,14,2);aig(g,74,0,18,2.4);aig(g,60,-1,8,1.3)
 g=groupe('D6_AbriDePierre')
 B(g,'Sol',(-122,-99),(-1,.06),(-57.5,-42.5),PALE);B(g,'Toit',(-122,-99),(2.9,4.4),(-57.5,-42.5),PALE);porte(g,-101,-99.4,0,2.9,-57.5,-42.5,PALE,oz=(-51.6,-48.4),oy=(0,1.25));B(g,'Fond',(-122.5,-121),(0,2.9),(-54,-42.5),PALE);B(g,'Fond',(-122.5,-121),(1.25,2.9),(-55.5,-54),PALE);B(g,'Cote',(-122,-99),(0,2.9),(-58,-55.5),PALE);B(g,'Cote',(-122,-99),(0,2.9),(-44.5,-42),PALE)
 B(g,'PetiteTable',(-113,-111.4),(0,.5),(-49,-47.6),SOMBRE);B(g,'PetitBanc',(-113,-111.6),(0,.28),(-46.9,-46.3),SOMBRE);B(g,'Etagere',(-120.8,-120),(0,1.4),(-53,-48),SOMBRE);B(g,'Seuil',(-99.4,-99),(1.25,1.5),(-52,-48),DORE)
@@ -274,5 +279,10 @@ def poste(i,s,x,y,z,k,o):
     if 'vers' in o:t+=f'prevenir = Vector3({o["vers"][0]}, {y}, {o["vers"][1]})\n'
     O.append(t)
 for i,a in enumerate(PIR):poste(i,*a)
+# ---------------------------------------------------------------- habillage : ce qu'on voit (outils/habillage.py)
+import habillage as ha, mises_en_scene as mi
+def terre(x,z):return float(de.relief(np.array([float(x)]),np.array([float(z)]))[0]) if z<-120 and 0<x<360 else h1(x,z)
+def extra(ch,pose=mi.decor(terre,h1,de)):pose(ch);ha.ombre_relief(hauteur,-150,275,-120,105,trou=trou);ha.ombre_relief(de.relief,0,360,-292,-120,trou=de.trou)
+ha.habiller('dunes',terre,mi.STYLES,extra)
 sy=h1(0,-2)+.3
-ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere','raie','meute','descente','raccourci','projecteur','sirene','radio','digicode','chef','hangar','ascenseur','montecharge','margelle','effondrement','objet_libre'))+''.join(f'[ext_resource type="PackedScene" path="res://modeles/{n}.glb" id="d_{n}"]\n' for n in('guetteur','crecelle','cogneur'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n[ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]\n[ext_resource type="ArrayMesh" path="res://scenes/region/coulee.obj" id="coulee"]\n[ext_resource type="ArrayMesh" path="res://scenes/region/camp_terrain.obj" id="camp_relief"]\n')
+ecrire_scene('scenes/region/dunes_region.tscn','RegionDunes','region.gd','terrain.obj',(0,sy,-2),''.join(f'[ext_resource type="Script" path="res://scripts/{n}.gd" id="{n}"]\n' for n in('nacelle','interrupteur','illusion','barriere','raie','meute','descente','raccourci','projecteur','sirene','radio','digicode','chef','hangar','ascenseur','montecharge','margelle','effondrement','objet_libre'))+''.join(f'[ext_resource type="PackedScene" path="res://modeles/{n}.glb" id="d_{n}"]\n' for n in('guetteur','crecelle','cogneur'))+'[ext_resource type="PackedScene" path="res://scenes/region/anneau.tscn" id="anneau"]\n[ext_resource type="Script" path="res://scripts/verre_coupant.gd" id="verre"]\n[ext_resource type="Script" path="res://scripts/cour.gd" id="cour"]\n[ext_resource type="ArrayMesh" path="res://scenes/region/coulee.obj" id="coulee"]\n[ext_resource type="PackedScene" path="res://scenes/region/dunes_habits.scn" id="habits"]\n[ext_resource type="ArrayMesh" path="res://scenes/region/camp_terrain.obj" id="camp_relief"]\n')
