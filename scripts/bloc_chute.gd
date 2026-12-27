@@ -63,14 +63,14 @@ func ancrer(t: float) -> void:
 	reste = t
 	_halo.visible = true
 	_halo.scale = Vector3.ONE * 1.6
-	Sons.jouer("fige", -4.0, 1.1)
+	Sons.jouer("fige", -13.0, 1.4)
 
 
 func lacher() -> void:
 	ancre = false
 	_halo.visible = false
 	collision_layer = 0
-	Sons.jouer("grince", -14.0, 1.4)
+	Sons.jouer("pince", -12.0, 0.6)
 
 
 func remise() -> void:

@@ -120,6 +120,7 @@ var _balancement := 0.0
 var _affaisse := 0.0
 var _roulis := 0.0
 var _secousse := 0.0
+var _vent := 0.0
 var _sonne := Vector2.ZERO         # la tête encore penchée par le dernier coup
 var _oeil := 1.6
 var _au_sol := false
@@ -1097,8 +1098,8 @@ func attraper(o: ObjetLibre) -> void:
 	_tenu_v = Vector3.ZERO
 	_tenu_p = o.global_position
 	o.saisir()
-	Sons.jouer("pince", -5.0, 1.1)
-	Sons.jouer("aspire", -10.0, 1.2)
+	Sons.jouer("pince", -8.0, 1.1)
+	Sons.jouer("saisie", -14.0)
 	var e := Effets.ici(self)
 	e.gerbe(o.global_position, (noyau.global_position - o.global_position).normalized(), Color(1, 0.8, 0.5), 9, 7.0, 40.0, 0.04, 0.3)
 	e.fumee(o.global_position - Vector3(0, o.rayon, 0), Vector3.UP, 3, 0.35, 0.9, 0.7)
@@ -1321,7 +1322,9 @@ func _process(dt: float) -> void:
 	_reperer(dt)
 	canon.animer(dt, Vector3(0.33 + cos(_balancement) * 0.014 * ampl, -0.29 + absf(sin(_balancement)) * 0.02 * ampl - _affaisse * 0.25 - (0.3 if scan else 0.0) - monte * 0.12, -0.5), Vector3(0.05, 0.07, -_roulis * 1.2))
 	_porter(dt)
-	Sons.vent.volume_db = linear_to_db(0.012 + clampf(vit / 14.0, 0.0, 1.0) * 0.11)
+	# le vent : à peine un souffle en courant, il ne siffle qu'aux grandes vitesses (surf, chute, portails)
+	_vent = lerpf(_vent, 0.005 + 0.014 * clampf(vit / 12.0, 0.0, 1.0) + 0.09 * smoothstep(13.0, 27.0, velocity.length()), 1.0 - exp(-5.0 * dt))
+	Sons.vent.volume_db = linear_to_db(_vent)
 
 
 func vitesse_kmh() -> int:

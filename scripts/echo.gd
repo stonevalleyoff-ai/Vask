@@ -37,7 +37,7 @@ func utiliser() -> void:
 	double.fin = _t
 	get_parent().add_child(double)
 	joueur.canon.tir("frein")
-	Sons.jouer("fige", -5.0, 1.3)
+	Sons.jouer("fige", -12.0, 1.5)
 	jauge = 0.0
 
 

@@ -397,6 +397,8 @@ Deux meutes : trois bêtes dans la dune creuse, cinq devant le temple. `scripts/
 
 **La voix.** De vrais enregistrements de chiens et de loups, libres de droits (`sons/CREDITS.md`). Chaque bête a son timbre, et le son la suit.
 
+**Les sons de Soren :** le vent de la course reste un souffle et ne monte qu'aux grandes vitesses (`_vent`, fin de `scripts/joueur.gd`). La prise d'un objet joue `saisie.wav`, un quart de seconde. Un son bref se règle là où il est joué, dans `Sons.jouer(nom, volume, hauteur)` ; éviter d'y mettre un son de plusieurs secondes.
+
 **Les voix des autres bêtes** viennent aussi de vrais animaux (`outils/sons_betes.py`) : vaches ralenties pour l'ouramble et le filambule, rat pour le drefenain, oiseaux et singes de forêt pour la raie, lion pour le Colosse, porc et lion pour la Fouisseuse et la Tympane. Une bête paisible demande la parole avant de crier : `Sons.peut_crier(espèce, position)` n'en laisse parler qu'une à la fois, avec sept à vingt secondes de silence, et jamais la même espèce deux fois de suite avant longtemps. Les pas lourds passent par `Sons.pas_lourd`.
 
 La raie et le coyote sont animés os par os par `scripts/anime_os.gd`, sans animation enregistrée. Accès direct sur l'écran de départ, sans toucher à la partie en cours.
