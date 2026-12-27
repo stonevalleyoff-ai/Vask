@@ -70,6 +70,7 @@ var a_eclats := false             # tir en éclats trouvé
 var ecoute := false               # scan audio : la visière entend la langue des Oumé
 var secours := false              # réserve de secours : relève Soren une fois
 var gourde := false               # gourde oumée : la réserve de secours se remplit à chaque point d'eau
+var lampe: Lampe                  # lampe frontale, dans les sous-sols seulement
 var immersion := 0.0              # mètres d'eau au-dessus des pieds, posé par la zone
 const NOYE := 1.35                # au-delà, Soren a la tête sous l'eau : tout devient lent et léger
 var arme := "normal"

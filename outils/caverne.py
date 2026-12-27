@@ -65,14 +65,15 @@ class Caverne:
         d=L-P;l=np.linalg.norm(d,axis=1);o=np.ones(len(P));
         for t in np.linspace(.04,.94,n):q=s.v(P+d*t);o=np.minimum(o,np.clip(.5-q*1.6/(1+.12*l*t),0,1))
         return o
-    def eclaire(s,P,N,lampes,ambiant):
-        """lampes : (position, couleur, portée, force, doux). Rend une couleur linéaire par point"""
+    def eclaire(s,P,N,lampes,ambiant,jour=()):
+        """lampes : (position, couleur, portée, force, doux). Rend une couleur linéaire par point.
+        s.part garde, pour chaque point, la part de lumière venue des êtres vivants et celle venue du jour (couleurs citées dans jour)"""
         P=np.asarray(P,float);Q=P+N*.55;C=np.zeros((len(P),3));occ=np.zeros(len(P))
         for t,w in((1.,.30),(2.5,.28),(5.,.24),(9.,.18)):occ+=w*np.clip(-s.v(P+N*t)/t,0,1)
-        C+=(occ**1.3)[:,None]*ambiant(P,N)
+        C+=(occ**1.3)[:,None]*ambiant(P,N);D=np.zeros((len(P),2));lu=np.array([.30,.50,.20])
         for p,c,r,f,doux in lampes:
             p=np.array(p,float);d=p-Q;l=np.linalg.norm(d,axis=1);i=np.flatnonzero(l<r)
             if not len(i):continue
             nl=np.sum(N[i]*d[i],1)/(l[i]+1e-6);e=np.clip((nl+doux)/(1+doux),0,1)*(1-(l[i]/r)**2)**2*f/(1+(l[i]/(r*.42))**2);j=np.flatnonzero(e>.004)
-            if len(j):C[i[j]]+=(e[j]*s.ombre(Q[i[j]],p[None]))[:,None]*np.array(c)
-        return C
+            if len(j):w=e[j]*s.ombre(Q[i[j]],p[None]);C[i[j]]+=w[:,None]*np.array(c);D[i[j],int(tuple(c) in jour)]+=w*(np.array(c)@lu)
+        s.part=np.clip(D/(C@lu+1e-6)[:,None],0,1);return C

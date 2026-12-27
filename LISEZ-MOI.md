@@ -22,6 +22,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Frein | Clic droit ou F | LT |
 | Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
 | Scanner | E | Y |
+| Lampe du casque (sous terre) | L | Croix, bas |
 | Cibler une créature, attraper un objet | Clic du milieu ou T | Clic du stick droit |
 | Libérer la souris | Échap | Start |
 
@@ -183,7 +184,7 @@ Le mini-boss des grottes (`scripts/tympane.gd`), dans une grande salle ronde ent
 
 - **La blesser :** debout, tout ricoche. Il faut l'attirer dans un des cinq grands cristaux (`carillon.gd`, ils repoussent en 26 secondes) ou contre la paroi. Sonnée, elle s'affale, et les quatre grappes de cristaux de son dos se brisent.
 - **Ses attaques :** la charge sur le bruit, la morsure si on la frôle, le coup de queue dans son dos, la chute depuis le plafond (rond rouge au sol) et le cri. Un cristal arrête l'onde du cri ; un tir chargé dans l'éventail le coupe avant.
-- **À la moitié :** son cri souffle la lumière. Il reste l'éventail, les cristaux et les tirs pour y voir.
+- **À la moitié :** son cri souffle la lumière, et la lampe du casque avec, pour trois secondes. Ensuite il reste la lampe, l'éventail, les cristaux et les tirs pour y voir.
 - **Si Soren tombe :** elle remonte au plafond, mais les grappes brisées le restent.
 - **La salle** (`scripts/antre.gd`) : une herse de cristal ferme la sortie tant qu'elle est là. L'ancien passage direct vers les cristaux est effondré.
 - **Son corps** suit le chemin de son cou, os par os, ce qui lui permet d'épouser le sol, le mur et la voûte. Le modèle sort de `outils/blender/g_tympane.py`. Les réglages du combat sont en haut de `tympane.gd`.
@@ -244,6 +245,18 @@ Dix salles et sept recoins, sous la dune du temple. On y entre par les grottes, 
 3. Pour tout refaire : `python3 outils/aqueduc.py` (il faut `pip install manifold3d mapbox_earcut`), puis `godot -s outils/vers_godot.gd -- /tmp/aqueduc.json /tmp/aqueduc.bin scenes/region/aqueduc/`, avec affichage. Si la station change, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
 
 Le modèle du filambule sort de `outils/blender/g_filambule.py` (sculpture : `filambule_body.py`), les sons de l'eau de `outils/sons_eau.py`.
+
+## La lumière des sous-sols
+
+Dans les grottes et l'aqueduc, `scripts/lampe.gd` s'occupe de tout ce qui bouge dans la lumière. Ses réglages sont en haut du fichier.
+
+- **La lampe du casque** s'allume seule sous terre. Le bouton **Lampe** (ou L) la coupe. Elle est plus douce là où le jour tombe : la force par salle est dans `LAMPE`, en haut de `grottes.gd` et `aqueduc.gd`.
+- **Ses ombres sont vraies.** Un petit œil placé dans la lampe, sur le côté du casque, regarde ce qu'elle voit : colonnes, bêtes, pirates, cristaux. Si l'image reste sous 45 images par seconde pendant quatre secondes, les ombres du décor s'arrêtent, puis celles des bêtes.
+- **Ce qui vit éclaire en respirant.** La lumière des plantes et des cristaux bat lentement, sur eux et sur la roche autour. Elle monte quand Soren approche. Une grosse chute ou une explosion envoie un anneau de lumière qui court dans la grotte.
+- **Les tirs et la charge** éclairent les parois en passant.
+- **Le jour passe par les fêlures du verre** : ombres des fêlures au sol, lames de lumière et poussière dans les rais (`rai.gd`, `poussiere.gd`).
+
+La roche garde sa lumière calculée d'avance. Chaque point y range aussi la couleur propre de la pierre, et quelle part de sa lumière vient d'un être vivant ou du jour : c'est ce qui permet de la faire bouger pour presque rien. Le code commun est dans `shaders/sous_sol.gdshaderinc`. Une nouvelle zone souterraine n'a qu'à appeler `Lampe.creer(self, matière de la roche)`.
 
 ## Les pirates
 
@@ -346,7 +359,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

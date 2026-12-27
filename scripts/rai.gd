@@ -22,4 +22,7 @@ func _ready() -> void:
 	m.shader = load("res://shaders/rai.gdshader")
 	m.set_shader_parameter("force", force)
 	m.set_shader_parameter("teinte", Vector3(teinte.r, teinte.g, teinte.b))
+	m.set_shader_parameter("grain", load("res://modeles/grain_grotte.png"))
+	m.set_shader_parameter("hauteur", hauteur)
 	material_override = m
+	add_child(Poussiere.rai(rayon * 0.95, hauteur, teinte, clampf(force * 5.5, 0.4, 1.4)))

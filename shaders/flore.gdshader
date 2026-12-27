@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 // Plantes des grottes : lumière du lieu dans INSTANCE_CUSTOM (rgb, sur 3 ; a : décalage), brillance dans COLOR.a.
 // uv.x : souplesse. uv.y : la fleur se referme quand Soren approche.
+#include "res://shaders/sous_sol.gdshaderinc"
 uniform vec3 joueur = vec3(0.0, -999.0, 0.0);
 uniform vec4 lueur = vec4(0.0, -999.0, 0.0, 0.0);
 uniform vec3 lueur_teinte = vec3(1.0);
@@ -11,6 +12,7 @@ uniform bool seme = true;
 uniform vec3 lumiere = vec3(0.35, 0.45, 0.42);
 varying vec3 lum;
 varying float phase;
+varying float vif;
 
 void vertex() {
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -18,6 +20,9 @@ void vertex() {
 	lum *= 1.0 - 0.95 * sombre;
 	float al = max(0.0, 1.0 - distance(o, lueur.xyz) / 11.0);
 	lum += lueur_teinte * lueur.w * al * al * 1.4;
+	vec3 ici = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	lum += feux(ici, normalize(feu_a.xyz - ici + 0.001)) * 0.9 + vec3(1.0, 0.92, 0.78) * faisceau(ici) * 0.26;
+	vif = 1.0 + 0.32 * respire(ici) + 1.15 * eveil(ici) + 1.6 * anneau(ici);
 	phase = (seme ? INSTANCE_CUSTOM.a : fract(o.x * 0.13 + o.z * 0.17)) * 6.283;
 	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float pres = 1.0 - smoothstep(0.6, 3.6, distance(o, joueur));
@@ -40,6 +45,6 @@ void vertex() {
 void fragment() {
 	vec3 n = normalize(NORMAL) * (FRONT_FACING ? 1.0 : -1.0);
 	float demi = 0.62 + 0.38 * n.y;
-	float bat = 0.86 + 0.14 * sin(TIME * 1.3 + phase * 3.0);
-	ALBEDO = COLOR.rgb * lum * demi * 1.25 + COLOR.rgb * COLOR.a * 1.05 * bat * (1.0 - 0.45 * sombre);
+	float bat = 0.90 + 0.10 * sin(TIME * 1.3 + phase * 3.0);
+	ALBEDO = COLOR.rgb * lum * demi * 1.25 + COLOR.rgb * COLOR.a * 1.05 * bat * vif * (1.0 - 0.45 * sombre);
 }

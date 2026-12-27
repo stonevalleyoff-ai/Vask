@@ -21,6 +21,10 @@ var _env: Environment
 var _flore: ShaderMaterial
 var _roche: ShaderMaterial
 var _sombre := 0.0
+var _lampe: Lampe
+var _tombe := false
+## Force de la lampe de Soren : douce sous le verre, pleine dans les galeries.
+const LAMPE := {"g1": 0.75, "g2": 0.7, "g6": 0.75, "g7": 0.85, "g9": 0.85}
 
 
 func _ready() -> void:
@@ -42,6 +46,10 @@ func _ready() -> void:
 	if direct:
 		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre et le Tir en éclats.", 4.0)
 	_roche.set_shader_parameter("energie", 1.0 if montecharge else 0.0)
+	_lampe = Lampe.creer(self, _roche)
+	if _tombe:
+		_lampe.couper()
+	_air = ""
 	_voir(piece(joueur.global_position), true)
 
 
@@ -71,6 +79,8 @@ func _voir(code: String, tout_de_suite := false) -> void:
 		v.visible = String(v.name) in VISIBLES[code]
 	# la harde ne marche que si on peut la voir
 	$G6_Caverne/Harde.process_mode = Node.PROCESS_MODE_INHERIT if "g6" in VISIBLES[code] else Node.PROCESS_MODE_DISABLED
+	if _lampe:
+		_lampe.clarte = LAMPE.get(code, 1.0)
 	var a: Array = AIRS[code]
 	var t := create_tween().set_parallel()
 	var d := 0.01 if tout_de_suite else 1.6
@@ -103,6 +113,7 @@ func _arriver(entree: String) -> void:
 		joueur.orienter(-PI / 2.0)
 		joueur.reset_physics_interpolation()
 	elif entree == "chute":
+		_tombe = true
 		joueur.global_position = Vector3(322.5, -19, -158.5)
 		joueur.velocity = Vector3(0, -16, 0)
 		joueur.orienter(0.6, -0.9)
@@ -128,6 +139,9 @@ func _atterrir() -> void:
 	joueur.secouer(0.9)
 	Sons.jouer("atterrir", 2.0, 0.6)
 	Sons.jouer("eboule", -8.0, 0.8)
+	_lampe.reveiller(joueur.global_position, 1.3)
+	_lampe.rallumer()
+	hud.dire("La lampe du casque s'allume. Le bouton Lampe la coupe, si tu préfères le noir.", 5.0)
 	for i in 4:
 		Etincelles.creer(self, joueur.global_position + Vector3(randf_range(-1.5, 1.5), 0.2, randf_range(-1.5, 1.5)), Color("d9b27c"), 34, 6.0, 0.2)
 
@@ -136,8 +150,11 @@ func _atterrir() -> void:
 func assombrir(k: float) -> void:
 	if k == _sombre:
 		return
+	if _sombre == 0.0 and k > 0.0:
+		# son cri souffle aussi la lampe de Soren ; elle repart en hoquetant
+		_lampe.hoqueter(3.4)
 	_sombre = k
-	_env.ambient_light_energy = lerpf(0.8, 0.10, k)
+	_env.ambient_light_energy = lerpf(0.62, 0.10, k)
 	_env.fog_light_color = (AIRS[_air][0] as Color).darkened(0.9 * k)
 	_env.background_color = (AIRS[_air][0] as Color).darkened(0.35 + 0.6 * k)
 	$JourVerre.light_energy = lerpf(0.75, 0.03, k)

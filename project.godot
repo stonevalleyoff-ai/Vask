@@ -121,3 +121,50 @@ anti_aliasing/quality/msaa_3d.mobile=1
 scaling_3d/scale.mobile=0.8
 lights_and_shadows/directional_shadow/size.mobile=2048
 lights_and_shadows/directional_shadow/size=4096
+
+[shader_globals]
+
+lampe={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 0)
+}
+lampe_z={
+"type": "vec4",
+"value": Vector4(0, 0, -1, 26)
+}
+lampe_x={
+"type": "vec3",
+"value": Vector3(1, 0, 0)
+}
+lampe_y={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+soren={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 0)
+}
+onde_vie={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 0)
+}
+onde_force={
+"type": "float",
+"value": 0.0
+}
+feu_a={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 0)
+}
+feu_a_teinte={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+feu_b={
+"type": "vec4",
+"value": Vector4(0, -999, 0, 0)
+}
+feu_b_teinte={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}

@@ -285,7 +285,7 @@ background_mode = 1
 background_color = Color(0.02, 0.05, 0.06, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.5, 0.72, 0.68, 1)
-ambient_light_energy = 0.8
+ambient_light_energy = 0.62
 tonemap_mode = 3
 tonemap_white = 5.0
 glow_enabled = false
@@ -1512,7 +1512,7 @@ rayon = 3.0
 haut = 3.50
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(1.464, 1.600, 1.480)
+lumiere = Vector3(1.030, 1.360, 1.085)
 
 [node name="Parasol2" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 262.000, -66.600, -101.000)
@@ -1521,7 +1521,7 @@ rayon = 2.1
 haut = 1.50
 teinte = "ma"
 rebond = 9.2
-lumiere = Vector3(1.430, 1.600, 1.600)
+lumiere = Vector3(0.904, 1.513, 1.381)
 
 [node name="Parasol3" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 256.000, -59.600, -108.000)
@@ -1530,7 +1530,7 @@ rayon = 4.4
 haut = 8.90
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(1.600, 1.600, 1.600)
+lumiere = Vector3(1.401, 1.538, 1.204)
 
 [node name="Parasol4" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 248.000, -58.000, -115.000)
@@ -1539,7 +1539,7 @@ rayon = 2.7
 haut = 10.10
 teinte = "ma"
 rebond = 9.0
-lumiere = Vector3(1.600, 1.600, 1.600)
+lumiere = Vector3(1.163, 1.600, 1.286)
 
 [node name="Parasol5" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 239.000, -51.600, -109.000)
@@ -1548,7 +1548,7 @@ rayon = 4.2
 haut = 18.20
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(1.600, 1.600, 1.600)
+lumiere = Vector3(1.307, 1.516, 1.194)
 
 [node name="Parasol6" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 230.500, -50.000, -115.500)
@@ -1557,7 +1557,7 @@ rayon = 3.6
 haut = 18.20
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(1.600, 1.600, 1.535)
+lumiere = Vector3(0.954, 1.095, 0.888)
 
 [node name="Parasol7" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 235.500, -47.400, -125.000)
@@ -1566,7 +1566,7 @@ rayon = 2.5
 haut = 20.90
 teinte = "ma"
 rebond = 12.8
-lumiere = Vector3(1.351, 1.554, 1.238)
+lumiere = Vector3(0.675, 0.833, 0.678)
 
 [node name="Parasol8" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 272.000, -65.200, -91.000)
@@ -1575,7 +1575,7 @@ rayon = 2.4
 haut = 2.60
 teinte = "ma"
 rebond = 8.4
-lumiere = Vector3(1.071, 1.137, 1.036)
+lumiere = Vector3(0.615, 0.613, 0.607)
 
 [node name="Parasol9" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 279.000, -59.400, -97.200)
@@ -1584,7 +1584,7 @@ rayon = 2.3
 haut = 8.30
 teinte = "ma"
 rebond = 8.6
-lumiere = Vector3(1.016, 1.206, 0.993)
+lumiere = Vector3(0.503, 0.646, 0.537)
 
 [node name="Parasol10" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 222.000, -58.000, -103.000)
@@ -1593,7 +1593,7 @@ rayon = 4.6
 haut = 9.50
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(1.554, 1.600, 1.445)
+lumiere = Vector3(1.136, 1.351, 1.052)
 
 [node name="Parasol11" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 231.000, -61.000, -86.000)
@@ -1602,7 +1602,7 @@ rayon = 3.8
 haut = 7.30
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(1.528, 1.600, 1.501)
+lumiere = Vector3(0.986, 1.330, 1.038)
 
 [node name="Parasol12" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 244.000, -56.000, -78.000)
@@ -1611,7 +1611,7 @@ rayon = 5.2
 haut = 12.30
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(1.429, 1.575, 1.241)
+lumiere = Vector3(0.722, 0.819, 0.649)
 
 [node name="Parasol13" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 216.000, -55.000, -88.000)
@@ -1620,7 +1620,7 @@ rayon = 3.2
 haut = 8.90
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(1.458, 1.600, 1.244)
+lumiere = Vector3(0.970, 1.077, 0.805)
 
 [node name="Parasol14" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 270.000, -57.500, -108.000)
@@ -1629,7 +1629,7 @@ rayon = 3.4
 haut = 10.20
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(1.593, 1.600, 1.406)
+lumiere = Vector3(1.600, 1.600, 1.413)
 
 [node name="Parasol15" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 212.000, -54.000, -116.000)
@@ -1638,7 +1638,7 @@ rayon = 3.6
 haut = 7.60
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(0.940, 1.089, 0.887)
+lumiere = Vector3(0.488, 0.588, 0.481)
 
 [node name="Parasol16" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 262.000, -60.500, -132.000)
@@ -1647,7 +1647,7 @@ rayon = 3.2
 haut = 6.90
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(0.923, 1.050, 0.873)
+lumiere = Vector3(0.446, 0.519, 0.442)
 
 [node name="Parasol17" type="StaticBody3D" parent="Vues/g2"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 240.000, -65.800, -95.000)
@@ -1656,7 +1656,7 @@ rayon = 1.5
 haut = 3.50
 teinte = "cy"
 rebond = 0.0
-lumiere = Vector3(1.590, 1.600, 1.600)
+lumiere = Vector3(1.271, 1.600, 1.533)
 
 [node name="Parasol" type="StaticBody3D" parent="Vues/g4"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 192.000, -60.600, -100.000)
@@ -1665,7 +1665,7 @@ rayon = 2.7
 haut = 1.30
 teinte = "ma"
 rebond = 6.4
-lumiere = Vector3(1.459, 1.154, 0.881)
+lumiere = Vector3(1.305, 0.944, 0.652)
 
 [node name="Parasol2" type="StaticBody3D" parent="Vues/g4"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 184.000, -59.100, -104.600)
@@ -1674,7 +1674,7 @@ rayon = 2.6
 haut = 1.40
 teinte = "ma"
 rebond = 6.6
-lumiere = Vector3(1.184, 0.871, 0.921)
+lumiere = Vector3(1.073, 0.714, 0.739)
 
 [node name="Parasol3" type="StaticBody3D" parent="Vues/g4"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 175.500, -57.100, -97.000)
@@ -1683,7 +1683,7 @@ rayon = 2.6
 haut = 1.40
 teinte = "ma"
 rebond = 8.8
-lumiere = Vector3(1.397, 1.095, 1.014)
+lumiere = Vector3(1.310, 0.968, 0.851)
 
 [node name="Parasol4" type="StaticBody3D" parent="Vues/g4"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 167.500, -54.800, -101.500)
@@ -1692,7 +1692,7 @@ rayon = 2.6
 haut = 1.20
 teinte = "ma"
 rebond = 7.2
-lumiere = Vector3(1.600, 1.442, 0.994)
+lumiere = Vector3(1.555, 1.329, 0.835)
 
 [node name="Parasol" type="StaticBody3D" parent="Vues/g5"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 206.000, -78.600, -62.800)
@@ -1701,7 +1701,7 @@ rayon = 1.6
 haut = 1.20
 teinte = "ma"
 rebond = 18.6
-lumiere = Vector3(0.427, 0.364, 0.293)
+lumiere = Vector3(0.377, 0.296, 0.202)
 
 [node name="Parasol5" type="StaticBody3D" parent="Vues/g4"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 181.000, -51.200, -100.500)
@@ -1710,7 +1710,7 @@ rayon = 1.9
 haut = 31.20
 teinte = "ma"
 rebond = 13.4
-lumiere = Vector3(1.052, 0.962, 0.699)
+lumiere = Vector3(0.946, 0.818, 0.526)
 
 [node name="Parasol" type="StaticBody3D" parent="Vues/g8"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 80.000, -62.600, -24.500)
@@ -1719,7 +1719,7 @@ rayon = 1.6
 haut = 2.60
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(0.549, 0.411, 0.282)
+lumiere = Vector3(0.510, 0.357, 0.208)
 
 [node name="Parasol" type="StaticBody3D" parent="Vues/g3"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 300.000, -62.200, -70.000)
@@ -1728,7 +1728,7 @@ rayon = 1.8
 haut = 2.00
 teinte = "tu"
 rebond = 0.0
-lumiere = Vector3(0.388, 0.376, 0.381)
+lumiere = Vector3(0.302, 0.261, 0.230)
 
 [node name="Rai" type="MeshInstance3D" parent="Vues/g1"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 322.500, -38.000, -160.000)

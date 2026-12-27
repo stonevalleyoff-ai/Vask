@@ -11,13 +11,16 @@ CY,TU,MA='cy','tu','ma';TEINTE=dict(cy=GR.CY,tu=GR.TU,ma=GR.MA)
 PARA=[(253,-91,-64.4,3.0,TU,0),(262,-101,-66.6,2.1,MA,9.2),(256,-108,-59.6,4.4,CY,0),(248,-115,-58.,2.7,MA,9.),(239,-109,-51.6,4.2,TU,0),(230.5,-115.5,-50.,3.6,CY,0),(235.5,-125,-47.4,2.5,MA,12.8),(272,-91,-65.2,2.4,MA,8.4),(279,-97.2,-59.4,2.3,MA,8.6),
  (222,-103,-58.,4.6,TU,0),(231,-86,-61.,3.8,CY,0),(244,-78,-56.,5.2,TU,0),(216,-88,-55.,3.2,CY,0),(270,-108,-57.5,3.4,TU,0),(212,-116,-54.,3.6,TU,0),(262,-132,-60.5,3.2,CY,0),(240,-95,-65.8,1.5,CY,0),
  (192,-100,-60.6,2.7,MA,6.4),(184,-104.6,-59.1,2.6,MA,6.6),(175.5,-97,-57.1,2.6,MA,8.8),(167.5,-101.5,-54.8,2.6,MA,7.2),(206,-62.8,-78.6,1.6,MA,18.6),(181,-100.5,-51.2,1.9,MA,13.4),(80,-24.5,-62.6,1.6,TU,0),(300,-70,-62.2,1.8,TU,0)]
-LAM=list(GR.LAMPES)
+LAM=list(GR.LAMPES);DU_JOUR=(GR.JOUR,(.75,.88,1.),(.60,.78,1.))
 for x,z,y,r,c,b in PARA:LAM.append(((x,y-.75-r*.12,z),TEINTE[c],7+r*4.2,1.1+r*.42,.7))
 AMB=dict()
 def ambiant(P,N):
     """fond de lumière : bleu nuit, plus chaud vers les ouvertures du jardin et de la grande caverne"""
     h=np.clip((P[:,1]+66)/40,0,1)[:,None];base=np.array([.17,.22,.30])*(1-h)+np.array([.17,.25,.27])*h
-    j=np.exp(-(((P[:,0]-246)/52)**2+((P[:,2]+104)/44)**2)**2)[:,None];c=np.exp(-(((P[:,0]-100)/60)**2+((P[:,2]+86)/44)**2)**2)[:,None];return base*1.5+j*np.array([.06,.16,.12])+c*np.array([.13,.17,.16])
+    j=np.exp(-(((P[:,0]-246)/52)**2+((P[:,2]+104)/44)**2)**2)[:,None];c=np.exp(-(((P[:,0]-100)/60)**2+((P[:,2]+86)/44)**2)**2)[:,None];return base*.80+j*np.array([.02,.07,.055])+c*np.array([.08,.11,.105])
+def contraste(l):
+    """les coins sombres deviennent vraiment sombres, le cœur des lumières ne bouge pas"""
+    m=(l@np.array([.30,.50,.20]))[:,None];return l*1.32*m/(m+.52)
 def bx(P,e,k=0,o=2):return C.bruit(P[:,0]+k*3.3,P[:,1],P[:,2],e,o)
 mix=lambda a,b,t:np.asarray(a)*(1-t[:,None])+np.asarray(b)*t[:,None]
 def dans(P,cx,cz,rx,rz):return np.clip(1.6-((np.abs(P[:,0]-cx)/rx)**3+(np.abs(P[:,2]-cz)/rz)**3)*1.2,0,1)
@@ -71,14 +74,14 @@ PROCHE_RACINE,PROCHE_OS=proche(SEG_R),proche(SEG_O)
 v,f=C.maille();v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-float(os.environ.get('TRI',122000))/len(f));v=v.astype(float);N=C.pente(v)
 k=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);s=np.sum(k*N[f].mean(1),1);f=f if np.median(s)<0 else f[:,::-1]    # Godot : face visible dans le sens horaire
 print('maillage',len(v),len(f),round(time.time()-t0))
-col,verre,veine=teinte(v,N);lum=C.eclaire(v,N,LAM,ambiant);lum=lum/(1+lum*.16);fin=col*lum*1.5
+col,verre,veine=teinte(v,N);lum=C.eclaire(v,N,LAM,ambiant,DU_JOUR);part=C.part;lum=contraste(lum/(1+lum*.16));fin=col*lum*1.5
 print('lumière',round(time.time()-t0),np.percentile(fin,[5,50,95,99.5]).round(3))
 MA_,SE={},{}
 def code(c):return np.sqrt(np.clip(c,0,4)/4)
 SALLES3D=dict(g1=((322,-52,-158),(30,30,27)),g2=((246,-52,-104),(48,30,40)),g3=((311,-60,-84),(22,12,26)),g4=((181,-60,-100),(29,28,14)),g5=((196,-66,-60),(16,18,18)),g6=((100,-48,-86),(56,34,40)),g7=((112,-52,-150),(26,16,18)),g8=((78,-60,-34),(22,9,13)),g9=((18,-54,-90),(27,18,24)),g10=((16,-46,-10),(14,36,40)),g11=((23,-54,-142),(30,20,40)))
 cles=list(SALLES3D);cen=v[f].mean(1);dist=np.stack([np.max(np.abs(cen-np.array(c))/np.array(r),1) for c,r in SALLES3D.values()],1);qui=dist.argmin(1);qui[(cen[:,0]>30)&(cen[:,0]<48.8)&(cen[:,2]>-98.5)&(cen[:,2]<-70)]=cles.index('g9')    # l'alcôve et le recoin de la voix se voient depuis les cristaux
 for i,n in enumerate(cles):
-    ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),verre[u]],np.c_[veine[u],np.zeros(len(u))],inv.reshape(-1,3));print(n,len(ff),end=' ')
+    ff=f[qui==i];u,inv=np.unique(ff,return_inverse=True);MA_['roche_'+n]=(v[u],N[u],np.c_[code(fin[u]),verre[u]],np.c_[veine[u],np.zeros(len(u))],inv.reshape(-1,3),np.c_[np.clip(col[u],0,1),part[u]]);print(n,len(ff),end=' ')
 print()
 # ---------------------------------------------------------------- semis : où poussent les plantes
 A=np.linalg.norm(k,axis=1)/2;nf=N[f].mean(1);nf/=np.linalg.norm(nf,axis=1,keepdims=True)
@@ -93,7 +96,7 @@ def semer(nom,plante,masque,nombre,ech,incline=.0,ecart=.0,enfonce=.03,pend=Fals
             if all((p[j]-p[q])@(p[j]-p[q])>ecart*ecart for q in g[-400:]):g.append(j)
         p,n=p[g],n[g]
     up=np.array([0,1,0.]) if not pend else np.array([0,1.,0]);ax=n*incline+up*(1-incline);ax/=np.linalg.norm(ax,axis=1,keepdims=True);q=R.random(len(p))*6.283;t=np.stack([np.cos(q),0*q,np.sin(q)],1);t-=ax*np.sum(t*ax,1)[:,None];t/=np.linalg.norm(t,axis=1)[:,None];b_=np.cross(ax,t);e=R.uniform(*ech,len(p))[:,None]
-    l=C.eclaire(p+n*.3,np.tile((0,1.,0),(len(p),1))*.6+n*.4,LAM,ambiant);l=l/(1+l*.12)
+    l=C.eclaire(p+n*.3,np.tile((0,1.,0),(len(p),1))*.6+n*.4,LAM,ambiant);l=contraste(l/(1+l*.12))
     T_=np.c_[t*e,ax*e,b_*e,p-n*enfonce*0-ax*enfonce*e,np.clip(l/3,0,1),R.random(len(p))]
     for cl in np.unique(np.floor(p[:,[0,2]]/cellule),axis=0):
         j=np.all(np.floor(p[:,[0,2]]/cellule)==cl,1);SE['%s_%d_%d'%(nom,*[int(a)+20 for a in cl])]=(plante,T_[j])
@@ -116,7 +119,7 @@ for a in os.listdir('scenes/region/grottes'):os.remove('scenes/region/grottes/'+
 J=dict(maillages={},semis={})
 with open('/tmp/grottes.bin','wb') as h:
     def ec(a,t):o=h.tell();h.write(np.ascontiguousarray(a,dtype=t).tobytes());return o
-    for n,(a,b,c,u,q) in MA_.items():J['maillages'][n]=dict(n=len(a),nf=len(q),v=ec(a,'f4'),nr=ec(b,'f4'),c=ec(c,'f4'),u=ec(u,'f4'),f=ec(q,'i4'))
+    for n,(a,b,c,u,q,*w) in MA_.items():J['maillages'][n]=dict(n=len(a),nf=len(q),v=ec(a,'f4'),nr=ec(b,'f4'),c=ec(c,'f4'),u=ec(u,'f4'),f=ec(q,'i4'),**({'w':ec(w[0],'f4')} if w else {}))
     for n,(pl,T_) in SE.items():J['semis'][n]=dict(plante=pl,n=len(T_),d=ec(T_,'f4'))
 json.dump(J,open('/tmp/grottes.json','w'));print('écrit',round(time.time()-t0))
 exec(open('outils/grottes_scene.py').read())

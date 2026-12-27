@@ -24,8 +24,23 @@ func _initialize() -> void:
 			uu[i] = Vector2(u[i * 2], u[i * 2 + 1])
 		t[Mesh.ARRAY_TEX_UV] = uu
 		t[Mesh.ARRAY_INDEX] = b.slice(int(m.f), int(m.f) + int(m.nf) * 12).to_int32_array()
+		var format := int(Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		if m.has("w"):
+			# couleur propre et part vivante, un octet chacune ; part du jour à côté
+			var w := b.slice(int(m.w), int(m.w) + int(m.n) * 20).to_float32_array()
+			var o := PackedByteArray()
+			o.resize(int(m.n) * 4)
+			var u2 := PackedVector2Array()
+			u2.resize(int(m.n))
+			for i in int(m.n):
+				for k in 4:
+					o[i * 4 + k] = clampi(roundi(w[i * 5 + k] * 255.0), 0, 255)
+				u2[i] = Vector2(w[i * 5 + 4], 0)
+			t[Mesh.ARRAY_CUSTOM0] = o
+			t[Mesh.ARRAY_TEX_UV2] = u2
+			format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		var r := ArrayMesh.new()
-		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t, [], {}, format)
 		ResourceSaver.save(r, "res://" + a[2] + n + ".res", ResourceSaver.FLAG_COMPRESS)
 	for n in d.semis:
 		var m: Dictionary = d.semis[n]

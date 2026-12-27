@@ -26,6 +26,9 @@ var _flore: ShaderMaterial
 var _flots := {}
 var _biefs: Array = []
 var _sous := false
+var _lampe: Lampe
+## Force de la lampe de Soren : douce sous les puits de jour, pleine dans les galeries.
+const LAMPE := {"q2": 0.8, "q3": 0.75, "q5": 0.85, "q8": 0.85}
 var _grave: AudioEffectLowPassFilter
 static var _mats: Array[ShaderMaterial] = []
 
@@ -59,6 +62,8 @@ func _ready() -> void:
 			_flots[f].front = _flots[f].long
 	_roche.set_shader_parameter("energie", 1.0 if eau else 0.0)
 	_niveaux(true)
+	_lampe = Lampe.creer(self, _roche)
+	_air = ""
 	_voir(piece(joueur.global_position), true)
 
 
@@ -181,6 +186,8 @@ func _voir(code: String, tout_de_suite := false) -> void:
 	if code == _air:
 		return
 	_air = code
+	if _lampe:
+		_lampe.clarte = LAMPE.get(code, 1.0)
 	for v in $Vues.get_children():
 		v.visible = String(v.name) in VISIBLES[code]
 	for g in get_tree().get_nodes_in_group("habitants_aqueduc"):
