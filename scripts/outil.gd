@@ -2,6 +2,7 @@ class_name Outil
 extends Node3D
 ## Un pouvoir oumé que la zone confie à Soren. À poser à côté de Joueur et HUD ; un seul par zone.
 ## Le bouton du Frein (ou G) l'emploie. Chaque pouvoir hérite de ce script.
+## Le mettre en marche dépense la charge du canon (joueur.depenser_charge) ; l'arrêter ne coûte rien.
 
 var nom := "Pouvoir"
 var teinte := Color("2fd9c6")
@@ -26,6 +27,11 @@ func pret() -> void:
 
 func utiliser() -> void:
 	pass
+
+
+## Un appui ferait quelque chose tout de suite.
+func utilisable() -> bool:
+	return joueur != null and joueur.armee and jauge >= 1.0
 
 
 ## Tout remettre comme au début de l'épreuve.

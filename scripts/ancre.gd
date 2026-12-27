@@ -1,9 +1,9 @@
 class_name Ancre
 extends Outil
-## L'Ancre : elle fige en l'air ce qui tombe. Trois pierres au plus, neuf secondes chacune.
+## L'Ancre : elle fige en l'air ce qui tombe. Trois pierres au plus, dix-huit secondes chacune.
 
 @export var maximum := 3
-@export var duree := 9.0
+@export var duree := 18.0
 const PORTEE := 48.0
 var vue: BlocChute                    # la pierre dans le viseur
 var _tenues: Array[BlocChute] = []
@@ -20,11 +20,13 @@ func utiliser() -> void:
 	if _pause > 0.0:
 		return
 	_pause = 0.25
-	joueur.canon.tir("frein")
 	if vue == null:
 		Sons.jouer("pince", -8.0, 0.6)
 		joueur.message.emit("Rien ne tombe dans le viseur.", 1.4)
 		return
+	if not vue.ancre and not joueur.depenser_charge("L'Ancre a"):
+		return
+	joueur.canon.tir("frein")
 	trait_vers(vue.centre(), teinte)
 	if vue.ancre:
 		_tenues.erase(vue)
@@ -37,8 +39,12 @@ func utiliser() -> void:
 			v = _tenues[1]
 		_tenues.erase(v)
 		v.lacher()
-	vue.ancrer(duree + 4.0 * joueur.puiser_chaleur(0.25))
+	vue.ancrer(duree)
 	_tenues.append(vue)
+
+
+func utilisable() -> bool:
+	return joueur != null and vue != null and (vue.ancre or joueur.armee)
 
 
 func _dessus(b: BlocChute) -> bool:
@@ -81,7 +87,7 @@ func peindre(v: Control, bas: Vector2, _m: Vector2) -> void:
 		var tenue: BlocChute = _tenues[i] if i < _tenues.size() else null
 		v.draw_arc(q, 9.0, 0, TAU, 24, Color(1, 0.97, 0.86, 0.35), 2.0, true)
 		if tenue:
-			v.draw_arc(q, 9.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(tenue.reste / (duree + 4.0), 0.0, 1.0), 24, teinte, 4.0, true)
+			v.draw_arc(q, 9.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(tenue.reste / duree, 0.0, 1.0), 24, teinte, 4.0, true)
 		else:
 			v.draw_circle(q, 4.0, teinte)
 	if vue and not joueur.camera.is_position_behind(vue.centre()):

@@ -3,7 +3,7 @@ extends Outil
 ## L'Écho : un double de Soren refait ses huit dernières secondes, puis reste un instant et s'efface.
 
 @export var memoire := 8.0
-@export var recharge := 1.2
+@export var recharge := 0.4
 var double: DoubleEcho
 var _trace: Array = []
 var _tirs: Array = []
@@ -31,6 +31,8 @@ func utiliser() -> void:
 	if jauge < 1.0 or _trace.size() < 10:
 		Sons.jouer("pince", -10.0, 0.6)
 		return
+	if not joueur.depenser_charge("L'Écho a"):
+		return
 	double = DoubleEcho.new()
 	double.trace = _trace.duplicate()
 	double.tirs = _tirs.filter(func(q): return q[0] >= _trace[0][0])
@@ -38,8 +40,11 @@ func utiliser() -> void:
 	get_parent().add_child(double)
 	joueur.canon.tir("frein")
 	Sons.jouer("fige", -12.0, 1.5)
-	# sur un canon chaud, l'écho revient plus vite
-	jauge = 0.8 * joueur.puiser_chaleur(0.45)
+	jauge = 0.0
+
+
+func utilisable() -> bool:
+	return is_instance_valid(double) or super()
 
 
 func remettre() -> void:

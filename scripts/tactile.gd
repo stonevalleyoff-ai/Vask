@@ -139,9 +139,14 @@ func _draw() -> void:
 				draw_circle(l[n][0], l[n][1], Color(0.02, 0.05, 0.07, 0.45))
 		if n == "Portail":
 			# la couleur du prochain portail
-			draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Portails.TEINTES[joueur.portails.prochain], 5.0, true)
+			if joueur.armee and joueur.portails.charges > 0:
+				draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Portails.TEINTES[joueur.portails.prochain], 5.0, true)
+			else:
+				draw_circle(l[n][0], l[n][1], Color(0.02, 0.05, 0.07, 0.45))
 		elif joueur.outil and n == joueur.outil.nom:
-			draw_arc(l[n][0], l[n][1] - 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(joueur.outil.jauge, 0.0, 1.0), 40, joueur.outil.teinte, 5.0, true)
+			draw_arc(l[n][0], l[n][1] - 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(joueur.outil.jauge, 0.0, 1.0), 40, Color(joueur.outil.teinte, 1.0 if joueur.outil.utilisable() else 0.35), 5.0, true)
+			if not joueur.outil.utilisable():
+				draw_circle(l[n][0], l[n][1], Color(0.02, 0.05, 0.07, 0.45))
 		draw_string(f, l[n][0] + Vector2(-50, 6), _nom(n), HORIZONTAL_ALIGNMENT_CENTER, 100, 14 if n == "Lampe" else 17, Color("0b1f27") if on else Color("fdf8dc"))
 	if _stick >= 0:
 		draw_arc(_origine, 78, 0, TAU, 48, Color(1, 0.97, 0.86, 0.4), 2.0, true)

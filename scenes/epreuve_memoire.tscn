@@ -36,7 +36,7 @@ pouvoir = "memoire"
 reprises = PackedVector3Array(0, 0.05, 4.5, 0, 0.05, -36.5, 0, 0.05, -68, 0, 0.05, -92, 0, 0.05, -115.5)
 seuils = PackedFloat32Array(99, -35, -66.5, -90.5, -114)
 titres = PackedStringArray("Rappelle le pont, et traverse", "Un mur aujourd'hui, une porte hier", "Trouve l'ordre des quatre signes", "Traverse sur les dalles sûres", "Salle libre : atteins le solide d'or")
-conseils = PackedStringArray("La Mémoire rejoue le passé du lieu pendant dix secondes. Le pont y tient encore.", "Dans le passé, pas de gravats, mais une porte fermée. Un second appui revient au présent.", "Un Oumé les touchait dans le bon ordre. Regarde-le faire, puis tire dessus dans le présent.", "Les fausses dalles s'effondrent. Suis les pas du fantôme.", "C'était une place. L'escalier d'autrefois monte encore, le temps d'un souvenir.")
+conseils = PackedStringArray("Charge le canon jusqu'au bip, puis lance la Mémoire : le passé du lieu revient quatorze secondes. Le pont y tient encore.", "Dans le passé, pas de gravats, mais une porte fermée. Un second appui revient au présent.", "Un Oumé les touchait dans le bon ordre. Regarde-le faire, puis tire dessus dans le présent.", "Les fausses dalles s'effondrent. Suis les pas du fantôme.", "C'était une place. L'escalier d'autrefois monte encore, le temps d'un souvenir.")
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

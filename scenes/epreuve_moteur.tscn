@@ -33,7 +33,7 @@ pouvoir = "moteur"
 reprises = PackedVector3Array(0, 0.05, 4.5, 0, 0.05, -36.5, 0, 8.05, -54, 0, 8.05, -82)
 seuils = PackedFloat32Array(99, -35, -52.5, -80.5)
 titres = PackedStringArray("Fais couler le temps, puis fige le pont", "Prends le monte-charge", "Passe les quatre herses", "Salle libre : réveille les Oumé")
-conseils = PackedStringArray("Ici, tout est arrêté. Le moteur du temps remet le lieu en marche ; un second appui le fige de nouveau.", "Monte dessus, lance le temps, et fige-le devant l'ouverture.", "Elles n'ont pas le même rythme. Fige-les quand la voie est libre.", "Ils ne sont pas morts. Lance le temps, approche-toi, et écoute-les.")
+conseils = PackedStringArray("Charge le canon jusqu'au bip, puis lance le moteur du temps : le lieu se remet en marche. Un second appui le fige, sans charge.", "Monte dessus, lance le temps, et fige-le devant l'ouverture.", "Elles n'ont pas le même rythme. Fige-les quand la voie est libre.", "Ils ne sont pas morts. Lance le temps, approche-toi, et écoute-les.")
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

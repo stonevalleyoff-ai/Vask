@@ -35,7 +35,7 @@ pouvoir = "echo"
 reprises = PackedVector3Array(0, 0.05, 4.5, 0, 0.05, -28, 0, 0.05, -53.4, 0, 0.05, -82, 0, 4.95, -96)
 seuils = PackedFloat32Array(99, -27, -53, -81, -94.5)
 titres = PackedStringArray("Laisse ton écho sur la plaque", "Les deux plaques en même temps", "Les deux signes en même temps", "Monte sur les épaules de ton écho", "Salle libre : atteins le solide d'or")
-conseils = PackedStringArray("Reste trois secondes sur la plaque, va devant la porte, puis lance l'Écho : il refait tes huit dernières secondes.", "Une pour ton écho, une pour toi.", "Chaque signe reste allumé une seconde. Tire sur l'un, passe de l'autre côté, et laisse ton écho tirer avec toi.", "Tiens-toi un moment contre la paroi, recule, lance l'Écho, et saute sur sa tête.", "Le monte-charge ne monte que si la plaque est foulée.")
+conseils = PackedStringArray("Reste trois secondes sur la plaque en chargeant le canon, va devant la porte, puis lance l'Écho : il refait tes huit dernières secondes.", "Une pour ton écho, une pour toi.", "Chaque signe reste allumé une seconde. Tire sur l'un, passe de l'autre côté, et laisse ton écho tirer avec toi.", "Tiens-toi un moment contre la paroi, recule, lance l'Écho, et saute sur sa tête.", "Le monte-charge ne monte que si la plaque est foulée.")
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

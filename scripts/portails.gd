@@ -81,6 +81,8 @@ func tirer() -> void:
 		_j.message.emit("Plus de bloc de passage. Il y en a à ramasser.", 2.0)
 		Sons.jouer("pince", -8.0, 0.6)
 		return
+	if not _j.depenser_charge("Le portail a"):
+		return
 	var c := _j.camera
 	var o := c.global_position
 	var f := -c.global_basis.z
@@ -90,14 +92,13 @@ func tirer() -> void:
 	Sons.jouer("pince", -5.0, 0.75)
 	Sons.jouer("frein", -12.0, 1.35 if prochain == 0 else 1.6)
 	charges -= 1
-	_j.puiser_chaleur(0.25)
 	change.emit()
 	if r.is_empty():
 		_voler(o + f * 45.0, Vector3.ZERO, null, Transform3D())
 		return
 	if not r.collider is DallePortail or r.normal.dot(r.collider.global_basis.z) < 0.9:
 		_voler(r.position, r.normal, null, Transform3D())
-		_j.message.emit("Le bloc ne tient que sur la pierre claire. Il te revient.", 2.0)
+		_j.message.emit("Le bloc ne tient que sur la pierre claire. Il te revient, et sa charge aussi.", 2.0)
 		return
 	var haut: Vector3 = f - r.normal * f.dot(r.normal)
 	var t: Transform3D = r.collider.place(r.position, haut)
@@ -165,6 +166,7 @@ func _bouger(b: Dictionary, dt: float) -> void:
 		_vols.erase(b)
 		m.queue_free()
 		recharger(1)
+		_j.rendre_charge()
 		Sons.jouer("pince", -9.0, 0.9)
 
 

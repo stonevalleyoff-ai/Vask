@@ -49,7 +49,7 @@ def portail():
     terminaux(9.5,6.2,6,-145)
     O.append('[node name="Portails" type="Node3D" parent="."]\nscript = ExtResource("portails")\n')
     LIBRES.add('E5_Libre')
-    ecrire('portail',[[(0,.05,4.5),99,"Ouvre deux portails, puis traverse","Tire un bloc sur la pierre claire, puis un second ailleurs : les deux iris s'ouvrent."],
+    ecrire('portail',[[(0,.05,4.5),99,"Ouvre deux portails, puis traverse","Charge le canon jusqu'au bip, puis tire un bloc sur la pierre claire. Recommence ailleurs : les deux iris s'ouvrent."],
         [(0,.05,-32.5),-31,"Monte sur la corniche","Un portail en bas, un portail en haut."],
         [(4.5,8.05,-59),-57,"Tombe de haut : l'élan te suit","Un portail tout au fond du puits, l'autre sur la dalle claire, en haut, au-dessus du balcon."],
         [(0,6.05,-100),-98,"Ouvre la porte en tirant à travers les portails","Tes tirs passent aussi par les portails. Cherche la cible derrière la fenêtre."],
@@ -75,7 +75,7 @@ def frein():
 def ancre():
     def ch(g,n,x,z,t,**k):noeud(g,n,x,k.pop('y',0),z,'chute',f'taille = {v3(t)}\n'+'\n'.join(f'{a} = {b}' for a,b in k.items()),genre='AnimatableBody3D')
     g=groupe('E1_Vide');depart(g)
-    for i,(x,z) in enumerate(((-1.5,-12.6),(2,-18.4),(-1,-24.4))):ch(g,f'Bloc{i+1}',x,z,(3.4,.9,3.4),haut=11,bas=-14,vitesse=5.0,decalage=i*.37%1)
+    for i,(x,z) in enumerate(((-1.5,-12.6),(2,-18.4),(-1,-24.4))):ch(g,f'Bloc{i+1}',x,z,(3.4,.9,3.4),haut=10,bas=-8,vitesse=4.5,decalage=i*.37%1)
     g=groupe('E2_Paroi');B(g,'Sol',(-7,7),(-1.2,0),(-46,-30),SOMBRE);B(g,'Corniche',(-7,7),(-1.2,8),(-60,-46),SOMBRE)
     for i,x in enumerate((-2.8,2.8)):
         for j in(0,1):ch(g,f'Bloc{2*i+j+1}',x,-43.4,(3,.9,3),haut=17,bas=.5,vitesse=3.4,decalage=(j*.5+i*.25)%1)
@@ -87,7 +87,7 @@ def ancre():
     for i,(x,z) in enumerate(((-7,-103),(0,-104),(7,-103),(-4,-109.5),(4,-109.5),(-7,-116),(0,-115),(7,-116),(-3,-120.4),(3,-120.4))):ch(g,f'Bloc{i+1}',x,z,(3.2,.9,3.2),haut=27,bas=-8,vitesse=4.6,decalage=i*.31%1)
     terminaux(11,7.8,8,-92,math.pi)
     O.append('[node name="Outil" type="Node3D" parent="."]\nscript = ExtResource("ancre")\n')
-    ecrire('ancre',[[(0,.05,4.5),99,"Fige les pierres qui tombent, et traverse","Vise une pierre qui tombe : l'Ancre l'arrête en l'air. Trois à la fois, neuf secondes chacune."],
+    ecrire('ancre',[[(0,.05,4.5),99,"Fige les pierres qui tombent, et traverse","Charge le canon jusqu'au bip, puis lance l'Ancre sur une pierre qui tombe : elle s'arrête en l'air, dix-huit secondes. Trois à la fois."],
         [(0,.05,-33),-31,"Grimpe la paroi","Fige une pierre à ta hauteur, monte dessus, et fige la suivante plus haut."],
         [(0,8.05,-50),-47,"Traverse sur les pierres lancées","Des machines les lancent en cloche. Fige-les quand elles passent devant toi."],
         [(0,8.05,-90.5),-89,"Salle libre : atteins le solide d'or","Il pleut des pierres. Fais-toi un escalier."]],
@@ -113,7 +113,7 @@ def memoire():
     for i,p in enumerate((((-6,-118),(5,-118),(5,-129),(-5,-131)),((11,-120),(4,-121),(5.6,-135),(12,-134.5)),((0,-124),(0,-138),(5.6,-138)),((-12,-120),(-3,-125),(-4,-138)),((7,-135),(1,-129.6),(-1,-136)))):fantome(g,f'Badaud{i+1}',[(x,0,z) for x,z in p],vitesse=1.6+.3*i,pause=.9)
     terminaux(11.5,8.3,0,-116.5,math.pi)
     O.append('[node name="Outil" type="Node3D" parent="."]\nscript = ExtResource("memoire")\n')
-    ecrire('memoire',[[(0,.05,4.5),99,"Rappelle le pont, et traverse","La Mémoire rejoue le passé du lieu pendant dix secondes. Le pont y tient encore."],
+    ecrire('memoire',[[(0,.05,4.5),99,"Rappelle le pont, et traverse","Charge le canon jusqu'au bip, puis lance la Mémoire : le passé du lieu revient quatorze secondes. Le pont y tient encore."],
         [(0,.05,-36.5),-35,"Un mur aujourd'hui, une porte hier","Dans le passé, pas de gravats, mais une porte fermée. Un second appui revient au présent."],
         [(0,.05,-68),-66.5,"Trouve l'ordre des quatre signes","Un Oumé les touchait dans le bon ordre. Regarde-le faire, puis tire dessus dans le présent."],
         [(0,.05,-92),-90.5,"Traverse sur les dalles sûres","Les fausses dalles s'effondrent. Suis les pas du fantôme."],
@@ -132,7 +132,7 @@ def echo():
     g=groupe('E5_Libre');B(g,'Sol',(-14,14),(-1.2,4.9),(-128,-94),SOMBRE);salle_libre(g,4.9,-94,-128,(0,14.4,-124),16,"L'Écho te répond. Épreuve réussie.");B(g,'Estrade',(-5,5),(4.9,14.4),(-128,-120),SOMBRE)
     noeud(g,'Plaque',-10,4.9,-104,'plaque');mobile(g,'Monte',0,4.6,-117.6,(4,.8,4),'source',(0,9.3,0),2.4,source='NodePath("../Plaque")');terminaux(11.5,8.3,4.9,-98,math.pi,(11,4.9,-122))
     O.append('[node name="Outil" type="Node3D" parent="."]\nscript = ExtResource("echo")\n')
-    ecrire('echo',[[(0,.05,4.5),99,"Laisse ton écho sur la plaque","Reste trois secondes sur la plaque, va devant la porte, puis lance l'Écho : il refait tes huit dernières secondes."],
+    ecrire('echo',[[(0,.05,4.5),99,"Laisse ton écho sur la plaque","Reste trois secondes sur la plaque en chargeant le canon, va devant la porte, puis lance l'Écho : il refait tes huit dernières secondes."],
         [(0,.05,-28),-27,"Les deux plaques en même temps","Une pour ton écho, une pour toi."],
         [(0,.05,-53.4),-53,"Les deux signes en même temps","Chaque signe reste allumé une seconde. Tire sur l'un, passe de l'autre côté, et laisse ton écho tirer avec toi."],
         [(0,.05,-82),-81,"Monte sur les épaules de ton écho","Tiens-toi un moment contre la paroi, recule, lance l'Écho, et saute sur sa tête."],
@@ -153,7 +153,7 @@ def moteur():
     for i,p in enumerate((((0,-86.5),),((5.6,-93.6),(5.6,-90),(9,-90)),((10.6,-99.6),(6,-101),(11,-104)),((-2.4,-95.6),(-2.6,-100)),((-11,-88),(-5,-90),(-11,-95)))):oume(g,f'Oume{i+1}',[(x,8,z) for x,z in p],L[i],vitesse=1.3+.15*i,pause=1.2)
     terminaux(11.5,8.3,8,-83.5,math.pi)
     O.append('[node name="Outil" type="Node3D" parent="."]\nscript = ExtResource("temps")\n')
-    ecrire('moteur',[[(0,.05,4.5),99,"Fais couler le temps, puis fige le pont","Ici, tout est arrêté. Le moteur du temps remet le lieu en marche ; un second appui le fige de nouveau."],
+    ecrire('moteur',[[(0,.05,4.5),99,"Fais couler le temps, puis fige le pont","Charge le canon jusqu'au bip, puis lance le moteur du temps : le lieu se remet en marche. Un second appui le fige, sans charge."],
         [(0,.05,-36.5),-35,"Prends le monte-charge","Monte dessus, lance le temps, et fige-le devant l'ouverture."],
         [(0,8.05,-54),-52.5,"Passe les quatre herses","Elles n'ont pas le même rythme. Fige-les quand la voie est libre."],
         [(0,8.05,-82),-80.5,"Salle libre : réveille les Oumé","Ils ne sont pas morts. Lance le temps, approche-toi, et écoute-les."]],

@@ -866,7 +866,7 @@ func _chauffer(dt: float) -> void:
 	# à la bascule, la charge est prête. Un canon brûlant qu'on laisse souffler un instant en garde une aussi
 	if chaleur >= BASCULE and not tenu and (_porte_charge or _depuis_tir > 0.28):
 		if not armee:
-			_conseiller("charge", "Canon chargé : relâche, puis un nouvel appui tire." + (" Le Frein peut s'en servir." if a_frein else ""))
+			_conseiller("charge", "Canon chargé : relâche, puis un nouvel appui tire." + (" Tes pouvoirs s'en servent aussi." if a_frein or outil or portails else ""))
 		armee = true
 		_porte_charge = true
 	elif chaleur < BASCULE - 0.05:
@@ -902,13 +902,27 @@ func _surchauffer() -> void:
 	_conseiller("surchauffe", "Surchauffe : le canon refroidit. Tire ta charge avant, ou dépense-la dans un pouvoir.")
 
 
-## Un pouvoir oumé puise dans la chaleur du canon, et le refroidit. Rend la part obtenue, de 0 (canon froid) à 1.
-func puiser_chaleur(besoin: float) -> float:
-	var pris := minf(chaleur, besoin)
-	chaleur -= pris
-	if surchauffe and chaleur <= 0.05:
-		chaleur = 0.0
-	return pris / besoin
+## Toute technologie oumée se nourrit de la charge du canon, et la dépense en entier. Rend faux, et le dit, si rien n'est chargé.
+func depenser_charge(qui: String) -> bool:
+	if not armee:
+		Sons.jouer("pince", -10.0, 0.6)
+		message.emit("%s besoin d'un canon chargé : garde Tir appuyé jusqu'au bip." % qui, 2.2)
+		return false
+	armee = false
+	_porte_charge = false
+	charge = 0.0
+	chaleur = maxf(0.08, chaleur - 0.65)
+	_depuis_tir = 0.0
+	return true
+
+
+## Un bloc de passage revenu dans le canon y rapporte sa charge.
+func rendre_charge() -> void:
+	if surchauffe or tenu:
+		return
+	chaleur = maxf(chaleur, BASCULE + 0.01)
+	armee = true
+	_porte_charge = true
 
 
 func presser() -> void:
@@ -970,16 +984,8 @@ func tirer_frein() -> void:
 		return
 	if not a_frein or recharge > 0.0 or scan or not actif:
 		return
-	if not armee:
-		# il se nourrit de la charge du canon : sans elle, rien ne part
-		Sons.jouer("pince", -10.0, 0.6)
-		message.emit("Le Frein a besoin d'un canon chargé : garde Tir appuyé jusqu'au bip.", 2.2)
+	if not depenser_charge("Le Frein a"):
 		return
-	armee = false
-	_porte_charge = false
-	charge = 0.0
-	chaleur = maxf(0.08, chaleur - 0.65)
-	_depuis_tir = 0.0
 	recharge = recharge_frein
 	_tirer("frein")
 

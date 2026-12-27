@@ -1,12 +1,11 @@
 class_name Memoire
 extends Outil
-## La Mémoire : elle rejoue le passé d'un lieu. Pendant dix secondes, ce qui a disparu est là, et les Oumé marchent encore.
+## La Mémoire : elle rejoue le passé d'un lieu. Pendant quatorze secondes, ce qui a disparu est là, et les Oumé marchent encore.
 
-@export var duree := 10.0
-@export var recharge := 2.5
+@export var duree := 14.0
+@export var recharge := 1.5
 var active := false
 var _t := 0.0
-var _total := 10.0
 var _onde: MeshInstance3D
 var _bip := 0.0
 
@@ -35,9 +34,10 @@ func utiliser() -> void:
 	if active:
 		_finir()
 	elif jauge >= 1.0:
+		if not joueur.depenser_charge("La Mémoire a"):
+			return
 		active = true
-		_total = duree + 4.0 * joueur.puiser_chaleur(0.45)
-		_t = _total
+		_t = duree
 		_bip = 0.0
 		joueur.canon.tir("frein")
 		Sons.jouer("chant", -6.0, 1.2)
@@ -50,6 +50,10 @@ func utiliser() -> void:
 		t.tween_callback(func(): _onde.visible = false)
 	else:
 		Sons.jouer("pince", -10.0, 0.6)
+
+
+func utilisable() -> bool:
+	return active or super()
 
 
 func _poser(passe: bool) -> void:
@@ -75,7 +79,7 @@ func _physics_process(dt: float) -> void:
 		jauge = minf(1.0, jauge + dt / recharge)
 		return
 	_t -= dt
-	jauge = _t / _total
+	jauge = _t / duree
 	PetitOume.voile().set_shader_parameter("force", 1.0 if _t > 2.5 or fmod(_t, 0.4) > 0.16 else 0.45)
 	if _t < 2.5:
 		_bip -= dt

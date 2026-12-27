@@ -34,7 +34,7 @@ pouvoir = "portail"
 reprises = PackedVector3Array(0, 0.05, 4.5, 0, 0.05, -32.5, 4.5, 8.05, -59, 0, 6.05, -100, 0, 6.05, -121)
 seuils = PackedFloat32Array(99, -31, -57, -98, -119)
 titres = PackedStringArray("Ouvre deux portails, puis traverse", "Monte sur la corniche", "Tombe de haut : l'élan te suit", "Ouvre la porte en tirant à travers les portails", "Salle libre : essaie ce que tu veux")
-conseils = PackedStringArray("Tire un bloc sur la pierre claire, puis un second ailleurs : les deux iris s'ouvrent.", "Un portail en bas, un portail en haut.", "Un portail tout au fond du puits, l'autre sur la dalle claire, en haut, au-dessus du balcon.", "Tes tirs passent aussi par les portails. Cherche la cible derrière la fenêtre.", "Sol, plafond, murs : tout est clair ici. Les pinces peuvent aussi lancer les caisses au travers.")
+conseils = PackedStringArray("Charge le canon jusqu'au bip, puis tire un bloc sur la pierre claire. Recommence ailleurs : les deux iris s'ouvrent.", "Un portail en bas, un portail en haut.", "Un portail tout au fond du puits, l'autre sur la dalle claire, en haut, au-dessus du balcon.", "Tes tirs passent aussi par les portails. Cherche la cible derrière la fenêtre.", "Sol, plafond, murs : tout est clair ici. Les pinces peuvent aussi lancer les caisses au travers.")
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

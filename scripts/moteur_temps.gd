@@ -1,6 +1,6 @@
 class_name MoteurTemps
 extends Outil
-## Le moteur du temps : il cale Soren sur le temps des Oumé. Tout ce qui était figé se met à vivre ; un second appui le fige de nouveau.
+## Le moteur du temps : il cale Soren sur le temps des Oumé. Tout ce qui était figé se met à vivre ; un second appui le fige de nouveau, sans rien dépenser.
 
 static var k := 1.0                   # 0 : le monde est figé, 1 : il vit
 var vivant := false
@@ -32,11 +32,16 @@ func utiliser() -> void:
 	if _pause > 0.0:
 		return
 	_pause = 0.3
+	if not vivant and not joueur.depenser_charge("Le moteur du temps a"):
+		return
 	vivant = not vivant
-	joueur.puiser_chaleur(0.25)
 	joueur.canon.tir("frein")
 	Sons.jouer("energie" if vivant else "fige", -11.0, 0.8 if vivant else 0.9)
 	joueur.message.emit("Le temps des Oumé reprend." if vivant else "Tout se fige.", 1.2)
+
+
+func utilisable() -> bool:
+	return vivant or joueur != null and joueur.armee
 
 
 func remettre() -> void:
