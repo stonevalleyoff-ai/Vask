@@ -5,6 +5,8 @@ extends Control
 var joueur: Joueur
 var _verrou: Node3D = null
 var _serre := 0.0
+## Secondes de parasites qui restent, après un gros coup.
+var hoquet := 0.0
 const OR := Color("f4e26a")
 const GEL := Color("8fe9ff")
 const NOIR := Color("071318")
@@ -136,6 +138,9 @@ func _draw() -> void:
 		_scan()
 	if joueur.paralysie > 0.0:
 		_parasites(pts)
+	elif hoquet > 0.0:
+		hoquet -= get_process_delta_time()
+		_rayures()
 	_paroles(get_process_delta_time())
 	_grenades()
 	_ciblage()
@@ -238,6 +243,16 @@ func _parasites(pts: PackedVector2Array) -> void:
 			var p := pts[i + q]
 			l.append(p.lerp(size / 2.0, randf_range(0.0, 0.16)))
 		draw_polyline(l, Color(0.84, 0.97, 1.0, 0.9), randf_range(1.5, 4.0), true)
+
+
+## L'image de la visière saute : quelques bandes décalées, le temps d'un clin d'œil.
+func _rayures() -> void:
+	for k in 6:
+		var y := randf() * size.y
+		var x := randf() * size.x * 0.7
+		var l := size.x * randf_range(0.12, 0.45)
+		draw_rect(Rect2(x, y, l, randf_range(2.0, 9.0)), Color(1.0, 0.62, 0.5, randf_range(0.10, 0.30)))
+		draw_rect(Rect2(x + 14.0, y + 3.0, l * 0.6, 2.0), Color(0.6, 0.95, 1.0, 0.35))
 
 
 ## Vie de la machine, coupée en trois : une part par phase.

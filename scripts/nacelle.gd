@@ -63,4 +63,4 @@ func _physics_process(dt: float) -> void:
 	if absf(d.x) < taille.x / 2.0 + 0.3 and absf(d.z) < taille.z / 2.0 + 0.3 and d.y > -0.3 and d.y < 0.3:
 		j.blesser(6.0)
 		j.velocity = course.normalized() * signf(cos(phase)) * 14.0 + Vector3(0, 6, 0)
-		j.message.emit("Trop rapide pour s'y poser. Fige-la avec le Frein.", 2.5)
+		j.indice("Trop rapide pour s'y poser. Fige-la avec le Frein.", 2.5)

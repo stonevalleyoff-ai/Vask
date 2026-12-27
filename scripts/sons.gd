@@ -14,7 +14,7 @@ var muet := false
 
 
 func _ready() -> void:
-	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "radio1", "radio2", "radio3", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "cri_raie", "hurle1", "hurle2", "jappe1", "jappe2", "jappe3", "jappe4", "plainte1", "plainte2", "agonie", "grogne1", "grogne2", "attaque1", "attaque2", "morsure", "patte", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine", "respire", "reacteur", "rentree", "fige", "choc_coque", "passe", "bip", "crash", "baille", "cafe_bout", "cafe_verse", "paille", "tasse", "tasse_tombe", "toc", "boite", "pas1", "pas2", "pas3", "claque", "verrou", "grince", "outils", "fuite", "aspire", "impact_coque", "coupure", "servo", "klaxon", "survol", "chant", "boing", "sable", "grotte", "petit_cri", "eau_court", "torrent", "plouf", "eboule"]:
+	for n in ["tir", "tir_charge", "saut", "atterrir", "pas_mur", "glisse", "dash", "frein", "bulle", "impact", "degat", "mort", "presse", "porte", "scan", "tir_pirate", "radio1", "radio2", "radio3", "lame", "energie", "creuse", "rugit", "explose", "ricoche", "hurle1", "hurle2", "jappe1", "jappe2", "jappe3", "jappe4", "plainte1", "plainte2", "agonie", "grogne1", "grogne2", "attaque1", "attaque2", "morsure", "patte", "charge_elec", "decharge", "pince", "bidon", "bourdon", "alerte", "sirene", "eclats", "parasites", "vapeur", "chaine", "respire", "reacteur", "rentree", "fige", "choc_coque", "passe", "bip", "crash", "baille", "cafe_bout", "cafe_verse", "paille", "tasse", "tasse_tombe", "toc", "boite", "pas1", "pas2", "pas3", "claque", "verrou", "grince", "outils", "fuite", "aspire", "impact_coque", "coupure", "servo", "klaxon", "survol", "chant", "boing", "sable", "grotte", "eau_court", "torrent", "plouf", "eboule", "mugit1", "mugit2", "mugit3", "mugit_peur", "ebroue", "petit1", "petit2", "petit3", "longue1", "longue2", "trompe", "pas_eau1", "pas_eau2", "pas_lourd", "raie1", "raie2", "raie_pique", "raie_mal", "raie_meurt", "colosse1", "colosse2", "colosse3", "colosse_mal", "fouisseuse1", "fouisseuse2", "tym_alerte", "tym_grogne", "tym_souffle", "tym_mal", "tym_attaque", "tym_rage", "tym_cri", "tym_meurt"]:
 		_sons[n] = load("res://sons/%s.wav" % n)
 	for i in 14:
 		var v := AudioStreamPlayer.new()
@@ -69,6 +69,47 @@ func jouer(nom: String, db := -8.0, hauteur := 1.0) -> void:
 	v.volume_db = db
 	v.pitch_scale = hauteur * randf_range(0.95, 1.05)
 	v.play()
+
+
+# --- les bêtes ---------------------------------------------------------------------------------
+var _silence := 4.0                 # secondes avant qu'une bête ait de nouveau le droit de se faire entendre
+var _familles := {}                 # espèce -> secondes avant que l'une d'elles recrie
+var _pieds := 0.0
+
+
+func _process(dt: float) -> void:
+	_silence -= dt
+	_pieds -= dt
+	for f in _familles:
+		_familles[f] -= dt
+
+
+## Une bête paisible demande la parole. Une seule à la fois, et de longs silences entre deux : c'est ce qui fait vivre un lieu.
+## vif : elle a eu peur, elle crie tout de suite, mais ses voisines ne reprennent pas en chœur.
+func peut_crier(espece: String, p: Vector3, vif := false, portee := 32.0) -> bool:
+	var j: Node3D = get_tree().get_first_node_in_group("joueur")
+	if muet or j == null or j.global_position.distance_to(p) > portee:
+		return false
+	if float(_familles.get(espece, 0.0)) > 0.0 or _silence > (6.0 if vif else 0.0):
+		return false
+	_familles[espece] = randf_range(9.0, 22.0) if vif else randf_range(24.0, 70.0)
+	_silence = randf_range(7.0, 20.0)
+	return true
+
+
+## Le pas d'une grosse bête : on ne l'entend que de près, jamais en rafale, et pas à chaque fois.
+func pas_lourd(p: Vector3, portee := 15.0, eau := false) -> void:
+	var j: Node3D = get_tree().get_first_node_in_group("joueur")
+	if j == null or _pieds > 0.0:
+		return
+	var d := j.global_position.distance_to(p)
+	if d > portee or randf() < 0.35:
+		return
+	_pieds = randf_range(0.35, 0.9)
+	var db := -9.0 - 13.0 * d / portee - randf() * 4.0
+	jouer_ici("pas_lourd", p, db, randf_range(0.8, 1.1))
+	if eau:
+		jouer_ici("pas_eau%d" % randi_range(1, 2), p, db - 3.0, randf_range(0.8, 1.05))
 
 
 ## Son placé dans le monde : on entend d'où il vient, utile quand la bête est dans le dos.

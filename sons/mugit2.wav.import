@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://7yu7rf8fcxuc"
-path="res://.godot/imported/cri_raie.wav-1c2168f0c31de3a66daa288eefe560d3.sample"
+uid="uid://c184pbhj5r03n"
+path="res://.godot/imported/mugit2.wav-a5925989d5c5221525457c8939eaa6f3.sample"
 
 [deps]
 
-source_file="res://sons/cri_raie.wav"
-dest_files=["res://.godot/imported/cri_raie.wav-1c2168f0c31de3a66daa288eefe560d3.sample"]
+source_file="res://sons/mugit2.wav"
+dest_files=["res://.godot/imported/mugit2.wav-a5925989d5c5221525457c8939eaa6f3.sample"]
 
 [params]
 

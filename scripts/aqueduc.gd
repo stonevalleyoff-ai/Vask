@@ -249,7 +249,7 @@ func _reveiller(code: String) -> void:
 func _objectif() -> void:
 	super()
 	if salle and salle.code == "q3" and eau:
-		hud.objectif("La station est noyée\nSalles : %d sur %d" % [vues, _nombre(false)])
+		hud.objectif("La station est noyée" + _compte(), 0.0 if _salle_neuve else 4.0)
 
 
 func _arriver(entree: String) -> void:

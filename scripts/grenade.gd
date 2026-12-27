@@ -4,7 +4,7 @@ extends ObjetLibre
 ## Les pinces du canon l'attrapent au sol ou en l'air : on a un instant pour le renvoyer.
 
 const RAYON := 4.6
-const DEGATS := 24.0
+const DEGATS := 32.0
 var _meche := 2.7
 var _bip := 0.0
 var _lanceur: Pirate = null

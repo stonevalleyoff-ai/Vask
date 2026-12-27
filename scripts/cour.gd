@@ -205,7 +205,7 @@ func _scene(dt: float) -> void:
 		_texte.text = ""
 		colosse.visible = true
 		_plan(Vector3(-9.6, 1.6, 1.0), Vector3(-9.0, 1.8, 0.4), Vector3(-17.0, 10.4, -5.0), Vector3(-17.0, 10.8, -5.0), 1.2)
-		Sons.jouer("rugit", -1.0, 0.8)
+		Sons.jouer("colosse2", 1.0, 0.9)
 		colosse.pose_scene = colosse.dresse(0.8)
 		colosse.pose_scene.brasG = Vector3(-0.9, 0, 0.5)
 		colosse.pose_scene.brasD = Vector3(-0.9, 0, -0.5)
@@ -260,7 +260,7 @@ func _scene(dt: float) -> void:
 	# revers du bras droit : le premier vole contre le mur ouest
 	if _a("arme1", 7.05):
 		colosse.pose_scene = {"buste": Vector3(-0.1, 0.55, 0), "brasD": Vector3(-1.3, 0, -0.9), "avantD": Vector3(-0.6, 0, 0), "tete": Vector3(0, -0.4, 0)}
-		Sons.jouer("rugit", -5.0, 1.1)
+		Sons.jouer("colosse_mal", -3.0)
 	if _a("revers", 7.40):
 		colosse.pose_scene = {"buste": Vector3(0.1, -0.75, 0), "brasD": Vector3(-1.4, 0, 0.8), "tete": Vector3(0, 0.3, 0)}
 		_choc = 0.7
@@ -298,7 +298,7 @@ func _scene(dt: float) -> void:
 		colosse.pose_scene = colosse.dresse(1.0)
 		colosse.pose_scene.brasG = Vector3(-0.8, 0, 0.7)
 		colosse.pose_scene.brasD = Vector3(-0.8, 0, -0.7)
-		Sons.jouer("rugit", 1.0, 0.72)
+		Sons.jouer("colosse1", 3.0, 0.92)
 		_choc = 0.6
 		_texte.text = "Le Colosse de verre"
 	if _fait.has("rugit"):

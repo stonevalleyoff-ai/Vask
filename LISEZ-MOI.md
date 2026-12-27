@@ -260,7 +260,22 @@ La roche garde sa lumière calculée d'avance. Chaque point y range aussi la cou
 
 Dans un shader, ne jamais écrire `smoothstep` avec la grande borne en premier : le résultat n'est pas défini et change d'un téléphone à l'autre. Écrire `1.0 - smoothstep(petite, grande, x)`.
 
-**Ne pas entrer dans la pierre.** Une colonne n'est pleine que vue de dehors. Avant de se hisser, Soren vérifie donc que rien ne barre le chemin (`_passe`), et si un pas franchit quand même une paroi, il est ramené (`_garder_dehors`, dans `joueur.gd`).
+**Ne pas entrer dans la pierre.** Une colonne n'est pleine que vue de dehors. Avant de se hisser, Soren vérifie donc que rien ne barre le chemin (`_passe`), et si un pas franchit quand même une paroi, il est ramené (`_garder_dehors`, dans `joueur.gd`). Dernier filet : coincé dans une fente, il pousse le stick et ne bouge plus, il revient en moins de deux secondes là où il marchait (`_se_degager`).
+
+## Les coups reçus
+
+La visière montre d'où vient le coup, et l'état de Soren (`scripts/blessure.gd`, `shaders/degats.gdshader`) :
+
+- **L'éclat** : rouge, du côté du tir ; tout autour s'il vient de face, en bas s'il vient de derrière. Plus fort si le coup est gros ou si la vie est basse.
+- **Les bords** rougissent sous 68 % de vie et se ferment peu à peu. Sous 38 %, ils battent comme un cœur, de plus en plus vite.
+- **Les fêlures** du verre apparaissent à 72, 50, 32 et 17 % de vie. Elles se referment quand l'énergie remonte.
+- La tête part du côté opposé au coup, l'affichage tressaute. `secousses` (dans le joueur) coupe ces mouvements.
+
+Une attaque nouvelle appelle `blesser(points, origine)` si elle repousse Soren, ou `blesser(points, Vector3.INF, venu_de)` si elle ne fait que le toucher.
+
+## Les indices
+
+Un indice ne s'affiche qu'une fois par partie : utiliser `joueur.indice(texte)` au lieu de `joueur.message.emit(texte, durée)`. La région retient ceux qui ont été lus, et la sauvegarde aussi. En revenant dans une salle déjà vue, la visière rappelle son nom puis s'efface ; le conseil de la salle revient tant qu'on est en mode scan.
 
 ## Les pirates
 
@@ -287,7 +302,18 @@ Un pirate seul se débrouille. À plusieurs, ils forment une bande qui réfléch
 - *Repli* : le moral tombe, ils reculent d'un cran.
 - *Recherche* : ils l'ont perdu et fouillent, l'arme levée.
 
-Deux tireurs à la fois, trois quand ils sont cinq ou plus. Ils se découvrent pour tirer, rechargent, plongent quand un tir chargé les vise, et sautent les petits vides.
+Deux tireurs à la fois, trois dès qu'ils sont trois, quatre à partir de six. Une fois touché, un pirate peut rouler de côté au lieu d'attendre le tir suivant. Ils se découvrent pour tirer, rechargent, plongent quand un tir chargé les vise, et sautent les petits vides.
+
+**La difficulté** se règle en haut de `scripts/pirate.gd` :
+
+| Réglage | Ce qu'il change |
+|---|---|
+| `PALIERS` | Vie et dégâts selon l'endroit : 0,8 au cimetière d'épaves et au camp, 1,1 dans la cale et l'aqueduc. |
+| `SURSAUT` | Chance qu'un tir simple casse son geste : une sur deux pour une recrue, une sur cinq pour un ancien. |
+| `ROULADE` | Chance de rouler de côté une fois touché. |
+| `ECART_TIR`, `VITESSE_TIR` | Précision et vitesse de leurs tirs. |
+
+Vie d'un pirate : 7,5 (6 pour une recrue, 9 pour un ancien, 10,5 pour le meneur), 21 pour un ferrailleur. Un tir enlève 13 points d'énergie, la lame 22, une grenade 32 au plus.
 
 **La grenade** (`scripts/grenade.gd`) est un bidon trafiqué qui clignote ; un cercle rouge montre sa portée. Les pinces l'attrapent, et Tir la renvoie. La garder plus d'une seconde et demie la fait sauter dans la main.
 
@@ -336,6 +362,8 @@ Deux meutes : trois bêtes dans la dune creuse, cinq devant le temple. `scripts/
 **Le mouvement.** Un coyote va où pointe son corps : il prend de l'élan, ralentit dans les virages serrés et penche. Seuls ses bonds le déplacent de côté. `scripts/pattes.gd` pose chaque pied sur le terrain et l'y laisse tant qu'il porte. L'allure suit la vitesse : pas, trot, galop. Ce fichier peut servir à toute autre bête à pattes.
 
 **La voix.** De vrais enregistrements de chiens et de loups, libres de droits (`sons/CREDITS.md`). Chaque bête a son timbre, et le son la suit.
+
+**Les voix des autres bêtes** viennent aussi de vrais animaux (`outils/sons_betes.py`) : vaches ralenties pour l'ouramble et le filambule, rat pour le drefenain, oiseaux et singes de forêt pour la raie, lion pour le Colosse, porc et lion pour la Fouisseuse et la Tympane. Une bête paisible demande la parole avant de crier : `Sons.peut_crier(espèce, position)` n'en laisse parler qu'une à la fois, avec sept à vingt secondes de silence, et jamais la même espèce deux fois de suite avant longtemps. Les pas lourds passent par `Sons.pas_lourd`.
 
 La raie et le coyote sont animés os par os par `scripts/anime_os.gd`, sans animation enregistrée. Accès direct sur l'écran de départ, sans toucher à la partie en cours.
 

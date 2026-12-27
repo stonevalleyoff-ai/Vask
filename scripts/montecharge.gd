@@ -85,7 +85,7 @@ func _physics_process(dt: float) -> void:
 	if not marche:
 		if dessus and _dit <= 0.0:
 			_dit = 10.0
-			j.message.emit("Un monte-charge oumé, sans énergie. " + ("Les veines dorées remontent vers la grotte aux cristaux." if course > 0.0 else "Il se répare d'en bas, depuis les grottes."), 5.0)
+			j.indice("Un monte-charge oumé, sans énergie. " + ("Les veines dorées remontent vers la grotte aux cristaux." if course > 0.0 else "Il se répare d'en bas, depuis les grottes."), 5.0)
 		return
 	if _sens == 0:
 		_attente = _attente + dt if dessus and _pret and j.au_sol() else 0.0

@@ -156,16 +156,16 @@ func fiche() -> Array:
 ## Un tir : il ne lui fait rien, mais il a très peur.
 func surpris() -> void:
 	if _peur < 6.0 or _fige < 0.5:
-		_crier(0.62)
+		_crier("longue%d" % randi_range(1, 2), true)
 	_peur = 12.0
 
 
-func _crier(h: float) -> void:
-	if _voix.playing:
+func _crier(nom: String, vif: bool) -> void:
+	if _voix.playing or not Sons.peut_crier("filambule", centre(), vif, 45.0):
 		return
-	_voix.stream = Sons.son("plainte2")
-	_voix.pitch_scale = h * randf_range(0.94, 1.06)
-	_voix.volume_db = -5.0
+	_voix.stream = Sons.son(nom)
+	_voix.pitch_scale = randf_range(0.88, 1.06)
+	_voix.volume_db = -6.0 if vif else -11.0
 	_voix.play()
 
 
@@ -248,16 +248,16 @@ func _physics_process(dt: float) -> void:
 	var f := _fige
 	_fige = move_toward(_fige, 1.0 if peur else 0.0, dt * (1.5 if peur else 0.42))
 	if f < 0.4 and _fige >= 0.4 and peur and d < 40.0:
-		_crier(0.80)
+		_crier("trompe", true)
 	if f >= 0.6 and _fige < 0.6 and d < 45.0 and not "filambule" in _region.fiches and not _region.has_meta("filambule"):
 		_region.set_meta("filambule", true)
 		j.message.emit("Attends. Cette colonne vient de bouger.", 3.5)
 	_prochaine -= dt
 	if _prochaine <= 0.0:
-		_prochaine = randf_range(17.0, 30.0)
+		_prochaine = randf_range(22.0, 60.0)
 		_pause = randf_range(5.0, 9.0)
-		if randf() < 0.45 and not peur:
-			_crier(randf_range(0.46, 0.54))
+		if not peur:
+			_crier("trompe" if randf() < 0.6 else "longue%d" % randi_range(1, 2), false)
 	_pause -= dt
 	var boire := _pause > 0.0 and not peur
 	_boit = move_toward(_boit, 1.0 if boire else 0.0, dt * 0.6)
@@ -338,10 +338,9 @@ func _marcher(dt: float) -> void:
 
 
 func _poser_pied(q: Pied) -> void:
-	Sons.jouer_ici("atterrir", q.ici, -13.0, randf_range(0.36, 0.44))
 	var n := _bief.niveau
+	Sons.pas_lourd(q.ici, 17.0, n > SOL + 0.1 and n < SOL + 3.0)
 	if n > SOL + 0.1 and n < SOL + 3.0:
-		Sons.jouer_ici("plouf", q.ici, -20.0, randf_range(0.8, 1.0))
 		Etincelles.creer(_region, Vector3(q.ici.x, n, q.ici.z), Color("bfeee6"), 14, 3.4, 0.10)
 
 
@@ -377,10 +376,11 @@ func _animer(dt: float) -> void:
 	for i in 4:
 		_jambe(_pattes[i], inv, i)
 	if h > 0.6 and _souffle <= 0.0:
-		_souffle = randf_range(5.0, 11.0)
+		_souffle = randf_range(12.0, 40.0)
 		var bout := _anime.sq.global_transform * _anime.sq.get_bone_global_pose(_anime.os["trompe7"]).origin
 		if bout.y > _bief.niveau - 0.6:
-			Sons.jouer_ici("vapeur", bout, -14.0, 0.7)
+			if Sons.peut_crier("filambule", bout, false, 30.0):
+				Sons.jouer_ici("trompe", bout, -8.0, randf_range(0.9, 1.15))
 			for k in 3:
 				Etincelles.creer(_region, bout + Vector3(0, 0.6 + k * 0.35, 0), Color("d6f5ee"), 12, 4.5, 0.11)
 

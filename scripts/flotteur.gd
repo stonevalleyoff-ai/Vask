@@ -73,7 +73,7 @@ func _physics_process(dt: float) -> void:
 		_attente = _attente + dt if dessus and _pret and j.au_sol() else 0.0
 		if dessus and not pousse and _attente > 0.5 and _dit <= 0.0:
 			_dit = 9.0
-			j.message.emit("Une coupelle de pierre, au fond d'un puits. Assez légère pour flotter, s'il y avait de l'eau.", 4.5)
+			j.indice("Une coupelle de pierre, au fond d'un puits. Assez légère pour flotter, s'il y avait de l'eau.", 4.5)
 		if pousse and _attente > 0.8:
 			_attente = 0.0
 			_sens = 1

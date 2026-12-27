@@ -507,7 +507,7 @@ func _process(dt_reel: float) -> void:
 	var vit := velocity / (0.14 if _frein > 0.0 else 1.0)
 	_pattes.avancer(dt, corps, base * _modele.transform, Vector3(vit.x, 0, vit.z), _omega, (VOL_BOND if etat == Etat.BOND else VOL_ECART) if _vol else {})
 	# --- le souffle s'entend quand il est tout près
-	_souffle.volume_db = lerpf(_souffle.volume_db, -2.0 if _fatigue > 0.25 and not _voix.playing else -26.0, 1.0 - exp(-5.0 * dt))
+	_souffle.volume_db = lerpf(_souffle.volume_db, -9.0 if _fatigue > 0.25 and not _voix.playing else -26.0, 1.0 - exp(-5.0 * dt))
 
 
 func _ressorts(dt: float) -> void:

@@ -6,13 +6,15 @@ var _msg := 0.0
 var _voile := 0.0
 ## Vrai : l'écran devient noir et le reste, le temps de changer de zone.
 var noir := false
-var _choc := 0.0
 var _retour := 0.0
+var _objectif := ""
+var _reste := INF
 
 
 func _ready() -> void:
 	joueur = get_parent().get_node("Joueur")
 	$Visiere.joueur = joueur
+	$Choc.suivre(joueur, $Visiere)
 	$Tactile.joueur = joueur
 	joueur.mort.connect(func(): _voile = 1.0)
 	if DisplayServer.is_touchscreen_available():
@@ -38,8 +40,10 @@ func dire(t: String, duree := 3.5) -> void:
 	_msg = duree
 
 
-func objectif(t: String) -> void:
-	$Objectif.text = t
+## duree : 0 pour qu'il reste ; sinon il s'efface tout seul.
+func objectif(t: String, duree := 0.0) -> void:
+	_objectif = t
+	_reste = duree if duree > 0.0 else INF
 
 
 func _process(dt: float) -> void:
@@ -47,7 +51,14 @@ func _process(dt: float) -> void:
 	_retour -= dt
 	_voile = minf(1.0, _voile + dt * 1.8) if noir else maxf(0.0, _voile - dt * 2.4)
 	$Message.modulate.a = clampf(_msg * 4.0, 0.0, 1.0)
+	# en mode scan, la visière redonne le conseil de la salle ; sinon un rappel s'efface de lui-même
+	_reste -= dt
+	var efface := _reste <= 0.0
+	var r := get_parent() as Region
+	var t: String = r.conseil() if efface and joueur.scan and r else _objectif
+	if $Objectif.text != t:
+		$Objectif.text = t
+	$Objectif.modulate.a = 1.0 if not efface or joueur.scan else maxf(0.0, 1.0 + _reste * 1.5)
 	$Voile.color.a = _voile
-	$Choc.modulate.a = clampf(joueur.invulnerable - 0.35, 0.0, 0.35) * 2.2 if joueur.invulnerable < 0.75 else 0.0
 	$Energie.text = "%d  Énergie" % maxi(0, ceili(joueur.energie))
 	$Vitesse.text = "%d  km/h" % joueur.vitesse_kmh()

@@ -96,11 +96,11 @@ func _process(dt: float) -> void:
 	if not j.ecoute:
 		if d < 9.0 and _dit <= 0.0:
 			_dit = 12.0
-			j.message.emit("La stèle vibre, mais la visière n'entend qu'un souffle. Il lui manque de quoi écouter.", 5.0)
+			j.indice("La stèle vibre, mais la visière n'entend qu'un souffle. Il lui manque de quoi écouter.", 5.0)
 		return
 	if not _entendue and not _joue and d < 13.0 and _dit <= 0.0:
 		_dit = 25.0
-		j.message.emit("La stèle vibre. Passe en scan et vise-la : la visière jouera ce qu'elle entend.", 5.0)
+		j.indice("La stèle vibre. Passe en scan et vise-la : la visière jouera ce qu'elle entend.", 5.0)
 	if not _joue and not _joues.is_empty() and _silence <= 0.0:
 		# trop longtemps sans tirer : il faut reprendre du début
 		_joues.clear()

@@ -174,7 +174,7 @@ func mort_de(p: Pirate) -> void:
 		dire(temoin, "mort_chef" if chef else "mort", true, p)
 	_t_man = minf(_t_man, 1.2)
 	# un souffle après une perte : ils se regardent, ils se replacent
-	_t_pause = randf_range(0.6, 1.2)
+	_t_pause = randf_range(0.4, 0.8)
 	if vivants().size() == 1 and effectif > 1 and not _seul:
 		_seul = true
 		var s: Pirate = vivants()[0]
@@ -203,14 +203,14 @@ func alerte_grenade(ou: Vector3, renvoyee := false) -> void:
 
 
 # --- permissions --------------------------------------------------------------------------------
-## Deux tireurs à la fois, trois si la bande est grande : on sent la pression, on peut quand même esquiver.
+## Deux tireurs à la fois, trois dès qu'ils sont trois, quatre à partir de six : on sent la pression, on peut quand même esquiver.
 func autoriser_tir(p: Pirate) -> bool:
 	if _t_pause > 0.0:
 		return false
 	for q in _tireurs.keys():
 		if not is_instance_valid(q) or q.mort or _tireurs[q] < _t:
 			_tireurs.erase(q)
-	if _tireurs.has(p) or _tireurs.size() < (3 if vaillants().size() >= 5 else 2):
+	if _tireurs.has(p) or _tireurs.size() < clampi(1 + vaillants().size() / 2 + int(vaillants().size() == 3), 2, 4):
 		_tireurs[p] = _t + 1.6
 		return true
 	return false
@@ -285,7 +285,7 @@ func _commander(j: Joueur) -> void:
 			if p.panique() and p.global_position.distance_to(chef.global_position) < 16.0:
 				chef.rallier(p)
 				break
-	var faible := j.energie < 34.0
+	var faible := j.energie < maxf(34.0, j.energie_max * 0.36)
 	if (faible and cran > 0.45) or (cran > 0.78 and v.size() >= 3 and randf() < 0.35):
 		_changer("assaut")
 		dire(voix, "faible" if faible else "assaut", true)
@@ -303,7 +303,7 @@ func _commander(j: Joueur) -> void:
 			if voix != p:
 				dire(voix, "deloger", true, p)
 			p.mission = "grenade"
-			_t_grenade = randf_range(11.0, 16.0)
+			_t_grenade = randf_range(8.0, 12.0)
 			_t_man = 4.2
 			_flanqueurs(v, j, 1, p)
 			return

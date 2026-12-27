@@ -396,12 +396,12 @@ func entendre(p: Vector3, force: float) -> void:
 	match etat:
 		Etat.RODE, Etat.ECOUTE, Etat.CHERCHE:
 			_passer(Etat.ALERTE, 0.48 if nuit else 0.64)
-			_crier("petit_cri", 0.55, -4.0)
+			_crier("tym_alerte", 1.0, -3.0)
 		Etat.PLAFOND:
 			if not _fait:
 				_fait = true
 				_t = 0.72
-				_crier("petit_cri", 0.5, -2.0)
+				_crier("tym_alerte", 0.9, -1.0)
 				_montrer_chute()
 
 
@@ -490,7 +490,7 @@ func _briser(g: Dictionary) -> void:
 	Effets.ici(self).debris(p, _n, VIOLET, 22, 7.0, 0.2)
 	Etincelles.creer(get_parent(), p, VIOLET, 34, 10.0, 0.22)
 	Sons.jouer_ici("explose", p, 0.0, 1.6)
-	_crier("agonie", 0.5, 2.0)
+	_crier("tym_mal", 0.9, 3.0)
 	_joueur().secouer(0.3)
 	_flash = 0.3
 	if vie <= 0.0:
@@ -517,8 +517,7 @@ func _mourir() -> void:
 	var j := _joueur()
 	j.invulnerable = 4.0
 	Engine.time_scale = 0.35
-	Sons.jouer("rugit", -2.0, 0.55)
-	_crier("agonie", 0.36, 4.0)
+	_crier("tym_meurt", 1.0, 6.0)
 	await get_tree().create_timer(1.2, true, false, true).timeout
 	if not is_inside_tree():
 		return
@@ -659,7 +658,7 @@ func eveiller() -> void:
 	_force = 0.0
 	_t_cri = 11.0
 	_t_grimpe = 15.0
-	_crier("grogne1", 0.45, 2.0)
+	_crier("tym_rage", 1.0, 5.0)
 	var c := antre.global_position
 	for i in 5:
 		Etincelles.creer(get_parent(), _p + Vector3(randf_range(-3, 3), -0.5, randf_range(-3, 3)), Color("8a93b8"), 14, 2.0, 0.2)
@@ -689,7 +688,7 @@ func _assommer(t: float) -> void:
 	_v = 0.0
 	_joueur().secouer(0.4)
 	Sons.jouer("explose", -4.0, 0.9)
-	_crier("plainte1", 0.62, 2.0)
+	_crier("tym_mal", 1.05, 3.0)
 	_dire("sonnee", "Elle est sonnée ! Brise les cristaux de son dos.", 3.0, 25.0)
 
 
@@ -806,7 +805,7 @@ func _agir(j: Joueur, dt: float) -> void:
 			_avancer(0.0, dt)
 			if _t <= 0.0:
 				_passer(Etat.REPREND, 0.9)
-				_crier("grogne2", 0.5, 2.0)
+				_crier("tym_grogne", 1.0, 2.0)
 		Etat.REPREND:
 			_avancer(0.0, dt)
 			if _t <= 0.0:
@@ -898,7 +897,7 @@ func _froler(j: Joueur, tete: Vector3) -> void:
 	if tete.distance_to(j.global_position + Vector3(0, 0.8, 0)) < 2.0 and j.invulnerable <= 0.0:
 		_bruit = j.global_position
 		_passer(Etat.MORD, 1.0)
-		_crier("petit_cri", 0.6, 0.0)
+		_crier("tym_alerte", 1.15, 1.0)
 
 
 ## Fin de l'alerte : elle a tourné la tête vers le bruit, elle choisit comment l'atteindre.
@@ -916,7 +915,7 @@ func _foncer(a: float) -> void:
 	else:
 		_passer(Etat.CHARGE, 3.0)
 		_reste = d + 6.0
-		_crier("attaque1", 0.5, 1.0)
+		_crier("tym_attaque", 1.0, 3.0)
 
 
 func _charger(j: Joueur, tete: Vector3, dt: float) -> void:
@@ -960,7 +959,7 @@ func _choc(p: Vector3, t: float) -> void:
 func _grimper() -> void:
 	_t_grimpe = randf_range(17.0, 24.0) if nuit else randf_range(26.0, 34.0)
 	_passer(Etat.GRIMPE, 11.0)
-	_crier("grogne1", 0.6, 0.0)
+	_crier("tym_grogne", 1.1, 0.0)
 	# le mur le plus proche, loin des deux tunnels
 	var c := antre.global_position
 	var a := clampf(fposmod(atan2(_p.x - c.x, _p.z - c.z), TAU), 1.7, 5.4)
@@ -1051,7 +1050,7 @@ func _hurler(doux: bool) -> void:
 	_passer(Etat.CRI, 2.75)
 	if _bruit == Vector3.ZERO:
 		_bruit = _joueur().global_position
-	_crier("respire", 0.5, 6.0)
+	_crier("tym_souffle", 1.0, 5.0)
 	if doux:
 		_joueur().message.emit("La Tympane\nElle n'a pas d'yeux. Elle écoute.", 5.0)
 	else:
@@ -1063,7 +1062,7 @@ func _lacher_onde(tete: Vector3) -> void:
 	_onde_o = tete
 	_onde_fait = false
 	_sphere.visible = true
-	_crier("cri_raie", 0.52, 6.0)
+	_crier("tym_cri", 1.0, 7.0)
 	Sons.jouer("chant", -4.0, 0.42)
 	_joueur().secouer(0.5)
 	for k in antre.carillons():

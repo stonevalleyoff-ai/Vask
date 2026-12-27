@@ -139,7 +139,7 @@ func freiner(_duree: float) -> void:
 	etat = Etat.PRISE
 	_t = duree_prise
 	_enchaine = 0
-	Sons.jouer_ici("cri_raie", global_position, 4.0, 0.55)
+	Sons.jouer_ici("raie_mal", global_position, 4.0, 0.8)
 	Etincelles.creer(get_parent(), global_position, GEL, 30, 5.0, 0.14)
 	if not _dit_prise:
 		_dit_prise = true
@@ -202,7 +202,7 @@ func _physics_process(dt: float) -> void:
 			if global_position.distance_to(_depart) < 5.0 or _t <= 0.0:
 				etat = Etat.MENACE
 				_t = 0.75
-				Sons.jouer_ici("cri_raie", global_position, 8.0)
+				Sons.jouer_ici("raie_pique" if randf() < 0.5 else "raie%d" % randi_range(1, 2), global_position, 8.0)
 		Etat.MENACE:
 			_menacer(j, dt)
 		Etat.PIQUE:
@@ -372,7 +372,7 @@ func _prise(dt: float) -> void:
 		etat = Etat.RONDE
 		_t = randf_range(2.4, 3.4)
 		_v = plat * 12.0 + Vector3(0, 14, 0)
-		Sons.jouer_ici("cri_raie", global_position, 6.0, 1.15)
+		Sons.jouer_ici("raie%d" % randi_range(1, 2), global_position, 6.0)
 
 
 func _voler(but: Vector3, vit: float, virage: float, dt: float) -> void:
@@ -424,7 +424,7 @@ func _tomber() -> void:
 		remove_from_group(g)
 	for z in _zones:
 		z.collision_layer = 0
-	Sons.jouer_ici("cri_raie", global_position, 10.0, 0.7)
+	Sons.jouer_ici("raie_meurt", global_position, 10.0)
 	Etincelles.creer(get_parent(), global_position, VERRE, 40, 10.0, 0.18)
 
 

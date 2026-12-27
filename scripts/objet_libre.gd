@@ -137,6 +137,9 @@ func lacher(v: Vector3, lance := false) -> void:
 	_lance = 2.5 if lance else 0.0
 
 
+var _rebonds := 0
+
+
 ## Le dessin part de la main et rejoint le corps en vol.
 func decaler(d: Vector3) -> void:
 	_decal = d
@@ -160,8 +163,17 @@ func toucher(n: float, _p: Vector3) -> void:
 func _heurte(b: Node) -> void:
 	vers = null
 	var v := linear_velocity.length()
+	if _lance > 0.0:
+		_rebonds = 0
 	if _choc <= 0.0 and v > 2.0:
 		_choc = 0.12
+		# calé dans un creux, il tressauterait sans fin : au bout de quelques rebonds, il s'endort
+		_rebonds += 1
+		if _rebonds > 9:
+			linear_velocity = Vector3.ZERO
+			angular_velocity = Vector3.ZERO
+			set_deferred("sleeping", true)
+			return
 		Ouie.faire(self, global_position, clampf(v / 16.0, 0.2, 0.9))
 		Sons.jouer_ici("bidon" if genre == "bidon" else "impact" if genre == "roche" else "boite", global_position, clampf(-20.0 + v, -18.0, -2.0), 0.9)
 	if _lance <= 0.0:

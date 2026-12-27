@@ -66,7 +66,9 @@ func _physics_process(dt: float) -> void:
 	_placer()
 	_craque -= dt
 	if _craque <= 0.0:
-		_craque = randf_range(2.2, 4.5)
-		Sons.jouer_ici("grince", global_position, -14.0, randf_range(0.45, 0.6))
+		_craque = randf_range(7.0, 24.0)
+		var j: Node3D = get_tree().get_first_node_in_group("joueur")
+		if j and j.global_position.distance_to(global_position) < 34.0:
+			Sons.jouer_ici("grince", global_position, -15.0 + randf() * 3.0, randf_range(0.42, 0.66))
 	if fmod(_a, 0.2) < _v * dt:
 		Etincelles.creer(get_parent(), global_position + Vector3(randf_range(-3, 1), -rayon - 0.9, randf_range(-1, 1)), Color("d6f5ee"), 5, 4.0, 0.12)

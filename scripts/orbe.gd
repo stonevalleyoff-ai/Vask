@@ -47,7 +47,7 @@ func _physics_process(dt: float) -> void:
 		var d := b - j.global_position
 		if Vector2(d.x, d.z).length() < 0.55 and d.y > -0.15 and d.y < (1.05 if j.bas else 1.85):
 			var e := j.energie
-			j.blesser(degats)
+			j.blesser(degats, Vector3.INF, j.global_position - _v)
 			if j.energie < e and is_instance_valid(tireur) and tireur.escouade:
 				tireur.escouade.il_saigne(tireur)
 			fini = true

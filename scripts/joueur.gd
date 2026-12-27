@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 signal message(texte: String, duree: float)
 signal mort
+## Soren vient d'encaisser : part de vie perdue, et d'où ça vient (x à droite, y dans son dos ; nul si on ne sait pas).
+signal touche(part: float, ou: Vector2)
 
 @export_group("Course")
 @export var vitesse_base := 7.4
@@ -115,6 +117,7 @@ var _balancement := 0.0
 var _affaisse := 0.0
 var _roulis := 0.0
 var _secousse := 0.0
+var _sonne := Vector2.ZERO         # la tête encore penchée par le dernier coup
 var _oeil := 1.6
 var _au_sol := false
 var _chute := 0.0
@@ -185,6 +188,7 @@ func _physics_process(dt: float) -> void:
 	if not actif:
 		return
 	_garder_dehors()
+	_se_degager(dt)
 	_minuteurs(dt)
 	_armes(dt)
 	if not _escalade.is_empty():
@@ -384,7 +388,52 @@ func _garder_dehors() -> void:
 		if not r.is_empty() and r.collider is StaticBody3D and not r.collider is AnimatableBody3D:
 			global_position = _libre
 			velocity = velocity.slide(r.normal)
+	elif d >= 3.0:
+		_surs.clear()
 	_libre = global_position
+
+
+var _surs: Array[Vector3] = []      # les derniers endroits où il marchait librement
+var _t_sur := 0.0
+var _repere_fixe := Vector3.INF
+var _fixe := 0.0
+var _essais := 0
+var _cap_essai := Vector3.ZERO
+
+
+## Coincé dans une fente : il pousse le stick, il ne bouge plus et il ne tient sur rien (ou il a essayé de partir
+## dans plusieurs sens). Il revient alors là où il marchait juste avant.
+func _se_degager(dt: float) -> void:
+	_t_sur -= dt
+	if global_position.distance_to(_repere_fixe) > 0.4 or not _escalade.is_empty() or _mur != Vector3.ZERO or prise or paralysie > 0.0:
+		_repere_fixe = global_position
+		_fixe = 0.0
+		_essais = 0
+		if _au_sol and _t_sur <= 0.0 and not bas and get_floor_normal().y > 0.8 and get_platform_velocity().length() < 0.05 and not _occupe(global_position, DEBOUT):
+			_t_sur = 0.3
+			_surs.append(global_position)
+			if _surs.size() > 12:
+				_surs.pop_front()
+		return
+	var w := _souhait()
+	if w.length() > 0.5:
+		_fixe += dt
+		if _cap_essai == Vector3.ZERO or w.normalized().dot(_cap_essai) < -0.2:
+			_cap_essai = w.normalized()
+			_essais += 1
+	if _tampon > 0.13:
+		_essais += 1
+	if _fixe < (0.8 if not _au_sol else 1.8) or (_au_sol and _essais < 4):
+		return
+	_fixe = 0.0
+	while not _surs.is_empty():
+		var p: Vector3 = _surs.pop_back()
+		if p.distance_to(global_position) > 1.2 and not _occupe(p, DEBOUT):
+			global_position = p + Vector3(0, 0.05, 0)
+			velocity = Vector3.ZERO
+			_libre = global_position
+			reset_physics_interpolation()
+			return
 
 
 func _plafond_bas() -> bool:
@@ -1007,7 +1056,16 @@ func _reperer(dt: float) -> void:
 func _conseiller(cle: String, texte: String) -> void:
 	if not _conseils.has(cle):
 		_conseils[cle] = true
-		message.emit(texte, 3.5)
+		indice(texte, 3.5)
+
+
+## Un indice ne s'affiche qu'une fois par partie : la région retient ceux qui ont été lus. Rend vrai s'il vient de paraître.
+func indice(texte: String, duree := 4.5) -> bool:
+	var r := get_parent()
+	if r and r.has_method("a_lire") and not r.a_lire(texte):
+		return false
+	message.emit(texte, duree)
+	return true
 
 
 ## Les pinces attirent l'objet et le serrent.
@@ -1103,12 +1161,14 @@ func poser_objet() -> void:
 
 
 # --- dégâts --------------------------------------------------------------------
-func blesser(n: float, origine := Vector3.INF) -> void:
+## origine : ce qui l'a frappé, et qui le repousse. venu_de : seulement d'où vient le coup, pour la visière.
+func blesser(n: float, origine := Vector3.INF, venu_de := Vector3.INF) -> void:
 	if invulnerable > 0.0 or not actif:
 		return
 	energie -= n * resistance
 	invulnerable = 0.7
 	_secousse = 0.35
+	_encaisser(n * resistance / energie_max, venu_de if venu_de != Vector3.INF else origine)
 	elan *= 0.5
 	Sons.jouer("degat", -5.0)
 	if origine != Vector3.INF:
@@ -1128,6 +1188,17 @@ func blesser(n: float, origine := Vector3.INF) -> void:
 	if energie <= 0.0:
 		energie = energie_max
 		reapparaitre("Armure à zéro. Reprise au dernier repère.")
+
+
+## La tête part du côté opposé au coup, et la visière le montre.
+func _encaisser(part: float, de: Vector3) -> void:
+	var ou := Vector2.ZERO
+	if de != Vector3.INF:
+		var l := Basis(Vector3.UP, _lacet).inverse() * (de - global_position)
+		ou = Vector2(l.x, l.z).normalized()
+	var f := clampf(0.45 + part * 3.0 + 0.5 * (1.0 - energie / energie_max), 0.45, 1.5)
+	_sonne = Vector2(ou.y * 0.035 - 0.012, ou.x * 0.085 if ou != Vector2.ZERO else randf_range(-0.05, 0.05)) * f
+	touche.emit(part, ou)
 
 
 ## Un point d'eau : la gourde se remplit toute seule.
@@ -1222,7 +1293,9 @@ func _process(dt: float) -> void:
 	_suivre_verrou(dt)
 	tete.rotation = Vector3(0, _lacet, 0)
 	camera.position.x = cos(_balancement) * 0.035 * ampl
-	camera.rotation = Vector3(_tangage - monte * 0.1, 0, _roulis + roulis_libre)
+	_sonne = _sonne.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * dt))
+	var son := _sonne if secousses else Vector2.ZERO
+	camera.rotation = Vector3(_tangage - monte * 0.1 - son.x, 0, _roulis + roulis_libre + son.y)
 	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0) + 9.0 * clampf((vit - 15.0) / 11.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
 	if tenu and not is_instance_valid(tenu):
 		tenu = null

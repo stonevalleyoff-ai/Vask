@@ -11,16 +11,26 @@ enum Etat { GARDE, DOUTE, COMBAT, CHERCHE, SIRENE, PEUR, RENDU, MESSAGER, POSTE 
 enum Acte { SURPRIS, COURT, COUVERT, SORT, LIBRE, LAME, GRENADE, ESQUIVE, A_TERRE, RECHARGE, GESTE }
 
 @export var ferrailleur := false
-@export var vie := 3.0
+@export var vie := 7.5
 @export var vitesse := 4.6
-@export var degats_tir := 9.0
-@export var degats_lame := 15.0
+@export var degats_tir := 13.0
+@export var degats_lame := 22.0
 @export var rafale := 1
 @export_group("Perception")
 @export var portee_vue := 27.0
 @export var angle_vue := 62.0
 @export var portee_ouie := 24.0
 
+# --- La difficulté se règle ici (et dans les valeurs de départ des scènes rodeur et ferrailleur) ---
+## Vie et dégâts selon la zone, d'après la première lettre de la salle : cimetière d'épaves, camp, aqueduc.
+const PALIERS := {"e": 0.8, "d": 0.8, "c": 1.1, "k": 0.8, "q": 1.1}
+## Chance qu'un tir simple casse ce qu'il est en train de faire. Une recrue sursaute, un ancien encaisse.
+const SURSAUT := {"bleu": 0.55, "gars": 0.36, "dur": 0.20, "meneur": 0.18, "fou": 0.12}
+## Chance, une fois touché, de rouler sur le côté au lieu d'attendre le tir suivant.
+const ROULADE := {"bleu": 0.12, "gars": 0.34, "dur": 0.50, "meneur": 0.42, "fou": 0.30}
+const VITESSE_TIR := 24.0                     # celle du gros est un peu plus basse
+const ECART_TIR := 0.010                      # dispersion quand il est calme ; la peur et la course de Soren l'augmentent
+var palier := 1.0
 const ORBE := preload("res://scenes/orbe.tscn")
 ## Courage de départ, puis part de peur en moins quand il est entouré.
 const CRAN := {"bleu": 0.28, "gars": 0.52, "dur": 0.76, "meneur": 0.84, "fou": 1.05}
@@ -115,7 +125,10 @@ func _ready() -> void:
 	prenom = PRENOMS[(_prenom * 5) % PRENOMS.size()]
 	cran = CRAN[caractere] + (0.12 if ferrailleur else 0.0)
 	if not ferrailleur:
-		vie += {"bleu": -1.0, "dur": 1.0, "meneur": 2.0}.get(caractere, 0.0)
+		vie += {"bleu": -1.5, "dur": 1.5, "meneur": 3.0}.get(caractere, 0.0)
+	vie *= palier
+	degats_tir *= palier
+	degats_lame *= palier
 	_vie0 = vie
 	_chargeur = randi_range(2, 4)
 	$Forme.shape = $Forme.shape.duplicate()
@@ -505,7 +518,7 @@ func toucher(n: float, p: Vector3) -> void:
 	var c := Vector3(f.x, 0.15, f.z) * clampf(1.6 + n * 0.9, 1.6, 5.0) * (0.5 if ferrailleur else 1.0)
 	corps.choc(p, c)
 	velocity += Vector3(f.x, 0, f.z) * clampf(n * 1.2, 0.8, 5.0) * (0.35 if ferrailleur else 1.0)
-	effrayer(0.10 + n * 0.05)
+	effrayer(0.06 + n * 0.045)
 	if etat == Etat.RENDU:
 		# tirer sur quelqu'un à genoux : il détale
 		_relever_rendu()
@@ -517,7 +530,7 @@ func toucher(n: float, p: Vector3) -> void:
 		return
 	if n >= (4.0 if ferrailleur else 2.0):
 		_tomber_a_terre(f)
-	elif acte in [Acte.LAME, Acte.GRENADE, Acte.RECHARGE] or randf() < (0.15 if ferrailleur else 0.55) or surpris:
+	elif acte in [Acte.LAME, Acte.GRENADE, Acte.RECHARGE] or randf() < (0.06 if ferrailleur else SURSAUT[caractere]) or surpris:
 		# le coup casse ce qu'il était en train de faire
 		_coups = 0
 		viseur.visible = false
@@ -526,6 +539,13 @@ func toucher(n: float, p: Vector3) -> void:
 			_a_t = corps.jouer("touche2" if p.y > global_position.y + 1.35 else "touche1", 1.35, 0.05) * 0.8
 	if randf() < 0.3:
 		escouade.dire(self, "touche")
+	# il ne reste pas planté là à attendre le tir suivant
+	if n < 2.0 and not ferrailleur and not fixe and _t_esquive <= 0.0 and acte not in [Acte.A_TERRE, Acte.ESQUIVE, Acte.LAME] and randf() < ROULADE[caractere]:
+		var cote_l := Vector3(-f.z, 0, f.x).normalized() * (1.0 if randf() < 0.5 else -1.0)
+		for s: float in [1.0, -1.0]:
+			if _rayon(global_position + Vector3(0, 0.6, 0), global_position + Vector3(0, 0.6, 0) + cote_l * s * 3.0).is_empty() and _sol_devant(cote_l * s * 2.5):
+				_bondir(cote_l * s)
+				break
 
 
 ## Projeté au sol par un gros choc, il se relève s'il vit encore.
@@ -1025,7 +1045,7 @@ func _bondir(d: Vector3) -> void:
 	_bas = false
 	_vise = false
 	abri = {}
-	_t_esquive = randf_range(2.6, 4.2)
+	_t_esquive = randf_range(2.0, 3.6)
 	rotation.y = atan2(d.x, d.z)
 	corps.arreter_haut()
 	_a_t = corps.jouer("roule", 1.75, 0.08) * 0.82
@@ -1293,11 +1313,11 @@ func _sortir_tirer(_dt: float, _j: Joueur, vers: Vector3, _dist: float) -> float
 	if _a_n == 0:
 		# le temps de viser : plus long quand il tremble
 		_a_n = 1
-		_a_t = 0.42 + peur * 0.35 + (0.2 if caractere == "bleu" else 0.0)
+		_a_t = 0.34 + peur * 0.35 + (0.2 if caractere == "bleu" else 0.0)
 	elif _a_n == 1 and _a_t <= 0.0:
 		_a_n = 2
 		var appui := mission == "appui" and escouade.manoeuvre in ["deborder", "deloger", "bonds"]
-		_rafale(4 if appui else randi_range(2, 3), appui and randf() < 0.6)
+		_rafale(4 if appui else randi_range(3, 4), appui and randf() < 0.6)
 		if appui:
 			escouade.dire(self, "appui")
 		_a_t = 1.4
@@ -1307,7 +1327,7 @@ func _sortir_tirer(_dt: float, _j: Joueur, vers: Vector3, _dist: float) -> float
 		if randf() < 0.22 + peur * 0.1 and not abri.is_empty():
 			_nouvel_acte()
 		else:
-			_acte(Acte.COUVERT, randf_range(0.7, 1.7) * (1.35 - assurance() * 0.6))
+			_acte(Acte.COUVERT, randf_range(0.5, 1.2) * (1.35 - assurance() * 0.6))
 	return atan2(vers.x, vers.z)
 
 
@@ -1339,14 +1359,14 @@ func _a_decouvert(dt: float, j: Joueur, vers: Vector3, dist: float) -> float:
 	else:
 		var a := 0.9 if dist > 13.0 else (-1.0 if dist < 5.0 else 0.1)
 		_veut = (lat * _sens * 0.85 + n * a).limit_length(1.0) * vitesse * (0.62 if _coups > 0 else 0.85)
-	if _coups <= 0 and _voit and _entre < (-1.0 if not ferrailleur else -0.7) and escouade.autoriser_tir(self):
+	if _coups <= 0 and _voit and _entre < (-0.8 if not ferrailleur else -0.5) and escouade.autoriser_tir(self):
 		if _chargeur <= 0:
 			_chargeur = randi_range(3, 5)
 			_acte(Acte.RECHARGE, 0.0)
 			_a_t = corps.geste_haut("recharge2", 1.4)
 			escouade.dire(self, "recharge")
 			return atan2(vers.x, vers.z)
-		_rafale(5 if ferrailleur else randi_range(2, 3), ferrailleur and randf() < 0.4)
+		_rafale(5 if ferrailleur else randi_range(3, 4), ferrailleur and randf() < 0.4)
 	if _a_t <= 0.0:
 		_nouvel_acte()
 	return atan2(vers.x, vers.z)
@@ -1478,10 +1498,10 @@ func _tirer(dt: float, j: Joueur) -> void:
 		_coups = 0
 		return
 	var but := j.global_position + Vector3(0, (0.95 if j.bas else 1.75) * 0.6, 0)
-	var v := 17.0 if ferrailleur else 19.0
+	var v := VITESSE_TIR * (0.88 if ferrailleur else 1.0)
 	# il anticipe, plus ou moins bien
-	but += Vector3(j.velocity.x, 0, j.velocity.z) * (o.distance_to(but) / v) * (0.3 + cran * 0.3)
-	var ecart := 0.018 + peur * 0.055 + (0.03 if Vector2(j.velocity.x, j.velocity.z).length() > 9.0 else 0.0) + (0.0 if _vise_sur and _coups % 2 == 0 else 0.035)
+	but += Vector3(j.velocity.x, 0, j.velocity.z) * (o.distance_to(but) / v) * minf(0.95, 0.38 + cran * 0.58)
+	var ecart := ECART_TIR + peur * 0.05 + (0.022 if Vector2(j.velocity.x, j.velocity.z).length() > 9.0 else 0.0) + (0.0 if _vise_sur and _coups % 2 == 0 else 0.024)
 	if not _vise_sur:
 		ecart += 0.07
 	var d := (but - o).normalized()

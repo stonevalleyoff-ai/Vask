@@ -233,7 +233,7 @@ func _changer_phase() -> void:
 	phase += 1
 	_lent = 0.0
 	_enchaine = 0
-	Sons.jouer("rugit", -1.0, 1.0 + 0.12 * (phase - 2))
+	Sons.jouer("fouisseuse1", 1.0, 0.95 + 0.08 * (phase - 2))
 	_joueur().secouer(0.6)
 	for m in morceaux:
 		if m.visible:
@@ -356,7 +356,7 @@ func _lancer(j: Joueur) -> void:
 	add_to_group("cibles")
 	Sons.jouer("explose", -7.0, 1.35)
 	if _bonds == 1 or _bonds % 4 == 0:
-		Sons.jouer("rugit", -4.0)
+		Sons.jouer("fouisseuse2", -2.0)
 	_gerbe(_sortie, 34)
 	j.secouer(0.45)
 	if not ralentie() and _au_sol(j).distance_to(_sortie) < 3.3 and j.global_position.y < sol() + 4.0:
@@ -519,7 +519,7 @@ func _mourir() -> void:
 		if o is Orbe:
 			o.queue_free()
 	Engine.time_scale = 0.25
-	Sons.jouer("rugit", 0.0, 0.7)
+	Sons.jouer("fouisseuse1", 2.0, 0.75)
 	_joueur().secouer(0.8)
 	_joueur().invulnerable = 6.0
 	_teinter("coup")

@@ -267,7 +267,7 @@ func _causer(dt: float) -> void:
 	_cause -= dt
 	if _cause > 0.0:
 		return
-	_cause = randf_range(2.2, 4.6)
+	_cause = randf_range(3.5, 12.0)
 	var c: Coyote = _betes.pick_random()
 	if c.occupe() or c.parle():
 		return

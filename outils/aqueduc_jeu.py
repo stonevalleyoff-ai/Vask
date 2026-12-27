@@ -68,7 +68,7 @@ for a in(('QMot1',-18.2,-64.9,15.2,MOT,'Un mot oumé, brodé sur l\'oreiller : �
  ('QGourde',-15.5,-52.9,-46,GOURDE,'Gourde oumée : ta réserve de secours, mais qui se remplit à chaque point d\'eau. Elle te relève quand ton armure tombe à zéro.'),
  ('QMot3',-112.2,-72.7,-101.4,MOT,'Un mot oumé, au-dessus de la porte du temple : « entrée ». Et, d\'une autre main : « sur invitation ».')):objet(*a)
 O.append('[node name="Libres" type="Node3D" parent="."]\n')
-for i,(k,x,y,z) in enumerate((('caisse',-96.6,-49,14.4),('bidon',-101.8,-49,1.),('bidon',-108.6,-49,12.2),('caisse',-112.6,-49,10.6),('roche',-28.4,-64,3.),('roche',-55,-69,-54.6),('roche',-41.6,-73,-91),('roche',-24,-73,-80.6),('bidon',-98.4,-49,-7.8))):noeud('Libres',k.capitalize(),'RigidBody3D',x,y,z,'objet_libre',f'genre = "{k}"\ntaille = 1.0',i*1.3)
+for i,(k,x,y,z) in enumerate((('caisse',-96.6,-49,14.4),('bidon',-101.8,-49,1.),('bidon',-108.6,-49,12.2),('caisse',-112.6,-49,10.6),('roche',-28.4,-64,3.),('roche',-55,-69,-54.6),('roche',-41.6,-73,-91),('roche',-27,-73.2,-92.),('bidon',-98.4,-49,-7.8))):noeud('Libres',k.capitalize(),'RigidBody3D',x,y,z,'objet_libre',f'genre = "{k}"\ntaille = 1.0',i*1.3)
 # ---------------------------------------------------------------- pirates
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 def pirate(n,x,z,sa,genre,car='gars',act='garde',yaw=0.,y=-49.95,ronde=()):O.append(f'[node name="{n}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z,yaw)}\nscript = ExtResource("apparition")\nsalle = "{sa}"\ngenre = "{genre}"\ncaractere = "{car}"\nactivite = "{act}"\n'+(f'ronde = {v3l(ronde)}\n' if ronde else ''))

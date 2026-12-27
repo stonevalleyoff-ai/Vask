@@ -36,11 +36,24 @@ Les petits bruits du bord viennent aussi de Freesound par la collection FSD50K, 
 | Outils | GreekIrish | 265311 |
 | Vapeur | dersinnsspace | 424971 |
 
+Les voix des bêtes, montées par `outils/sons_betes.py`, viennent de la même collection, en CC0 :
+
+| Bête | Animal d'origine | Auteur | Numéro |
+|---|---|---|---|
+| Ouramble | Vaches, cheval qui s'ébroue | JarredGibb, black_trillium | 233141, 233145, 233146, 397236 |
+| Drefenain | Rat | Zabuhailo | 143125 |
+| Filambule | Vaches, souffle de cheval, pagaie dans l'eau | JarredGibb, metaepitome, EpicWizard | 233133, 233145, 275388, 316580, 316584 |
+| Raie du verre | Singe ou oiseau du Costa Rica, kéa | sethlind, Bidone | 332726, 66524 |
+| Colosse | Lions | roman_cgr, Bidone | 223978, 69571 |
+| Fouisseuse | Porc, lion | JarredGibb, roman_cgr | 233151, 223978 |
+| Tympane | Porcs, lion, chien, cheval | JarredGibb, roman_cgr, pnthr, metaepitome | 233151, 233153, 233155, 233173, 223978, 341178, 275388 |
+| Pas lourds | Choc sourd | Faulkin | 336487 |
+
 Les autres sons et la musique de l'introduction, valse de la radio comprise, sont fabriqués par calcul (`outils/musique_intro.py`, `outils/musique_bord.py`, `outils/bruits_intro.py`).
 
 Les voix des personnages sont synthétiques : Qwen3-TTS, licence Apache 2.0, à partir de descriptions écrites.
 
-Les sons des grottes (cristal, champignon, rideau de sable, ambiance, éboulement, cri du drefenain) sont calculés par `outils/sons_grottes.py`.
+Les sons des grottes (cristal, champignon, rideau de sable, ambiance, éboulement) sont calculés par `outils/sons_grottes.py`.
 
 Les grésillements de la radio des pirates sont calculés par `outils/sons_pirates.py`.
 

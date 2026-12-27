@@ -7,6 +7,7 @@ extends StaticBody3D
 @export var taille := Vector3(1.6, 3.4, 0.8)
 @export_enum("charge", "eclats", "percuteur") var besoin := "charge"
 @export var transparent := false
+var _refus := 0
 const TEINTES := {"charge": Color("f4e26a"), "eclats": Color("c9b6ff"), "percuteur": Color("ff5a3c")}
 const REFUS := {
 	"charge": "La paroi est fissurée. Un tir chargé la briserait.",
@@ -66,4 +67,7 @@ func frapper(genre: String, p: Vector3) -> void:
 	var j: Joueur = get_tree().get_first_node_in_group("joueur")
 	if j and Time.get_ticks_msec() / 1000.0 > _repos:
 		_repos = Time.get_ticks_msec() / 1000.0 + 5.0
-		j.message.emit(REFUS[besoin], 3.5)
+		# lu une première fois ; ensuite, seulement s'il insiste avec la mauvaise arme
+		_refus += 1
+		if not j.indice(REFUS[besoin], 3.5) and _refus % 3 == 0:
+			j.message.emit(REFUS[besoin], 3.5)

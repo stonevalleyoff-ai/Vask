@@ -54,10 +54,9 @@ func _physics_process(dt: float) -> void:
 	elif calme > _attente:
 		# de temps en temps il rentre, puis ressort : jamais tous à la fois
 		_veut = sin(_t * 0.35) > -0.55
-	if avant and not _veut and sorti > 0.5:
-		Sons.jouer_ici("petit_cri", global_position, -4.0, randf_range(1.0, 1.25))
-	elif _veut and not avant:
-		Sons.jouer_ici("petit_cri", global_position, -13.0, randf_range(0.75, 0.9))
+	# un seul donne l'alerte, et seulement s'il vient d'avoir peur ; les autres rentrent sans un bruit
+	if avant and not _veut and sorti > 0.5 and calme <= 0.0 and Sons.peut_crier("drefenain", global_position, true, 18.0):
+		Sons.jouer_ici("petit%d" % randi_range(1, 3), global_position, -9.0, randf_range(0.9, 1.15))
 	sorti = move_toward(sorti, 1.0 if _veut else 0.0, dt * (1.1 if _veut else 6.5))
 	_modele.visible = sorti > 0.01
 	if not _modele.visible:

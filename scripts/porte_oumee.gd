@@ -41,7 +41,7 @@ func _physics_process(dt: float) -> void:
 		_descendre()
 	elif _dit <= 0.0 and j.global_position.distance_to(global_position) < 4.5:
 		_dit = 9.0
-		j.message.emit("L'aqueduc oumé. La porte n'a plus d'énergie, comme le monte-charge.", 4.0)
+		j.indice("L'aqueduc oumé. La porte n'a plus d'énergie, comme le monte-charge.", 4.0)
 
 
 func _descendre() -> void:

@@ -49,4 +49,4 @@ func _physics_process(dt: float) -> void:
 	j.secouer(0.15)
 	if _dit <= 0.0:
 		_dit = 9.0
-		j.message.emit("Le sable t'écrase. Il faudrait le percer d'un coup.", 3.0)
+		j.indice("Le sable t'écrase. Il faudrait le percer d'un coup.", 3.0)

@@ -28,6 +28,10 @@ var chef_battu := false
 var tympane_battue := false
 var forage := false               # le puits du forage est ouvert
 var montecharge := false          # le monte-charge oumé est réparé
+## Les indices déjà lus (empreinte du texte), et les salles vues avant que la partie ne les retienne.
+var _lus: Array = []
+var _vues_avant: Array = []
+var _salle_neuve := true
 var fiches: Array = []            # ce que le scan a appris
 var eau := false                  # l'eau est revenue dans l'aqueduc
 var eau_vers := 0                 # où le partiteur l'envoie : 0 citerne, 1 roue, 2 puits
@@ -297,7 +301,18 @@ func _nombre(secret: bool) -> int:
 	return _salles.filter(func(s): return s.secret == secret).size()
 
 
+## Vrai la première fois qu'on lit ce texte dans la partie.
+func a_lire(texte: String) -> bool:
+	var cle := "%x" % texte.hash()
+	if cle in _lus:
+		return false
+	_lus.append(cle)
+	return salle == null or not salle.code in _vues_avant
+
+
 func _entrer(s: Salle) -> void:
+	# en reprenant une partie, le conseil de la salle où l'on se réveille s'affiche encore une fois
+	_salle_neuve = not s.vue or salle == null
 	salle = s
 	joueur.reprise = s.depart
 	joueur.reprise_lacet = s.lacet
@@ -317,10 +332,22 @@ func _entrer(s: Salle) -> void:
 
 
 func _objectif() -> void:
-	var t := "%s\nSalles : %d sur %d" % [salle.conseil if salle.conseil != "" else salle.nom, vues, _nombre(false)]
+	# déjà vue : on rappelle seulement où l'on est, et ça s'efface. Le conseil revient en mode scan.
+	if _salle_neuve:
+		hud.objectif(conseil())
+	else:
+		hud.objectif(salle.nom + _compte(), 4.0)
+
+
+func _compte() -> String:
+	var t := "\nSalles : %d sur %d" % [vues, _nombre(false)]
 	if _nombre(true) > 0:
 		t += "   Recoins : %d sur %d" % [secrets, _nombre(true)]
-	hud.objectif(t)
+	return t
+
+
+func conseil() -> String:
+	return "" if salle == null else (salle.conseil if salle.conseil != "" else salle.nom) + _compte()
 
 
 ## Les ennemis d'une salle arrivent à la première visite de la partie, puis reviennent
@@ -349,6 +376,7 @@ func _creer(a: Apparition) -> Node3D:
 		e.caractere = a.caractere
 		e.activite = a.activite
 		e.prevenir = a.prevenir
+		e.palier = Pirate.PALIERS.get(a.salle.left(1), 1.0)
 		Escouade.de(self, a.salle).ajouter(e)
 	add_child(e)
 	return e
@@ -443,7 +471,7 @@ func _etat() -> Dictionary:
 		"vues": _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "lus": _lus, "vues_avant": _vues_avant,
 	}
 
 
@@ -520,6 +548,9 @@ func _appliquer(d: Dictionary) -> void:
 	forage = d.get("forage", false)
 	montecharge = d.get("montecharge", false)
 	fiches = d.get("fiches", [])
+	_lus = d.get("lus", [])
+	# partie commencée avant cette version : ce qui se trouve dans les salles déjà vues compte comme lu
+	_vues_avant = d.get("vues_avant", [] if d.has("lus") else codes.duplicate())
 	eau = d.get("eau", false)
 	eau_vers = d.get("eau_vers", 0)
 	puits = d.get("puits", false)

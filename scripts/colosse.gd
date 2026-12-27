@@ -325,7 +325,7 @@ func recevoir(genre: String, p: Vector3, dir: Vector3) -> Vector3:
 		Etincelles.creer(get_parent(), p + dir * 0.4, BRAISE, 16 if genre == "charge" else 9, 8.0, 0.12)
 		Sons.jouer("degat", -9.0, randf_range(0.5, 0.62))
 		if genre == "charge" or randf() < 0.25:
-			Sons.jouer("rugit", -13.0, randf_range(1.25, 1.5))
+			Sons.jouer("colosse_mal", -9.0, randf_range(0.9, 1.1))
 		if not _dit_chair:
 			_dit_chair = true
 			j.message.emit("Là ! Entre les plaques, il a mal.", 2.5)
@@ -345,7 +345,7 @@ func _mourir() -> void:
 	for z in get_tree().get_nodes_in_group("zones_colosse"):
 		z.collision_layer = 0
 	Engine.time_scale = 0.3
-	Sons.jouer("rugit", 0.0, 0.62)
+	Sons.jouer("colosse1", 2.0, 0.8)
 	_joueur().invulnerable = 5.0
 	_joueur().secouer(0.6)
 	for q in _plaques:
@@ -440,14 +440,15 @@ func _agir(j: Joueur, dt: float) -> void:
 			if _t <= 0.0:
 				_dir = Vector3(sin(rotation.y), 0, cos(rotation.y))
 				_passer(Etat.CHARGE, 1.9)
-				Sons.jouer("rugit", -4.0, 1.05)
+				Sons.jouer("colosse1", -2.0)
 		Etat.CHARGE:
 			_charger(j, dt, dist)
 		Etat.SONNE:
 			velocity.x = 0.0
 			velocity.z = 0.0
 			if _t <= 0.0:
-				Sons.jouer("rugit", -8.0, 1.1)
+				if randf() < 0.5:
+					Sons.jouer("colosse3", -7.0)
 				_passer(Etat.MARCHE, 0.8)
 		Etat.LANCER:
 			regarder(n, dt, 8.0)
@@ -504,7 +505,7 @@ func _choisir(dist: float) -> void:
 	match c:
 		Etat.FRAPPE:
 			_passer(Etat.FRAPPE, 1.35)
-			Sons.jouer("rugit", -10.0, 1.2)
+			Sons.jouer("colosse%d" % randi_range(2, 3), -7.0)
 		Etat.ELAN:
 			_passer(Etat.ELAN, 0.95)
 			Sons.jouer("creuse", -8.0, 1.5)
@@ -576,7 +577,7 @@ func bondir(but: Vector3, duree: float) -> void:
 		_rond.visible = true
 		_rond.global_position = _arrivee + Vector3(0, 0.12, 0)
 		_rond.scale = Vector3(1, 0.25, 1)
-		Sons.jouer("rugit", -6.0, 1.15)
+		Sons.jouer("colosse2", -4.0)
 	else:
 		_t = duree
 		_duree = duree

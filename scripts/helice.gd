@@ -62,5 +62,5 @@ func _physics_process(dt: float) -> void:
 				j.velocity = global_basis.z * s * 7.0 + Vector3(0, 2, 0)
 				j.invulnerable = 0.0
 				j.blesser(8.0)
-				j.message.emit("Attends que la pale soit passée.", 2.0)
+				j.indice("Attends que la pale soit passée.", 2.0)
 				return

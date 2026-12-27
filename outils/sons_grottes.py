@@ -20,8 +20,6 @@ def pose(s,a):i=int(r.uniform(0,n));x[i:i+len(s)]+=s[:n+q-i]*a
 for _ in range(17):f0=r.uniform(700,1900);u=t_(.12);g=np.sin(6.283*(f0*u+f0*2.2*u*u))*np.exp(-u*46);pose(salle(g,2.2,.75),r.uniform(.05,.16))
 for _ in range(7):f0=r.choice([587,698,880,1046,1318]);u=t_(1.6);g=sum(np.sin(6.283*f0*k*u)*np.exp(-u*d)*a for k,d,a in((1,2.4,1),(2.76,5,.3)))*np.minimum(1,u/.03);pose(salle(g,2.4,.6),r.uniform(.012,.035))
 x[:q]+=x[n:];ecrire('grotte',x[:n]+b,.55)
-# petit cri du drefenain
-t=t_(.17);f=1500+900*np.sin(np.pi*t/.17)+60*np.sin(t*400);x=np.sin(6.283*np.cumsum(f)/S)*np.sin(np.pi*t/.17)**.7;x+=.3*np.sin(12.566*np.cumsum(f)/S)*np.sin(np.pi*t/.17);y=np.r_[x,np.zeros(int(.03*S)),x[:int(.09*S)]*np.linspace(1,0,int(.09*S))];ecrire('petit_cri',salle(y,.5,.14)[:int(S*.6)],.7)
 # roche qui cède
 t=t_(2.6);x=np.zeros(len(t))
 for _ in range(130):i=int(r.beta(1.4,2.6)*2.1*S);u=t_(r.uniform(.04,.28));g=filt(r.normal(size=len(u)),r.uniform(60,260),r.uniform(600,3200))*np.exp(-u*r.uniform(14,60));x[i:i+len(g)]+=g[:len(x)-i]*r.uniform(.2,1)

@@ -23,7 +23,6 @@ var _modele: Node3D
 var _anime: AnimeOs
 var _pattes: Pattes
 var _voix: AudioStreamPlayer3D
-var _pas: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -44,12 +43,8 @@ func _ready() -> void:
 		_pattes.ajouter("hautR" + c[0], "basR" + c[0], "piedR" + c[0], "bassin", Vector3(0.365 * c[1], 0, -0.70), true, [c[2], c[2], 0.0])
 		_pattes.ajouter("hautM" + c[0], "basM" + c[0], "piedM" + c[0], "ventre", Vector3(0.39 * c[1], 0, -0.05), false, [fposmod(c[2] + 0.33, 1.0), c[2], 0.3])
 		_pattes.ajouter("hautA" + c[0], "basA" + c[0], "piedA" + c[0], "buste", Vector3(0.365 * c[1], 0, 0.58), false, [fposmod(c[2] + 0.66, 1.0), c[2], 0.6])
-	_pattes.pose.connect(func(_p): _pas.pitch_scale = randf_range(0.42, 0.52); _pas.play())
+	_pattes.pose.connect(func(_p): Sons.pas_lourd(global_position))
 	_voix = _hp(16.0)
-	_pas = _hp(7.0)
-	_pas.stream = Sons.son("atterrir")
-	_pas.volume_db = -9.0
-	_pas.max_polyphony = 3
 
 
 func _hp(portee: float) -> AudioStreamPlayer3D:
@@ -102,12 +97,13 @@ func _physics_process(dt: float) -> void:
 		# un tir : il s'arrête, dresse la tête, se plaint
 		_leve = 4.0
 		_pause = maxf(_pause, 3.0)
-		_crier(0.44)
+		if Sons.peut_crier("ouramble", global_position, true, 26.0):
+			_crier("mugit_peur", -5.0)
 	if _prochaine <= 0.0:
-		_prochaine = randf_range(16.0, 34.0)
+		_prochaine = randf_range(20.0, 75.0)
 		_pause = randf_range(3.0, 7.0)
-		if randf() < 0.5:
-			_crier(randf_range(0.34, 0.40))
+		if Sons.peut_crier("ouramble", global_position, false, 38.0):
+			_crier("ebroue" if randf() < 0.4 else "mugit%d" % randi_range(1, 3), -9.0)
 	var but := 0.0 if _pause > 0.0 or harde.gene(self) else 1.55 * allure
 	_vit = move_toward(_vit, but, 0.8 * dt)
 	s = fposmod(s + _vit * dt, harde.longueur)
@@ -143,8 +139,8 @@ func _physics_process(dt: float) -> void:
 	_modele.global_transform = Transform3D(sq.basis * E, sq.origin * E)
 
 
-func _crier(h: float) -> void:
-	_voix.stream = Sons.son("plainte1" if randf() < 0.5 else "plainte2")
-	_voix.pitch_scale = h * randf_range(0.95, 1.05)
-	_voix.volume_db = -2.0
+func _crier(nom: String, db: float) -> void:
+	_voix.stream = Sons.son(nom)
+	_voix.pitch_scale = randf_range(0.88, 1.08)
+	_voix.volume_db = db
 	_voix.play()

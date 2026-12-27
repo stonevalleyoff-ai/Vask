@@ -45,4 +45,4 @@ func _physics_process(dt: float) -> void:
 	var l := to_local(j.global_position)
 	if absf(l.x) < 3.4 and absf(l.z) < 1.9 and l.y < 3.0:
 		j.pousser(global_basis * Vector3(0, 4.0, 11.0), 6.0)
-		j.message.emit("Beaucoup trop rapide.", 2.0)
+		j.indice("Beaucoup trop rapide.", 2.0)

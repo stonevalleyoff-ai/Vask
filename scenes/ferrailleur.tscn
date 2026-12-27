@@ -20,9 +20,9 @@ collision_layer = 4
 collision_mask = 5
 script = ExtResource("1")
 ferrailleur = true
-vie = 16.0
+vie = 21.0
 vitesse = 1.9
-degats_tir = 10.0
+degats_tir = 7.5
 rafale = 3
 
 [node name="Forme" type="CollisionShape3D" parent="."]

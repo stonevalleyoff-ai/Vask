@@ -165,7 +165,7 @@ func _voit(j: Joueur) -> bool:
 func _dire(cle: String, texte: String) -> void:
 	if not _dites.has(cle):
 		_dites[cle] = true
-		_joueur().message.emit(texte, 4.5)
+		_joueur().indice(texte, 4.5)
 
 
 # --- comportement --------------------------------------------------------------------

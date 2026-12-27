@@ -141,7 +141,7 @@ func _atterrir() -> void:
 	Sons.jouer("eboule", -8.0, 0.8)
 	_lampe.reveiller(joueur.global_position, 1.3)
 	_lampe.rallumer()
-	hud.dire("La lampe du casque s'allume. Le bouton Lampe la coupe, si tu préfères le noir.", 5.0)
+	joueur.indice("La lampe du casque s'allume. Le bouton Lampe la coupe, si tu préfères le noir.", 5.0)
 	for i in 4:
 		Etincelles.creer(self, joueur.global_position + Vector3(randf_range(-1.5, 1.5), 0.2, randf_range(-1.5, 1.5)), Color("d9b27c"), 34, 6.0, 0.2)
 

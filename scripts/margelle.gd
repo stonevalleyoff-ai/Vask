@@ -54,7 +54,7 @@ func _physics_process(dt: float) -> void:
 	if not _region.puits:
 		if _dit <= 0.0 and plat < 5.0 and absf(l.y) < 4.0:
 			_dit = 9.0
-			j.message.emit("Un puits sec, bouché. Il s'ouvre d'en dessous.", 4.0)
+			j.indice("Un puits sec, bouché. Il s'ouvre d'en dessous.", 4.0)
 		return
 	if _corps == null:
 		return
@@ -69,7 +69,7 @@ func _physics_process(dt: float) -> void:
 		_attente += dt
 		if _attente > 0.4 and _dit <= 0.0:
 			_dit = 6.0
-			j.message.emit("La coupelle s'enfonce. Reste dessus pour descendre.", 2.5)
+			j.indice("La coupelle s'enfonce. Reste dessus pour descendre.", 2.5)
 		if _attente > 1.6:
 			_attente = 0.0
 			Sons.jouer("plouf", -4.0, 0.7)
