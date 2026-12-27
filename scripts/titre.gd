@@ -15,6 +15,8 @@ func _ready() -> void:
 	$Boite/Combats/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
 	$Boite/Betes/Grottes.pressed.connect(func(): Region.essai = "grottes"; _aller("res://scenes/region/grottes.tscn"))
 	$Boite/Combats/Tympane.pressed.connect(func(): Region.essai = "tympane"; _aller("res://scenes/region/grottes.tscn"))
+	for b in ["Aqueduc", "Citerne"]:
+		$Boite/Betes.get_node(b).pressed.connect(func(): Region.essai = b.to_lower(); _aller("res://scenes/region/aqueduc.tscn"))
 	for b in ["Raie", "Meute"]:
 		$Boite/Betes.get_node(b).pressed.connect(func(): Region.essai = b.to_lower(); _aller("res://scenes/region/dunes_region.tscn"))
 	for b in ["Autres/Descente", "Autres/Camp", "Combats/Chef"]:
@@ -102,7 +104,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai]:
+	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

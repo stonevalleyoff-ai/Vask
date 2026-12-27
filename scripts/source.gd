@@ -11,6 +11,7 @@ func _process(dt: float) -> void:
 	var j: Joueur = get_tree().get_first_node_in_group("joueur")
 	if j == null or Vector2(j.global_position.x - global_position.x, j.global_position.z - global_position.z).length() > rayon or absf(j.global_position.y - global_position.y) > 3.0:
 		return
+	j.puiser()
 	if j.energie < j.energie_max:
 		if _dit <= 0.0:
 			_dit = 20.0

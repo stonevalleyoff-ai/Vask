@@ -69,6 +69,9 @@ var bruit := 0.0                  # un tir vient de partir : les pirates l'enten
 var a_eclats := false             # tir en éclats trouvé
 var ecoute := false               # scan audio : la visière entend la langue des Oumé
 var secours := false              # réserve de secours : relève Soren une fois
+var gourde := false               # gourde oumée : la réserve de secours se remplit à chaque point d'eau
+var immersion := 0.0              # mètres d'eau au-dessus des pieds, posé par la zone
+const NOYE := 1.35                # au-delà, Soren a la tête sous l'eau : tout devient lent et léger
 var arme := "normal"
 var calme := false                # ni escalade ni course murale
 var desarme := false              # pas encore de canon-bras (introduction)
@@ -189,7 +192,7 @@ func _physics_process(dt: float) -> void:
 	var plat := Vector2(velocity.x, velocity.z)
 	var vit := plat.length()
 	_elan(dt, w, vit)
-	var maxi := (vitesse_base + elan * vitesse_elan) * (0.12 if paralysie > 0.0 else 0.55 if prise else 1.0)
+	var maxi := (vitesse_base + elan * vitesse_elan) * (0.12 if paralysie > 0.0 else 0.55 if prise else 1.0) * (0.66 if immersion > NOYE else 0.86 if immersion > 0.5 else 1.0)
 	_glissade(dt, vit)
 	_etat_surf()
 	if _esquive > 0.0:
@@ -218,7 +221,9 @@ func _physics_process(dt: float) -> void:
 		_chercher_mur(w, vit)
 	_sauter()
 	if _mur == Vector3.ZERO and _esquive <= 0.0:
-		velocity.y -= (gravite_saut_court if velocity.y > 0.0 and not _saut_tenu and lance <= 0.0 else gravite) * dt
+		velocity.y -= (gravite_saut_court if velocity.y > 0.0 and not _saut_tenu and lance <= 0.0 else gravite) * dt * (0.30 if immersion > NOYE else 1.0)
+	if immersion > NOYE and velocity.y < -5.0:
+		velocity.y = move_toward(velocity.y, -5.0, 70.0 * dt)
 	velocity.y = maxf(velocity.y, -34.0)
 	_chute = velocity.y
 	var avant := Vector3(velocity.x, 0, velocity.z)
@@ -1078,11 +1083,20 @@ func blesser(n: float, origine := Vector3.INF) -> void:
 		paralysie = 0.0
 		Sons.jouer("energie", 0.0, 0.8)
 		Etincelles.creer(get_parent(), global_position + Vector3(0, 1, 0), Color("ff7f73"), 50, 9.0, 0.16)
-		message.emit("La réserve de secours te relève. Elle est vide, maintenant.", 4.0)
+		message.emit("La gourde te relève. Remplis-la au prochain point d'eau." if gourde else "La réserve de secours te relève. Elle est vide, maintenant.", 4.0)
 		return
 	if energie <= 0.0:
 		energie = energie_max
 		reapparaitre("Armure à zéro. Reprise au dernier repère.")
+
+
+## Un point d'eau : la gourde se remplit toute seule.
+func puiser() -> void:
+	if not gourde or secours:
+		return
+	secours = true
+	Sons.jouer("energie", -8.0, 1.2)
+	message.emit("La gourde se remplit.", 2.5)
 
 
 ## Décharge de Crécelle : jambes coupées, mais Soren peut encore viser et tirer.

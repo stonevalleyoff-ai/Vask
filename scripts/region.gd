@@ -10,8 +10,8 @@ const FERRAILLEUR := preload("res://scenes/ferrailleur.tscn")
 ## Nom du fichier de sauvegarde. Vide : rien n'est gardé.
 @export var sauvegarde := "dunes"
 ## Les zones chargées à part. Une seule partie les relie : même fichier, même équipement.
-const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes"}
+const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn", "aqueduc": "res://scenes/region/aqueduc.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -29,6 +29,9 @@ var tympane_battue := false
 var forage := false               # le puits du forage est ouvert
 var montecharge := false          # le monte-charge oumé est réparé
 var fiches: Array = []            # ce que le scan a appris
+var eau := false                  # l'eau est revenue dans l'aqueduc
+var eau_vers := 0                 # où le partiteur l'envoie : 0 citerne, 1 roue, 2 puits
+var puits := false                # Soren a remonté le puits sec : il sert dans les deux sens
 var _vues_ailleurs: Array = []
 var radio := false                # le message de Maar a été décodé
 ## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie », « meute », « descente », « camp » ou « chef ».
@@ -130,6 +133,10 @@ func _ready() -> void:
 func _arriver(entree: String) -> void:
 	if entree == "monte-charge" and has_node("E2_Soute/MonteCharge"):
 		joueur.global_position = $E2_Soute/MonteCharge.global_position + Vector3(0, 0.5, 0)
+		joueur.reset_physics_interpolation()
+	elif entree == "puits" and has_node("D1_DuneDuTemple/Margelle"):
+		joueur.global_position = $D1_DuneDuTemple/Margelle.arrivee()
+		joueur.orienter(PI / 2.0)
 		joueur.reset_physics_interpolation()
 
 
@@ -436,7 +443,7 @@ func _etat() -> Dictionary:
 		"vues": _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "recharge_frein": joueur.recharge_frein, "charge": joueur.temps_charge,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde,
 	}
 
 
@@ -513,6 +520,10 @@ func _appliquer(d: Dictionary) -> void:
 	forage = d.get("forage", false)
 	montecharge = d.get("montecharge", false)
 	fiches = d.get("fiches", [])
+	eau = d.get("eau", false)
+	eau_vers = d.get("eau_vers", 0)
+	puits = d.get("puits", false)
+	joueur.gourde = d.get("gourde", false)
 	# le scan audio se gagne sur la Tympane : une partie d'avant elle le rend. Quittée avant de l'avoir ramassé, il est donné
 	tympane_battue = d.get("tympane", false)
 	joueur.ecoute = tympane_battue

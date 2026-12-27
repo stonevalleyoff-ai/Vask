@@ -43,13 +43,14 @@ Le modèle : `outils/blender/canon_body.py` (sculpture) et `outils/blender/g_can
 - `scenes/titre.tscn` : l'écran de départ, avec le choix de la zone.
 - `scenes/region/dunes_region.tscn` : la vraie première région, en blocs simples. Un groupe par salle (`D2_MerDeVerre`, `C3_SalleDesMoteurs`...).
 - `scenes/region/grottes.tscn` : les grottes sous le verre, chargées à part.
+- `scenes/region/aqueduc.tscn` : l'aqueduc oumé, chargé à part lui aussi.
 - `scenes/region/arene.tscn` : l'arène de la Fouisseuse. Clique sur le nœud **Fouisseuse** pour régler sa vie, sa vitesse, ses dégâts et la durée du Frein.
 - `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme.
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
 - `scenes/bord.tscn` puis `scenes/intro.tscn` : l'introduction, décrite plus bas.
 - `scripts/` : le code. `voix/` : les répliques. `modeles/` : les personnages et machines faits sous Blender. `sons/` : les bruitages.
-- `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. `outils/grottes.py` fait de même pour les grottes, voir plus bas. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
+- `outils/region_dunes.py` (avec `descente.py` et `camp.py`) et `outils/arene.py` : fabriquent le relief et les blocs de chaque zone. `outils/grottes.py` et `outils/aqueduc.py` font de même pour les grottes et l'aqueduc, voir plus bas. Les relancer remplace la scène. `outils/blocs.py` contient les briques communes.
 
 ## L'introduction
 
@@ -78,7 +79,7 @@ La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Six zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse en blocs, et les grottes, déjà sculptées, soit 39 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par l'aqueduc.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Sept zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse en blocs, puis les grottes et l'aqueduc, déjà sculptés, soit 49 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
 
 Les couleurs des blocs ont un sens : doré pour le chemin, rouge pour ce qui est fermé, vert pour le verre.
 
@@ -86,7 +87,7 @@ Le Frein sera dans le temple, qui n'est pas encore construit. En attendant, les 
 
 ## Les recoins cachés
 
-La surface cache 27 recoins, et les grottes 11 autres. Ils sont comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
+La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
 
 | Pour entrer | Recoins |
 |---|---|
@@ -154,7 +155,7 @@ Il garde le hangar. Sa cuirasse renvoie les tirs, sa tête encaisse peu : son po
 
 Onze salles et onze recoins, presque sans combat, sauf un : la Tympane. On y tombe par le forage du camp, on en ressort par un monte-charge qui rejoint la soute de l'épave. Accès direct sur l'écran de départ.
 
-**Le chemin :** lac de sable, jardin lumineux, galerie des racines, grande caverne, antre de la Tympane, grotte aux cristaux, monte-charge. **À côté :** les terriers, la cascade de sable, l'ossuaire, la source chaude. Trois passages attendent la suite : l'aqueduc (porte rouge), les profondeurs (sous la cascade) et le haut de la faille.
+**Le chemin :** lac de sable, jardin lumineux, galerie des racines, grande caverne, antre de la Tympane, grotte aux cristaux, monte-charge. **À côté :** les terriers, la cascade de sable, l'ossuaire, la source chaude. La porte de pierre, près du monte-charge, mène à l'aqueduc : elle s'ouvre quand le monte-charge marche. Deux passages attendent la suite : les profondeurs (sous la cascade) et le haut de la faille.
 
 | Nouveauté | Comment ça marche | Fichier |
 |---|---|---|
@@ -208,7 +209,41 @@ Elle n'attaque jamais.
 
 Seules la salle où l'on est et ses voisines sont dessinées : la liste est dans `scripts/grottes.gd` (`VISIBLES`). Les modèles des bêtes sortent de `outils/blender/g_ouramble.py` et `g_drefenain.py`, les sons de `outils/sons_grottes.py`.
 
-**Passer d'une zone à l'autre.** `region.aller("grottes", "g1", "chute")` garde tout l'équipement et la sauvegarde. Une seule partie relie les deux zones, et « Continuer » reprend dans la bonne. Une nouvelle zone s'ajoute dans `SCENES`, en haut de `scripts/region.gd`.
+**Passer d'une zone à l'autre.** `region.aller("grottes", "g1", "chute")` garde tout l'équipement et la sauvegarde. Une seule partie relie toutes les zones, et « Continuer » reprend dans la bonne. Une nouvelle zone s'ajoute dans `SCENES`, en haut de `scripts/region.gd`.
+
+## L'aqueduc oumé
+
+Dix salles et sept recoins, sous la dune du temple. On y entre par les grottes, près du monte-charge. Accès direct sur l'écran de départ : **L'aqueduc** (à sec, depuis l'entrée) et **La citerne** (l'eau revenue).
+
+**À sec.** Vestibule, grande arche au tablier effondré, puis la station de pompage. Les pirates y vident l'aqueduc pour refroidir leurs machines. Leur pompe a trois raccords orange : un tir chacun, et elle explose (`pompe.gd`).
+
+**La fuite** (`deluge.gd`). Le barrage lâche, et Soren dévale le grand canal avec la vague derrière lui. Elle colle à lui sans jamais le tuer : elle le porte et lui prend un peu d'énergie. Elle ralentit s'il traîne, accélère s'il file. Ses réglages sont en haut du fichier.
+
+**Diriger l'eau** (`partiteur.gd`). Au milieu du partiteur, une rigole tournante. Trois disques dorés, un tir sur l'un d'eux, et l'eau change de chemin :
+
+| Disque | Effet | Ouvre |
+|---|---|---|
+| Vagues | la citerne se remplit | les radeaux, la porte du temple, le dos des filambules |
+| Roue | la grande roue tourne, ses augets servent d'ascenseur (`roue_eau.gd`) | la galerie haute et la **gourde** |
+| Flèche | le puits se remplit, sa coupelle flotte (`flotteur.gd`) | la surface, dans la dune du temple, dans les deux sens (`margelle.gd`) |
+
+**Sous l'eau.** Soren ne se noie pas : il marche au fond, plus lent et plus léger. Les sons s'étouffent. Le niveau de chaque bassin est un nœud `Bief` (`bief.gd`).
+
+**La gourde oumée** : une réserve de secours qui se remplit toute seule dès que Soren touche de l'eau (bassin, canal, puits, source chaude).
+
+**Les filambules** (`filambule.gd`) : trois échassiers de treize mètres, dont les pattes ressemblent aux colonnes de la citerne. Au moindre bruit, ils se figent, rassemblent leurs pattes et se confondent avec elles. Si on reste tranquille, ils se remettent à marcher et à boire. Quand la citerne est pleine, leur dos affleure et porte Soren : c'est le seul moyen d'atteindre un recoin. Ils n'attaquent jamais.
+
+**Les recoins :** logement du gardien (glissade), pilier fendu et dessus de la station (rebond de mur en mur), derrière la grande roue, fond de la citerne (Tir en éclats, citerne vide), niche du puits (sauter en route), à dos de filambule. Ils cachent quatre éclats, une réserve d'énergie, deux mots oumés et un carnet. Un troisième mot et un autre carnet sont sur le chemin.
+
+**La suite :** la porte du temple, au bout de la citerne, au ras des hautes eaux. Elle reste fermée pour l'instant.
+
+**Fabrication.** La roche est creusée comme les grottes ; la maçonnerie est taillée au cordeau, pierre par pierre.
+
+1. `outils/aqueduc_relief.py` : ce qui est creusé, et les lampes. `outils/maconnerie.py` : arcs, colonnes, murs, cassures. `outils/aqueduc_pierre.py` : la maçonnerie de chaque salle et les pièces qui bougent.
+2. `outils/aqueduc_jeu.py` : salles, recoins, objets, machines, pirates.
+3. Pour tout refaire : `python3 outils/aqueduc.py` (il faut `pip install manifold3d mapbox_earcut`), puis `godot -s outils/vers_godot.gd -- /tmp/aqueduc.json /tmp/aqueduc.bin scenes/region/aqueduc/`, avec affichage. Si la station change, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
+
+Le modèle du filambule sort de `outils/blender/g_filambule.py` (sculpture : `filambule_body.py`), les sons de l'eau de `outils/sons_eau.py`.
 
 ## Les pirates
 
@@ -311,8 +346,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, six zones de la région, dont les grottes, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** les quatre autres zones (d'abord l'aqueduc, derrière la porte rouge du monte-charge), les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.
+**Ensuite :** les trois autres zones (d'abord le temple, dont la porte est au bout de la citerne), les événements et les énigmes, les autres améliorations, puis l'habillage sous Blender et la faune.

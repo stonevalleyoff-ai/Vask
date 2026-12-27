@@ -98,6 +98,10 @@ func _arriver(entree: String) -> void:
 				joueur.global_position = s.depart
 				joueur.orienter(s.lacet)
 				joueur.reset_physics_interpolation()
+	elif entree == "aqueduc":
+		joueur.global_position = Vector3(1.2, -64.6, 5)
+		joueur.orienter(-PI / 2.0)
+		joueur.reset_physics_interpolation()
 	elif entree == "chute":
 		joueur.global_position = Vector3(322.5, -19, -158.5)
 		joueur.velocity = Vector3(0, -16, 0)

@@ -4,8 +4,8 @@ extends Node3D
 
 signal pris(o: Objet)
 
-enum Genre { RESERVE, FREIN, CHARGE, AIMANT, MOT, CLE, ECLAT, CARNET, ESQUIVE, PLAQUES, GLANDE, BOTTES, ECLATS, SECOURS, AUDIO }
-const COULEURS := [Color("ff7f73"), Color("8fe9ff"), Color("c9b6ff"), Color("c9b6ff"), Color("fff6df"), Color("f0cf4c"), Color("ff9d8a"), Color("d8c39a"), Color("c9b6ff"), Color("9fe0cf"), Color("8fe9ff"), Color("f4e26a"), Color("c9b6ff"), Color("ff7f73"), Color("b2e386")]
+enum Genre { RESERVE, FREIN, CHARGE, AIMANT, MOT, CLE, ECLAT, CARNET, ESQUIVE, PLAQUES, GLANDE, BOTTES, ECLATS, SECOURS, AUDIO, GOURDE }
+const COULEURS := [Color("ff7f73"), Color("8fe9ff"), Color("c9b6ff"), Color("c9b6ff"), Color("fff6df"), Color("f0cf4c"), Color("ff9d8a"), Color("d8c39a"), Color("c9b6ff"), Color("9fe0cf"), Color("8fe9ff"), Color("f4e26a"), Color("c9b6ff"), Color("ff7f73"), Color("b2e386"), Color("8fd8ff")]
 ## Recharge du Frein, en secondes, une fois la glande de la raie récupérée.
 const RECHARGE_GLANDE := 3.2
 @export var genre := Genre.RESERVE
@@ -56,6 +56,9 @@ func _process(dt: float) -> void:
 			j.temps_charge *= facteur
 		Genre.SECOURS:
 			j.secours = true
+		Genre.GOURDE:
+			j.gourde = true
+			j.secours = true
 		Genre.AUDIO:
 			j.ecoute = true
 		Genre.ESQUIVE:
@@ -73,7 +76,7 @@ func _process(dt: float) -> void:
 		Genre.BOTTES:
 			j.bottes = true
 	Sons.jouer("energie", -4.0)
-	if genre in [Genre.RESERVE, Genre.CHARGE, Genre.ESQUIVE, Genre.PLAQUES, Genre.GLANDE, Genre.BOTTES, Genre.AIMANT, Genre.ECLATS, Genre.SECOURS, Genre.AUDIO]:
+	if genre in [Genre.RESERVE, Genre.CHARGE, Genre.ESQUIVE, Genre.PLAQUES, Genre.GLANDE, Genre.BOTTES, Genre.AIMANT, Genre.ECLATS, Genre.SECOURS, Genre.AUDIO, Genre.GOURDE]:
 		# une vraie amélioration se fête
 		Sons.jouer("scan", -5.0, 0.8)
 		Etincelles.creer(get_parent(), global_position + Vector3(0, 1.4, 0), Color("f0cf4c"), 50, 9.0, 0.16)

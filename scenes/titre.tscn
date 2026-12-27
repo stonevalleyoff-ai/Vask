@@ -109,6 +109,22 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Les grottes"
 
+[node name="Aqueduc" type="Button" parent="Boite/Betes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "L'aqueduc"
+
+[node name="Citerne" type="Button" parent="Boite/Betes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "La citerne"
+
 [node name="Raie" type="Button" parent="Boite/Betes"]
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
@@ -123,7 +139,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "La meute de coyotes"
+text = "La meute"
 
 [node name="Autres" type="HBoxContainer" parent="Boite"]
 layout_mode = 2

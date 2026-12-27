@@ -1,7 +1,8 @@
 extends SceneTree
 ## Dresse la carte des pirates : cases libres et abris. À refaire quand la scène d'une région change.
 ## Usage : godot --headless -s outils/carte.gd
-const ZONES := {"dunes_region": [["epaves", 185, -42, 67, 53, 0.05], ["passerelle", 184, -88, 32, 18, 41.4], ["camp", 206, -190, 136, 62, 0.05]]}
+const ZONES := {"dunes_region": [["epaves", 185, -42, 67, 53, 0.05], ["passerelle", 184, -88, 32, 18, 41.4], ["camp", 206, -190, 136, 62, 0.05]],
+	"aqueduc": [["station", -118, -15, 25, 44, -49.98]]}
 var _n: Node3D
 var _f := 0
 var _nom := ""

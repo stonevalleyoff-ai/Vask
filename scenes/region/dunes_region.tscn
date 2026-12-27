@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://scripts/hangar.gd" id="hangar"]
 [ext_resource type="Script" path="res://scripts/ascenseur.gd" id="ascenseur"]
 [ext_resource type="Script" path="res://scripts/montecharge.gd" id="montecharge"]
+[ext_resource type="Script" path="res://scripts/margelle.gd" id="margelle"]
 [ext_resource type="Script" path="res://scripts/effondrement.gd" id="effondrement"]
 [ext_resource type="Script" path="res://scripts/objet_libre.gd" id="objet_libre"]
 [ext_resource type="PackedScene" path="res://modeles/guetteur.glb" id="d_guetteur"]
@@ -383,17 +384,9 @@ script = ExtResource("bloc")
 taille = Vector3(7, 2.1, 1)
 matiere = 1
 
-[node name="Couvercle" type="StaticBody3D" parent="D1_DuneDuTemple"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -35.500, 0.700, -55.000)
-script = ExtResource("bloc")
-taille = Vector3(5, 0.4, 6)
-matiere = 7
-
-[node name="Panneau2" type="Marker3D" parent="D1_DuneDuTemple"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -35.500, 1.000, -55.000)
-script = ExtResource("panneau")
-texte = "Un puits sec, bouché. Il s'ouvre d'en dessous."
-rayon = 5
+[node name="Margelle" type="Node3D" parent="D1_DuneDuTemple"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -35.500, 0.000, -55.000)
+script = ExtResource("margelle")
 
 [node name="Aiguille" type="StaticBody3D" parent="D1_DuneDuTemple"]
 transform = Transform3D(0.6992, 0, 0.715, 0, 1, -0, -0.715, 0, 0.6992, -53.000, -1.933, -74.000)

@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://scripts/objet_libre.gd" id="objet_libre"]
 [ext_resource type="Script" path="res://scripts/antre.gd" id="antre"]
 [ext_resource type="Script" path="res://scripts/carillon.gd" id="carillon"]
+[ext_resource type="Script" path="res://scripts/porte_oumee.gd" id="porte_oumee"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
@@ -2220,17 +2222,17 @@ script = ExtResource("bloc")
 taille = Vector3(1.6, 1.2, 8)
 matiere = 1
 
-[node name="PorteAqueduc" type="StaticBody3D" parent="G10_MonteCharge"]
+[node name="PorteAqueduc" type="Node3D" parent="G10_MonteCharge"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.500, -62.500, 5.000)
-script = ExtResource("bloc")
-taille = Vector3(0.6, 5.4, 5.2)
-matiere = 7
+script = ExtResource("porte_oumee")
 
-[node name="Panneau" type="Marker3D" parent="G10_MonteCharge"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.500, -64.400, 5.000)
-script = ExtResource("panneau")
-texte = "L'aqueduc oumé. De l'eau, quelque part derrière. La porte ne bouge pas encore."
-rayon = 3.6
+[node name="VersAqueduc" type="Node3D" parent="G10_MonteCharge"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.400, -62.000, 5.000)
+script = ExtResource("passage")
+taille = Vector3(3, 7, 8)
+vers = "aqueduc"
+code = "q1"
+entree = "porte"
 
 [node name="G8_Source" type="Node3D" parent="."]
 
