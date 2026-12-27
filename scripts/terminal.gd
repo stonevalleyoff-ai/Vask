@@ -5,6 +5,8 @@ extends Node3D
 signal active
 @export var texte := ""
 @export var delai := 1.1
+@export var etiquette := ""          # son nom, écrit au-dessus
+@export var epreuve := ""             # le pouvoir de la salle où il mène
 @export var balise := false           # un filet de lumière au-dessus, pour le voir de loin
 var _t := 0.0
 var _part := 0.0
@@ -39,6 +41,17 @@ func _ready() -> void:
 	_anneau.material_override = _mat
 	_anneau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_anneau)
+	if etiquette != "":
+		var l := Label3D.new()
+		l.text = etiquette
+		l.font_size = 72
+		l.pixel_size = 0.0052
+		l.outline_size = 18
+		l.modulate = Color("fdf8dc")
+		l.outline_modulate = Color("0b1f27")
+		l.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		l.position.y = 3.0
+		add_child(l)
 	if balise:
 		var b := MeshInstance3D.new()
 		b.mesh = CylinderMesh.new()
@@ -47,7 +60,7 @@ func _ready() -> void:
 		b.mesh.height = 11.0
 		b.mesh.radial_segments = 8
 		b.mesh.rings = 1
-		b.position.y = 8.2
+		b.position.y = 9.3
 		b.material_override = Portail._lueur(Color("2fd9c6"))
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(b)

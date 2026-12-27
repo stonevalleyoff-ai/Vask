@@ -1,39 +1,44 @@
 class_name Epreuve
 extends Node3D
-## Salle d'épreuve oumée : un lieu à part, fait pour essayer un seul pouvoir. Ici, le portail.
-## Quatre épreuves, puis une grande salle libre. Tomber ramène au début de l'épreuve en cours.
+## Salle d'épreuve oumée : un lieu à part, fait pour essayer un seul pouvoir. Quelques épreuves, puis une grande salle libre.
+## Tomber ramène au début de l'épreuve en cours. Les salles sont fabriquées par outils/epreuve.py.
 
-const SALLES := [
-	[Vector3(0, 0.05, 4.5), 99.0, "Ouvre deux portails, puis traverse"],
-	[Vector3(0, 0.05, -32.5), -31.0, "Monte sur la corniche"],
-	[Vector3(4.5, 8.05, -59), -57.0, "Tombe de haut : l'élan te suit"],
-	[Vector3(0, 6.05, -100), -98.0, "Ouvre la porte en tirant à travers les portails"],
-	[Vector3(0, 6.05, -121), -119.0, "Salle libre : essaie ce que tu veux"]]
-const CONSEILS := [
-	"Tire un bloc sur la pierre claire, puis un second ailleurs : les deux iris s'ouvrent.",
-	"Un portail en bas, un portail en haut.",
-	"Un portail tout au fond du puits, l'autre sur la dalle claire, en haut, au-dessus du balcon.",
-	"Tes tirs passent aussi par les portails. Cherche la cible derrière la fenêtre.",
-	"Sol, plafond, murs : tout est clair ici. Les pinces peuvent aussi lancer les caisses au travers."]
+const POUVOIRS := ["frein", "portail", "ancre", "memoire", "echo", "moteur"]
+const NOMS := {"frein": "le Frein", "portail": "le portail", "ancre": "l'Ancre", "memoire": "la Mémoire", "echo": "l'Écho", "moteur": "le moteur du temps"}
+const RODEUR := preload("res://scenes/rodeur.tscn")
+@export var pouvoir := "portail"
+@export var reprises := PackedVector3Array()
+@export var seuils := PackedFloat32Array()
+@export var titres := PackedStringArray()
+@export var conseils := PackedStringArray()
 var _salle := -1
 var _sort := false
-var _fond := 0.0                      # temps passé au fond du puits
+var _fond := 0.0                      # temps passé au fond d'un puits
+var _pierre: ShaderMaterial
 @onready var joueur: Joueur = $Joueur
 @onready var hud: CanvasLayer = $HUD
-@onready var portails: Portails = $Portails
+
+
+static func scene(p: String) -> String:
+	return "res://scenes/epreuve_%s.tscn" % p
 
 
 func _ready() -> void:
 	joueur.message.connect(hud.dire)
+	joueur.mort.connect(func(): get_tree().call_group("remise", "remise"))
 	joueur.reprise_lacet = 0.0
-	for t in [$Sortie, $Debut]:
-		t.active.connect(_sortir if t == $Sortie else _recommencer)
+	joueur.a_frein = pouvoir == "frein"
+	$Sortie.active.connect(_sortir)
+	$Debut.active.connect(_recommencer)
+	if has_node("Combat"):
+		$Combat.active.connect(_combat)
 	_volants()
 	# la pierre d'ici est neuve, et la lumière court le long des lignes
 	for m in $Habits.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh and m.mesh.surface_get_material(0) is ShaderMaterial:
-			m.mesh.surface_get_material(0).set_shader_parameter("pouls", 1.0)
-			m.mesh.surface_get_material(0).set_shader_parameter("fissures", 0.25)
+			_pierre = m.mesh.surface_get_material(0)
+			_pierre.set_shader_parameter("pouls", 1.0)
+			_pierre.set_shader_parameter("fissures", 0.25)
 			break
 	$HUD._voile = 1.0
 	_entrer(0)
@@ -55,29 +60,31 @@ func _volants() -> void:
 
 func _entrer(i: int) -> void:
 	_salle = i
-	joueur.reprise = SALLES[i][0]
-	hud.objectif(SALLES[i][2])
-	hud.dire(CONSEILS[i], 6.0)
+	joueur.reprise = reprises[i]
+	hud.objectif(titres[i])
+	hud.dire(conseils[i], 6.5)
 
 
 func _physics_process(dt: float) -> void:
 	var p := joueur.global_position
-	for i in range(SALLES.size() - 1, maxi(_salle, 0), -1):
-		if p.z < SALLES[i][1] and p.y > SALLES[i][0].y - 1.0 and joueur.au_sol():
+	for i in range(reprises.size() - 1, maxi(_salle, 0), -1):
+		if p.z < seuils[i] and p.y > reprises[i].y - 1.0 and joueur.au_sol():
 			_entrer(i)
 			break
-	# au fond du puits sans portail : la salle le remonte
-	_fond = _fond + dt if joueur.au_sol() and p.y < SALLES[maxi(_salle, 0)][0].y - 10.0 else 0.0
-	if p.y < -34.0 or _fond > 1.6:
+	# au fond d'un puits sans pouvoir en sortir : la salle le remonte
+	_fond = _fond + dt if joueur.au_sol() and p.y < reprises[maxi(_salle, 0)].y - 10.0 else 0.0
+	if p.y < reprises[maxi(_salle, 0)].y - (34.0 if pouvoir == "portail" else 14.0) or _fond > 1.6:
 		_fond = 0.0
 		joueur.reapparaitre()
-		if portails.charges < 2:
-			portails.recharger(2)
+		if joueur.portails and joueur.portails.charges < 2:
+			joueur.portails.recharger(2)
 
 
 func _process(dt: float) -> void:
 	for m in $Volants.get_children():
-		m.rotate(Vector3(0.3, 1, 0.2).normalized(), dt * 0.12)
+		m.rotate(Vector3(0.3, 1, 0.2).normalized(), dt * 0.12 * MoteurTemps.k)
+	if pouvoir == "moteur" and _pierre:
+		_pierre.set_shader_parameter("pouls", MoteurTemps.k)
 
 
 func _sortir() -> void:
@@ -90,9 +97,24 @@ func _sortir() -> void:
 
 
 func _recommencer() -> void:
-	portails.fermer()
-	portails.charges = 4
-	joueur.reprise = SALLES[0][0]
+	if joueur.portails:
+		joueur.portails.fermer()
+		joueur.portails.charges = 4
+	if joueur.outil:
+		joueur.outil.remettre()
+	joueur.reprise = reprises[0]
 	joueur.reapparaitre()
 	_salle = -1
 	_entrer(0)
+
+
+## Deux Rôdeurs, pour essayer le pouvoir en plein combat.
+func _combat() -> void:
+	if get_tree().get_nodes_in_group("pirates_essai").size() > 1:
+		return
+	for s in [-1.0, 1.0]:
+		var p: Pirate = RODEUR.instantiate()
+		p.position = Vector3(s * 5.0, reprises[-1].y, $Combat.position.z + (-14.0 if pouvoir == "frein" else 12.0))
+		p.add_to_group("pirates_essai")
+		add_child(p)
+	hud.dire("La Main Noire. Bouge.", 2.0)

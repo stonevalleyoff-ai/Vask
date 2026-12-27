@@ -1,0 +1,446 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/epreuve.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/bloc.gd" id="bloc"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="Shader" path="res://shaders/ciel_epreuve.gdshader" id="ciel"]
+[ext_resource type="Script" path="res://scripts/terminal.gd" id="terminal"]
+[ext_resource type="Script" path="res://scripts/bloc_chute.gd" id="chute"]
+[ext_resource type="Script" path="res://scripts/ancre.gd" id="ancre"]
+[ext_resource type="Script" path="res://scripts/trophee.gd" id="trophee"]
+[ext_resource type="PackedScene" path="res://scenes/region/epreuve_ancre_habits.scn" id="habits"]
+
+[sub_resource type="ShaderMaterial" id="mciel"]
+shader = ExtResource("ciel")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("mciel")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.66, 0.84, 1)
+ambient_light_energy = 0.80
+tonemap_mode = 0
+
+[node name="Epreuve" type="Node3D"]
+script = ExtResource("region")
+pouvoir = "ancre"
+reprises = PackedVector3Array(0, 0.05, 4.5, 0, 0.05, -33, 0, 8.05, -50, 0, 8.05, -90.5)
+seuils = PackedFloat32Array(99, -31, -47, -89)
+titres = PackedStringArray("Fige les pierres qui tombent, et traverse", "Grimpe la paroi", "Traverse sur les pierres lancées", "Salle libre : atteins le solide d'or")
+conseils = PackedStringArray("Vise une pierre qui tombe : l'Ancre l'arrête en l'air. Trois à la fois, neuf secondes chacune.", "Fige une pierre à ta hauteur, monte dessus, et fige la suivante plus haut.", "Des machines les lancent en cloche. Fige-les quand elles passent devant toi.", "Il pleut des pierres. Fais-toi un escalier.")
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Jour" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0.354, -0.354, 0, 0.707, 0.707, 0.5, -0.612, 0.612, 0, 40, 0)
+light_color = Color(0.86, 0.95, 1, 1)
+light_energy = 0.55
+shadow_enabled = true
+shadow_bias = 0.06
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="E1_Vide" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -0.600, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(14, 1.2, 16)
+matiere = 3
+nu = true
+
+[node name="Fond" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 4.000, 8.500)
+script = ExtResource("bloc")
+taille = Vector3(16, 8, 1)
+matiere = 4
+nu = true
+
+[node name="Colonne" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.000, 3.200, -5.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 6.4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.000, 3.200, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 6.4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne3" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.000, 3.200, 5.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 6.4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Poutre" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.000, 6.700, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(1.2, 0.6, 14)
+matiere = 4
+nu = true
+
+[node name="Colonne4" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.000, 3.200, -5.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 6.4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne5" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.000, 3.200, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 6.4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne6" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.000, 3.200, 5.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 6.4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Poutre2" type="StaticBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.000, 6.700, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(1.2, 0.6, 14)
+matiere = 4
+nu = true
+
+[node name="Bloc1" type="AnimatableBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -1.500, 0.000, -12.600)
+script = ExtResource("chute")
+taille = Vector3(3.4, 0.9, 3.4)
+haut = 11
+bas = -14
+vitesse = 5.0
+decalage = 0.0
+
+[node name="Bloc2" type="AnimatableBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.000, 0.000, -18.400)
+script = ExtResource("chute")
+taille = Vector3(3.4, 0.9, 3.4)
+haut = 11
+bas = -14
+vitesse = 5.0
+decalage = 0.37
+
+[node name="Bloc3" type="AnimatableBody3D" parent="E1_Vide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -1.000, 0.000, -24.400)
+script = ExtResource("chute")
+taille = Vector3(3.4, 0.9, 3.4)
+haut = 11
+bas = -14
+vitesse = 5.0
+decalage = 0.74
+
+[node name="E2_Paroi" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="E2_Paroi"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -0.600, -38.000)
+script = ExtResource("bloc")
+taille = Vector3(14, 1.2, 16)
+matiere = 3
+nu = true
+
+[node name="Corniche" type="StaticBody3D" parent="E2_Paroi"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 3.400, -53.000)
+script = ExtResource("bloc")
+taille = Vector3(14, 9.2, 14)
+matiere = 3
+nu = true
+
+[node name="Bloc1" type="AnimatableBody3D" parent="E2_Paroi"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.800, 0.000, -43.400)
+script = ExtResource("chute")
+taille = Vector3(3, 0.9, 3)
+haut = 17
+bas = 0.5
+vitesse = 3.4
+decalage = 0.0
+
+[node name="Bloc2" type="AnimatableBody3D" parent="E2_Paroi"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.800, 0.000, -43.400)
+script = ExtResource("chute")
+taille = Vector3(3, 0.9, 3)
+haut = 17
+bas = 0.5
+vitesse = 3.4
+decalage = 0.5
+
+[node name="Bloc3" type="AnimatableBody3D" parent="E2_Paroi"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.800, 0.000, -43.400)
+script = ExtResource("chute")
+taille = Vector3(3, 0.9, 3)
+haut = 17
+bas = 0.5
+vitesse = 3.4
+decalage = 0.25
+
+[node name="Bloc4" type="AnimatableBody3D" parent="E2_Paroi"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.800, 0.000, -43.400)
+script = ExtResource("chute")
+taille = Vector3(3, 0.9, 3)
+haut = 17
+bas = 0.5
+vitesse = 3.4
+decalage = 0.75
+
+[node name="E3_Lances" type="Node3D" parent="."]
+
+[node name="Bloc1" type="AnimatableBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -17.000, 1.600, -64.700)
+script = ExtResource("chute")
+taille = Vector3(3.4, 0.9, 3.4)
+vers = Vector3(34, 0, 0)
+fleche = 6.0
+vitesse = 9.0
+decalage = 0.0
+
+[node name="Lanceur" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -18.500, 1.000, -64.700)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="Lanceur2" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 18.500, 1.000, -64.700)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="Bloc2" type="AnimatableBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 17.000, 1.600, -71.100)
+script = ExtResource("chute")
+taille = Vector3(3.4, 0.9, 3.4)
+vers = Vector3(-34, 0, 0)
+fleche = 6.0
+vitesse = 9.0
+decalage = 0.29
+
+[node name="Lanceur3" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -18.500, 1.000, -71.100)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="Lanceur4" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 18.500, 1.000, -71.100)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="Bloc3" type="AnimatableBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -17.000, 1.600, -77.500)
+script = ExtResource("chute")
+taille = Vector3(3.4, 0.9, 3.4)
+vers = Vector3(34, 0, 0)
+fleche = 6.0
+vitesse = 9.0
+decalage = 0.58
+
+[node name="Lanceur5" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -18.500, 1.000, -77.500)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="Lanceur6" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 18.500, 1.000, -77.500)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="Bloc4" type="AnimatableBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 17.000, 1.600, -83.700)
+script = ExtResource("chute")
+taille = Vector3(3.4, 0.9, 3.4)
+vers = Vector3(-34, 0, 0)
+fleche = 6.0
+vitesse = 9.0
+decalage = 0.8699999999999999
+
+[node name="Lanceur7" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -18.500, 1.000, -83.700)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="Lanceur8" type="StaticBody3D" parent="E3_Lances"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 18.500, 1.000, -83.700)
+script = ExtResource("bloc")
+taille = Vector3(3, 4, 3)
+matiere = 1
+nu = true
+
+[node name="E4_Pluie" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 7.400, -93.500)
+script = ExtResource("bloc")
+taille = Vector3(28, 1.2, 11)
+matiere = 3
+nu = true
+
+[node name="Estrade" type="StaticBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 12.400, -127.000)
+script = ExtResource("bloc")
+taille = Vector3(10, 11.2, 8)
+matiere = 3
+nu = true
+
+[node name="Mur" type="StaticBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -14.500, 15.000, -109.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 30, 43)
+matiere = 4
+nu = true
+
+[node name="Mur2" type="StaticBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 14.500, 15.000, -109.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 30, 43)
+matiere = 4
+nu = true
+
+[node name="Mur3" type="StaticBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 15.000, -131.500)
+script = ExtResource("bloc")
+taille = Vector3(28, 30, 1)
+matiere = 4
+nu = true
+
+[node name="Trophee" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 18.000, -127.000)
+script = ExtResource("trophee")
+texte = "L'Ancre te répond. Épreuve réussie."
+
+[node name="Bloc1" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.000, 0.000, -103.000)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.0
+
+[node name="Bloc2" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 0.000, -104.000)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.31
+
+[node name="Bloc3" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.000, 0.000, -103.000)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.62
+
+[node name="Bloc4" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -4.000, 0.000, -109.500)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.9299999999999999
+
+[node name="Bloc5" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.000, 0.000, -109.500)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.24
+
+[node name="Bloc6" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.000, 0.000, -116.000)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.55
+
+[node name="Bloc7" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 0.000, -115.000)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.8599999999999999
+
+[node name="Bloc8" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.000, 0.000, -116.000)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.16999999999999993
+
+[node name="Bloc9" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -3.000, 0.000, -120.400)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.48
+
+[node name="Bloc10" type="AnimatableBody3D" parent="E4_Pluie"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 3.000, 0.000, -120.400)
+script = ExtResource("chute")
+taille = Vector3(3.2, 0.9, 3.2)
+haut = 27
+bas = -8
+vitesse = 4.6
+decalage = 0.79
+
+[node name="Sortie" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, 11.000, 8.000, -92.000)
+script = ExtResource("terminal")
+texte = "Retour à la zone d'essai. Reste devant."
+
+[node name="Debut" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, 7.800, 8.000, -92.000)
+script = ExtResource("terminal")
+texte = "Recommencer les épreuves. Reste devant."
+
+[node name="Outil" type="Node3D" parent="."]
+script = ExtResource("ancre")
+
+[node name="Volants" type="Node3D" parent="."]
+
+[node name="Habits" parent="." instance=ExtResource("habits")]
+
+[node name="Joueur" parent="." instance=ExtResource("joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 0.050, 4.500)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

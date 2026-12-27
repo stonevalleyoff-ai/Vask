@@ -14,15 +14,18 @@ var _restants := 0
 
 func _ready() -> void:
 	joueur.message.connect(hud.dire)
-	$Terminal.active.connect(_epreuve)
+	for t in $Terminaux.get_children():
+		t.active.connect(_epreuve.bind(t.epreuve))
 
 
-## Le terminal oumé envoie Soren dans la salle d'épreuve du portail.
-func _epreuve() -> void:
+## Un terminal oumé envoie Soren dans la salle d'épreuve de son pouvoir.
+func _epreuve(pouvoir: String) -> void:
+	if hud.noir:
+		return
 	hud.noir = true
 	joueur.actif = false
 	await get_tree().create_timer(0.7).timeout
-	get_tree().change_scene_to_file("res://scenes/epreuve.tscn")
+	get_tree().change_scene_to_file(Epreuve.scene(pouvoir))
 
 
 func distance() -> float:

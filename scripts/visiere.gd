@@ -169,6 +169,8 @@ func _draw() -> void:
 			# la pierre visée accepte un portail : quatre arcs de sa couleur
 			for i in 4:
 				draw_arc(m, 26.0, i * PI * 0.5 + 0.25, (i + 1) * PI * 0.5 - 0.25, 10, Portails.TEINTES[joueur.portails.prochain], 3.0, true)
+	if joueur.outil:
+		joueur.outil.peindre(self, Vector2(m.x, size.y * (0.90 if joueur.a_frein else 0.935)), m)
 	if joueur.a_frein:
 		var f := 1.0 - joueur.recharge / joueur.recharge_frein
 		var y := size.y * 0.94

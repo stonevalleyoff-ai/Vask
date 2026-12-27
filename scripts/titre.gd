@@ -22,7 +22,16 @@ func _ready() -> void:
 	for b in ["Autres/Descente", "Autres/Camp", "Combats/Chef"]:
 		$Boite.get_node(b).pressed.connect(func(): Region.essai = b.get_file().to_lower(); _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Autres/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
-	$Boite/Autres/Portail.pressed.connect(_aller.bind("res://scenes/epreuve.tscn"))
+	# les salles d'épreuve prennent la place des combats, le temps de choisir
+	for p in Epreuve.POUVOIRS:
+		var b: Button = $Boite/Autres/Epreuves.duplicate(0)
+		b.name = p.capitalize()
+		b.text = {"frein": "Frein", "portail": "Portail", "ancre": "Ancre", "memoire": "Mémoire", "echo": "Écho", "moteur": "Temps"}[p]
+		b.pressed.connect(_aller.bind(Epreuve.scene(p)))
+		$Boite/Salles.add_child(b)
+	$Boite/Autres/Epreuves.pressed.connect(func():
+		$Boite/Salles.visible = not $Boite/Salles.visible
+		$Boite/Combats.visible = not $Boite/Salles.visible)
 	$Boite/Recommencer.visible = Region.existe()
 	$Boite/Recommencer.pressed.connect(_recommencer)
 	if Region.existe():
@@ -105,7 +114,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai, $Boite/Autres/Portail]:
+	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai, $Boite/Autres/Epreuves]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

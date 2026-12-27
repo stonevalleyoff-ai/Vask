@@ -7,6 +7,7 @@ extends AnimatableBody3D
 @export var vitesse_rapide := 15.0
 @export var vitesse_lente := 1.5
 @export var marge_frein := 2.0
+@export var matiere := Bloc.Matiere.COQUE
 
 var _phase := 0.0
 var _frein := 0.0
@@ -19,7 +20,7 @@ func _ready() -> void:
 	_base = position.y
 	_lisere = $Lisere.material_override.duplicate()
 	$Lisere.material_override = _lisere
-	$Dessin.mesh = Bloc.boite(Vector3(6.9, 20, 3), Bloc.Matiere.COQUE)
+	$Dessin.mesh = Bloc.boite(Vector3(6.9, 20, 3), matiere)
 	$Dessin.material_override = Bloc.peint()
 
 

@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 signal message(texte: String, duree: float)
 signal mort
+signal tire(genre: String, depuis: Vector3, vers: Vector3)
 ## Soren vient d'encaisser : part de vie perdue, et d'où ça vient (x à droite, y dans son dos ; nul si on ne sait pas).
 signal touche(part: float, ou: Vector2)
 
@@ -57,6 +58,7 @@ var esquives_max := 1             # deux avec le module d'esquive
 var elan := 0.0
 var a_frein := false
 var portails: Portails             # posé par la zone : Soren peut ouvrir des passages
+var outil: Outil                   # posé par la zone : Ancre, Mémoire, Écho ou moteur du temps
 var recharge := 0.0
 var charge := 0.0
 var bas := false
@@ -838,13 +840,15 @@ func tirer_portail() -> void:
 		poser_objet()
 	elif portails and not scan and actif:
 		portails.tirer()
+	elif outil and not scan and actif:
+		outil.utiliser()
 
 
 func tirer_frein() -> void:
 	if tenu:
 		poser_objet()
 		return
-	if portails and not a_frein:
+	if (portails or outil) and not a_frein:
 		tirer_portail()           # tant qu'il n'a pas le Frein, le même bouton suffit
 		return
 	if not a_frein or recharge > 0.0 or scan or not actif:
@@ -900,6 +904,7 @@ func _gerbe(forte: bool) -> void:
 		var p: Projectile = PROJECTILE.instantiate()
 		get_parent().add_child(p)
 		p.lancer(o, (axe + b.x * cos(a) * r + b.y * sin(a) * r).normalized(), "eclats_forts" if forte else "eclats")
+		tire.emit(p.genre, o, (axe + b.x * cos(a) * r + b.y * sin(a) * r).normalized())
 		p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
 	canon.tir("eclats_forts" if forte else "eclats")
 	_secousse = maxf(_secousse, 0.14)
@@ -922,6 +927,7 @@ func _tirer(genre: String) -> void:
 	var p: Projectile = PROJECTILE.instantiate()
 	get_parent().add_child(p)
 	p.lancer(o, (but - o).normalized(), genre)
+	tire.emit(genre, o, (but - o).normalized())
 	p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
 	canon.tir(genre)
 	Sons.jouer({"normal": "tir", "charge": "tir_charge", "frein": "frein"}[genre], -12.0 if genre == "normal" else -5.0)

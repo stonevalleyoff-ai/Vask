@@ -20,7 +20,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Esquiver | A | LB |
 | Tirer, maintenir pour charger | Clic gauche | RT |
 | Frein | Clic droit ou F | LT |
-| Ouvrir un portail (salle d'épreuve) | G, ou le bouton du Frein | Croix, gauche |
+| Pouvoir oumé des salles d'épreuve (portail, Ancre, Mémoire, Écho, Temps) | G, ou le bouton du Frein | Croix, gauche |
 | Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
 | Scanner | E | Y |
 | Lampe du casque (sous terre) | L | Croix, bas |
@@ -47,8 +47,8 @@ Le modèle : `outils/blender/canon_body.py` (sculpture) et `outils/blender/g_can
 - `scenes/region/grottes.tscn` : les grottes sous le verre, chargées à part.
 - `scenes/region/aqueduc.tscn` : l'aqueduc oumé, chargé à part lui aussi.
 - `scenes/region/arene.tscn` : l'arène de la Fouisseuse. Clique sur le nœud **Fouisseuse** pour régler sa vie, sa vitesse, ses dégâts et la durée du Frein.
-- `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme. Un terminal oumé, au départ, mène à la salle d'épreuve du portail.
-- `scenes/epreuve.tscn` : la salle d'épreuve du portail. Bouton **Portail** sur l'écran de départ.
+- `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme. Six terminaux oumés, au départ, mènent aux salles d'épreuve.
+- `scenes/epreuve_….tscn` : les six salles d'épreuve, une par pouvoir oumé. Bouton **Épreuves** sur l'écran de départ.
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
 - `scenes/bord.tscn` puis `scenes/intro.tscn` : l'introduction, décrite plus bas.
@@ -421,9 +421,30 @@ Sa vie est coupée en trois. À chaque tiers perdu, elle s'arrache au Frein et c
 
 Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé du Cœur, la voix de Maar, la porte de l'ouest et le terrier au sud.
 
-## La salle d'épreuve du portail
+## Les salles d'épreuve oumées
 
-Un essai, à part de l'aventure : Soren n'a pas encore les portails dans le jeu. On y va par le terminal oumé au départ de la zone d'essai (un filet de lumière turquoise monte au-dessus), ou par le bouton **Portail** de l'écran de départ. C'est la première salle d'épreuve : géométrique, à la façon de Tron, dessinée par les Oumé.
+Un essai, à part de l'aventure : on y teste chaque technologie oumée avant de décider où Soren la trouve. On y va par les six terminaux au départ de la zone d'essai, ou par le bouton **Épreuves** de l'écran de départ. Chaque salle est géométrique, à la façon de Tron, dessinée par les Oumé : trois ou quatre épreuves, puis une grande salle libre où un solide d'or attend en hauteur. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et un autre recommence ; chez le Frein et l'Écho, un troisième appelle deux Rôdeurs.
+
+| Pouvoir | Ce qu'il fait | Limites | Les épreuves |
+|---|---|---|---|
+| **Frein** | ralentit tout autour de l'impact | cinq secondes de recharge | presses, navettes trop rapides, rotor, monte-charge |
+| **Portail** | relie deux murs | des blocs à ramasser, quatre passages par paire | voir plus bas |
+| **Ancre** | fige en l'air une pierre qui tombe ou qu'on a lancée : elle devient une plateforme | trois à la fois, neuf secondes chacune ; un second tir la relâche | vide, paroi, pierres lancées en cloche, pluie de pierres |
+| **Mémoire** | rejoue le passé du lieu : ce qui a disparu est là, les Oumé marchent, et les gravats d'aujourd'hui s'effacent | dix secondes, puis une courte recharge ; un second appui revient au présent | pont disparu, mur contre porte, ordre des quatre signes, dalles sûres, vieil escalier |
+| **Écho** | un double refait les huit dernières secondes de Soren, tirs compris ; on peut monter sur ses épaules | un seul à la fois | plaque, deux plaques, deux signes, courte échelle, monte-charge |
+| **Temps** (le moteur du temps) | cale Soren sur le temps des Oumé : tout ce qui est figé se met à vivre, un second appui le fige de nouveau | aucune pour l'essai | pont en morceaux, monte-charge, herses, place des Oumé |
+
+L'ordre des signes et le chemin des dalles changent à chaque visite.
+
+**Les Oumé** (`scripts/petit_oume.gd`) ont une première allure, à valider : petits, museau fin, oreilles couchées, paupières tombantes, robe à col raide, et un grand disque d'or derrière la tête. En souvenir de lumière avec la Mémoire, en chair avec le moteur du temps, où ils parlent quand on s'approche.
+
+**Où régler quoi.**
+- `outils/epreuve.py` : les six salles, une fonction par pouvoir ; `outils/tron.py` : leur dessin commun. Pour en refaire une : `python3 outils/epreuve.py ancre`, puis `godot --headless -s outils/habits.gd -- epreuve_ancre`. La refaire remplace la scène.
+- `scripts/epreuve.gd` : le déroulé commun (étapes, reprises, terminaux).
+- `scripts/outil.gd` : la base d'un pouvoir. `ancre.gd`, `memoire.gd`, `echo.gd` et `moteur_temps.gd` en héritent ; leurs durées et leurs limites sont en haut de chaque fichier. Pour donner un pouvoir à Soren dans une zone, poser son nœud à côté de Joueur et HUD.
+- Les pièces réutilisables : `bloc_chute.gd` (pierre qui tombe), `mobile_oume.gd` (pierre qui va et vient : au rythme du temps, du Frein ou d'une plaque), `souvenir.gd` (décor d'une seule époque), `plaque_oume.gd`, `glyphe.gd`, `serrure.gd`, `code_glyphes.gd`, `champ_dalles.gd`, `trophee.gd`. `lisere.gd` dessine leurs filets : turquoise quand ça bouge, or quand c'est tenu, bleu gris hors du temps, rouge quand c'est dangereux.
+
+### Le portail
 
 **La règle des portails.** Le canon tire un **bloc de passage**. Il s'accroche au mur, ses huit pierres s'écartent en couronne, et un iris de pierre se referme dessus. Dès qu'un second bloc est posé, les deux iris s'ouvrent ensemble. Les couleurs sont l'or clair et le jade, l'ouverture est ronde avec un seuil plat : surtout pas deux ovales orange et bleu, qui appartiennent à un autre jeu.
 - Seule la **pierre claire** accepte un bloc. Le viseur s'entoure d'un anneau de la couleur du prochain quand la surface convient. Ailleurs, le bloc rebondit et revient dans le canon.
@@ -431,14 +452,12 @@ Un essai, à part de l'aventure : Soren n'a pas encore les portails dans le jeu.
 - Une paire sert **quatre fois**, puis les iris se referment. La couronne s'éteint et l'iris se resserre un peu à chaque passage ; les traits sous la réserve de blocs le comptent aussi. Poser un nouveau bloc remet les quatre passages.
 - L'élan traverse avec Soren, les tirs et les caisses lancées aussi.
 
-**Le parcours** : franchir un vide, monter sur une corniche, tomber dans un puits pour être projeté plus loin, ouvrir une porte en tirant à travers les portails, puis une grande salle libre avec sol, plafond et murs clairs. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et l'autre recommence.
+**Le parcours** : franchir un vide, monter sur une corniche, tomber dans un puits pour être projeté plus loin, ouvrir une porte en tirant à travers les portails, puis une grande salle libre avec sol, plafond et murs clairs. Tomber ramène au début de l'épreuve. 
 
 **Où régler quoi.**
 - `scripts/portails.gd` : la réserve de blocs (`charges`, `charges_max`), leur vitesse (`VITESSE`), le nombre de passages (`passages_max`), les couleurs (`TEINTES`), la traversée. Le nœud **Portails** se pose dans une zone à côté de Joueur et HUD : c'est lui qui donne le pouvoir.
 - `scripts/portail.gd` : le bloc, la couronne, l'ouverture (`RAYON`) et la vue qu'on a dedans ; `shaders/portail.gdshader` dessine les lames de l'iris. De près, seul le morceau visible est dessiné, plus finement ; de loin, l'image est plus petite. Un portail qu'on ne regarde pas ne coûte rien.
 - `scripts/dalle_portail.gd` : la pierre claire. `scripts/eclat_portail.gd` : les blocs à ramasser. `scripts/terminal.gd` : le terminal, réutilisable pour les autres pouvoirs.
-- `scripts/epreuve.gd` : les étapes, leurs textes et les points de reprise.
-- `outils/epreuve.py` : fabrique la salle. À lancer depuis la racine, puis `godot --headless -s outils/habits.gd -- epreuve`. La relancer remplace la scène.
 
 ## Appli Android
 
@@ -456,7 +475,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **Style dessiné :** toute la surface, l'arène, le jardin lumineux, la galerie des racines et toutes les bêtes. Les autres salles des grottes et l'aqueduc ont encore l'ancien style.
 
-**À l'essai :** les portails, dans leur salle d'épreuve.
+**À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
@@ -468,7 +487,7 @@ Rien de tout cela n'est dans l'aventure : ce sont des notes.
 
 **Les portails dans l'aventure.** Ils existent dans la salle d'épreuve (voir plus haut). Reste à décider s'ils entrent dans le jeu, où Soren les trouve, et où se cachent les blocs de passage.
 
-**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. La salle du portail est la première ; les autres pouvoirs restent à faire.
+**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. Les six salles existent (voir plus haut) ; dans l'aventure, les terminaux restent à placer.
 
 **La chaleur du canon.** Une seule jauge pour le canon et les pouvoirs oumés.
 - Elle monte quand Soren tire en rafale, et plus vite quand il charge. Au bout, le canon surchauffe.

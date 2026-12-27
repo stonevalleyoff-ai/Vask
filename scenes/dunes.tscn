@@ -291,10 +291,54 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1000000000000005, -138)
 material_override = SubResource("gel")
 mesh = SubResource("fm")
 
-[node name="Terminal" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -4)
+[node name="Terminaux" type="Node3D" parent="."]
+
+[node name="Frein" type="Node3D" parent="Terminaux"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -0.5)
 script = ExtResource("10")
-texte = "Terminal oumé : l'épreuve du portail. Reste devant."
+texte = "Frein : ralentir. Reste devant."
+etiquette = "Frein"
+epreuve = "frein"
+balise = true
+
+[node name="Ancre" type="Node3D" parent="Terminaux"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -5)
+script = ExtResource("10")
+texte = "Ancre : figer ce qui tombe. Reste devant."
+etiquette = "Ancre"
+epreuve = "ancre"
+balise = true
+
+[node name="Memoire" type="Node3D" parent="Terminaux"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -9.5)
+script = ExtResource("10")
+texte = "Mémoire : revoir le passé. Reste devant."
+etiquette = "Mémoire"
+epreuve = "memoire"
+balise = true
+
+[node name="Portail" type="Node3D" parent="Terminaux"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -0.5)
+script = ExtResource("10")
+texte = "Portail : relier deux murs. Reste devant."
+etiquette = "Portail"
+epreuve = "portail"
+balise = true
+
+[node name="Echo" type="Node3D" parent="Terminaux"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -5)
+script = ExtResource("10")
+texte = "Écho : se dédoubler. Reste devant."
+etiquette = "Écho"
+epreuve = "echo"
+balise = true
+
+[node name="Moteur" type="Node3D" parent="Terminaux"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -9.5)
+script = ExtResource("10")
+texte = "Temps : réveiller le temps des Oumé. Reste devant."
+etiquette = "Temps"
+epreuve = "moteur"
 balise = true
 
 [node name="Joueur" parent="." instance=ExtResource("3")]

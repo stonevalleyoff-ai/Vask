@@ -25,6 +25,22 @@ func _ready() -> void:
 	a.material_override = _lisere
 	a.rotation.x = PI / 2.0
 	add_child(a)
+	if not has_node("Pales"):
+		# le modèle oumé : trois pales de pierre autour d'un moyeu
+		add_to_group("freinable")
+		var n := Node3D.new()
+		n.name = "Pales"
+		add_child(n)
+		for i in 3:
+			var d := Vector2.from_angle(PI / 2.0 + TAU * i / 3.0)
+			var b := Node3D.new()
+			b.position = Vector3(d.x, d.y, 0) * rayon * 0.52
+			b.rotation.z = d.angle() - PI / 2.0
+			n.add_child(b)
+			Lisere.habiller(b, Vector3(1.1, rayon * 0.92, 0.45)).albedo_color = Lisere.VIF
+		var c := Node3D.new()
+		n.add_child(c)
+		Lisere.habiller(c, Vector3(1.0, 1.0, 0.7), Bloc.Matiere.DORE)
 
 
 func freiner(t: float) -> void:
