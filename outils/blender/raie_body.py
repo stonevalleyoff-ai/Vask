@@ -6,9 +6,9 @@ c_.ell((.40,-.86,.075),(.11,.16,.085),.05);c_.ell((0,-1.08,-.02),(.30,.17,.055),
 c_.chaine([(0,1.0,.06),(0,1.6,.05),(0,2.3,.09),(0,3.1,.20)],[.12,.075,.048,.026],.06)
 for i in range(5):c_.ell((.30-.018*i,-.45+.105*i,-.165-.004*i),(.075,.014,.05),.012,op='-')   # ouïes
 c_.bruit(.004,.05,3)
-NUIT,CIEL,NACRE,BRAISE=(.020,.050,.085),(.035,.22,.25),(.60,.52,.42),(1.,.42,.05)
+NUIT,CIEL,NACRE,BRAISE=(.010,.024,.044),(.020,.075,.105),(.60,.52,.42),(1.,.42,.05)
 def dos(P,N,ub=None):
-    x,y=np.abs(P[:,0]),P[:,1];b=bru(P*np.array([1,1,1]),.22)*.6+bru(P,.07)*.4;c=mel(np.tile(NUIT,(len(P),1)),CIEL,pas_(.40,.72,b));oc=np.abs(np.sin((x*2.1+y*1.3)*5+b*4));c=mel(c,(.10,.42,.40),pas_(.90,.99,oc)*.55)
+    x,y=np.abs(P[:,0]),P[:,1];b=bru(P*np.array([1,1,1]),.22)*.6+bru(P,.07)*.4;c=mel(np.tile(NUIT,(len(P),1)),CIEL,pas_(.40,.72,b));oc=np.abs(np.sin((x*2.1+y*1.3)*3.4+b*3.2));c=mel(c,(.055,.40,.40),pas_(.86,.95,oc)*.95)
     v=pas_(.1,-.35,N[:,2]);x_,y_=np.abs(P[:,0]),P[:,1];ra=pas_(.35,.75,np.sin(x_*15-y_*5+b*3.2)*.5+.5)*pas_(.22,.40,x_);c=mel(c,mel(np.tile((.045,.215,.250),(len(P),1)),(.42,.80,.74),ra*.85),v*.94);c=mel(c,(.62,.80,.72),v*pas_(.30,.02,x_)*pas_(.25,.75,b)*.75);return mel(c,(1.,.34,.05),v*pas_(.62,.74,bru(P,.055))*pas_(.55,.10,x_)*.8)
 corps=c_.maille('bras','peau',dos,2)
 # ailes : grande lame arrière, bord d'attaque épais, bord de fuite déchiqueté
@@ -34,7 +34,7 @@ for j in range(nv):a=nu*(nv+1)+j;f.append((a,a+1,n1+a+1,n1+a)[::-1])
 UV=np.array(UV)
 def aile_c(P,N):
     u,t,h,co=UV.T if len(P)==len(UV) else np.zeros((4,len(P)));b=bru(P,.18)*.6+bru(P,.06)*.4;base=dos(P,np.stack([0*u,0*u,h],1))
-    memb=pas_(.16,.42,t)*pas_(.75,.45,co)*pas_(.05,.2,u);base=mel(base,mel(np.tile((.05,.30,.30),(len(P),1)),(.24,.66,.58),pas_(.35,1,t+.3*b)),memb*.92)
+    memb=pas_(.16,.42,t)*pas_(.75,.45,co)*pas_(.05,.2,u);base=mel(base,mel(np.tile((.022,.150,.180),(len(P),1)),(.11,.52,.48),pas_(.35,1,t+.3*b)),memb*.92)
     base=mel(base,(.55,.92,.82),pas_(.93,1.,t)*pas_(.1,.2,u));ner=pas_(.86,.98,co)*pas_(.03,.12,t)*pas_(.95,.7,t)*(h<0);return mel(base,BRAISE,ner*.85)
 M['aile']=matiere_peinte('aile',rough=.28,coat=.8,bump=.12,ech=22,dirt=.4,spec=.6,emis=.10)
 def ailes():o=add(mesh(v,f),'jambe','aile');peindre(o,aile_c)

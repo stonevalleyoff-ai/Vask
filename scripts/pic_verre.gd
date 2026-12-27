@@ -3,34 +3,44 @@ extends Node3D
 ## Éclat arraché au dos du Colosse et lancé sur Soren.
 
 static var _maille: Mesh
-static var _mat: StandardMaterial3D
+static var _mat: ShaderMaterial
 var _v := Vector3.ZERO
 var _vie := 3.0
 var _degats := 12.0
 var _plante := false
 
 
+## Un éclat d'obsidienne : pied sombre, pointe claire, un ton par facette. Haut de 1, centré.
 static func maille() -> Mesh:
 	if _maille == null:
-		var c := CylinderMesh.new()
-		c.top_radius = 0.0
-		c.bottom_radius = 0.17
-		c.height = 1.0
-		c.radial_segments = 5
-		c.rings = 0
-		_maille = c
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rangs := [[-0.5, 0.15], [-0.12, 0.185], [0.10, 0.13], [0.12, 0.125], [0.5, 0.0]]
+		var tons := [Color("1c2a38"), Color("2f4557"), Color("4b6b7c"), Color("bfe2ea")]
+		for i in 5:
+			var a := TAU * i / 5.0 + 0.3 * sin(i * 2.4)
+			var b := TAU * (i + 1) / 5.0 + 0.3 * sin((i + 1) % 5 * 2.4)
+			for k in 4:
+				var c: Color = tons[k]
+				st.set_color((c.lightened(0.16) if i % 2 == 0 else c.darkened(0.10)).srgb_to_linear())
+				var p := []
+				for q in [[a, k], [b, k], [b, k + 1], [a, k + 1]]:
+					var g: Array = rangs[q[1]]
+					p.append(Vector3(cos(q[0]) * g[1], g[0], sin(q[0]) * g[1]))
+				for t in [0, 2, 1, 0, 3, 2]:
+					st.add_vertex(p[t])
+		st.set_smooth_group(-1)
+		st.generate_normals()
+		_maille = st.commit()
 	return _maille
 
 
-static func matiere() -> StandardMaterial3D:
+static func matiere() -> ShaderMaterial:
 	if _mat == null:
-		_mat = StandardMaterial3D.new()
-		_mat.albedo_color = Color("5fc9b4")
-		_mat.roughness = 0.1
-		_mat.metallic_specular = 0.8
-		_mat.emission_enabled = true
-		_mat.emission = Color("3fa894")
-		_mat.emission_energy_multiplier = 0.3
+		_mat = ShaderMaterial.new()
+		_mat.shader = load("res://shaders/bete.gdshader")
+		_mat.set_shader_parameter("points", true)
+		_mat.set_shader_parameter("lueur", 0.22)
 	return _mat
 
 

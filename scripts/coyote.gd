@@ -8,16 +8,16 @@ signal tombe(c: Coyote)
 enum Etat { PLACE, CACHE, FEINTE, APPROCHE, TAPI, BOND, DEGAGE, ECART, FUITE, MORT }
 
 const MODELE := preload("res://modeles/coyote.glb")
-@export var vie := 3.0
-@export var vitesse := 10.5
-@export var degats := 8.0
+@export var vie := 4.0
+@export var vitesse := 9.2
+@export var degats := 7.0
 
 var etat := Etat.PLACE
 var meute: Meute
 var but := Vector3.ZERO           # la place donnée par la meute
 var presse := false               # courir vers sa place plutôt que trotter
 var adresse := 0.65               # chance d'esquiver un tir vu venir
-var aide_max := 0.06              # petit et vif : l'aide à la visée accroche moins
+var aide_max := 0.08              # vif : l'aide à la visée accroche moins
 
 var _t := 0.0
 var _dir := Vector3.FORWARD
@@ -79,17 +79,17 @@ func _ready() -> void:
 	add_to_group("freinable")
 	var f := CollisionShape3D.new()
 	var s := CapsuleShape3D.new()
-	s.radius = 0.34
-	s.height = 1.0
+	s.radius = 0.42
+	s.height = 1.08
 	f.shape = s
-	f.position.y = 0.52
+	f.position.y = 0.56
 	add_child(f)
 	_modele = MODELE.instantiate()
 	_modele.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_modele)
 	_anime = AnimeOs.new(_modele)
 	_dessins = _anime.dessins()
-	_anime.teinter("coyote", Color.WHITE, 0.5, true)
+	_anime.teinter("coyote", Color.WHITE, 0.5)
 	_pattes = Pattes.new(_anime, ["bassin", "ventre", "buste"], func(a, b): return meute.rayon(a, b))
 	# départ de l'appui de chaque patte dans le cycle : au pas, au trot, au galop
 	for c in [["G", 1.0, 0.0], ["D", -1.0, 0.5]]:
@@ -279,7 +279,7 @@ func _physics_process(dt_reel: float) -> void:
 			if _t <= 0.0:
 				var p := j.global_position + Vector3(j.velocity.x, 0, j.velocity.z) * 0.22
 				_dir = (p - global_position) * Vector3(1, 0, 1)
-				_dir = _dir.normalized() * clampf(_dir.length() / 0.42 + 1.5, 6.0, 14.0)
+				_dir = _dir.normalized() * clampf(_dir.length() / 0.42 + 1.3, 5.5, 12.6)
 				velocity.y = clampf(4.4 + (j.global_position.y - global_position.y) * 1.6, 3.6, 7.5)
 				_vol = true
 				_choc_v += 1.2

@@ -95,6 +95,7 @@ func _ready() -> void:
 	_sq = _modele.find_children("*", "Skeleton3D", true, false)[0]
 	for m in _modele.find_children("*", "MeshInstance3D", true, false):
 		_dessins.append(m)
+		AnimeOs.peindre(m, "colosse")
 	for i in _sq.get_bone_count():
 		_os[_sq.get_bone_name(i)] = i
 		_repos[_sq.get_bone_name(i)] = _sq.get_bone_global_rest(i).basis.orthonormalized()

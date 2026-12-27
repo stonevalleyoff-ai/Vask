@@ -22,6 +22,7 @@ func _ready() -> void:
 	_modele.scale = Vector3.ONE * (1.05 + 0.25 * fposmod(_t * 0.37, 1.0))
 	add_child(_modele)
 	_anime = AnimeOs.new(_modele)
+	_anime.teinter("drefenain", Color.WHITE, 0.7, Color(0.40, 0.72, 0.80), 0.30)
 	_modele.position.y = -1.2
 	_modele.visible = false
 	_attente = 1.8 * timide + fposmod(_t, 2.5)

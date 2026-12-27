@@ -66,22 +66,29 @@ func dessins() -> Array:
 	return sq.get_parent().find_children("*", "MeshInstance3D", true, false) if sq.find_children("*", "MeshInstance3D", true, false).is_empty() else sq.find_children("*", "MeshInstance3D", true, false)
 
 
-## Yeux moins éblouissants et teinte d'ensemble. Les matières sont copiées une fois par modèle, puis partagées.
-## double : les deux faces se dessinent, pour qu'un pli du pelage ne laisse pas voir au travers.
-func teinter(nom: String, teinte: Color, lueur: float, double := false) -> void:
+## Met la bête dans le style dessiné (shaders/bete.gdshader). Les matières sont faites une fois par modèle, puis partagées.
+## lueur : force des yeux et des points lumineux. lisere : couleur du ciel ou de la grotte sur le dessus du corps.
+func teinter(nom: String, teinte: Color, lueur: float, lisere := Color(0.62, 0.70, 0.80), force := 0.30) -> void:
 	for d in dessins():
-		for k in d.mesh.get_surface_count():
-			var cle := "%s%d" % [nom, k]
-			if not _matieres.has(cle):
-				var m: StandardMaterial3D = d.mesh.surface_get_material(k).duplicate()
-				if m.emission_enabled:
-					m.emission_energy_multiplier = lueur
-				else:
-					m.albedo_color = teinte
-				if double:
-					m.cull_mode = BaseMaterial3D.CULL_DISABLED
-				_matieres[cle] = m
-			d.set_surface_override_material(k, _matieres[cle])
+		peindre(d, nom, teinte, lueur, lisere, force)
+
+
+static func peindre(d: MeshInstance3D, nom: String, teinte := Color.WHITE, lueur := 0.5, lisere := Color(0.62, 0.70, 0.80), force := 0.30) -> void:
+	for k in d.mesh.get_surface_count():
+		var cle := "%s%d" % [nom, k]
+		if not _matieres.has(cle):
+			var a: StandardMaterial3D = d.mesh.surface_get_material(k)
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/bete.gdshader")
+			m.set_shader_parameter("points", a.albedo_texture == null)
+			m.set_shader_parameter("couleur", a.albedo_texture)
+			m.set_shader_parameter("orm", a.roughness_texture)
+			m.set_shader_parameter("teinte", teinte if not a.emission_enabled else Color.WHITE)
+			m.set_shader_parameter("lueur", lueur if a.emission_enabled else 0.0)
+			m.set_shader_parameter("lisere", lisere)
+			m.set_shader_parameter("force_lisere", force)
+			_matieres[cle] = m
+		d.set_surface_override_material(k, _matieres[cle])
 
 
 static func voile(c: Color) -> StandardMaterial3D:

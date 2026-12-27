@@ -79,7 +79,7 @@ func _ready() -> void:
 	_modele.scale = Vector3.ONE * E
 	add_child(_modele)
 	_anime = AnimeOs.new(_modele)
-	_anime.teinter("filambule", Color(0.60, 0.68, 0.60), 0.9)
+	_anime.teinter("filambule", Color(0.80, 0.88, 0.80), 0.9, Color(0.45, 0.80, 0.72), 0.30)
 	for c in ["G", "D"]:
 		for l in ["A", "R"]:
 			var q := Pied.new()

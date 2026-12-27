@@ -70,7 +70,7 @@ var _cambre := 0.0
 var _queue := 0.0
 var _axes := {}
 var _grappes: Array[Dictionary] = []
-var _lum: Array[StandardMaterial3D] = []
+var _lum: Array[ShaderMaterial] = []
 var _voix: AudioStreamPlayer3D
 var _clic: AudioStreamPlayer3D
 var _rond: MeshInstance3D
@@ -125,12 +125,12 @@ func _ready() -> void:
 	add_child(_modele)
 	_anime = AnimeOs.new(_modele)
 	_sq = _anime.sq
-	_anime.teinter("tympane", Color(1, 1, 1), 0.35, true)
+	_anime.teinter("tympane", Color(0.90, 0.88, 0.94), 0.35, Color(0.62, 0.52, 0.95), 0.34)
 	for d in _anime.dessins():
 		d.custom_aabb = AABB(Vector3(-4, -3, -4), Vector3(8, 6, 8))
 		for k in d.mesh.get_surface_count():
-			var m: StandardMaterial3D = d.get_surface_override_material(k)
-			if m.emission_enabled:
+			var m: ShaderMaterial = d.get_surface_override_material(k)
+			if m.get_shader_parameter("lueur") > 0.0:
 				_lum.append(m)
 	for c in [["G", 1.0], ["D", -1.0]]:
 		for q in [["A", "buste", Vector3(0.65, 0, 0.76)], ["M", "ventre", Vector3(0.685, 0, -0.04)], ["R", "bassin", Vector3(0.635, 0, -1.0)]]:
@@ -1407,6 +1407,6 @@ func _couleurs() -> void:
 	if etat == Etat.MORT:
 		f = maxf(0.05, 0.6 - _t * 0.25)
 	for m in _lum:
-		m.emission_energy_multiplier = f
+		m.set_shader_parameter("lueur", f)
 	if noir > 0.2 and etat != Etat.MORT:
 		Effets.ici(self).eclairer(_p + _n * 1.6, Color("ff7fc0") if etat != Etat.SONNE else VIOLET, (1.5 + 1.1 * _ouvert) * noir, 13.0)

@@ -38,6 +38,7 @@ func _ready() -> void:
 	_modele = MODELE.instantiate()
 	add_child(_modele)
 	_anime = AnimeOs.new(_modele)
+	_anime.teinter("ouramble", Color.WHITE, 0.9, Color(0.40, 0.72, 0.80), 0.34)
 	_pattes = Pattes.new(_anime, ["bassin", "ventre", "buste"], _rayon)
 	for c in [["G", 1.0, 0.0], ["D", -1.0, 0.5]]:
 		_pattes.ajouter("hautR" + c[0], "basR" + c[0], "piedR" + c[0], "bassin", Vector3(0.365 * c[1], 0, -0.70), true, [c[2], c[2], 0.0])

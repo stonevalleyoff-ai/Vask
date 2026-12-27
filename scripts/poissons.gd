@@ -22,13 +22,11 @@ func _ready() -> void:
 	global_transform = Transform3D.IDENTITY
 	custom_aabb = AABB(Vector3(-105, -88, -132), Vector3(56, 18, 58))
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.emission_enabled = true
-	m.emission = Color(0.30, 0.55, 0.50)
-	m.emission_energy_multiplier = 0.45
-	m.roughness = 0.4
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/bete.gdshader")
+	m.set_shader_parameter("points", true)
+	m.set_shader_parameter("lueur", 0.40)
+	m.set_shader_parameter("lisere", Color(0.45, 0.85, 0.80))
 	material_override = m
 	var r := RandomNumberGenerator.new()
 	r.seed = 21
@@ -42,21 +40,23 @@ func _ready() -> void:
 static func _poisson() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var dos := Color(0.34, 0.52, 0.50)
-	var ventre := Color(0.92, 0.94, 0.84)
+	# des aplats francs : dos bleu canard, ventre crème, nageoires orange
+	var dos := Color(0.13, 0.40, 0.47).srgb_to_linear()
+	var ventre := Color(0.95, 0.88, 0.68).srgb_to_linear()
+	var nage := Color(0.90, 0.48, 0.20).srgb_to_linear()
 	var nez := Vector3(0, 0, -0.26)
 	var fin := Vector3(0, 0, 0.20)
-	var h := Vector3(0, 0.095, -0.04)
-	var b := Vector3(0, -0.085, -0.02)
+	var h := Vector3(0, 0.125, -0.05)
+	var b := Vector3(0, -0.110, -0.02)
 	for s in [-1.0, 1.0]:
-		var c := Vector3(0.042 * s, 0.0, -0.05)
+		var c := Vector3(0.058 * s, 0.0, -0.06)
 		for q in [[nez, h, c, dos], [h, fin, c, dos], [nez, c, b, ventre], [b, c, fin, ventre]]:
 			st.set_color(q[3])
 			for k in ([0, 1, 2] if s > 0.0 else [0, 2, 1]):
 				st.add_vertex(q[k])
-	for y in [0.10, -0.10]:
-		st.set_color(dos)
-		for p in [fin + Vector3(0, 0, -0.03), Vector3(0, y, 0.34), Vector3(0, y * 0.15, 0.25)]:
+	for q in [[fin + Vector3(0, 0, -0.03), Vector3(0, 0.15, 0.37), Vector3(0, 0.02, 0.26)], [fin + Vector3(0, 0, -0.03), Vector3(0, -0.14, 0.36), Vector3(0, -0.02, 0.26)], [Vector3(0, 0.115, -0.07), Vector3(0, 0.20, 0.07), Vector3(0, 0.07, 0.08)], [Vector3(0, -0.10, -0.03), Vector3(0, -0.17, 0.08), Vector3(0, -0.05, 0.08)]]:
+		st.set_color(nage)
+		for p in q:
 			st.add_vertex(p)
 	st.generate_normals()
 	return st.commit()

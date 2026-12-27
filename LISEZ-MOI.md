@@ -389,6 +389,8 @@ Deux meutes : trois bêtes dans la dune creuse, cinq devant le temple. `scripts/
 - À chaque perte, la meute se replie. Le dernier s'enfuit et prévient les autres : les meutes suivantes esquivent mieux et attaquent plus vite, jusqu'à ce qu'on quitte le jeu.
 - Chaque coyote abattu rend 8 points d'énergie. Une meute vaincue est remplacée au bout de deux minutes et demie.
 
+**Leur carrure.** Trapus, garrot bombé, gueule large : ils encaissent quatre tirs au lieu de trois, mais courent un peu moins vite (9,2 m/s, contre 10,5 avant la version 0.1.32) et mordent un peu moins fort (7). Mesuré avec un joueur simulé, un combat reste aussi long qu'avant. Réglages en haut de `scripts/coyote.gd`.
+
 **Le mouvement.** Un coyote va où pointe son corps : il prend de l'élan, ralentit dans les virages serrés et penche. Seuls ses bonds le déplacent de côté. `scripts/pattes.gd` pose chaque pied sur le terrain et l'y laisse tant qu'il porte. L'allure suit la vitesse : pas, trot, galop. Ce fichier peut servir à toute autre bête à pattes.
 
 **La voix.** De vrais enregistrements de chiens et de loups, libres de droits (`sons/CREDITS.md`). Chaque bête a son timbre, et le son la suit.
@@ -396,6 +398,14 @@ Deux meutes : trois bêtes dans la dune creuse, cinq devant le temple. `scripts/
 **Les voix des autres bêtes** viennent aussi de vrais animaux (`outils/sons_betes.py`) : vaches ralenties pour l'ouramble et le filambule, rat pour le drefenain, oiseaux et singes de forêt pour la raie, lion pour le Colosse, porc et lion pour la Fouisseuse et la Tympane. Une bête paisible demande la parole avant de crier : `Sons.peut_crier(espèce, position)` n'en laisse parler qu'une à la fois, avec sept à vingt secondes de silence, et jamais la même espèce deux fois de suite avant longtemps. Les pas lourds passent par `Sons.pas_lourd`.
 
 La raie et le coyote sont animés os par os par `scripts/anime_os.gd`, sans animation enregistrée. Accès direct sur l'écran de départ, sans toucher à la partie en cours.
+
+## L'allure des bêtes
+
+Les sept bêtes sculptées (coyote, raie, Colosse, Tympane, ouramble, filambule, drefenain) suivent la direction artistique : des aplats à bord net, deux tons par zone, de grosses mèches, de gros éclats de verre taillés en facettes, aucun grain. Celles des dunes portent de l'obsidienne, comme le décor.
+
+- **Refaire un modèle** : `python3 outils/blender/atelier.py coyote dossier` (il faut le module Python `bpy`), puis copier `dossier/glb/coyote.glb` dans `modeles/`. Pour le Colosse, copier aussi `colosse_plaques.json`, qui dit où ses plaques renvoient les tirs.
+- `outils/blender/<nom>_body.py` : la forme et les couleurs de chaque bête. `outils/blender/dessin.py` : le style commun (matières, mèches, éclats).
+- `shaders/bete.gdshader` : la lumière par paliers et le liseré clair sur le dessus du corps, qui détache la bête du décor. `AnimeOs.teinter`, dans `scripts/anime_os.gd`, l'applique ; chaque bête y donne sa teinte et son liseré.
 
 ## La Fouisseuse
 
@@ -423,7 +433,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
-**Style dessiné :** toute la surface, l'arène, le jardin lumineux et la galerie des racines. Les autres salles des grottes et l'aqueduc ont encore l'ancien style.
+**Style dessiné :** toute la surface, l'arène, le jardin lumineux, la galerie des racines et toutes les bêtes. Les autres salles des grottes et l'aqueduc ont encore l'ancien style.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
@@ -434,6 +444,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 Rien de tout cela n'est dans le jeu : ce sont des notes.
 
 **Les portails.** Deux passages reliés, avec un dessin propre aux Oumé. Jamais illimités : des munitions à trouver régulièrement, et un usage compté.
+
+**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé.
 
 **La chaleur du canon.** Une seule jauge pour le canon et les pouvoirs oumés.
 - Elle monte quand Soren tire en rafale, et plus vite quand il charge. Au bout, le canon surchauffe.

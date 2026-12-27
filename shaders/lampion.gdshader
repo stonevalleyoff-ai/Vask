@@ -15,6 +15,7 @@ void vertex() {
 
 void fragment() {
 	float f = pow(1.0 - abs(dot(normalize((VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), VIEW)), 1.6);
-	ALBEDO = teinte * (0.35 + 1.1 * f + COLOR.a * 1.5) + COLOR.rgb * 0.25;
+	f = 0.10 + 0.34 * smoothstep(0.20, 0.25, f) + 0.52 * smoothstep(0.55, 0.61, f);      // par paliers, comme le reste du décor
+	ALBEDO = teinte * (0.24 + 0.62 * f + COLOR.a * 1.1) + COLOR.rgb * 0.08;
 	ALPHA = clamp(0.30 + 0.65 * f + COLOR.a, 0.0, 1.0);
 }
