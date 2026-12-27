@@ -42,7 +42,7 @@ for i,(z,c) in enumerate(((-57.2,0.),(-52.,1.4),(-37.4,.7),(-34.2,2.1))):
     s=-1 if i%2 else 1;x=-15.5+s*7.6;noeud(p,f'Jet{i+1}','Node3D',x,-52.9,z,'jet',f'long = 13.0\ndecalage = {c}',yaw=math.pi/2*s)
 panneau(p,-15.6,-53.9,-61.5,'De l\'eau sous pression, et une poutre. Regarde le rythme avant d\'y aller.',3.5)
 groupe('Q9_Puits');noeud('Q9_Puits','Flotteur','AnimatableBody3D',-35.5,-69.75,-55,'flotteur','course = 63.0')
-groupe('Q10_Seuil');p='Q10_Seuil';B(p,'Porte',(-117.2,-116.2),(-72.9,-65.9),(-107.4,-100.6),FERME);B(p,'Fente',(-116.24,-116.14),(-72.6,-66.4),(-104.06,-103.94),DORE);panneau(p,-113.4,-72.6,-104,'Le sous-sol du temple. Porte scellée, de l\'intérieur. Quelqu\'un tient à ce que ça reste fermé.',4.2)
+groupe('Q10_Seuil');p='Q10_Seuil';B(p,'Porte',(-117.2,-116.2),(-72.9,-65.9),(-107.4,-100.6),FERME);B(p,'Fente',(-116.24,-116.14),(-72.6,-66.4),(-104.06,-103.94),DORE);noeud(p,'VersTemple','Node3D',-118.1,-69.4,-104,'passage','taille = Vector3(1.4, 8, 8)\nvers = "temple"\ncode = "t5"\nentree = "seuil"');panneau(p,-113.4,-72.6,-104,'Le sous-sol du temple. Porte scellée, de l\'intérieur. Quelqu\'un tient à ce que ça reste fermé.',4.2)
 # ---------------------------------------------------------------- salles
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
 S_=[('q1','Vestibule',(-32.6,2),(-68,-56),(0,20),(-7,-64.88,5.1),1.57,-79,'L\'aqueduc est à sec. Remonte jusqu\'à ce qui le vide'),

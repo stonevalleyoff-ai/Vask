@@ -3257,6 +3257,14 @@ taille = Vector3(0.1, 6.2, 0.12)
 matiere = 2
 nu = true
 
+[node name="VersTemple" type="Node3D" parent="Q10_Seuil"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -118.100, -69.400, -104.000)
+script = ExtResource("passage")
+taille = Vector3(1.4, 8, 8)
+vers = "temple"
+code = "t5"
+entree = "seuil"
+
 [node name="Panneau" type="Marker3D" parent="Q10_Seuil"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -113.400, -72.600, -104.000)
 script = ExtResource("panneau")

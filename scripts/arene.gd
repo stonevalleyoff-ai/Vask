@@ -1,40 +1,67 @@
 class_name Arene
 extends Region
-## Arène de la Fouisseuse : réveille la machine, puis ouvre la suite et lance la radio de Maar.
+## Arène de la Fouisseuse, à l'ouest du temple : réveille la machine, puis ouvre la suite et lance la radio de Maar.
 
 @onready var boss: Fouisseuse = $Fouisseuse
 
 
 func _ready() -> void:
-	sauvegarde = ""
+	zone = "arene"
+	# depuis l'écran de départ, ou lancée toute seule : un essai, sans toucher à la partie
+	var direct := essai == "arene" or passage.is_empty() and zone_reprise() != "arene"
+	essai = ""
+	if direct:
+		sauvegarde = ""
 	super()
-	joueur.a_frein = true
+	if direct:
+		joueur.a_frein = true
+		hud.dire("Accès direct, pour l'essai : Soren a déjà le Frein.", 4.0)
 	boss.detruite.connect(_victoire)
-	hud.dire("Accès direct, pour l'essai : Soren a déjà le Frein.", 4.0)
+	if fait("fouisseuse"):
+		boss.queue_free()
+		if "CleCoeur1" in _pris_noms:
+			(func():
+				for n in ["Portes/PorteDesChutes", "Portes/Eboulis"]:
+					get_node(n).ouvrir()).call_deferred()
+		else:
+			_poser_cle(Vector3(-75, -19.9, 0))
+
+
+func _arriver(entree: String) -> void:
+	if entree == "temple":
+		joueur.global_position = Vector3(8.6, 0.2, 0)
+		joueur.orienter(PI / 2.0)
+		joueur.reset_physics_interpolation()
 
 
 func _physics_process(dt: float) -> void:
 	super(dt)
-	if boss.etat == Fouisseuse.Etat.DORT and salle and salle.code == "ar2" and joueur.au_sol() and joueur.global_position.y < boss.sol() + 1.5:
+	if is_instance_valid(boss) and boss.etat == Fouisseuse.Etat.DORT and salle and salle.code == "ar2" and joueur.au_sol() and joueur.global_position.y < boss.sol() + 1.5:
 		boss.reveiller()
 
 
 func _entrer(s: Salle) -> void:
 	super(s)
-	if s.code == "ar2" and boss.etat == Fouisseuse.Etat.MORTE:
+	if s.code == "ar2" and (not is_instance_valid(boss) or boss.etat == Fouisseuse.Etat.MORTE):
 		hud.objectif("La porte de l'ouest est ouverte")
 
 
 func _victoire(p: Vector3) -> void:
+	faire("fouisseuse")
 	hud.objectif("Fouisseuse détruite. Ramasse la clé")
+	_poser_cle(Vector3(p.x, boss.sol(), p.z))
+	Etincelles.creer(self, p + Vector3(0, 1.2, 0), Color("f0cf4c"), 30, 6.0, 0.12)
+	Sons.jouer("scan", -4.0)
+
+
+func _poser_cle(p: Vector3) -> void:
 	var o: Objet = OBJET.instantiate()
+	o.name = "CleCoeur1"
 	o.genre = Objet.Genre.CLE
 	o.texte = "Première clé du Cœur."
-	o.position = Vector3(p.x, boss.sol(), p.z)
+	o.position = p
 	o.pris.connect(_pris)
 	$Objets.add_child(o)
-	Etincelles.creer(self, o.position + Vector3(0, 1.2, 0), Color("f0cf4c"), 30, 6.0, 0.12)
-	Sons.jouer("scan", -4.0)
 
 
 func _pris(o: Objet) -> void:

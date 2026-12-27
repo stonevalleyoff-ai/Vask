@@ -27,6 +27,9 @@ uniform float neutre = 0.15;        // part de blanc dans les lumières colorée
 uniform float rides = 0.0;          // vagues du sable
 uniform vec3 filon = vec3(0.86, 0.60, 0.22);
 uniform float pale = 1.0;           // clarté générale de la pierre taillée
+uniform float module = 1.0;         // taille des blocs : plus grand au temple
+uniform float fissures = 1.0;       // combien de lézardes
+uniform float ouvert = 1.0;         // part du jour qui entre : la grande porte du temple peut être fermée
 const float PALIERS = 0.95;         // nombre de paliers chaque fois que la lumière double
 
 void vertex() {
@@ -67,6 +70,7 @@ void fragment() {
 	vec3 brute = max(propre.rgb, vec3(0.03));
 	vec3 lum = COLOR.rgb * COLOR.rgb * 4.0 / brute / 1.5;
 	float vie = propre.a * (1.0 - sombre);
+	lum *= mix(1.0, ouvert, jour_part);
 	lum *= 1.0 + vie * (0.24 * respire(pm) + 0.80 * eveil(pm) + 1.5 * anneau(pm));
 	vec3 ciel = texture(grain, pm.xz * 0.030 + vec2(pm.y * 0.010 + TIME * 0.0016, TIME * 0.0011)).rgb;
 	float plaque = 0.35 + 1.25 * smoothstep(0.42, 0.56, ciel.r);
@@ -89,7 +93,7 @@ void fragment() {
 	// pierre oumée : de gros blocs aux coins ronds, chacun d'un seul ton ; le dessus prend la lumière, le dessous reste dans l'ombre
 	float or_ = step(0.75, UV.x);
 	c = propre.rgb * pale;
-	vec2 taille = a.y > 0.5 ? vec2(2.1, 2.1) : vec2(1.9, 0.95);
+	vec2 taille = (a.y > 0.5 ? vec2(2.1, 2.1) : vec2(1.9, 0.95)) * module;
 	vec2 qb = ((a.y > 0.5 ? pm.xz : vec2(a.x > a.z ? pm.z : pm.x, pm.y)) + (vec2(d1, h.g) - 0.5) * 0.30) / taille;
 	float rang = floor(qb.y);
 	// des blocs longs et courts : chaque rangée a sa mesure
@@ -196,6 +200,7 @@ void fragment() {
 	c *= 1.0 + bois * (0.16 * (1.0 - smoothstep(0.38, 0.42, fil)) - 0.32 * smoothstep(0.50, 0.55, fil));
 	// les fissures : rares, franches
 	float ici = smoothstep(0.54, 0.74, h.g + (g.r - 0.5) * 0.3) * (1.0 - sol) * (1.0 - COLOR.a) * (1.0 - m) * (1.0 - bois);
+	ici *= fissures;
 	c *= 1.0 - 0.68 * (1.0 - smoothstep(0.0, 0.02 + 0.11 * ici, g.b)) * smoothstep(0.05, 0.4, ici);
 	vec3 fond = c;
 	// l'ombre n'est jamais noire : elle garde la couleur de la pierre, en plus bleu

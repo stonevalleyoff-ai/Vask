@@ -64,6 +64,10 @@ func _ready() -> void:
 			_flots[f].front = _flots[f].long
 	_pierre.set_shader_parameter("energie", 1.0 if eau else 0.0)
 	_niveaux(true)
+	if fait("seuil"):
+		(func():
+			$Q10_Seuil/Porte.ouvrir()
+			$Q10_Seuil/Fente.ouvrir()).call_deferred()
 	_lampe = Lampe.creer(self, [_roche, _pierre])
 	_air = ""
 	_voir(piece(joueur.global_position), true)
@@ -158,6 +162,8 @@ func _physics_process(dt: float) -> void:
 	var h := 0.0
 	for b: Bief in _biefs:
 		h = maxf(h, b.hauteur(p))
+	if _seuil == 0 and eau and p.x < -109.5 and p.x > -117.0 and salle and salle.code == "q10" and not fait("seuil"):
+		_ouvrir_seuil()
 	var avant := joueur.immersion
 	joueur.immersion = h
 	if h > 0.15 or eau and salle and salle.code in ["q4", "q6"] and joueur.au_sol() and _dans_un_flot(p):
@@ -165,6 +171,32 @@ func _physics_process(dt: float) -> void:
 	if (avant <= 0.3) != (h <= 0.3) and absf(joueur.velocity.y) > 4.0:
 		Sons.jouer("plouf", -3.0 if h > 0.3 else -12.0, 0.9)
 		Etincelles.creer(self, Vector3(p.x, p.y + h, p.z), Color("bfeee6"), 26, 6.0, 0.13)
+
+
+var _seuil := 0
+
+
+## La porte scellée du temple s'ouvre toute seule. Il y a du monde derrière.
+func _ouvrir_seuil() -> void:
+	_seuil = 1
+	for l in [["(derrière la porte) « Il arrive. »", 1.5], ["« Chut. — Je chuchote. — Tu chuchotes fort. »", 2.6], ["« Bon. On ouvre, et on fait comme si de rien n'était. »", 2.8]]:
+		Sons.jouer("radio2", -16.0, 0.8)
+		hud.dire(l[0], l[1])
+		await get_tree().create_timer(l[1]).timeout
+		if not is_inside_tree():
+			return
+	var b: Bloc = $Q10_Seuil/Porte
+	$Q10_Seuil/Fente.ouvrir()
+	Sons.jouer_ici("grince", b.global_position, 0.0, 0.5)
+	Sons.jouer_ici("eboule", b.global_position, -8.0, 0.7)
+	var t := create_tween()
+	t.tween_property(b, "position:y", b.position.y - 7.3, 2.6).set_trans(Tween.TRANS_SINE)
+	t.tween_callback(func():
+		b.ouvrir()
+		b.position.y += 7.3)
+	faire("seuil")
+	hud.dire("La porte s'ouvre toute seule. C'est rarement bon signe.", 4.0)
+	hud.objectif("Entre dans le temple")
 
 
 func _dans_un_flot(p: Vector3) -> bool:
@@ -255,7 +287,12 @@ func _objectif() -> void:
 
 
 func _arriver(entree: String) -> void:
-	var ou := {"porte": "q1", "partiteur": "q6", "puits": "q9"}
+	var ou := {"porte": "q1", "partiteur": "q6", "puits": "q9", "temple": "q10"}
+	if entree == "temple":
+		joueur.global_position = Vector3(-113.6, -72.6, -104)
+		joueur.orienter(-PI / 2.0)
+		joueur.reset_physics_interpolation()
+		return
 	for s in _salles:
 		if s.code == ou.get(entree, ""):
 			joueur.global_position = s.depart

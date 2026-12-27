@@ -35,6 +35,10 @@
 [ext_resource type="Script" path="res://scripts/margelle.gd" id="margelle"]
 [ext_resource type="Script" path="res://scripts/effondrement.gd" id="effondrement"]
 [ext_resource type="Script" path="res://scripts/objet_libre.gd" id="objet_libre"]
+[ext_resource type="Script" path="res://scripts/battants.gd" id="battants"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="QuadMesh" path="res://scenes/region/dedans_quad.tres" id="dedans"]
+[ext_resource type="ShaderMaterial" path="res://scenes/region/dedans.tres" id="m_dedans"]
 [ext_resource type="PackedScene" path="res://modeles/guetteur.glb" id="d_guetteur"]
 [ext_resource type="PackedScene" path="res://modeles/crecelle.glb" id="d_crecelle"]
 [ext_resource type="PackedScene" path="res://modeles/cogneur.glb" id="d_cogneur"]
@@ -345,12 +349,23 @@ taille = Vector3(11, 38, 12)
 matiere = 1
 nu = true
 
-[node name="GrandePorte" type="StaticBody3D" parent="D1_DuneDuTemple"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -119.850, 6.000, -112.000)
-script = ExtResource("bloc")
-taille = Vector3(0.9, 12, 12)
-matiere = 2
-nu = true
+[node name="GrandePorte" type="Node3D" parent="D1_DuneDuTemple"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -119.300, 0.000, -112.000)
+script = ExtResource("battants")
+
+[node name="Dedans" type="MeshInstance3D" parent="D1_DuneDuTemple"]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -119.800, 6.000, -112.000)
+cast_shadow = 0
+mesh = ExtResource("dedans")
+material_override = ExtResource("m_dedans")
+
+[node name="VersTemple" type="Node3D" parent="D1_DuneDuTemple"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -119.200, 3.400, -112.000)
+script = ExtResource("passage")
+taille = Vector3(2, 8, 12)
+vers = "temple"
+code = "t1"
+entree = "porte"
 
 [node name="Jambage" type="StaticBody3D" parent="D1_DuneDuTemple"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -118.750, 7.500, -119.500)

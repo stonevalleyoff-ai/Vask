@@ -7,7 +7,7 @@ CX,FOND=-75.,-20.                                    # centre de la cuvette, niv
 def hauteur(x,z):
     r=np.hypot(x-CX,z);haut=10+(bruit(x*.05+3,z*.05)-.5)*8+(bruit(x*.2,z*.2)-.5)*2
     h=FOND+(haut-FOND)*lisse(21,37,r)
-    t=boite(x,z,0,0,12,15,5);h=np.where(t<8,-.05+(h+.05)*lisse(0,8,t),h)          # terrasse
+    t=np.minimum(boite(x,z,0,0,12,15,5),boite(x,z,13.5,0,4.5,3.2,1.));h=np.where(t<8,-.05+(h+.05)*lisse(0,8,t),h)          # terrasse
     t=boite(x,z,-134,0,9,9,4);return np.where(t<8,-1+(h+1)*lisse(0,8,t),h)         # sortie vers les Chutes
 blocs.sol=hauteur
 def trou(x,z):
@@ -20,7 +20,10 @@ ecrire_relief('scenes/region/arene_terrain.obj')
 # --- terrasse
 g=groupe('T2_TerrasseOuest');B(g,'Dalle',(-11,11),(-1,.05),(-14,14),COQUE)
 for x,z in((-7,-10),(-7,10),(5,-10),(5,10)):B(g,'Pilier',(x-1,x+1),(0,7),(z-1,z+1),PALE)
-B(g,'LisereDore',(-9,4),(.05,.09),(-.25,.25),DORE)
+B(g,'LisereDore',(-9,11),(.05,.09),(-.25,.25),DORE)
+for s in(-1,1):B(g,'Jambage',(10.6,13.6),(-1,7.4),(min(s*2.4,s*5.2),max(s*2.4,s*5.2)),PALE)
+B(g,'Linteau',(10.6,13.6),(5.2,8.4),(-5.2,5.2),PALE);B(g,'Seuil',(10.4,16),(-1,.05),(-2.6,2.6),COQUE);B(g,'FondNoir',(15.4,16),(-1,8),(-5.2,5.2),PALE)
+O.append(f'[node name="VersTemple" type="Node3D" parent="{g}"]\ntransform = {tr(14.2,2.6,0)}\nscript = ExtResource("passage")\ntaille = Vector3(1.6, 6, 6)\nvers = "temple"\ncode = "t1"\nentree = "terrasse"\n')
 # --- couloir de l'hélice
 g=groupe('AR3_CouloirDeLHelice');X=(-44,-10)
 B(g,'Sol',X,(-1.5,0.05),(-4.8,4.8),SOMBRE);B(g,'Toit',X,(6.6,8.2),(-4.8,4.8),COQUE);B(g,'Mur',X,(0,6.6),(-4.8,-3.3),COQUE);B(g,'Mur',X,(0,6.6),(3.3,4.8),COQUE)
@@ -71,7 +74,7 @@ O.append(f'[node name="Fouisseuse" type="Node3D" parent="."]\ntransform = {tr(CX
 # --- salles, objets
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
 W=1.57
-salle('t2','Terrasse ouest',(-10,14),(-3,30),(-18,18),(8,.1,0),W,-12.,'Avance vers l\'ouest')
+salle('t2','Terrasse ouest',(-10,16.4),(-3,30),(-18,18),(8,.1,0),W,-12.,'Avance vers l\'ouest')
 salle('ar3','Couloir de l\'hélice',(-44,-10),(-3,8.5),(-6,6),(-13,.1,0),W,-12.,'Ralentis l\'hélice, puis cours')
 salle('ar4','Terrier de la machine',(CX-10,CX+10),(-31,-13),(23,50),(CX,-19.9,26),3.14,-40.,secret=True)
 salle('ar1','Route des Chutes',(-144,-97.6),(-24,25),(-9,9),(-99.5,-19.9,0),W,-40.,'Monte vers la sortie')
@@ -83,7 +86,8 @@ O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 import habillage as ha, mises_en_scene as mi
 def extra(ch,pose=mi.decor_arene(h1,CX,FOND)):pose(ch);ha.ombre_relief(hauteur,-160,40,-60,60,3.,trou)
 ha.habiller('arene',h1,mi.STYLES_ARENE,extra)
-R_='''[ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
+R_='''[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
 [ext_resource type="Script" path="res://scripts/fouisseuse.gd" id="fouisseuse"]
 [ext_resource type="PackedScene" path="res://modeles/helice.glb" id="pales"]
 [ext_resource type="PackedScene" path="res://scenes/region/arene_habits.scn" id="habits"]

@@ -91,7 +91,7 @@ La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Sept zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire et l'arène de la Fouisseuse, puis les grottes et l'aqueduc, soit 49 salles ouvertes. L'arène a son accès direct sur l'écran de départ, en attendant le chemin qui y mène. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Huit zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire, les grottes, l'aqueduc, le temple et l'arène de la Fouisseuse, soit 56 salles ouvertes. Elles se suivent dans une seule partie : la région se joue du crash jusqu'à la clé de la Fouisseuse. Restent l'observatoire et les profondeurs. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
 
 Les couleurs ont un sens : doré pour le chemin, rouge pour ce qui est fermé.
 
@@ -120,7 +120,7 @@ Les deux étapes sont à refaire dès qu'un bloc bouge. Où régler quoi :
 
 Pour le téléphone, chaque morceau existe en trois finesses selon la distance, et les ombres viennent de volumes très simples. En moyenne, une salle demande deux fois moins d'objets à dessiner qu'avant, et un cinquième de triangles en moins.
 
-Le Frein sera dans le temple, qui n'est pas encore construit. En attendant, les combats en accès direct le donnent pour l'essai.
+Le Frein se gagne au sanctuaire du temple, sur un terminal oumé qui envoie dans sa salle d'épreuve. Les combats en accès direct le donnent pour l'essai.
 
 ## Les recoins cachés
 
@@ -295,7 +295,7 @@ Dix salles et sept recoins, sous la dune du temple. On y entre par les grottes, 
 
 **Les recoins :** logement du gardien (glissade), pilier fendu et dessus de la station (rebond de mur en mur), derrière la grande roue, fond de la citerne (Tir en éclats, citerne vide), niche du puits (sauter en route), à dos de filambule. Ils cachent quatre éclats, une réserve d'énergie, deux mots oumés et un carnet. Un troisième mot et un autre carnet sont sur le chemin.
 
-**La suite :** la porte du temple, au bout de la citerne, au ras des hautes eaux. Elle reste fermée pour l'instant.
+**La suite :** la porte du temple, au bout de la citerne, au ras des hautes eaux. Quand Soren s'en approche, on chuchote derrière, puis elle s'ouvre toute seule (`_ouvrir_seuil`, dans `scripts/aqueduc.gd`).
 
 **L'allure.** Le même dessin que les grottes. La roche est bleu canard, en grosses pierres rondes. La pierre des Oumé est crème et rosée : de gros blocs aux coins arrondis, chacun d'un seul ton, de longueurs inégales, un sur quinze gravé de cercles, et des filets d'or qui s'allument avec l'eau (`shaders/pierre_dessin.gdshader`). L'eau est bleue, par larges nappes, avec des traînées d'écume dans le courant. Jarres, colonnes couchées, lianes, racines et mousse sont posées par `outils/aqueduc_garnir.py` ; rien ne pend à hauteur de tête. La station a reçu les guirlandes, les étendards et les tourets des pirates (`decor_aqueduc`, dans `outils/aqueduc_scene.py`).
 
@@ -306,6 +306,47 @@ Dix salles et sept recoins, sous la dune du temple. On y entre par les grottes, 
 3. Pour tout refaire : `python3 outils/aqueduc.py` (il faut `pip install manifold3d mapbox_earcut`), puis `godot -s outils/vers_godot.gd -- /tmp/aqueduc.json /tmp/aqueduc.bin scenes/region/aqueduc/`, avec affichage, et `godot --headless -s outils/habits.gd -- aqueduc`. Si la station change, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
 
 Le modèle du filambule sort de `outils/blender/g_filambule.py` (sculpture : `filambule_body.py`), les sons de l'eau de `outils/sons_eau.py`.
+
+## Le temple oumé
+
+Neuf salles et quatre recoins, entre l'aqueduc, les dunes et l'arène. Accès direct sur l'écran de départ : **Le temple** (depuis le cellier, sans le Frein), **Le gardien** et **Le grand hall**.
+
+| Salle | Ce qui s'y passe |
+|---|---|
+| Le cellier | On y arrive par la porte de l'aqueduc. **L'embuscade :** les herses tombent, la lumière se coupe, trois paires d'yeux rouges. Puis le groupe électrogène repart, et le reste de la bande sort du trou percé dans le mur |
+| Le sanctuaire | Le terminal du Frein, au milieu. Une porte à deux plaques, pour plus tard (Écho) |
+| L'ascenseur | Cinquante-quatre mètres. Il ne marche qu'une fois le Frein acquis |
+| La salle des presses | Quatre presses rondes au-dessus d'un vide, un pilier pour souffler au milieu. Au bout, un socle avec un creux rond |
+| La salle du gardien | Une statue en morceaux, qui a l'air en panne |
+| L'escalier | Une rampe qui s'enroule jusqu'au grand hall. Il s'ouvre avec le cœur du gardien |
+| Le grand hall | Les statues, la grande mécanique, l'escalier d'honneur cassé, la tribune. **La grande porte** s'ouvre de l'intérieur, sur les dunes, pour toujours. En face, le couloir de la terrasse et de l'arène |
+| La galerie des fresques | Six peintures à lire en mode scan. Au nord, un pont disparu mène à la bibliothèque, pour plus tard (Mémoire) |
+| La salle des miroirs | Un double de verre refait les pas de Soren, à l'envers, mais pas avec les mêmes meubles. Récompense : deux esquives à la suite |
+
+**Le gardien** (`scripts/gardien.gd`). Mini-boss en trois phases, sans squelette : dix morceaux qui flottent. Trois plaques tournent autour de son cœur et renvoient les tirs. Le Frein les écarte 4,6 secondes. Ensuite il s'en méfie quelques secondes : ses plaques deviennent orange, et le Frein ne prend pas.
+
+| Attaque | Parade | Phase |
+|---|---|---|
+| Une main s'abat (rond au sol) | s'écarter | 1, puis deux et trois coups de suite |
+| Une main rase le sol | sauter | 1 |
+| Son disque part et revient | se baisser ou glisser | 2 |
+| Il tourne et fonce, trois fois | esquiver, ou le Frein | 3 |
+
+Réglages en haut du script : `vie_max` (84), `duree_frein`, `mefiance`. Un joueur simulé habile le bat en une minute environ, un joueur moyen en une à trois minutes.
+
+**Les scripts.** `scripts/temple.gd` : l'embuscade, les portes, le jour qui entre par la grande porte. `pilon.gd` : les presses rondes. `plateau_oume.gd` : l'ascenseur. `battants.gd` : la grande porte, des deux côtés. `astre.gd` : la mécanique du hall. `fresque.gd`. `reflet.gd` : le double de verre. `yeux_rouges.gd`.
+
+**Les événements d'une partie.** `region.faire("gardien")` les retient, `region.fait("gardien")` les relit, et la sauvegarde les garde (`faits`) : `seuil`, `embuscade`, `gardien`, `coeur`, `grande_porte`, `miroirs`, `fouisseuse`.
+
+**Pour le refabriquer :**
+
+1. `outils/temple_pierre.py` : la maçonnerie. `vide` creuse l'air d'une salle, `coque` donne ses murs, `met` pose la pierre, `dore` l'or, `nuit` la pierre bleu nuit. `statue(pose)` sculpte un Oumé, `dresser` le pose à la taille voulue.
+2. `outils/temple_garnir.py` et `outils/temple_objets.py` : jarres, lampes, livres, sable. `outils/temple_pieces.py` : ce qui bouge (presses, gardien, porte, bannières).
+3. `outils/temple_jeu.py` : salles, recoins, objets, machines, pirates.
+4. `outils/fresques.py` : les six peintures.
+5. `python3 outils/temple.py`, puis `godot -s outils/vers_godot.gd -- /tmp/temple.json /tmp/temple.bin scenes/region/temple/` (avec affichage), puis `godot --headless -s outils/habits.gd -- temple`. Si les murs du cellier ont changé : `outils/carte.gd`.
+
+Dans la matière de la pierre (`shaders/pierre_dessin.gdshader`) : `module` règle la taille des blocs, `fissures` le nombre de lézardes, `ouvert` la part du jour qui entre.
 
 ## La lumière des sous-sols
 
@@ -502,15 +543,15 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, huit zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
-**Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
+**Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** les trois autres zones (d'abord le temple, dont la porte est au bout de la citerne), les événements et les énigmes, les autres améliorations et la faune.
+**Ensuite :** les deux autres zones (l'observatoire, en haut de la falaise du camp, puis les profondeurs, qui demandent l'Ancre), les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 
@@ -518,4 +559,4 @@ Rien de tout cela n'est dans l'aventure : ce sont des notes.
 
 **Les portails dans l'aventure.** Ils existent dans la salle d'épreuve (voir plus haut). Reste à décider s'ils entrent dans le jeu, où Soren les trouve, et où se cachent les blocs de passage.
 
-**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. Les six salles existent (voir plus haut) ; dans l'aventure, les terminaux restent à placer.
+**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. Les six salles existent (voir plus haut). Dans l'aventure, celui du Frein est au sanctuaire du temple ; les autres viendront avec leurs régions. Pour en placer un : remplir `Epreuve.retour` (zone, état de la partie, entrée, pouvoir donné), comme `_terminal` dans `scripts/temple.gd`.

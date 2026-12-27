@@ -14,6 +14,7 @@ PAL={ # matière : (couleurs courantes, couleurs d'accent, dessous)
  ROUILLE:(['#a95c39','#9a5033','#b56a42','#8c4a34'],[CREME,'#5b6d86','#6b3a2b','#cf8550'],'#2b1f1d'),
  SOMBRE:(['#444953','#4c525d','#3e434c','#484c54'],['#5b6d86','#6a4a3a','#33373f',CREME],'#1c1e23')}
 # morceaux du décor que des scripts font bouger ou disparaître : ils gardent leur propre dessin
+SANS=[]                                    # volumes où l'on ne perce pas de fenêtre : une grande porte, par exemple (x0,x1,y0,y1,z0,z1)
 MOBILE=('Tete','Tige','Spire','Barreau','Traverse','Grille','PorteCamp','Herse','Trappe','PorteEntree','PorteForage','PorteArmurerie','FondDuPuits')
 GRIMPE=('Tole','Blindage','Lame','MurDore','Dore','Mur1','Pied','Montant','Barricade','Conteneur','Caisse','Statue','Colonne','Pylone','Temple','Linteau','Jambage')
 # ------------------------------------------------------------------ lecture des blocs
@@ -186,6 +187,8 @@ def face_pierre(ch,k,b,m,i,s,R,tu,tv,ep,S):
         for z in range(n_):
             x=(z+.5)/n_*tu-tu/2;y=tv*(-.06 if z%2 else .06);
             if ch.dedans([pt(R,x,y,.6)])[0]:continue
+            w,h=1.15,tv*.27;f_=pt(R,x,y,0)
+            if any(a[0]<f_[0]<a[1] and a[2]-h<f_[1]<a[3]+h and a[4]-w*1.5<f_[2]<a[5]+w*1.5 for a in SANS):continue
             w,h=1.15,tv*.27;a=np.linspace(0,math.pi,7);arc=[(x+math.cos(t)*w,y+h+math.sin(t)*w) for t in a];p=[(x-w,y-h),(x+w,y-h)]+arc;e=[(x+(q-x)*1.45,y+(c-y)*1.07) for q,c in p]
             feuille(m,R,e,'#b89a78',PIERRE,.35);plat(m,R,[(x+(q-x)*1.2,y+(c-y)*1.03) for q,c in p],OR_,PIERRE,.38);plat(m,R,p,'#2a2430',MAT,.40);plat(m,R,[(x+(q-x)*.5,y-h*.15+(c-y)*.7) for q,c in p],'#c8873a',LUEUR,.42)
 def face_or(ch,k,b,m,i,s,R,tu,tv,ep,S):

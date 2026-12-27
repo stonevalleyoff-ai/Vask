@@ -12,11 +12,13 @@ func _ready() -> void:
 	$Boite/Region.pressed.connect(_jouer)
 	$Boite/Autres/Intro.pressed.connect(func(): Intro.nouvelle_partie = false; _aller("res://scenes/bord.tscn"))
 	$Boite/Combats/Colosse.pressed.connect(func(): Region.essai = "colosse"; _aller("res://scenes/region/dunes_region.tscn"))
-	$Boite/Combats/Arene.pressed.connect(_aller.bind("res://scenes/region/arene.tscn"))
+	$Boite/Combats/Arene.pressed.connect(func(): Region.essai = "arene"; _aller("res://scenes/region/arene.tscn"))
 	$Boite/Betes/Grottes.pressed.connect(func(): Region.essai = "grottes"; _aller("res://scenes/region/grottes.tscn"))
 	$Boite/Combats/Tympane.pressed.connect(func(): Region.essai = "tympane"; _aller("res://scenes/region/grottes.tscn"))
 	for b in ["Aqueduc", "Citerne"]:
 		$Boite/Betes.get_node(b).pressed.connect(func(): Region.essai = b.to_lower(); _aller("res://scenes/region/aqueduc.tscn"))
+	for b in ["Betes/Temple", "Betes/Hall", "Combats/Gardien"]:
+		$Boite.get_node(b).pressed.connect(func(): Region.essai = b.get_file().to_lower(); _aller("res://scenes/region/temple.tscn"))
 	for b in ["Raie", "Meute"]:
 		$Boite/Betes.get_node(b).pressed.connect(func(): Region.essai = b.to_lower(); _aller("res://scenes/region/dunes_region.tscn"))
 	for b in ["Autres/Descente", "Autres/Camp", "Combats/Chef"]:
@@ -27,7 +29,7 @@ func _ready() -> void:
 		var b: Button = $Boite/Autres/Epreuves.duplicate(0)
 		b.name = p.capitalize()
 		b.text = {"frein": "Frein", "portail": "Portail", "ancre": "Ancre", "memoire": "Mémoire", "echo": "Écho", "moteur": "Temps"}[p]
-		b.pressed.connect(_aller.bind(Epreuve.scene(p)))
+		b.pressed.connect(func(): Epreuve.retour = {}; _aller(Epreuve.scene(p)))
 		$Boite/Salles.add_child(b)
 	$Boite/Autres/Epreuves.pressed.connect(func():
 		$Boite/Salles.visible = not $Boite/Salles.visible
@@ -114,7 +116,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai, $Boite/Autres/Epreuves]:
+	for b in [$Boite/Betes/Temple, $Boite/Betes/Hall, $Boite/Combats/Gardien, $Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai, $Boite/Autres/Epreuves]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

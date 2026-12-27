@@ -10,8 +10,9 @@ const FERRAILLEUR := preload("res://scenes/ferrailleur.tscn")
 ## Nom du fichier de sauvegarde. Vide : rien n'est gardé.
 @export var sauvegarde := "dunes"
 ## Les zones chargées à part. Une seule partie les relie : même fichier, même équipement.
-const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn", "aqueduc": "res://scenes/region/aqueduc.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc"}
+const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn", "aqueduc": "res://scenes/region/aqueduc.tscn",
+	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -36,6 +37,7 @@ var fiches: Array = []            # ce que le scan a appris
 var eau := false                  # l'eau est revenue dans l'aqueduc
 var eau_vers := 0                 # où le partiteur l'envoie : 0 citerne, 1 roue, 2 puits
 var puits := false                # Soren a remonté le puits sec : il sert dans les deux sens
+var faits: Array = []             # ce qui n'arrive qu'une fois : embuscade, gardien, grande porte...
 var _vues_ailleurs: Array = []
 var radio := false                # le message de Maar a été décodé
 ## Accès direct depuis l'écran de départ, sans toucher à la partie en cours : « colosse », « raie », « meute », « descente », « camp » ou « chef ».
@@ -95,6 +97,8 @@ func _ready() -> void:
 		joueur.energie = venu.energie
 		_arriver(venu.entree)
 	_deposer_butin()
+	if has_node("D1_DuneDuTemple/VersTemple"):
+		_porte_du_temple()
 	if not debout:
 		var r := Reveil.new()
 		r.region = self
@@ -142,6 +146,19 @@ func _arriver(entree: String) -> void:
 		joueur.global_position = $D1_DuneDuTemple/Margelle.arrivee()
 		joueur.orienter(PI / 2.0)
 		joueur.reset_physics_interpolation()
+	elif entree == "temple" and has_node("D1_DuneDuTemple/GrandePorte"):
+		joueur.global_position = Vector3(-114.5, 1.2, -112)
+		joueur.orienter(-PI / 2.0)
+		joueur.reset_physics_interpolation()
+
+
+## La grande porte du temple s'ouvre de l'intérieur. Avant, on ne passe pas.
+func _porte_du_temple() -> void:
+	var p: Passage = $D1_DuneDuTemple/VersTemple
+	if fait("grande_porte"):
+		$D1_DuneDuTemple/GrandePorte.ouvrir(true)
+	else:
+		p.set_physics_process(false)
 
 
 ## Quitte la zone pour une autre. code : la salle où l'on arrive.
@@ -295,6 +312,17 @@ func _analyser(dt: float) -> void:
 func reparer_montecharge() -> void:
 	montecharge = true
 	_sauver()
+
+
+## Un événement est arrivé : il ne se reproduira pas dans cette partie.
+func faire(n: String) -> void:
+	if not n in faits:
+		faits.append(n)
+	_sauver()
+
+
+func fait(n: String) -> bool:
+	return n in faits
 
 
 func _nombre(secret: bool) -> int:
@@ -471,7 +499,7 @@ func _etat() -> Dictionary:
 		"vues": _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "lus": _lus, "vues_avant": _vues_avant,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
 	}
 
 
@@ -554,6 +582,7 @@ func _appliquer(d: Dictionary) -> void:
 	eau = d.get("eau", false)
 	eau_vers = d.get("eau_vers", 0)
 	puits = d.get("puits", false)
+	faits = d.get("faits", [])
 	joueur.gourde = d.get("gourde", false)
 	# le scan audio se gagne sur la Tympane : une partie d'avant elle le rend. Quittée avant de l'avoir ramassé, il est donné
 	tympane_battue = d.get("tympane", false)

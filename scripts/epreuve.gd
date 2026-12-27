@@ -11,8 +11,11 @@ const RODEUR := preload("res://scenes/rodeur.tscn")
 @export var seuils := PackedFloat32Array()
 @export var titres := PackedStringArray()
 @export var conseils := PackedStringArray()
+## Rempli par la région quand Soren vient chercher un pouvoir : où le renvoyer, avec quoi. Vide : c'est un essai, on revient à la zone d'essai.
+static var retour := {}
 var _salle := -1
 var _sort := false
+var _fini := 0.0
 var _fond := 0.0                      # temps passé au fond d'un puits
 var _pierre: ShaderMaterial
 @onready var joueur: Joueur = $Joueur
@@ -41,6 +44,11 @@ func _ready() -> void:
 			_pierre.set_shader_parameter("fissures", 0.25)
 			break
 	$HUD._voile = 1.0
+	if not retour.is_empty():
+		joueur.energie_max = retour.etat.get("energie_max", 100.0)
+		joueur.energie = joueur.energie_max
+		joueur.temps_charge = Joueur.TEMPS_CHARGE * float(retour.etat.get("part_charge", 1.0))
+		$Sortie.texte = "Sortie. Elle s'ouvrira quand tu auras le solide d'or."
 	_entrer(0)
 
 
@@ -66,6 +74,10 @@ func _entrer(i: int) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if not retour.is_empty() and not _sort and $Trophee.pris:
+		_fini += dt
+		if _fini > 2.4:
+			_sortir()
 	var p := joueur.global_position
 	for i in range(reprises.size() - 1, maxi(_salle, 0), -1):
 		if p.z < seuils[i] and p.y > reprises[i].y - 1.0 and joueur.au_sol():
@@ -90,9 +102,19 @@ func _process(dt: float) -> void:
 func _sortir() -> void:
 	if _sort:
 		return
+	if not retour.is_empty() and not $Trophee.pris:
+		hud.dire("Le terminal reste froid. L'épreuve n'est pas finie.", 3.0)
+		return
 	_sort = true
 	hud.noir = true
 	await get_tree().create_timer(0.7).timeout
+	if not retour.is_empty():
+		var r := retour
+		retour = {}
+		r.etat[r.don] = true
+		Region.passage = r
+		get_tree().change_scene_to_file(Region.SCENES[r.zone])
+		return
 	get_tree().change_scene_to_file("res://scenes/dunes.tscn")
 
 
