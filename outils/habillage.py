@@ -403,10 +403,11 @@ def dessiner(ch,k,b,S):
         return
     f={PALE:face_pierre,DORE:face_or,ROCHE:face_pierre,VERRE:face_pierre}.get(b.m,face_metal)
     for i,s,R,tu,tv,ep in faces(b):f(ch,k,b,m,i,s,R,tu,tv,ep,S)
-def habiller(nom,terre,styles,extra=None):
-    """styles : début du nom du lieu -> réglages. extra(ch) : pièces posées à la main"""
+def habiller(nom,terre,styles,extra=None,dessin=None):
+    """styles : début du nom du lieu -> réglages. extra(ch) : pièces posées à la main. dessin(ch,k,b) : remplace le style par défaut"""
     O=blocs.O;L,gene=lire(O);ch=Champ(L,terre,gene);MAILLES.clear();cherche=lambda g:next((dict(v) for k,v in styles.items() if g.startswith(k)),{})
     for k,b in enumerate(ch.L):
+        if dessin:ombre(b);dessin(ch,k,b);continue
         S=cherche(b.gr);ch.gal=S.get('galerie',False);dessiner(ch,k,b,S);semer_details(ch,k,b,S)
     if extra:extra(ch)
     # les blocs habillés ne gardent que leur collision

@@ -22,6 +22,7 @@ func _ready() -> void:
 	for b in ["Autres/Descente", "Autres/Camp", "Combats/Chef"]:
 		$Boite.get_node(b).pressed.connect(func(): Region.essai = b.get_file().to_lower(); _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Autres/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
+	$Boite/Autres/Portail.pressed.connect(_aller.bind("res://scenes/epreuve.tscn"))
 	$Boite/Recommencer.visible = Region.existe()
 	$Boite/Recommencer.pressed.connect(_recommencer)
 	if Region.existe():
@@ -104,7 +105,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai]:
+	for b in [$Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai, $Boite/Autres/Portail]:
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

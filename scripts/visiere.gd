@@ -163,11 +163,31 @@ func _draw() -> void:
 		if boss.en_combat():
 			_vie_boss(Vector2(m.x, size.y * 0.155), boss)
 			break
+	if joueur.portails:
+		_charges(Vector2(m.x, size.y * (0.90 if joueur.a_frein else 0.93)))
+		if joueur.portails.vise and joueur.portails.charges > 0:
+			# la pierre visée accepte un portail : quatre arcs de sa couleur
+			for i in 4:
+				draw_arc(m, 26.0, i * PI * 0.5 + 0.25, (i + 1) * PI * 0.5 - 0.25, 10, Portails.TEINTES[joueur.portails.prochain], 3.0, true)
 	if joueur.a_frein:
 		var f := 1.0 - joueur.recharge / joueur.recharge_frein
 		var y := size.y * 0.94
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
+
+
+## Les charges de portail : une goutte par charge. Le trait du dessous dit combien de fois la paire peut encore servir.
+func _charges(c: Vector2) -> void:
+	var p := joueur.portails
+	for i in p.charges_max:
+		var q := c + Vector2((i - (p.charges_max - 1) * 0.5) * 19.0, 0)
+		var col: Color = Portails.TEINTES[(p.prochain + p.charges - 1 - i) % 2 if i < p.charges else 0]
+		if i < p.charges:
+			draw_circle(q, 6.0, col)
+		draw_arc(q, 6.5, 0, TAU, 20, Color(1, 0.97, 0.86, 0.75 if i < p.charges else 0.3), 1.5, true)
+	if p.paire[0].ouvert and p.paire[1].ouvert:
+		for i in p.passages_max:
+			draw_rect(Rect2(c.x - p.passages_max * 13.0 + i * 26.0 + 2.0, c.y + 13.0, 22.0, 3.0), Color(1, 0.97, 0.86, 0.9 if i < p.passages else 0.22))
 
 
 ## Quatre coins autour de l'objet à portée des pinces.

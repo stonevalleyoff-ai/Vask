@@ -21,6 +21,8 @@ func _placer() -> Dictionary:
 	var d := {"Tir": [Vector2(s.x - 165, s.y - 165), 62.0], "Saut": [Vector2(s.x - 62, s.y - 120), 46.0], "Glisse": [Vector2(s.x - 66, s.y - 226), 44.0], "Dash": [Vector2(s.x - 180, s.y - 58), 44.0], "Scan": [Vector2(s.x - 66, s.y - 330), 40.0]}
 	if joueur and joueur.a_frein:
 		d["Frein"] = [Vector2(s.x - 165, s.y - 292), 46.0]
+	if joueur and joueur.portails:
+		d["Portail"] = [Vector2(s.x - 165, s.y - 292) if not joueur.a_frein else Vector2(s.x - 282, s.y - 290), 46.0]
 	if joueur and joueur.a_eclats:
 		d["Arme"] = [Vector2(s.x - 282, s.y - 196), 40.0]
 	if joueur and joueur.lampe:
@@ -88,6 +90,7 @@ func _appui(b: String, on: bool) -> void:
 		"Glisse": if on: joueur.demander_glisse()
 		"Dash": if on: joueur.esquiver()
 		"Frein": if on: joueur.tirer_frein()
+		"Portail": if on: joueur.tirer_portail()
 		"Arme": if on: joueur.changer_arme()
 		"Lampe": if on: joueur.lampe.basculer()
 		"Scan": if on: joueur.scan_tactile = not joueur.scan_tactile
@@ -108,6 +111,9 @@ func _draw() -> void:
 			draw_circle(l[n][0], l[n][1] + 8.0 + b * 8.0, Color("ff7a59", 0.35 + 0.4 * b))
 		draw_circle(l[n][0], l[n][1], Color("f4e26a", 0.75) if on else Color(0.04, 0.12, 0.15, 0.5))
 		draw_arc(l[n][0], l[n][1], 0, TAU, 40, Color(1, 0.97, 0.86, 0.6), 2.0, true)
+		if n == "Portail":
+			# la couleur du prochain portail
+			draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Portails.TEINTES[joueur.portails.prochain], 5.0, true)
 		draw_string(f, l[n][0] + Vector2(-50, 6), n, HORIZONTAL_ALIGNMENT_CENTER, 100, 14 if n == "Lampe" else 17, Color("0b1f27") if on else Color("fdf8dc"))
 	if _stick >= 0:
 		draw_arc(_origine, 78, 0, TAU, 48, Color(1, 0.97, 0.86, 0.4), 2.0, true)

@@ -225,6 +225,8 @@ func _physics_process(dt: float) -> void:
 		global_position = b
 		_parcouru += _v.length() * dt
 		return
+	if not r.is_empty() and r.collider is DallePortail and _par_un_portail(r):
+		return
 	var p: Vector3 = r.position if not r.is_empty() else b
 	if not r.is_empty() and not _ricoche and genre != "frein" and r.collider.has_method("toucher_tir"):
 		var n: Vector3 = r.collider.toucher_tir(genre, p, _v.normalized())
@@ -257,6 +259,27 @@ func _physics_process(dt: float) -> void:
 	if _traine:
 		_lacher_traine()
 	queue_free()
+
+
+## Le tir entre dans un portail ouvert et ressort par l'autre.
+func _par_un_portail(r: Dictionary) -> bool:
+	var j: Joueur = get_tree().get_first_node_in_group("joueur")
+	var s: Array = j.portails.traverser_tir(r.collider, r.position, _v) if j and j.portails else []
+	if s.is_empty():
+		return false
+	_v = s[1]
+	# le canon est à côté de l'œil : au-delà du portail, le tir suit la ligne du viseur
+	var o := j.camera.global_position
+	if _age < 1.0 and _bouche.distance_to(j.canon.global_position) < 1.5:
+		_v = j.portails.traverser_tir(r.collider, r.position, (r.position - o).normalized() * _v.length())[1]
+	_bouche = s[0]
+	_depart = s[0]
+	_parcouru = 0.0
+	_age = 0.008
+	_vie = maxf(_vie, 0.8)
+	global_position = s[0]
+	reset_physics_interpolation()
+	return true
 
 
 ## Couleur des éclats arrachés à ce qu'on touche.

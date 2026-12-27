@@ -20,6 +20,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Esquiver | A | LB |
 | Tirer, maintenir pour charger | Clic gauche | RT |
 | Frein | Clic droit ou F | LT |
+| Ouvrir un portail (salle d'épreuve) | G, ou le bouton du Frein | Croix, gauche |
 | Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
 | Scanner | E | Y |
 | Lampe du casque (sous terre) | L | Croix, bas |
@@ -46,7 +47,8 @@ Le modèle : `outils/blender/canon_body.py` (sculpture) et `outils/blender/g_can
 - `scenes/region/grottes.tscn` : les grottes sous le verre, chargées à part.
 - `scenes/region/aqueduc.tscn` : l'aqueduc oumé, chargé à part lui aussi.
 - `scenes/region/arene.tscn` : l'arène de la Fouisseuse. Clique sur le nœud **Fouisseuse** pour régler sa vie, sa vitesse, ses dégâts et la durée du Frein.
-- `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme.
+- `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme. Un terminal oumé, au départ, mène à la salle d'épreuve du portail.
+- `scenes/epreuve.tscn` : la salle d'épreuve du portail. Bouton **Portail** sur l'écran de départ.
 - `scenes/joueur.tscn` : Soren. Clique sur le nœud **Joueur** pour régler la vitesse, le saut et la course murale.
 - `scenes/rodeur.tscn`, `scenes/ferrailleur.tscn` : les pirates, avec leur vie et leurs dégâts.
 - `scenes/bord.tscn` puis `scenes/intro.tscn` : l'introduction, décrite plus bas.
@@ -419,6 +421,25 @@ Sa vie est coupée en trois. À chaque tiers perdu, elle s'arrache au Frein et c
 
 Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé du Cœur, la voix de Maar, la porte de l'ouest et le terrier au sud.
 
+## La salle d'épreuve du portail
+
+Un essai, à part de l'aventure : Soren n'a pas encore les portails dans le jeu. On y va par le terminal oumé au départ de la zone d'essai (un filet de lumière turquoise monte au-dessus), ou par le bouton **Portail** de l'écran de départ. C'est la première salle d'épreuve : géométrique, à la façon de Tron, dessinée par les Oumé.
+
+**La règle des portails.** Un premier tir ouvre le doré, un second le turquoise, et les deux sont reliés.
+- Seule la **pierre claire** accepte un portail. Le viseur s'entoure d'un anneau de la couleur du prochain quand la surface convient. Un tir perdu ne coûte rien.
+- Chaque portail coûte **une charge** : quatre au départ, six au plus. Elles se reprennent dans les **éclats de passage**, deux par éclat, qui repoussent en quatorze secondes.
+- Une paire sert **quatre fois**, puis se referme. Les pétales du contour s'éteignent au fur et à mesure, et les traits sous les charges le comptent aussi. Ouvrir un nouveau portail remet les quatre passages.
+- L'élan traverse avec Soren, les tirs et les caisses lancées aussi.
+
+**Le parcours** : franchir un vide, monter sur une corniche, tomber dans un puits pour être projeté plus loin, ouvrir une porte en tirant à travers les portails, puis une grande salle libre avec sol, plafond et murs clairs. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et l'autre recommence.
+
+**Où régler quoi.**
+- `scripts/portails.gd` : les charges (`charges`, `charges_max`), le nombre de passages (`passages_max`), les couleurs (`TEINTES`), la traversée. Le nœud **Portails** se pose dans une zone à côté de Joueur et HUD : c'est lui qui donne le pouvoir.
+- `scripts/portail.gd` : une ouverture, sa taille et la vue qu'on a dedans. De près, seul le morceau visible est dessiné, plus finement ; de loin, l'image est plus petite. Un portail qu'on ne regarde pas ne coûte rien.
+- `scripts/dalle_portail.gd` : la pierre claire. `scripts/eclat_portail.gd` : les éclats de passage. `scripts/terminal.gd` : le terminal, réutilisable pour les autres pouvoirs.
+- `scripts/epreuve.gd` : les étapes, leurs textes et les points de reprise.
+- `outils/epreuve.py` : fabrique la salle. À lancer depuis la racine, puis `godot --headless -s outils/habits.gd -- epreuve`. La relancer remplace la scène.
+
 ## Appli Android
 
 À chaque envoi sur la branche `main`, GitHub compile l'appli et la publie dans l'onglet **Releases**, avec un nouveau numéro (0.1.3, 0.1.4...). Un changement de texte dans un fichier `.md` ne déclenche rien.
@@ -435,17 +456,19 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **Style dessiné :** toute la surface, l'arène, le jardin lumineux, la galerie des racines et toutes les bêtes. Les autres salles des grottes et l'aqueduc ont encore l'ancien style.
 
+**À l'essai :** les portails, dans leur salle d'épreuve.
+
 **À porter depuis le prototype :** l'hologramme de Maar.
 
 **Ensuite :** les trois autres zones (d'abord le temple, dont la porte est au bout de la citerne), les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 
-Rien de tout cela n'est dans le jeu : ce sont des notes.
+Rien de tout cela n'est dans l'aventure : ce sont des notes.
 
-**Les portails.** Deux passages reliés, avec un dessin propre aux Oumé. Jamais illimités : des munitions à trouver régulièrement, et un usage compté.
+**Les portails dans l'aventure.** Ils existent dans la salle d'épreuve (voir plus haut). Reste à décider s'ils entrent dans le jeu, où Soren les trouve, et où se cachent les éclats de passage.
 
-**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé.
+**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. La salle du portail est la première ; les autres pouvoirs restent à faire.
 
 **La chaleur du canon.** Une seule jauge pour le canon et les pouvoirs oumés.
 - Elle monte quand Soren tire en rafale, et plus vite quand il charge. Au bout, le canon surchauffe.

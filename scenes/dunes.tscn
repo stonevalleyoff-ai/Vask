@@ -9,6 +9,7 @@
 [ext_resource type="Shader" path="res://shaders/ciel.gdshader" id="7"]
 [ext_resource type="Script" path="res://scripts/plateforme.gd" id="8"]
 [ext_resource type="Shader" path="res://shaders/panneau.gdshader" id="9"]
+[ext_resource type="Script" path="res://scripts/terminal.gd" id="10"]
 
 [sub_resource type="ShaderMaterial" id="ciel"]
 shader = ExtResource("7")
@@ -289,6 +290,12 @@ mesh = SubResource("pm")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1000000000000005, -138)
 material_override = SubResource("gel")
 mesh = SubResource("fm")
+
+[node name="Terminal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -4)
+script = ExtResource("10")
+texte = "Terminal oumé : l'épreuve du portail. Reste devant."
+balise = true
 
 [node name="Joueur" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 4)

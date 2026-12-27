@@ -56,6 +56,7 @@ var plaques := false              # armure trempée : le verre coupant ne blesse
 var esquives_max := 1             # deux avec le module d'esquive
 var elan := 0.0
 var a_frein := false
+var portails: Portails             # posé par la zone : Soren peut ouvrir des passages
 var recharge := 0.0
 var charge := 0.0
 var bas := false
@@ -786,6 +787,8 @@ func _armes(dt: float) -> void:
 		relacher()
 	if Input.is_action_just_pressed("frein"):
 		tirer_frein()
+	if Input.is_action_just_pressed("portail"):
+		tirer_portail()
 	if Input.is_action_just_pressed("cibler"):
 		cibler_au_viseur()
 	if Input.is_action_just_pressed("arme"):
@@ -830,9 +833,19 @@ func relacher() -> void:
 	charge = 0.0
 
 
+func tirer_portail() -> void:
+	if tenu:
+		poser_objet()
+	elif portails and not scan and actif:
+		portails.tirer()
+
+
 func tirer_frein() -> void:
 	if tenu:
 		poser_objet()
+		return
+	if portails and not a_frein:
+		tirer_portail()           # tant qu'il n'a pas le Frein, le même bouton suffit
 		return
 	if not a_frein or recharge > 0.0 or scan or not actif:
 		return

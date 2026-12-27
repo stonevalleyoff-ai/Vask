@@ -177,6 +177,14 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Zone d'essai"
 
+[node name="Portail" type="Button" parent="Boite/Autres"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Portail"
+
 [node name="MiseAJour" type="Button" parent="Boite"]
 custom_minimum_size = Vector2(460, 58)
 layout_mode = 2

@@ -1,0 +1,746 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/epreuve.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/bloc.gd" id="bloc"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="Shader" path="res://shaders/ciel_epreuve.gdshader" id="ciel"]
+[ext_resource type="Script" path="res://scripts/dalle_portail.gd" id="dalle"]
+[ext_resource type="Script" path="res://scripts/interrupteur.gd" id="interrupteur"]
+[ext_resource type="Script" path="res://scripts/eclat_portail.gd" id="eclat"]
+[ext_resource type="Script" path="res://scripts/objet_libre.gd" id="objet_libre"]
+[ext_resource type="Script" path="res://scripts/terminal.gd" id="terminal"]
+[ext_resource type="Script" path="res://scripts/portails.gd" id="portails"]
+[ext_resource type="PackedScene" path="res://scenes/region/epreuve_habits.scn" id="habits"]
+
+[sub_resource type="ShaderMaterial" id="mciel"]
+shader = ExtResource("ciel")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("mciel")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.52, 0.66, 0.84, 1)
+ambient_light_energy = 0.80
+tonemap_mode = 0
+
+[node name="Epreuve" type="Node3D"]
+script = ExtResource("region")
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Jour" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, 0.354, -0.354, 0, 0.707, 0.707, 0.5, -0.612, 0.612, 0, 40, 0)
+light_color = Color(0.86, 0.95, 1, 1)
+light_energy = 0.55
+shadow_enabled = true
+shadow_bias = 0.06
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="Dalles" type="Node3D" parent="."]
+
+[node name="E1_Franchir" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -0.600, 1.000)
+script = ExtResource("bloc")
+taille = Vector3(14, 1.2, 14)
+matiere = 3
+nu = true
+
+[node name="Fond" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 4.000, 8.500)
+script = ExtResource("bloc")
+taille = Vector3(16, 8, 1)
+matiere = 4
+nu = true
+
+[node name="Mur" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 3.500, -4.600)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 2.8)
+matiere = 4
+nu = true
+
+[node name="Mur2" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 3.500, 4.600)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 6.8)
+matiere = 4
+nu = true
+
+[node name="Mur3" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 5.200, -1.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.6, 4.4)
+matiere = 4
+nu = true
+
+[node name="D1a" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.7, -1)
+script = ExtResource("dalle")
+taille = Vector2(4.4, 3.4)
+
+[node name="Colonne" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 3.500, -4.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 3.500, 0.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne3" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 3.500, 5.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Poutre" type="StaticBody3D" parent="E1_Franchir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 7.300, 1.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.6, 14)
+matiere = 4
+nu = true
+
+[node name="E2_Monter" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -0.600, -43.000)
+script = ExtResource("bloc")
+taille = Vector3(14, 1.2, 26)
+matiere = 3
+nu = true
+
+[node name="Mur" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.600, 2.200, -40.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 4.4, 1)
+matiere = 4
+nu = true
+
+[node name="Mur2" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 5.800, 2.200, -40.500)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 4.4, 1)
+matiere = 4
+nu = true
+
+[node name="Mur3" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 3.200, 3.900, -40.500)
+script = ExtResource("bloc")
+taille = Vector3(4.4, 1, 1)
+matiere = 4
+nu = true
+
+[node name="D1b" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.7, -40)
+script = ExtResource("dalle")
+taille = Vector2(4.4, 3.4)
+
+[node name="Mur4" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 4.000, -54.100)
+script = ExtResource("bloc")
+taille = Vector3(1, 8, 3.8)
+matiere = 4
+nu = true
+
+[node name="Mur5" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 4.000, -42.900)
+script = ExtResource("bloc")
+taille = Vector3(1, 8, 9.8)
+matiere = 4
+nu = true
+
+[node name="Mur6" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 5.700, -50.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.6, 4.4)
+matiere = 4
+nu = true
+
+[node name="D2a" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 1.7, -50)
+script = ExtResource("dalle")
+taille = Vector2(4.4, 3.4)
+
+[node name="Colonne" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 3.500, -33.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 3.500, -37.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne3" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 3.500, -45.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne4" type="StaticBody3D" parent="E2_Monter"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.500, 3.500, -53.000)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7, 0.8)
+matiere = 1
+nu = true
+
+[node name="E3_Elan" type="Node3D" parent="."]
+
+[node name="Corniche" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 3.400, -59.800)
+script = ExtResource("bloc")
+taille = Vector3(14, 9.2, 7.6)
+matiere = 3
+nu = true
+
+[node name="Corniche2" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 3.400, -69.000)
+script = ExtResource("bloc")
+taille = Vector3(14, 9.2, 2)
+matiere = 3
+nu = true
+
+[node name="Corniche3" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.500, 3.400, -65.800)
+script = ExtResource("bloc")
+taille = Vector3(1, 9.2, 4.4)
+matiere = 3
+nu = true
+
+[node name="Corniche4" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.700, 3.400, -65.800)
+script = ExtResource("bloc")
+taille = Vector3(8.6, 9.2, 4.4)
+matiere = 3
+nu = true
+
+[node name="Mur" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 12.000, -66.600)
+script = ExtResource("bloc")
+taille = Vector3(1, 8, 6.8)
+matiere = 4
+nu = true
+
+[node name="Mur2" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 12.000, -57.400)
+script = ExtResource("bloc")
+taille = Vector3(1, 8, 2.8)
+matiere = 4
+nu = true
+
+[node name="Mur3" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 14.600, -61.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.8, 4.4)
+matiere = 4
+nu = true
+
+[node name="Mur4" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 8.800, -61.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 4.4)
+matiere = 4
+nu = true
+
+[node name="D2b" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 11.4, -61)
+script = ExtResource("dalle")
+taille = Vector2(4.4, 3.6)
+
+[node name="Fond" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -3.800, -14.600, -62.250)
+script = ExtResource("bloc")
+taille = Vector3(9.4, 1.2, 2.3)
+matiere = 3
+nu = true
+
+[node name="Fond2" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -3.800, -14.600, -69.350)
+script = ExtResource("bloc")
+taille = Vector3(9.4, 1.2, 2.3)
+matiere = 3
+nu = true
+
+[node name="Fond3" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.350, -14.600, -65.800)
+script = ExtResource("bloc")
+taille = Vector3(2.3, 1.2, 4.8)
+matiere = 3
+nu = true
+
+[node name="Fond4" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -0.250, -14.600, -65.800)
+script = ExtResource("bloc")
+taille = Vector3(2.3, 1.2, 4.8)
+matiere = 3
+nu = true
+
+[node name="D3a" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -3.8, -14, -65.8)
+script = ExtResource("dalle")
+taille = Vector2(4.8, 4.8)
+
+[node name="Mur5" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -4.700, 15.500, -70.500)
+script = ExtResource("bloc")
+taille = Vector3(4.6, 15, 1)
+matiere = 4
+nu = true
+
+[node name="Mur6" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.500, 15.500, -70.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 15, 1)
+matiere = 4
+nu = true
+
+[node name="Mur7" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 22.000, -70.500)
+script = ExtResource("bloc")
+taille = Vector3(4.8, 2, 1)
+matiere = 4
+nu = true
+
+[node name="Mur8" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 12.500, -70.500)
+script = ExtResource("bloc")
+taille = Vector3(4.8, 9, 1)
+matiere = 4
+nu = true
+
+[node name="D3b" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 19, -71)
+script = ExtResource("dalle")
+taille = Vector2(4.8, 4.0)
+
+[node name="Balcon" type="StaticBody3D" parent="E3_Elan"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.800, 7.400, -73.500)
+script = ExtResource("bloc")
+taille = Vector3(4.4, 1.2, 7)
+matiere = 3
+nu = true
+
+[node name="E4_Viser" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 5.400, -107.000)
+script = ExtResource("bloc")
+taille = Vector3(14, 1.2, 20)
+matiere = 3
+nu = true
+
+[node name="Mur" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 9.500, -114.600)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 4.8)
+matiere = 4
+nu = true
+
+[node name="Mur2" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 9.500, -105.400)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 4.8)
+matiere = 4
+nu = true
+
+[node name="Mur3" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 11.200, -110.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.6, 4.4)
+matiere = 4
+nu = true
+
+[node name="D4a" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7, 7.7, -110)
+script = ExtResource("dalle")
+taille = Vector2(4.4, 3.4)
+
+[node name="Mur4" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 9.500, -112.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 9)
+matiere = 4
+nu = true
+
+[node name="Mur5" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 9.500, -101.800)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 5.6)
+matiere = 4
+nu = true
+
+[node name="Mur6" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 11.300, -106.300)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.4, 3.4)
+matiere = 4
+nu = true
+
+[node name="Mur7" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.500, 6.500, -106.300)
+script = ExtResource("bloc")
+taille = Vector3(1, 1, 3.4)
+matiere = 4
+nu = true
+
+[node name="SolCache" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 12.500, 5.400, -108.000)
+script = ExtResource("bloc")
+taille = Vector3(9, 1.2, 18)
+matiere = 3
+nu = true
+
+[node name="Mur8" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 17.500, 9.500, -112.900)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 8.2)
+matiere = 4
+nu = true
+
+[node name="Mur9" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 17.500, 9.500, -101.400)
+script = ExtResource("bloc")
+taille = Vector3(1, 7, 4.8)
+matiere = 4
+nu = true
+
+[node name="Mur10" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 17.500, 11.700, -106.300)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.6, 5)
+matiere = 4
+nu = true
+
+[node name="Mur11" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 17.500, 6.200, -106.300)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.4, 5)
+matiere = 4
+nu = true
+
+[node name="D4b" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17, 8.4, -106.3)
+script = ExtResource("dalle")
+taille = Vector2(5, 4)
+
+[node name="MurCache" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 13.000, 9.500, -98.500)
+script = ExtResource("bloc")
+taille = Vector3(10, 7, 1)
+matiere = 4
+nu = true
+
+[node name="MurCache2" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 11.000, 9.500, -117.500)
+script = ExtResource("bloc")
+taille = Vector3(6, 7, 1)
+matiere = 4
+nu = true
+
+[node name="Mur12" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -8.300, 13.000, -117.500)
+script = ExtResource("bloc")
+taille = Vector3(11.4, 14, 1)
+matiere = 4
+nu = true
+
+[node name="Mur13" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 8.300, 13.000, -117.500)
+script = ExtResource("bloc")
+taille = Vector3(11.4, 14, 1)
+matiere = 4
+nu = true
+
+[node name="Mur14" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 15.500, -117.500)
+script = ExtResource("bloc")
+taille = Vector3(5.2, 9, 1)
+matiere = 4
+nu = true
+
+[node name="Herse" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 8.500, -117.500)
+script = ExtResource("bloc")
+taille = Vector3(5.2, 5, 0.6)
+matiere = 7
+
+[node name="Cible" type="StaticBody3D" parent="E4_Viser"]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, 8.750, 8.700, -111.600)
+script = ExtResource("interrupteur")
+porte = NodePath("../Herse")
+duree = 10.0
+
+[node name="E5_Libre" type="Node3D" parent="."]
+
+[node name="Sol" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 5.400, -124.000)
+script = ExtResource("bloc")
+taille = Vector3(28, 1.2, 12)
+matiere = 3
+nu = true
+
+[node name="Sol2" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 5.400, -142.000)
+script = ExtResource("bloc")
+taille = Vector3(28, 1.2, 12)
+matiere = 3
+nu = true
+
+[node name="Sol3" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -11.500, 5.400, -133.000)
+script = ExtResource("bloc")
+taille = Vector3(5, 1.2, 6)
+matiere = 3
+nu = true
+
+[node name="Sol4" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 5.500, 5.400, -133.000)
+script = ExtResource("bloc")
+taille = Vector3(17, 1.2, 6)
+matiere = 3
+nu = true
+
+[node name="D5sol" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -6, 6, -133)
+script = ExtResource("dalle")
+taille = Vector2(6, 6)
+
+[node name="Plafond" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 20.600, -124.000)
+script = ExtResource("bloc")
+taille = Vector3(28, 1.2, 12)
+matiere = 4
+nu = true
+
+[node name="Plafond2" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 20.600, -142.000)
+script = ExtResource("bloc")
+taille = Vector3(28, 1.2, 12)
+matiere = 4
+nu = true
+
+[node name="Plafond3" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -11.500, 20.600, -133.000)
+script = ExtResource("bloc")
+taille = Vector3(5, 1.2, 6)
+matiere = 4
+nu = true
+
+[node name="Plafond4" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 5.500, 20.600, -133.000)
+script = ExtResource("bloc")
+taille = Vector3(17, 1.2, 6)
+matiere = 4
+nu = true
+
+[node name="D5plafond" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -6, 20, -133)
+script = ExtResource("dalle")
+taille = Vector2(6, 6)
+
+[node name="Mur" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -14.500, 13.000, -138.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 14, 20)
+matiere = 4
+nu = true
+
+[node name="Mur2" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -14.500, 13.000, -119.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 14, 3)
+matiere = 4
+nu = true
+
+[node name="Mur3" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -14.500, 14.700, -124.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 10.6, 7)
+matiere = 4
+nu = true
+
+[node name="D5ouest" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 7.7, -124.5)
+script = ExtResource("dalle")
+taille = Vector2(7, 3.4)
+
+[node name="Mur4" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 14.500, 13.000, -144.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 14, 7)
+matiere = 4
+nu = true
+
+[node name="Mur5" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 14.500, 13.000, -126.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 14, 16)
+matiere = 4
+nu = true
+
+[node name="Mur6" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 14.500, 18.000, -137.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 4, 7)
+matiere = 4
+nu = true
+
+[node name="Mur7" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 14.500, 9.000, -137.500)
+script = ExtResource("bloc")
+taille = Vector3(1, 6, 7)
+matiere = 4
+nu = true
+
+[node name="D5est" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14, 14, -137.5)
+script = ExtResource("dalle")
+taille = Vector2(7, 4)
+
+[node name="Mur8" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -9.000, 13.000, -148.500)
+script = ExtResource("bloc")
+taille = Vector3(10, 14, 1)
+matiere = 4
+nu = true
+
+[node name="Mur9" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 9.000, 13.000, -148.500)
+script = ExtResource("bloc")
+taille = Vector3(10, 14, 1)
+matiere = 4
+nu = true
+
+[node name="Mur10" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 15.425, -148.500)
+script = ExtResource("bloc")
+taille = Vector3(8, 9.15, 1)
+matiere = 4
+nu = true
+
+[node name="D5fond" type="StaticBody3D" parent="Dalles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.425, -148)
+script = ExtResource("dalle")
+taille = Vector2(8, 4.85)
+
+[node name="Estrade" type="StaticBody3D" parent="E5_Libre"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 9.000, 7.500, -127.000)
+script = ExtResource("bloc")
+taille = Vector3(8, 3, 8)
+matiere = 3
+nu = true
+
+[node name="Eclats" type="Node3D" parent="."]
+
+[node name="Eclat1" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -4.600, 0.000, 6.000)
+script = ExtResource("eclat")
+
+
+[node name="Eclat2" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.000, 0.000, -34.500)
+script = ExtResource("eclat")
+
+
+[node name="Eclat3" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -4.500, 0.000, -44.000)
+script = ExtResource("eclat")
+
+
+[node name="Eclat4" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.600, 8.000, -66.000)
+script = ExtResource("eclat")
+
+
+[node name="Eclat5" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.800, 8.000, -75.400)
+script = ExtResource("eclat")
+
+
+[node name="Eclat6" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.400, 6.000, -100.000)
+script = ExtResource("eclat")
+
+
+[node name="Eclat7" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 13.000, 6.000, -114.000)
+script = ExtResource("eclat")
+
+
+[node name="Eclat8" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -11.000, 6.000, -141.000)
+script = ExtResource("eclat")
+
+
+[node name="Eclat9" type="Node3D" parent="Eclats"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 9.000, 9.000, -127.000)
+script = ExtResource("eclat")
+
+
+[node name="Caisses" type="Node3D" parent="."]
+
+[node name="Caisse1" type="RigidBody3D" parent="Caisses"]
+transform = Transform3D(-0.99, 0, 0.1411, 0, 1, -0, -0.1411, -0, -0.99, 3.000, 6.600, -124.000)
+script = ExtResource("objet_libre")
+genre = "caisse"
+taille = 1.3
+
+[node name="Caisse2" type="RigidBody3D" parent="Caisses"]
+transform = Transform3D(-0.6536, -0, -0.7568, 0, 1, -0, 0.7568, -0, -0.6536, 4.000, 6.600, -125.000)
+script = ExtResource("objet_libre")
+genre = "caisse"
+taille = 1.3
+
+[node name="Caisse3" type="RigidBody3D" parent="Caisses"]
+transform = Transform3D(0.004426, 0, 1, 0, 1, -0, -1, 0, 0.004426, -11.000, 6.600, -128.000)
+script = ExtResource("objet_libre")
+genre = "caisse"
+taille = 1.3
+
+[node name="Caisse4" type="RigidBody3D" parent="Caisses"]
+transform = Transform3D(-0.8391, -0, -0.544, 0, 1, -0, 0.544, -0, -0.8391, 10.000, 6.600, -140.000)
+script = ExtResource("objet_libre")
+genre = "caisse"
+taille = 1.3
+
+[node name="Sortie" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 9.500, 6.000, -145.000)
+script = ExtResource("terminal")
+texte = "Retour à la zone d'essai. Reste devant."
+
+[node name="Debut" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.200, 6.000, -145.000)
+script = ExtResource("terminal")
+texte = "Recommencer les épreuves. Reste devant."
+
+[node name="Volants" type="Node3D" parent="."]
+
+[node name="Portails" type="Node3D" parent="."]
+script = ExtResource("portails")
+
+[node name="Habits" parent="." instance=ExtResource("habits")]
+
+[node name="Joueur" parent="." instance=ExtResource("joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 0.050, 4.500)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

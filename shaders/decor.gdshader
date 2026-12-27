@@ -7,6 +7,8 @@ render_mode specular_schlick_ggx;
 uniform bool uni = false;           // vrai : une couleur et une sorte pour tout l'objet
 uniform vec3 couleur : source_color = vec3(0.5);
 uniform int sorte = 1;
+uniform float fissures = 1.0;        // force des fissures de la pierre oumée
+uniform float pouls = 0.0;           // 1 : des éclairs lents courent le long des lignes de lumière (salles d'épreuve)
 varying vec3 pl;
 varying vec3 nl;
 varying vec3 pm;
@@ -42,6 +44,10 @@ void fragment() {
 		tremble = 0.0;
 		ALBEDO = vec3(0.0);
 		EMISSION = c * 1.9;
+		if (pouls > 0.0) {
+			float s = fract((pm.x + pm.z * 1.3 + pm.y * 0.8) * 0.045 - TIME * 0.22);
+			EMISSION += (c * 1.4 + 0.20) * pouls * smoothstep(0.93, 0.995, s) * step(s, 0.995);
+		}
 	} else {
 		float t1 = tache(uv * 0.42);
 		vec3 t2 = texture(grain, uv * 0.23).rgb;
@@ -80,7 +86,7 @@ void fragment() {
 			// pierre oumée : lisse, quelques fissures épaisses, des arêtes claires
 			float ici = smoothstep(0.55, 0.72, tache(uv * 0.21 + 7.0));
 			float f = texture(grain, uv * 0.055 + 0.3).b;
-			c *= 1.0 - 0.55 * (1.0 - smoothstep(0.0, 0.015 + 0.075 * ici, f)) * smoothstep(0.05, 0.4, ici);
+			c *= 1.0 - 0.55 * fissures * (1.0 - smoothstep(0.0, 0.015 + 0.075 * ici, f)) * smoothstep(0.05, 0.4, ici);
 			c *= 1.0 + 0.16 * (1.0 - smoothstep(0.05, 0.08, e));
 			brillant = 0.06;
 		}
