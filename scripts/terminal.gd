@@ -48,7 +48,7 @@ func _ready() -> void:
 		b.mesh.radial_segments = 8
 		b.mesh.rings = 1
 		b.position.y = 8.2
-		b.material_override = Portail._lueur(Portails.TEINTES[1])
+		b.material_override = Portail._lueur(Color("2fd9c6"))
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(b)
 

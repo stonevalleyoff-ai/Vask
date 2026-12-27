@@ -176,15 +176,15 @@ func _draw() -> void:
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
 
 
-## Les charges de portail : une goutte par charge. Le trait du dessous dit combien de fois la paire peut encore servir.
+## Les blocs de passage en réserve : une petite pierre à huit pans par bloc. Le trait du dessous dit combien de fois la paire peut encore servir.
 func _charges(c: Vector2) -> void:
 	var p := joueur.portails
 	for i in p.charges_max:
 		var q := c + Vector2((i - (p.charges_max - 1) * 0.5) * 19.0, 0)
 		var col: Color = Portails.TEINTES[(p.prochain + p.charges - 1 - i) % 2 if i < p.charges else 0]
+		draw_arc(q, 6.5, PI / 8.0, TAU + PI / 8.0, 9, col if i < p.charges else Color(1, 0.97, 0.86, 0.28), 3.0 if i < p.charges else 1.5, true)
 		if i < p.charges:
-			draw_circle(q, 6.0, col)
-		draw_arc(q, 6.5, 0, TAU, 20, Color(1, 0.97, 0.86, 0.75 if i < p.charges else 0.3), 1.5, true)
+			draw_circle(q, 2.4, col.lightened(0.4))
 	if p.paire[0].ouvert and p.paire[1].ouvert:
 		for i in p.passages_max:
 			draw_rect(Rect2(c.x - p.passages_max * 13.0 + i * 26.0 + 2.0, c.y + 13.0, 22.0, 3.0), Color(1, 0.97, 0.86, 0.9 if i < p.passages else 0.22))

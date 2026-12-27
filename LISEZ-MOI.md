@@ -425,18 +425,18 @@ Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé 
 
 Un essai, à part de l'aventure : Soren n'a pas encore les portails dans le jeu. On y va par le terminal oumé au départ de la zone d'essai (un filet de lumière turquoise monte au-dessus), ou par le bouton **Portail** de l'écran de départ. C'est la première salle d'épreuve : géométrique, à la façon de Tron, dessinée par les Oumé.
 
-**La règle des portails.** Un premier tir ouvre le doré, un second le turquoise, et les deux sont reliés.
-- Seule la **pierre claire** accepte un portail. Le viseur s'entoure d'un anneau de la couleur du prochain quand la surface convient. Un tir perdu ne coûte rien.
-- Chaque portail coûte **une charge** : quatre au départ, six au plus. Elles se reprennent dans les **éclats de passage**, deux par éclat, qui repoussent en quatorze secondes.
-- Une paire sert **quatre fois**, puis se referme. Les pétales du contour s'éteignent au fur et à mesure, et les traits sous les charges le comptent aussi. Ouvrir un nouveau portail remet les quatre passages.
+**La règle des portails.** Le canon tire un **bloc de passage**. Il s'accroche au mur, ses huit pierres s'écartent en couronne, et un iris de pierre se referme dessus. Dès qu'un second bloc est posé, les deux iris s'ouvrent ensemble. Les couleurs sont l'or clair et le jade, l'ouverture est ronde avec un seuil plat : surtout pas deux ovales orange et bleu, qui appartiennent à un autre jeu.
+- Seule la **pierre claire** accepte un bloc. Le viseur s'entoure d'un anneau de la couleur du prochain quand la surface convient. Ailleurs, le bloc rebondit et revient dans le canon.
+- Les blocs sont la munition : quatre au départ, six au plus. On en ramasse par deux, et ils reviennent au bout de quatorze secondes.
+- Une paire sert **quatre fois**, puis les iris se referment. La couronne s'éteint et l'iris se resserre un peu à chaque passage ; les traits sous la réserve de blocs le comptent aussi. Poser un nouveau bloc remet les quatre passages.
 - L'élan traverse avec Soren, les tirs et les caisses lancées aussi.
 
 **Le parcours** : franchir un vide, monter sur une corniche, tomber dans un puits pour être projeté plus loin, ouvrir une porte en tirant à travers les portails, puis une grande salle libre avec sol, plafond et murs clairs. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et l'autre recommence.
 
 **Où régler quoi.**
-- `scripts/portails.gd` : les charges (`charges`, `charges_max`), le nombre de passages (`passages_max`), les couleurs (`TEINTES`), la traversée. Le nœud **Portails** se pose dans une zone à côté de Joueur et HUD : c'est lui qui donne le pouvoir.
-- `scripts/portail.gd` : une ouverture, sa taille et la vue qu'on a dedans. De près, seul le morceau visible est dessiné, plus finement ; de loin, l'image est plus petite. Un portail qu'on ne regarde pas ne coûte rien.
-- `scripts/dalle_portail.gd` : la pierre claire. `scripts/eclat_portail.gd` : les éclats de passage. `scripts/terminal.gd` : le terminal, réutilisable pour les autres pouvoirs.
+- `scripts/portails.gd` : la réserve de blocs (`charges`, `charges_max`), leur vitesse (`VITESSE`), le nombre de passages (`passages_max`), les couleurs (`TEINTES`), la traversée. Le nœud **Portails** se pose dans une zone à côté de Joueur et HUD : c'est lui qui donne le pouvoir.
+- `scripts/portail.gd` : le bloc, la couronne, l'ouverture (`RAYON`) et la vue qu'on a dedans ; `shaders/portail.gdshader` dessine les lames de l'iris. De près, seul le morceau visible est dessiné, plus finement ; de loin, l'image est plus petite. Un portail qu'on ne regarde pas ne coûte rien.
+- `scripts/dalle_portail.gd` : la pierre claire. `scripts/eclat_portail.gd` : les blocs à ramasser. `scripts/terminal.gd` : le terminal, réutilisable pour les autres pouvoirs.
 - `scripts/epreuve.gd` : les étapes, leurs textes et les points de reprise.
 - `outils/epreuve.py` : fabrique la salle. À lancer depuis la racine, puis `godot --headless -s outils/habits.gd -- epreuve`. La relancer remplace la scène.
 
@@ -466,7 +466,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 Rien de tout cela n'est dans l'aventure : ce sont des notes.
 
-**Les portails dans l'aventure.** Ils existent dans la salle d'épreuve (voir plus haut). Reste à décider s'ils entrent dans le jeu, où Soren les trouve, et où se cachent les éclats de passage.
+**Les portails dans l'aventure.** Ils existent dans la salle d'épreuve (voir plus haut). Reste à décider s'ils entrent dans le jeu, où Soren les trouve, et où se cachent les blocs de passage.
 
 **Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. La salle du portail est la première ; les autres pouvoirs restent à faire.
 

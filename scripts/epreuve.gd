@@ -10,7 +10,7 @@ const SALLES := [
 	[Vector3(0, 6.05, -100), -98.0, "Ouvre la porte en tirant à travers les portails"],
 	[Vector3(0, 6.05, -121), -119.0, "Salle libre : essaie ce que tu veux"]]
 const CONSEILS := [
-	"Vise la pierre claire et tire un portail. Un second, ailleurs, et le passage est ouvert.",
+	"Tire un bloc sur la pierre claire, puis un second ailleurs : les deux iris s'ouvrent.",
 	"Un portail en bas, un portail en haut.",
 	"Un portail tout au fond du puits, l'autre sur la dalle claire, en haut, au-dessus du balcon.",
 	"Tes tirs passent aussi par les portails. Cherche la cible derrière la fenêtre.",

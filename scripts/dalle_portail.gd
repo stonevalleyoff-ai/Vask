@@ -4,6 +4,7 @@ extends StaticBody3D
 
 @export var taille := Vector2(4, 3.6)
 @export var epaisseur := 0.6
+@export var au_sol := false            # le bas de la dalle touche le sol : on y entre de plain-pied
 var portails: Array[Portail] = []     # ceux qui sont ouverts dessus
 
 
@@ -31,11 +32,12 @@ func place(p: Vector3, haut: Vector3) -> Transform3D:
 	var x := y.cross(n).normalized()
 	var ly := (global_basis.inverse() * y).abs()
 	var demi := Vector2(Portail.TAILLE.x, Portail.TAILLE.y) * 0.5 if ly.y > 0.5 else Vector2(Portail.TAILLE.y, Portail.TAILLE.x) * 0.5
-	l.x = clampf(l.x, -taille.x * 0.5 + demi.x + 0.08, taille.x * 0.5 - demi.x - 0.08)
-	l.y = clampf(l.y, -taille.y * 0.5 + demi.y + 0.08, taille.y * 0.5 - demi.y - 0.08)
-	# au bas d'un mur, le portail se pose : on y entre de plain-pied
-	if absf(n.y) < 0.7 and l.y - demi.y < -taille.y * 0.5 + 0.75:
-		l.y = -taille.y * 0.5 + demi.y + 0.08
+	var bord := Portail.COURONNE + 0.03
+	l.x = clampf(l.x, -taille.x * 0.5 + demi.x + bord, taille.x * 0.5 - demi.x - bord)
+	l.y = clampf(l.y, -taille.y * 0.5 + demi.y + bord, taille.y * 0.5 - demi.y - bord)
+	# au bas d'un mur, le passage se pose : son seuil est à fleur du sol
+	if au_sol and l.y - demi.y < -taille.y * 0.5 + 0.8:
+		l.y = -taille.y * 0.5 + demi.y
 	return Transform3D(Basis(x, y, n), global_transform * Vector3(l.x, l.y, 0.0))
 
 

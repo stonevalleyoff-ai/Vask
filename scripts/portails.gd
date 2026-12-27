@@ -1,14 +1,15 @@
 class_name Portails
 extends Node3D
-## Les deux portails de Soren : le tir, les charges, la traversée. À poser dans une zone, à côté de Joueur et HUD.
-## Une paire ne sert que quelques fois : ses segments s'éteignent, puis elle se referme.
+## Les deux passages de Soren : les blocs que tire le canon, et la traversée. À poser dans une zone, à côté de Joueur et HUD.
+## Une paire ne sert que quelques fois : sa couronne s'éteint, puis les deux iris se referment.
 
 signal change
 signal traverse(j: Joueur)
 const BRAS := 1 << 14                 # le canon de Soren, invisible dans les vues
-const TEINTES := [Color("f7a42e"), Color("2fd9c6")]
+const TEINTES := [Color("ffe27a"), Color("3fcf8e")]     # or clair et jade, jamais orange et bleu
+const VITESSE := 52.0                  # du bloc, en mètres par seconde
 const SEUIL := 0.10                    # on passe un rien avant la surface : l'image ne la traverse jamais
-@export var charges := 4
+@export var charges := 4              # les blocs en réserve
 @export var charges_max := 6
 @export var passages_max := 4
 var passages := 4
@@ -66,13 +67,18 @@ func recharger(n: int) -> bool:
 	return true
 
 
-## Un tir : seule la pierre claire répond. Un tir perdu ne coûte rien.
+## Les deux iris sont assez ouverts pour passer.
+func pret() -> bool:
+	return paire[0].ouvert and paire[1].ouvert and paire[0].iris > 0.5 and paire[1].iris > 0.5
+
+
+## Un tir : le bloc ne s'accroche qu'à la pierre claire. Ailleurs il rebondit et revient dans le canon.
 func tirer() -> void:
 	if _j == null or _refus > 0.0:
 		return
 	_refus = 0.28
 	if charges <= 0:
-		_j.message.emit("Plus de charge. Ramasse un éclat de passage.", 2.0)
+		_j.message.emit("Plus de bloc de passage. Il y en a à ramasser.", 2.0)
 		Sons.jouer("pince", -8.0, 0.6)
 		return
 	var c := _j.camera
@@ -81,41 +87,84 @@ func tirer() -> void:
 	var q := PhysicsRayQueryParameters3D.create(o, o + f * 80.0, 1)
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	_j.canon.tir("frein")
-	Sons.jouer("frein", -9.0, 1.35 if prochain == 0 else 1.6)
+	Sons.jouer("pince", -5.0, 0.75)
+	Sons.jouer("frein", -12.0, 1.35 if prochain == 0 else 1.6)
+	charges -= 1
+	change.emit()
 	if r.is_empty():
-		_voler(o + f * 60.0, null, Transform3D(), prochain)
+		_voler(o + f * 45.0, Vector3.ZERO, null, Transform3D())
 		return
 	if not r.collider is DallePortail or r.normal.dot(r.collider.global_basis.z) < 0.9:
-		_voler(r.position, null, Transform3D(), prochain)
-		_j.message.emit("Cette matière refuse le passage. Vise la pierre claire.", 2.0)
+		_voler(r.position, r.normal, null, Transform3D())
+		_j.message.emit("Le bloc ne tient que sur la pierre claire. Il te revient.", 2.0)
 		return
 	var haut: Vector3 = f - r.normal * f.dot(r.normal)
 	var t: Transform3D = r.collider.place(r.position, haut)
 	var voisin := paire[1 - prochain]
-	if voisin.ouvert and voisin.dalle == r.collider and voisin.global_position.distance_to(t.origin) < Portail.TAILLE.x + 0.1:
-		_voler(r.position, null, Transform3D(), prochain)
-		_j.message.emit("Trop près de l'autre portail.", 1.6)
+	if voisin.ouvert and voisin.dalle == r.collider and voisin.global_position.distance_to(t.origin) < Portail.TAILLE.x + 2.0 * Portail.COURONNE:
+		_voler(r.position, r.normal, null, Transform3D())
+		_j.message.emit("Trop près de l'autre passage.", 1.6)
 		return
-	charges -= 1
-	_voler(t.origin, r.collider, t, prochain)
+	_voler(t * Vector3(Portail.CENTRE.x, Portail.CENTRE.y, 0), r.normal, r.collider, t)
 	prochain = 1 - prochain
 	change.emit()
 
 
-## La boule part du canon et s'ouvre en touchant.
-func _voler(but: Vector3, d: DallePortail, t: Transform3D, i: int) -> void:
-	var m := MeshInstance3D.new()
-	m.mesh = SphereMesh.new()
-	m.mesh.radius = 0.12
-	m.mesh.height = 0.24
-	m.mesh.radial_segments = 12
-	m.mesh.rings = 6
-	m.material_override = Portail._lueur((TEINTES[i] as Color).lightened(0.35))
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+## Le bloc sort du canon et file droit, en tournant sur lui-même.
+func _voler(but: Vector3, n: Vector3, d: DallePortail, t: Transform3D) -> void:
+	var m := Portail.bloc(TEINTES[prochain])
 	m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(m)
+	for q in m.find_children("*", "MeshInstance3D", true, false):
+		q.layers = 1
 	m.global_position = _j.noyau.global_position
-	_vols.append([m, m.global_position, but, 0.0, maxf(0.05, m.global_position.distance_to(but) / 85.0), d, t, i])
+	_vols.append({"n": m, "de": m.global_position, "a": but, "k": 0.0, "duree": maxf(0.06, m.global_position.distance_to(but) / VITESSE),
+		"etat": 0, "normale": n, "dalle": d, "place": t, "i": prochain, "v": Vector3.ZERO, "tour": 0.0})
+
+
+func _bouger(b: Dictionary, dt: float) -> void:
+	var m: Node3D = b.n
+	b.k += dt / b.duree
+	b.tour += dt * (17.0 if b.etat == 0 else 9.0)
+	var ou := m.global_position
+	match b.etat:
+		0:
+			ou = (b.de as Vector3).lerp(b.a, minf(1.0, b.k))
+		1:
+			b.v.y -= 16.0 * dt
+			ou += b.v * dt
+		2:
+			ou = (b.de as Vector3).lerp(_j.noyau.global_position, minf(1.0, b.k * b.k))
+	# la face vers Soren ; à l'arrivée, il se met à plat contre la pierre
+	var z: Vector3 = (_j.camera.global_position - ou).normalized()
+	if b.etat == 0 and b.dalle:
+		z = z.lerp(b.normale, smoothstep(0.75, 1.0, b.k)).normalized()
+	var x := (Vector3.UP if absf(z.y) < 0.95 else Vector3.RIGHT).cross(z).normalized()
+	m.global_transform = Transform3D(Basis(x, z.cross(x), z) * Basis(Vector3.BACK, b.tour) * Basis.from_scale(Vector3.ONE * 1.25 * (clampf(b.k * 4.0, 0.35, 1.0) if b.etat == 0 else (1.0 if b.etat == 1 else clampf((1.0 - b.k) * 4.0, 0.3, 1.0)))), ou)
+	if b.k < 1.0:
+		return
+	if b.etat == 0 and b.dalle:
+		_vols.erase(b)
+		m.queue_free()
+		_ouvrir(b.i, b.dalle, b.place)
+	elif b.etat == 0 and b.normale != Vector3.ZERO:
+		var f: Vector3 = (b.a - b.de).normalized()
+		b.v = f.bounce(b.normale) * 4.0 + b.normale * 2.0 + Vector3.UP * 2.0
+		b.etat = 1
+		b.k = 0.0
+		b.duree = 0.45
+		Sons.jouer("pince", -4.0, 1.3)
+		Etincelles.creer(get_parent(), b.a, TEINTES[b.i], 8, 4.0, 0.06)
+	elif b.etat < 2:
+		b.etat = 2
+		b.de = ou
+		b.k = 0.0
+		b.duree = clampf(ou.distance_to(_j.noyau.global_position) / 45.0, 0.3, 0.9)
+	else:
+		_vols.erase(b)
+		m.queue_free()
+		recharger(1)
+		Sons.jouer("pince", -9.0, 0.9)
 
 
 func fermer() -> void:
@@ -131,16 +180,8 @@ func _process(dt: float) -> void:
 	if _j == null:
 		return
 	_refus -= dt
-	for v in _vols.duplicate():
-		v[3] += dt / v[4]
-		v[0].global_position = (v[1] as Vector3).lerp(v[2], minf(1.0, v[3]))
-		if v[3] >= 1.0:
-			_vols.erase(v)
-			v[0].queue_free()
-			if v[5]:
-				_ouvrir(v[7], v[5], v[6])
-			else:
-				Etincelles.creer(get_parent(), v[2], TEINTES[v[7]], 12, 5.0, 0.07)
+	for b in _vols.duplicate():
+		_bouger(b, dt)
 	_roulis = lerpf(_roulis, 0.0, 1.0 - exp(-7.0 * dt))
 	_j.roulis_libre = _roulis
 	var g := _j.get_global_transform_interpolated().origin
@@ -159,11 +200,13 @@ func _process(dt: float) -> void:
 func _ouvrir(i: int, d: DallePortail, t: Transform3D) -> void:
 	# un nouveau portail, une nouvelle paire : elle repart avec tous ses passages
 	passages = passages_max
-	_degager(paire[i])
+	for q in paire:
+		_degager(q)              # l'autre iris se referme un instant, lui aussi
 	paire[i].ouvrir(d, t)
 	_suivis.clear()
-	Etincelles.creer(get_parent(), t.origin + t.basis.z * 0.2, TEINTES[i], 30, 6.0, 0.08)
-	Sons.jouer("energie", -7.0, 1.2 if i == 0 else 1.5)
+	Etincelles.creer(get_parent(), t * Vector3(Portail.CENTRE.x, Portail.CENTRE.y, 0.2), TEINTES[i], 16, 5.0, 0.07)
+	Sons.jouer("pince", -2.0, 0.55)
+	Sons.jouer("energie", -9.0, 1.2 if i == 0 else 1.5)
 	change.emit()
 
 
@@ -173,7 +216,7 @@ func _physics_process(_dt: float) -> void:
 	var oeil := _j.camera.global_position
 	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(oeil, oeil - _j.camera.global_basis.z * 80.0, 1))
 	vise = not r.is_empty() and r.collider is DallePortail and r.normal.dot(r.collider.global_basis.z) > 0.9
-	if paire[0].ouvert and paire[1].ouvert:
+	if pret():
 		_attirer(_dt)
 		_suivre(_j, _j.global_position + Vector3(0, _j._oeil, 0))
 		for o in get_tree().get_nodes_in_group("agrippables"):
@@ -182,6 +225,7 @@ func _physics_process(_dt: float) -> void:
 	elif not _exceptions.is_empty():
 		for c in _exceptions.keys():
 			_boucher(c)
+		_suivis.clear()
 
 
 ## Soren tombe vers un portail ouvert au sol : le passage le ramène doucement au milieu, pour ne pas rater l'entrée de peu.
@@ -214,8 +258,8 @@ func _suivre(c: PhysicsBody3D, p: Vector3) -> void:
 		var sol := absf(q.global_basis.z.y) > 0.7
 		var profond := 2.3 if sol else 1.3
 		# déjà engagé l'instant d'avant : même lancé de côté, il ne peut pas filer sous la pierre
-		var tenu: bool = c is Joueur and avant[i].is_finite() and l.z > -0.5 and l.z < _engage(q) and avant[i].z < _engage(q) and q.dedans(avant[i], 0.06)
-		if (q.dedans(l, 0.06) or tenu) and l.z > -2.2 and l.z < profond:
+		var tenu: bool = c is Joueur and avant[i].is_finite() and l.z > -0.5 and l.z < _engage(q) and avant[i].z < _engage(q) and q.accueille(avant[i], 0.06)
+		if ((q.accueille(l, 0.06) if c is Joueur else q.dedans(l, 0.06)) or tenu) and l.z > -2.2 and l.z < profond:
 			libres.append(q.dalle)
 			if c is Joueur:
 				# à moitié dans la pierre : l'encadrement le garde dans l'ouverture
@@ -230,13 +274,13 @@ func _suivre(c: PhysicsBody3D, p: Vector3) -> void:
 		var l: Vector3 = ici[i]
 		if not a.is_finite():
 			# un portail vient de changer : s'il était déjà au bord, il passe quand même
-			if l.z <= SEUIL and l.z > -0.5 and paire[i].dedans(l, 0.02):
+			if l.z <= SEUIL and l.z > -0.5 and paire[i].accueille(l, 0.02):
 				_passer(c, p, paire[i])
 				return
 			continue
 		if a.z > SEUIL and l.z <= SEUIL and a.z - l.z < 3.0:
 			var k := (a.z - SEUIL) / (a.z - l.z)
-			if paire[i].dedans(a.lerp(l, k), 0.02):
+			if paire[i].accueille(a.lerp(l, k), 0.02):
 				_passer(c, p, paire[i])
 				return
 	_suivis[c] = ici
@@ -247,19 +291,30 @@ func _engage(q: Portail) -> float:
 	return _j._oeil if q.global_basis.z.y > 0.7 else (0.28 if q.global_basis.z.y < -0.7 else 0.42)
 
 
+## Là où l'œil doit se tenir pour que le corps entier passe dans l'ouverture ronde.
+func _au_large(l: Vector3, sol: bool) -> Vector2:
+	var p := Vector2(l.x, l.y) - Portail.CENTRE
+	var bas := -Portail.TAILLE.y * 0.5 - Portail.CENTRE.y
+	if sol:
+		p = p.limit_length(Portail.RAYON - 0.38)
+		p.y = maxf(p.y, bas + 0.38)
+	else:
+		p.y = minf(p.y, Portail.RAYON - 0.28)
+		var x := maxf(0.25, sqrt(Portail.RAYON * Portail.RAYON - p.y * p.y) - 0.38)
+		p.x = clampf(p.x, -x, x)
+	return p + Portail.CENTRE
+
+
 func _border(q: Portail, l: Vector3, sol: bool) -> void:
-	var m := Vector2(Portail.TAILLE.x, Portail.TAILLE.y) * 0.5 - Vector2(0.38, 0.38 if sol else 0.0)
-	var axes := [[q.global_basis.x, l.x, m.x], [q.global_basis.y, l.y, m.y]] if sol else [[q.global_basis.x, l.x, m.x]]
-	for e in axes:
-		var trop: float = e[1] - clampf(e[1], -e[2], e[2])
-		if trop == 0.0:
-			continue
-		var d: Vector3 = e[0]
-		# doucement s'il y a la place, d'un coup si le corps touche déjà le bord
-		_j.global_position -= d * signf(trop) * maxf(minf(absf(trop), 0.05), absf(trop) - 0.20)
-		var v := _j.velocity.dot(d)
-		if v * trop > 0.0:
-			_j.velocity -= d * v
+	var trop := Vector2(l.x, l.y) - _au_large(l, sol)
+	if trop.length() < 0.0001:
+		return
+	var d := (q.global_basis * Vector3(trop.x, trop.y, 0)).normalized()
+	# doucement s'il y a la place, d'un coup si le corps touche déjà le bord
+	_j.global_position -= d * maxf(minf(trop.length(), 0.05), trop.length() - 0.20)
+	var v := _j.velocity.dot(d)
+	if v > 0.0:
+		_j.velocity -= d * v
 
 
 ## Une ouverture va se refermer : si Soren est dedans, elle le repousse du côté où il a la tête.
@@ -268,7 +323,7 @@ func _degager(q: Portail) -> void:
 		return
 	var l := q.global_transform.affine_inverse() * (_j.global_position + Vector3(0, _j._oeil, 0))
 	var e := _engage(q)
-	if not q.dedans(l, -0.35) or l.z < -0.5 or l.z >= e:
+	if not q.accueille(l, -0.35) or l.z < -0.5 or l.z >= e:
 		return
 	var n := q.global_basis.z
 	_j.global_position += n * (e + 0.03 - l.z)
@@ -309,9 +364,9 @@ func _passer(c: PhysicsBody3D, p: Vector3, a: Portail) -> void:
 	l.z = maxf(l.z, SEUIL + 0.01)
 	if c is Joueur:
 		# le corps entier doit tenir dans l'ouverture
-		l.x = clampf(l.x, 0.4 - Portail.TAILLE.x * 0.5, Portail.TAILLE.x * 0.5 - 0.4)
-		if absf(n.y) > 0.7:
-			l.y = clampf(l.y, 0.4 - Portail.TAILLE.y * 0.5, Portail.TAILLE.y * 0.5 - 0.4)
+		var large := _au_large(l, absf(n.y) > 0.7)
+		l.x = large.x
+		l.y = large.y
 	var o := b.global_transform * l
 	if c is Joueur:
 		var v: Vector3 = m.basis * c.velocity
@@ -375,14 +430,14 @@ func _epuiser() -> void:
 	await get_tree().create_timer(0.55).timeout
 	if passages > 0:
 		return
-	_j.message.emit("La paire est épuisée.", 1.8)
+	_j.message.emit("Les deux passages sont épuisés.", 1.8)
 	Sons.jouer("coupure", -8.0, 1.3)
 	fermer()
 
 
 ## Un tir du canon arrive sur une dalle : s'il tombe dans une ouverture, il ressort de l'autre côté.
 func traverser_tir(d: DallePortail, p: Vector3, v: Vector3) -> Array:
-	if not (paire[0].ouvert and paire[1].ouvert):
+	if not pret():
 		return []
 	var q := d.portail_en(p)
 	if q == null:

@@ -9,21 +9,21 @@ from formes import *
 NUIT_=['#27324d','#2b3753','#232d46','#2e3b59'];MURS_=['#1f2840','#232d48','#1c2439'];IVOIRE,TURQ_,OR2,OR_='#cdb893','#2f9c9a','#c98a35','#d8963c'
 blocs.sol=lambda x,z:np.full(np.shape(x),-500.);DALLES=[]
 DIRS={'+x':((0,0,-1),(0,1,0),(1,0,0)),'-x':((0,0,1),(0,1,0),(-1,0,0)),'+z':((1,0,0),(0,1,0),(0,0,1)),'-z':((-1,0,0),(0,1,0),(0,0,-1)),'+y':((1,0,0),(0,0,-1),(0,1,0)),'-y':((1,0,0),(0,0,1),(0,-1,0))}
-def dalle(n,p,t,d):
+def dalle(n,p,t,d,sol=False):
     x,y,z=[np.array(a,float) for a in DIRS[d]];m=np.stack([x,y,z],1);DALLES.append((np.array(p,float),x,y,z,t))
-    O.append(f'[node name="{n}" type="StaticBody3D" parent="Dalles"]\ntransform = Transform3D({", ".join("%g"%v for v in m.ravel())}, {p[0]}, {p[1]}, {p[2]})\nscript = ExtResource("dalle")\ntaille = Vector2({t[0]}, {t[1]})\n')
+    O.append(f'[node name="{n}" type="StaticBody3D" parent="Dalles"]\ntransform = Transform3D({", ".join("%g"%v for v in m.ravel())}, {p[0]}, {p[1]}, {p[2]})\nscript = ExtResource("dalle")\ntaille = Vector2({t[0]}, {t[1]})\n'+('au_sol = true\n' if sol else ''))
 def sol_troue(g,n,x,y,z,tx,tz,m=SOMBRE):
     """dalle de sol percée : tx, tz = le trou"""
     for a,b in(((x[0],x[1]),(tz[1],z[1])),((x[0],x[1]),(z[0],tz[0])),((x[0],tx[0]),tz),((tx[1],x[1]),tz)):
         if a[1]-a[0]>.05 and b[1]-b[0]>.05:B(g,n,a,y,b,m)
 O.append('[node name="Dalles" type="Node3D" parent="."]\n')
 # --- 1. franchir : un vide de 24 m
-g=groupe('E1_Franchir');B(g,'Sol',(-7,7),(-1.2,0),(-6,8),SOMBRE);B(g,'Fond',(-8,8),(0,8),(8,9),COQUE);porte(g,-8,-7,0,7,-6,8,COQUE,oz=(-3.2,1.2),oy=(0,3.4));dalle('D1a',(-7,1.7,-1),(4.4,3.4),'+x')
+g=groupe('E1_Franchir');B(g,'Sol',(-7,7),(-1.2,0),(-6,8),SOMBRE);B(g,'Fond',(-8,8),(0,8),(8,9),COQUE);porte(g,-8,-7,0,7,-6,8,COQUE,oz=(-3.2,1.2),oy=(0,3.4));dalle('D1a',(-7,1.7,-1),(4.4,3.4),'+x',True)
 for z in(-4.5,.5,5.5):B(g,'Colonne',(6.1,6.9),(0,7),(z-.4,z+.4),PALE)
 B(g,'Poutre',(6,7),(7,7.6),(-6,8),COQUE)
 # --- 2. monter : la dalle du bas est sur le mur de gauche, celle du haut au-dessus de la corniche
-g=groupe('E2_Monter');B(g,'Sol',(-7,7),(-1.2,0),(-56,-30),SOMBRE);porte(g,.2,6.2,0,4.4,-41,-40,COQUE,ox=(1,5.4),oy=(0,3.4));dalle('D1b',(3.2,1.7,-40),(4.4,3.4),'+z')
-porte(g,-8,-7,0,8,-56,-38,COQUE,oz=(-52.2,-47.8),oy=(0,3.4));dalle('D2a',(-7,1.7,-50),(4.4,3.4),'+x')
+g=groupe('E2_Monter');B(g,'Sol',(-7,7),(-1.2,0),(-56,-30),SOMBRE);porte(g,.2,6.2,0,4.4,-41,-40,COQUE,ox=(1,5.4),oy=(0,3.4));dalle('D1b',(3.2,1.7,-40),(4.4,3.4),'+z',True)
+porte(g,-8,-7,0,8,-56,-38,COQUE,oz=(-52.2,-47.8),oy=(0,3.4));dalle('D2a',(-7,1.7,-50),(4.4,3.4),'+x',True)
 for z in(-33,-37,-45,-53):B(g,'Colonne',(6.1,6.9),(0,7),(z-.4,z+.4),PALE)
 # --- 3. l'élan : un puits de 22 m, et une dalle très haut au-dessus du vide
 g=groupe('E3_Elan');sol_troue(g,'Corniche',(-7,7),(-1.2,8),(-70,-56),(-6,-1.6),(-68,-63.6))
@@ -31,15 +31,15 @@ porte(g,7,8,8,16,-70,-56,COQUE,oz=(-63.2,-58.8),oy=(9.6,13.2));dalle('D2b',(7,11
 sol_troue(g,'Fond',(-8.5,.9),(-15.2,-14),(-70.5,-61.1),(-6.2,-1.4),(-68.2,-63.4));dalle('D3a',(-3.8,-14,-65.8),(4.8,4.8),'+y')
 porte(g,-7,2.6,8,23,-71,-70,COQUE,ox=(-2.4,2.4),oy=(17.,21.));dalle('D3b',(0,19,-71),(4.8,4.),'-z');B(g,'Balcon',(2.6,7),(6.8,8),(-77,-70),SOMBRE)
 # --- 4. tirer au travers : la cible est derrière le mur de la fenêtre
-g=groupe('E4_Viser');B(g,'Sol',(-7,7),(4.8,6),(-117,-97),SOMBRE);porte(g,-8,-7,6,13,-117,-103,COQUE,oz=(-112.2,-107.8),oy=(6,9.4));dalle('D4a',(-7,7.7,-110),(4.4,3.4),'+x')
+g=groupe('E4_Viser');B(g,'Sol',(-7,7),(4.8,6),(-117,-97),SOMBRE);porte(g,-8,-7,6,13,-117,-103,COQUE,oz=(-112.2,-107.8),oy=(6,9.4));dalle('D4a',(-7,7.7,-110),(4.4,3.4),'+x',True)
 porte(g,7,8,6,13,-117,-99,COQUE,oz=(-108,-104.6),oy=(7,9.6));B(g,'SolCache',(8,17),(4.8,6),(-117,-99),SOMBRE);porte(g,17,18,6,13,-117,-99,COQUE,oz=(-108.8,-103.8),oy=(6.4,10.4));dalle('D4b',(17,8.4,-106.3),(5,4),'-x')
 B(g,'MurCache',(8,18),(6,13),(-99,-98),COQUE);B(g,'MurCache',(8,14),(6,13),(-118,-117),COQUE);porte(g,-14,14,6,20,-118,-117,COQUE,ox=(-2.6,2.6),oy=(6,11));O.append(f'[node name="Herse" type="StaticBody3D" parent="{g}"]\ntransform = {tr(0,8.5,-117.5)}\nscript = ExtResource("bloc")\ntaille = Vector3(5.2, 5, 0.6)\nmatiere = {FERME}\n')
 O.append(f'[node name="Cible" type="StaticBody3D" parent="{g}"]\ntransform = {tr(8.75,8.7,-111.6,math.pi/2)}\nscript = ExtResource("interrupteur")\nporte = NodePath("../Herse")\nduree = 10.0\n')
 # --- 5. la salle libre
 g=groupe('E5_Libre');sol_troue(g,'Sol',(-14,14),(4.8,6),(-148,-118),(-9,-3),(-136,-130));dalle('D5sol',(-6,6,-133),(6,6),'+y')
 sol_troue(g,'Plafond',(-14,14),(20,21.2),(-148,-118),(-9,-3),(-136,-130),COQUE);dalle('D5plafond',(-6,20,-133),(6,6),'-y')
-porte(g,-15,-14,6,20,-148,-118,COQUE,oz=(-128,-121),oy=(6,9.4));dalle('D5ouest',(-14,7.7,-124.5),(7,3.4),'+x');porte(g,14,15,6,20,-148,-118,COQUE,oz=(-141,-134),oy=(12,16));dalle('D5est',(14,14,-137.5),(7,4),'-x')
-porte(g,-14,14,6,20,-149,-148,COQUE,ox=(-4,4),oy=(6,10.85));dalle('D5fond',(0,8.425,-148),(8,4.85),'+z')
+porte(g,-15,-14,6,20,-148,-118,COQUE,oz=(-128,-121),oy=(6,9.4));dalle('D5ouest',(-14,7.7,-124.5),(7,3.4),'+x',True);porte(g,14,15,6,20,-148,-118,COQUE,oz=(-141,-134),oy=(12,16));dalle('D5est',(14,14,-137.5),(7,4),'-x')
+porte(g,-14,14,6,20,-149,-148,COQUE,ox=(-4,4),oy=(6,10.85));dalle('D5fond',(0,8.425,-148),(8,4.85),'+z',True)
 B(g,'Estrade',(5,13),(6,9),(-131,-123),SOMBRE)
 def noeud(p,n,x,y,z,s,props='',yaw=0,genre='Node3D'):O.append(f'[node name="{n}" type="{genre}" parent="{p}"]\ntransform = {tr(x,y,z,yaw)}\nscript = ExtResource("{s}")\n{props}\n')
 O.append('[node name="Eclats" type="Node3D" parent="."]\n')
