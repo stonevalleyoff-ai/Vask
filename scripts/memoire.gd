@@ -6,6 +6,7 @@ extends Outil
 @export var recharge := 2.5
 var active := false
 var _t := 0.0
+var _total := 10.0
 var _onde: MeshInstance3D
 var _bip := 0.0
 
@@ -35,7 +36,8 @@ func utiliser() -> void:
 		_finir()
 	elif jauge >= 1.0:
 		active = true
-		_t = duree
+		_total = duree + 4.0 * joueur.puiser_chaleur(0.45)
+		_t = _total
 		_bip = 0.0
 		joueur.canon.tir("frein")
 		Sons.jouer("chant", -6.0, 1.2)
@@ -73,7 +75,7 @@ func _physics_process(dt: float) -> void:
 		jauge = minf(1.0, jauge + dt / recharge)
 		return
 	_t -= dt
-	jauge = _t / duree
+	jauge = _t / _total
 	PetitOume.voile().set_shader_parameter("force", 1.0 if _t > 2.5 or fmod(_t, 0.4) > 0.16 else 0.45)
 	if _t < 2.5:
 		_bip -= dt

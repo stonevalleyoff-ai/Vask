@@ -6,6 +6,7 @@ extends Node3D
 const OR := Color(1.0, 0.74, 0.28)
 const VIOLET := Color(0.66, 0.46, 1.0)
 const GEL := Color(0.36, 0.86, 1.0)
+const ROUGE := Color(1.0, 0.26, 0.10)
 const FORCES := {"normal": 1.0, "charge": 2.7, "eclats": 2.0, "eclats_forts": 2.8, "frein": 1.7, "lancer": 1.8}
 const BOUCHE := Vector3(0, 0, -0.385)         # là où la boule grossit, entre les pinces
 const POUSSIERES := 40
@@ -31,6 +32,7 @@ var _teinte := OR
 var _plein := false
 var _souffle := 0.0
 var _port := 0.0
+var _baisse := 0.0
 var _flash: MeshInstance3D
 var _langue: MeshInstance3D
 var _onde: MeshInstance3D
@@ -187,6 +189,20 @@ func tir(genre: String) -> void:
 		e.douille(to_global(Vector3(0.10, 0.02, -0.26)), b * Vector3(randf_range(0.7, 1.1), randf_range(1.5, 1.9), randf_range(-1.9, -1.3)) + j.velocity * 0.8, teinte)
 
 
+## Trop chaud : tout s'ouvre et crache de la vapeur, le bras tombe un peu.
+func surchauffer() -> void:
+	_chaleur = 1.0
+	_pos.v += Vector3(0, -0.5, 1.4)
+	_rot.v += Vector3(-3.0, randf_range(-1, 1), 3.0)
+	for d: Doigt in _doigts:
+		d.vx += 9.0
+		d.vy += 7.0
+	var e := Effets.ici(self)
+	for c in [-0.10, 0.10]:
+		e.fumee(to_global(Vector3(c, 0.13, 0.02)), j.camera.global_basis * Vector3(signf(c) * 0.9, 1, 0), 7, 0.16, 1.4, 1.2)
+	e.eclairer(to_global(BOUCHE), Color(1.0, 0.35, 0.12), 1.6, 6.0)
+
+
 ## Les pinces claquent : prise, changement d'arme.
 func claquer() -> void:
 	for d: Doigt in _doigts:
@@ -223,6 +239,9 @@ func animer(dt: float, place: Vector3, angle: Vector3) -> void:
 	# une prise encombre : le bras s'écarte et s'allonge pour dégager la vue
 	_port = move_toward(_port, 1.0 if j.tenu else 0.0, dt * 4.5)
 	place += Vector3(0.10, -0.07, -0.16) * smoothstep(0.0, 1.0, _port)
+	_baisse = move_toward(_baisse, 1.0 if j.surchauffe else 0.0, dt * 4.0)
+	place += Vector3(0.02, -0.055, 0.03) * smoothstep(0.0, 1.0, _baisse)
+	angle += Vector3(-0.16, 0, 0.10) * smoothstep(0.0, 1.0, _baisse)
 	position = place + x.clamp(Vector3(-0.12, -0.14, -0.10), Vector3(0.12, 0.12, 0.24)) + Vector3(0, 0, 0.035 * c)
 	rotation = angle + r.clamp(Vector3.ONE * -0.55, Vector3.ONE * 0.55)
 	# --- fût, bobines, volets
@@ -234,7 +253,7 @@ func animer(dt: float, place: Vector3, angle: Vector3) -> void:
 	_bob += Vector3(1.0, -0.8, 1.25) * _vit_bob * dt
 	for i in 3:
 		_an.fixer("bobine%d" % (i + 1), Quaternion(Vector3.BACK, _bob[i]))
-	_chaleur = maxf(0.0, _chaleur - dt * 0.30)
+	_chaleur = maxf(j.chaleur, _chaleur - dt * 0.30)
 	var vo := clampf(maxf(c * 1.1, (_chaleur - 0.30) * 2.2), 0.0, 1.0)
 	if vo < 0.05 and _volet > 0.4 and _souffle <= 0.0:
 		_souffle = 0.35
@@ -244,12 +263,13 @@ func animer(dt: float, place: Vector3, angle: Vector3) -> void:
 	if _chaleur > 0.45 and c <= 0.0:
 		_souffle -= dt
 		if _souffle <= 0.0:
-			_souffle = 0.28
+			_souffle = 0.28 if not j.surchauffe else 0.09
 			var cote := 0.10 if randf() < 0.5 else -0.10
 			Effets.ici(self).fumee(to_global(Vector3(cote, 0.13, 0.02)), j.camera.global_basis * Vector3(signf(cote) * 0.5, 1, 0), 2, 0.09, 0.9, 0.7)
 	_pincer(dt, c)
 	# --- énergie : la couleur suit l'arme
-	_teinte = _teinte.lerp(VIOLET if _arme == "eclats" else OR, 1.0 - exp(-9.0 * dt))
+	# plus il chauffe, plus il rougit
+	_teinte = _teinte.lerp((VIOLET if _arme == "eclats" else OR).lerp(ROUGE, 0.85 * smoothstep(0.62, 0.95, j.chaleur)), 1.0 - exp(-9.0 * dt))
 	_debit += dt * (0.6 + 3.2 * c + 1.5 * _chaleur)
 	var ec := maxf(0.0, 1.0 - _t_flash / 0.18)
 	var bat := 0.06 * sin(Time.get_ticks_msec() * 0.0032)
@@ -279,6 +299,9 @@ func _pincer(dt: float, c: float) -> void:
 	elif j.objet_vise:
 		ax = 0.42
 		by = 0.30
+	elif j.surchauffe:
+		ax = 0.62
+		by = 0.42
 	elif c > 0.0:
 		ax = 0.16 + 0.46 * c
 		by = 0.34 * c
@@ -356,7 +379,6 @@ func _eclairs(dt: float, c: float) -> void:
 		_onde.scale = Vector3.ONE * 0.42
 		_onde.material_override.set_shader_parameter("teinte", v)
 		_rot.v += Vector3(1.2, 0, 1.6)
-		Sons.jouer("bip", -12.0, 1.5)
 	Effets.ici(self).eclairer(to_global(BOUCHE), _teinte, 0.10 + 0.55 * c * c, 4.0 + 3.0 * c)
 
 

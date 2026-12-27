@@ -33,6 +33,7 @@ func utiliser() -> void:
 		return
 	_pause = 0.3
 	vivant = not vivant
+	joueur.puiser_chaleur(0.25)
 	joueur.canon.tir("frein")
 	Sons.jouer("energie" if vivant else "fige", -11.0, 0.8 if vivant else 0.9)
 	joueur.message.emit("Le temps des Oumé reprend." if vivant else "Tout se fige.", 1.2)

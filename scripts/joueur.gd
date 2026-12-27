@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 signal message(texte: String, duree: float)
 signal mort
+signal en_surchauffe
 signal tire(genre: String, depuis: Vector3, vers: Vector3)
 ## Soren vient d'encaisser : part de vie perdue, et d'où ça vient (x à droite, y dans son dos ; nul si on ne sait pas).
 signal touche(part: float, ou: Vector2)
@@ -39,6 +40,18 @@ signal touche(part: float, ou: Vector2)
 @export var surf_direction := 30.0
 @export_group("Armes")
 @export var temps_charge := 0.75
+@export_subgroup("Chaleur du canon")
+## Ce que chauffe un tir : simple, puis en éclats. À 1, le canon surchauffe.
+@export var chauffe_tir := 0.045
+@export var chauffe_eclats := 0.15
+## Sous la bascule, le canon refroidit tout seul (par seconde) ; au-dessus, il s'emballe tout seul.
+@export var refroidit := 0.30
+@export var emballe := 0.08
+## En restant appuyé au-delà de la bascule.
+@export var surcharge := 0.20
+## Durée du blocage après une surchauffe.
+@export var duree_surchauffe := 2.2
+@export_subgroup("")
 @export var recharge_frein := 5.0
 @export_group("Confort")
 @export_range(0.1, 3.0) var sensibilite := 1.0
@@ -60,7 +73,13 @@ var a_frein := false
 var portails: Portails             # posé par la zone : Soren peut ouvrir des passages
 var outil: Outil                   # posé par la zone : Ancre, Mémoire, Écho ou moteur du temps
 var recharge := 0.0
-var charge := 0.0
+var charge := 0.0                 # de 0 à 1 : la boule entre les pinces
+var chaleur := 0.0                # la jauge du canon, de 0 à 1
+var surchauffe := false           # il refroidit, plus aucun tir ne part
+var armee := false                # une charge attend : le prochain appui la tire
+var _porte_charge := false
+var _depuis_tir := 9.0
+var _bip_chaud := 0.0
 var bas := false
 var invulnerable := 0.0
 var reprise := Vector3.ZERO
@@ -77,6 +96,7 @@ var secours := false              # réserve de secours : relève Soren une fois
 var gourde := false               # gourde oumée : la réserve de secours se remplit à chaque point d'eau
 var lampe: Lampe                  # lampe frontale, dans les sous-sols seulement
 var immersion := 0.0              # mètres d'eau au-dessus des pieds, posé par la zone
+const BASCULE := 0.75             # au-dessus, la chaleur monte toute seule jusqu'à la surchauffe
 const NOYE := 1.35                # au-delà, Soren a la tête sous l'eau : tout devient lent et léger
 var arme := "normal"
 var calme := false                # ni escalade ni course murale
@@ -799,11 +819,82 @@ func _armes(dt: float) -> void:
 	# relâche aussi quand l'appui a été perdu (fenêtre quittée, par exemple)
 	if _tenu and not tir_tactile and not Input.is_action_pressed("tirer"):
 		relacher()
-	if _tenu:
+	_chauffer(dt)
+	Sons.charge.volume_db = linear_to_db(maxf(0.0001, charge * (0.10 if _tenu else 0.035)))
+	Sons.charge.pitch_scale = 0.8 + charge * 0.8 + 0.5 * maxf(0.0, chaleur - BASCULE) / (1.0 - BASCULE)
+
+
+## La jauge unique du canon. Tirer en rafale et rester appuyé la font monter. Sous la bascule, elle redescend toute seule ;
+## au-dessus, elle s'emballe : il faut tirer la charge ou la dépenser dans un pouvoir oumé, sinon le canon surchauffe.
+func _chauffer(dt: float) -> void:
+	_depuis_tir += dt
+	if surchauffe:
+		chaleur = maxf(0.0, chaleur - dt / duree_surchauffe)
+		charge = 0.0
+		if chaleur <= 0.0:
+			surchauffe = false
+			canon.claquer()
+			Sons.jouer("pince", -10.0, 1.3)
+		return
+	if not actif or scan:
+		return
+	if tenu:
+		chaleur = maxf(0.0, chaleur - refroidit * dt)
+	elif _tenu:
 		_temps_tenu += dt
-		charge = clampf((_temps_tenu - 0.2) / temps_charge, 0.0, 1.0)
-	Sons.charge.volume_db = linear_to_db(maxf(0.0001, charge * 0.12))
-	Sons.charge.pitch_scale = 0.8 + charge * 1.2
+		if _temps_tenu > 0.2:
+			_porte_charge = true
+			chaleur += dt * (BASCULE / temps_charge if chaleur < BASCULE else surcharge)
+	elif chaleur >= BASCULE:
+		chaleur += emballe * dt
+	elif _porte_charge or _depuis_tir > 0.22:
+		chaleur = maxf(0.0, chaleur - refroidit * dt)
+	# à la bascule, la charge est prête. Un canon brûlant qu'on laisse souffler un instant en garde une aussi
+	if chaleur >= BASCULE and not tenu and (_porte_charge or _depuis_tir > 0.28):
+		if not armee:
+			_conseiller("charge", "Canon chargé : relâche, puis un nouvel appui tire.")
+		armee = true
+		_porte_charge = true
+	elif chaleur < BASCULE - 0.05:
+		armee = false
+	if chaleur < 0.04:
+		_porte_charge = false
+	charge = move_toward(charge, clampf(chaleur / BASCULE, 0.0, 1.0) if _porte_charge else 0.0, dt * 7.0)
+	if chaleur >= BASCULE:
+		# un bip à la bascule, puis de plus en plus pressés en approchant de la surchauffe
+		_bip_chaud -= dt
+		if _bip_chaud <= 0.0:
+			var k := (chaleur - BASCULE) / (1.0 - BASCULE)
+			_bip_chaud = lerpf(0.65, 0.11, smoothstep(0.15, 0.80, k))
+			Sons.jouer("bip", -15.0 + 4.0 * k, 1.5 + 0.35 * k)
+	else:
+		_bip_chaud = 0.0
+	if chaleur >= 1.0:
+		_surchauffer()
+
+
+func _surchauffer() -> void:
+	chaleur = 1.0
+	surchauffe = true
+	armee = false
+	_porte_charge = false
+	_tenu = false
+	_secousse = maxf(_secousse, 0.22)
+	canon.surchauffer()
+	Sons.jouer("vapeur", -9.0, 1.1)
+	Sons.jouer("coupure", -13.0, 1.5)
+	Ouie.faire(self, global_position, 0.6)
+	en_surchauffe.emit()
+	_conseiller("surchauffe", "Surchauffe : le canon refroidit. Tire ta charge avant, ou dépense-la dans un pouvoir.")
+
+
+## Un pouvoir oumé puise dans la chaleur du canon, et le refroidit. Rend la part obtenue, de 0 (canon froid) à 1.
+func puiser_chaleur(besoin: float) -> float:
+	var pris := minf(chaleur, besoin)
+	chaleur -= pris
+	if surchauffe and chaleur <= 0.05:
+		chaleur = 0.0
+	return pris / besoin
 
 
 func presser() -> void:
@@ -812,28 +903,39 @@ func presser() -> void:
 		return
 	if scan or _tenu or not actif or desarme:
 		return
+	if surchauffe:
+		Sons.jouer("pince", -12.0, 0.6)
+		return
 	_tenu = true
 	_temps_tenu = 0.0
-	if _cadence <= 0.0:
-		if arme == "eclats":
-			_cadence = 0.55
-			_gerbe(false)
-		else:
-			_cadence = 0.13
-			_tirer("normal")
-
-
-func relacher() -> void:
-	if not _tenu:
-		return
-	_tenu = false
-	if charge > 0.55:
+	if armee:
+		# la charge part, et emporte presque toute la chaleur
+		armee = false
+		_porte_charge = false
+		charge = 0.0
+		chaleur = maxf(0.08, chaleur - 0.65)
+		_depuis_tir = 0.0
 		if arme == "eclats":
 			_cadence = 0.55
 			_gerbe(true)
 		else:
+			_cadence = 0.2
 			_tirer("charge")
-	charge = 0.0
+	elif _cadence <= 0.0:
+		_depuis_tir = 0.0
+		if arme == "eclats":
+			_cadence = 0.55
+			chaleur += chauffe_eclats
+			_gerbe(false)
+		else:
+			_cadence = 0.13
+			chaleur += chauffe_tir
+			_tirer("normal")
+
+
+## Relâcher ne tire pas : la charge reste dans le canon.
+func relacher() -> void:
+	_tenu = false
 
 
 func tirer_portail() -> void:
@@ -854,7 +956,8 @@ func tirer_frein() -> void:
 		return
 	if not a_frein or recharge > 0.0 or scan or not actif:
 		return
-	recharge = recharge_frein
+	# la chaleur du canon nourrit le Frein : pris sur un canon chaud, il revient plus vite
+	recharge = maxf(2.2, recharge_frein * (1.0 - 0.4 * puiser_chaleur(0.45)))
 	_tirer("frein")
 
 
@@ -883,7 +986,6 @@ func changer_arme() -> void:
 	if not a_eclats:
 		return
 	arme = "eclats" if arme == "normal" else "normal"
-	charge = 0.0
 	_tenu = false
 	Sons.jouer("pince", -10.0, 1.4)
 	message.emit("Tir en éclats" if arme == "eclats" else "Tir précis", 1.2)
@@ -1094,6 +1196,8 @@ func attraper(o: ObjetLibre) -> void:
 		return
 	_tenu = false
 	charge = 0.0
+	armee = false
+	_porte_charge = false
 	tenu = o
 	_tenu_v = Vector3.ZERO
 	_tenu_p = o.global_position
@@ -1281,6 +1385,10 @@ func reapparaitre(texte := "") -> void:
 		prise.decrocher()
 	elan = 0.0
 	charge = 0.0
+	chaleur = 0.0
+	surchauffe = false
+	armee = false
+	_porte_charge = false
 	_tenu = false
 	invulnerable = 1.2
 	mort.emit()

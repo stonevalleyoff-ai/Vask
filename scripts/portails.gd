@@ -90,6 +90,7 @@ func tirer() -> void:
 	Sons.jouer("pince", -5.0, 0.75)
 	Sons.jouer("frein", -12.0, 1.35 if prochain == 0 else 1.6)
 	charges -= 1
+	_j.puiser_chaleur(0.25)
 	change.emit()
 	if r.is_empty():
 		_voler(o + f * 45.0, Vector3.ZERO, null, Transform3D())

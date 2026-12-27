@@ -117,6 +117,11 @@ func _draw() -> void:
 			draw_circle(l[n][0], l[n][1] + 8.0 + b * 8.0, Color("ff7a59", 0.35 + 0.4 * b))
 		draw_circle(l[n][0], l[n][1], Color("f4e26a", 0.75) if on else Color(0.04, 0.12, 0.15, 0.5))
 		draw_arc(l[n][0], l[n][1], 0, TAU, 40, Color(1, 0.97, 0.86, 0.6), 2.0, true)
+		if n == "Tir" and joueur.chaleur > 0.01:
+			# la chaleur du canon, autour du pouce
+			var c := joueur.chaleur
+			var col := Color("ffd45a").lerp(Color("ff8a3c"), smoothstep(0.35, 0.75, c)) if c < Joueur.BASCULE and not joueur.surchauffe else Color("ff4a2b")
+			draw_arc(l[n][0], l[n][1] - 4.0, -PI / 2.0, -PI / 2.0 + TAU * c, 48, col, 6.0, true)
 		if n == "Portail":
 			# la couleur du prochain portail
 			draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Portails.TEINTES[joueur.portails.prochain], 5.0, true)

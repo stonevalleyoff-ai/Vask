@@ -18,7 +18,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Sauter, rebondir de mur en mur | Espace | A |
 | Glisser | Maj ou C | B |
 | Esquiver | A | LB |
-| Tirer, maintenir pour charger | Clic gauche | RT |
+| Tirer ; maintenir pour charger, puis un nouvel appui pour tirer la charge | Clic gauche | RT |
 | Frein | Clic droit ou F | LT |
 | Pouvoir oumé des salles d'épreuve (portail, Ancre, Mémoire, Écho, Temps) | G, ou le bouton du Frein | Croix, gauche |
 | Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
@@ -34,7 +34,13 @@ Sur un écran tactile, les commandes s'affichent toutes seules. **Toucher une cr
 Tout est calculé en jeu, rien n'est une animation enregistrée (`scripts/canon.gd`) : le bras a du poids et traîne derrière la visée, le fût recule, les bobines tournent, les volets s'ouvrent quand il chauffe et laissent sortir la vapeur.
 
 - **Les tirs** (`scripts/projectile.gd`) : un corps de plasma qui part de la bouche du canon. Le tir en éclats retombe avec la pesanteur. À l'impact, une onde, une marque qui rougeoie, et des débris de la couleur de ce qui est touché, qui rebondissent et roulent (`scripts/effets.gd`). Les tirs éclairent les parois des grottes.
-- **La charge** : les pinces s'écartent, des poussières sont aspirées en spirale, une boule grossit entre elles, reliée par des arcs. Au départ, la cellule vidée saute de la chambre et tombe par terre. L'explosion pousse les objets autour.
+- **La charge** : tant qu'elle grossit ou qu'elle attend, les pinces s'écartent, des poussières sont aspirées en spirale, une boule grossit entre elles, reliée par des arcs. Au départ, la cellule vidée saute de la chambre et tombe par terre. L'explosion pousse les objets autour.
+- **La chaleur** (`_chauffer` dans `scripts/joueur.gd`) : une seule jauge, à droite du viseur et autour du bouton Tir. Tirer en rafale la fait monter, rester appuyé la fait monter plus vite.
+  - *Sous 75 %*, elle retombe toute seule. Une charge relâchée trop tôt se perd.
+  - *À 75 %*, un bip : la charge est prête. Relâcher ne tire pas, elle reste dans le canon ; un nouvel appui la tire et emporte presque toute la chaleur. Un canon rougi par une rafale en garde une aussi, dès qu'on le laisse souffler un instant.
+  - *Au-dessus*, elle monte toute seule, plus vite encore si on reste appuyé, et les bips se pressent. À 100 %, **surchauffe** : le canon s'ouvre, crache de la vapeur et ne tire plus pendant un peu plus de deux secondes.
+  - *Les pouvoirs oumés* puisent dans cette chaleur et refroidissent le canon. Canon chaud, le Frein revient en trois secondes au lieu de cinq, l'Ancre et la Mémoire durent jusqu'à quatre secondes de plus, l'Écho revient plus vite. Le portail et le moteur du temps refroidissent seulement. Canon froid, tous marchent comme avant.
+  - Tout se règle sur le nœud **Joueur**, groupe Armes, « Chaleur du canon ». Repères : environ 22 tirs d'affilée pour surchauffer, trois secondes pour une charge oubliée.
 - **Les pinces** remplacent les anciens pics. Elles s'ouvrent devant ce qu'elles peuvent saisir (coins jaunes dans la visière). **Tir** lance l'objet, avec une aide sur l'ennemi visé ; toucher l'objet, ou le bouton Frein, le repose. Caisses, bidons et pierres (`scripts/objet_libre.gd`) sont posés par `libre(…)` dans `outils/region_dunes.py` et par le groupe `Libres` dans `outils/grottes_jeu.py`. Un lancer vaut quatre à cinq tirs ; sur un boss, un tir chargé. Une caisse ou un bidon cassé laisse un peu d'énergie.
 - **Le ciblage** (`verrouiller`, `_suivre_verrou` dans `scripts/joueur.gd`) : anneau orange pour un ennemi, bleu pour une bête paisible. Le joystick fait alors tourner autour de la cible. Glisser le doigt décale la visée sans décrocher, pour chercher un point faible. On décroche en touchant de nouveau la cible ou d'un grand geste ; la cible se perd aussi si elle meurt, s'éloigne à plus de 70 mètres ou reste cachée deux secondes. Une bête se laisse cibler si elle est dans le groupe `cibles` ou `scannables` et possède `centre()` ; `rayon_cible` règle la taille de l'anneau, `visee_fine` coupe l'aide à la visée (chef, Colosse).
 
@@ -473,7 +479,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, sept zones de la région, dont les grottes et l'aqueduc, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
 **Style dessiné :** toute la surface, l'arène, le jardin lumineux, la galerie des racines et toutes les bêtes. Les autres salles des grottes et l'aqueduc ont encore l'ancien style.
 
@@ -490,9 +496,3 @@ Rien de tout cela n'est dans l'aventure : ce sont des notes.
 **Les portails dans l'aventure.** Ils existent dans la salle d'épreuve (voir plus haut). Reste à décider s'ils entrent dans le jeu, où Soren les trouve, et où se cachent les blocs de passage.
 
 **Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. Les six salles existent (voir plus haut) ; dans l'aventure, les terminaux restent à placer.
-
-**La chaleur du canon.** Une seule jauge pour le canon et les pouvoirs oumés.
-- Elle monte quand Soren tire en rafale, et plus vite quand il charge. Au bout, le canon surchauffe.
-- Le Frein, et peut-être le portail, puisent dedans : se servir d'un pouvoir refroidit le canon.
-- Rester appuyé charge et chauffe. Si on relâche, le canon reste chargé et on peut utiliser les pouvoirs ; un nouvel appui tire.
-- Bascule à 75 % : en dessous, la charge retombe toute seule ; au-dessus, elle s'emballe jusqu'à la surchauffe. Un bip marque les 75 %, et il s'accélère vers 95 %.

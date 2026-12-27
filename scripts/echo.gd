@@ -38,7 +38,8 @@ func utiliser() -> void:
 	get_parent().add_child(double)
 	joueur.canon.tir("frein")
 	Sons.jouer("fige", -12.0, 1.5)
-	jauge = 0.0
+	# sur un canon chaud, l'écho revient plus vite
+	jauge = 0.8 * joueur.puiser_chaleur(0.45)
 
 
 func remettre() -> void:

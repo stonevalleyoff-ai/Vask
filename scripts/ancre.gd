@@ -37,7 +37,7 @@ func utiliser() -> void:
 			v = _tenues[1]
 		_tenues.erase(v)
 		v.lacher()
-	vue.ancrer(duree)
+	vue.ancrer(duree + 4.0 * joueur.puiser_chaleur(0.25))
 	_tenues.append(vue)
 
 
@@ -81,7 +81,7 @@ func peindre(v: Control, bas: Vector2, _m: Vector2) -> void:
 		var tenue: BlocChute = _tenues[i] if i < _tenues.size() else null
 		v.draw_arc(q, 9.0, 0, TAU, 24, Color(1, 0.97, 0.86, 0.35), 2.0, true)
 		if tenue:
-			v.draw_arc(q, 9.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(tenue.reste / duree, 0.0, 1.0), 24, teinte, 4.0, true)
+			v.draw_arc(q, 9.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(tenue.reste / (duree + 4.0), 0.0, 1.0), 24, teinte, 4.0, true)
 		else:
 			v.draw_circle(q, 4.0, teinte)
 	if vue and not joueur.camera.is_position_behind(vue.centre()):

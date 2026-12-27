@@ -154,8 +154,8 @@ func _draw() -> void:
 		var t := Transform2D(r + k, m)
 		draw_polyline(PackedVector2Array([t * Vector2(-e, -e + 8), t * Vector2(-e, -e), t * Vector2(-e + 8, -e)]), col, 2.0, true)
 	draw_circle(m, 1.8, col)
-	if joueur.charge > 0.0:
-		draw_arc(m, 27.0, -PI / 2.0, -PI / 2.0 + TAU * joueur.charge, 40, OR, 3.0, true)
+	if joueur.chaleur > 0.01:
+		_chaleur(m)
 	var g := Vector2(size.x * 0.05, size.y * (0.12 if DisplayServer.is_touchscreen_available() else 0.93))
 	_jauge(g, joueur.energie / joueur.energie_max, Color("ff7a59") if joueur.energie < 30.0 else OR, 1.0)
 	_jauge(Vector2(size.x - g.x, g.y), joueur.elan, Color("ff7a59"), -1.0)
@@ -176,6 +176,27 @@ func _draw() -> void:
 		var y := size.y * 0.94
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL)
+
+
+## La chaleur du canon : une jauge courbe à droite du viseur, avec un cran à la bascule.
+func _chaleur(m: Vector2) -> void:
+	var c := joueur.chaleur
+	var bas := 0.95
+	var ampl := -1.9
+	var clign := 0.5 + 0.5 * sin(Time.get_ticks_msec() * (0.012 + 0.03 * maxf(0.0, c - 0.75) / 0.25))
+	var col := OR.lerp(Color("ff8a3c"), smoothstep(0.35, 0.75, c))
+	if c >= Joueur.BASCULE or joueur.surchauffe:
+		col = Color("ff4a2b").lerp(Color("ffd08a"), 0.55 * clign if not joueur.surchauffe else 0.0)
+	draw_arc(m, 46.0, bas, bas + ampl, 32, Color(NOIR, 0.55), 8.0, true)
+	draw_arc(m, 46.0, bas, bas + ampl * c, 32, col, 5.0, true)
+	var d := Vector2.from_angle(bas + ampl * Joueur.BASCULE)
+	draw_line(m + d * 40.0, m + d * 54.0, Color(1, 0.97, 0.86, 0.9), 2.0, true)
+	if joueur.armee:
+		# une charge attend
+		draw_arc(m, 27.0, 0, TAU, 40, Color(col, 0.55 + 0.4 * clign), 3.0, true)
+	if joueur.surchauffe:
+		draw_string_outline(get_theme_default_font(), m + Vector2(-100, 74), "SURCHAUFFE", HORIZONTAL_ALIGNMENT_CENTER, 200, 18, 6, Color(NOIR, 0.8))
+		draw_string(get_theme_default_font(), m + Vector2(-100, 74), "SURCHAUFFE", HORIZONTAL_ALIGNMENT_CENTER, 200, 18, Color(Color("ffb08a"), 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.012)))
 
 
 ## Les blocs de passage en réserve : une petite pierre à huit pans par bloc. Le trait du dessous dit combien de fois la paire peut encore servir.
