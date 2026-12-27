@@ -204,10 +204,11 @@ Elle n'attaque jamais.
 
 **Fabrication.** La caverne n'est pas en blocs : elle est creusée dans un champ de distance, puis maillée. Sa lumière et celle des plantes sont calculées d'avance, ce qui coûte très peu au téléphone.
 
-**Le style « réaliste cartoon », à l'essai dans le jardin lumineux seulement.** De grandes masses de couleur, peu de détails, des formes épaisses. Si l'essai plaît, les autres salles suivront.
+**Le style « réaliste cartoon ».** Deux salles témoins pour l'instant : le jardin lumineux et la galerie des racines. De grandes masses de couleur, peu de détails, des formes épaisses, aucun trait de contour. Si l'essai plaît, les autres salles suivront : ajouter leur code à `DESSINEES` (`outils/grottes.py`), leur zone à `dessin` (`outils/grottes_relief.py`) et leur matière dans `outils/grottes_scene.py`.
 
 - *Les formes* : `paver` et `styliser`, dans `outils/grottes_relief.py`. Les parois sont gonflées en grosses pierres rondes (`PAVE` règle leur taille), sans toucher au sol. `ROCHERS` et `POINTES` posent les rochers et les grosses stalactites ; `GEANTS`, dans `outils/grottes.py`, les grands cristaux.
 - *Les couleurs* : la fin de `teinte`, dans `outils/grottes.py`.
+- *Les racines* : leurs fibres suivent le bois, même couché (`fibres`, dans `outils/grottes.py`). *La pénombre* : `penombre`, sur la matière de la salle ; 1 au jardin, 0,42 dans la galerie, où la lampe doit servir.
 - *La matière* : `shaders/grotte_dessin.gdshader`. Lumière par paliers, creux sombres et arêtes claires entre les pierres, mousse aux bords nets, fissures rares et épaisses, ombres bleutées plutôt que noires. La terre est brune et l'eau bleue, pour qu'on ne confonde pas l'une avec l'autre ; `dessin` sur un nœud `Eau` lui donne ce style. L'avant-dernière ligne « un ton en dessous » règle la force générale des couleurs (0,84 ; 1 pour des couleurs pleines). Ce qui est commun aux deux matières de roche est dans `shaders/roche.gdshaderinc`.
 
 1. `outils/grottes_relief.py` : ce qui est creusé, ce qui est rempli, les lumières.

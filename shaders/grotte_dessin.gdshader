@@ -3,13 +3,16 @@ render_mode unshaded, cull_back, shadows_disabled;
 // Roche en « réaliste cartoon » : de grandes masses de couleur, une lumière posée par paliers, des creux bien marqués
 // entre les pierres, un liseré clair sur leurs arêtes, et seulement quelques fissures, épaisses au milieu et fines au bout.
 // Mêmes données que grotte.gdshader, sauf uv.x : bois (racines), et uv.y : distance au creux le plus proche, sur 3 mètres.
+// Sur le bois, uv.y et uv2.y disent où l'on est autour de la racine : les fibres la suivent, même couchée.
 #include "res://shaders/roche.gdshaderinc"
 varying vec3 pm;
 varying vec3 nm;
 varying vec4 propre;
 varying float jour_part;
+varying float vert;                 // uv2.y : là où la mousse et la terre ont le droit de pousser
 
 uniform vec4 mare = vec4(0.0, -999.0, 0.0, 1.0);      // centre de la mare (y : niveau de l'eau), et jusqu'où va sa rive
+uniform float penombre = 1.0;       // clarté des ombres : 1 dans une salle ouverte au jour, moins dans une salle où la lampe doit servir
 const float PALIERS = 0.95;         // nombre de paliers chaque fois que la lumière double
 
 void vertex() {
@@ -17,6 +20,7 @@ void vertex() {
 	nm = NORMAL;
 	propre = CUSTOM0;
 	jour_part = UV2.x;
+	vert = UV2.y;
 }
 
 vec3 trois(vec3 a, float e, float o) {
@@ -56,16 +60,15 @@ void fragment() {
 	float ton = smoothstep(0.45, 0.55, 0.5 + touche);
 	c *= mix(vec3(0.80, 0.82, 1.02), vec3(1.12, 1.10, 1.0), ton);
 	float sol = smoothstep(0.45, 0.70, nm.y);
+	float bois = step(0.5, UV.x);
 	float b = UV.y * 3.0 + (g.g - 0.5) * 0.45;
-	float creux = (1.0 - smoothstep(0.10, 0.62, b)) * (1.0 - sol);
-	float arete = smoothstep(0.55, 0.72, b) * (1.0 - smoothstep(0.90, 1.45, b)) * (1.0 - sol) * smoothstep(-0.35, 0.45, nm.y);
+	float creux = (1.0 - smoothstep(0.10, 0.62, b)) * (1.0 - sol) * (1.0 - bois);
+	float arete = (1.0 - bois) * smoothstep(0.55, 0.72, b) * (1.0 - smoothstep(0.90, 1.45, b)) * (1.0 - sol) * smoothstep(-0.35, 0.45, nm.y);
 	c = mix(c, c * vec3(0.26, 0.20, 0.42), creux * 0.85);
 	c *= 1.0 + 0.42 * arete;
 	// mousse posée sur le dessus des pierres et au sol, terre brune par plaques : des bords nets, festonnés
-	float bois = step(0.5, UV.x);
-	float bas = 1.0 - smoothstep(-40.0, -35.0, pm.y);
 	float feston = (d1 - 0.5) * 0.75;
-	float m = smoothstep(0.30, 0.345, nm.y + feston) * bas * (1.0 - bois);
+	float m = smoothstep(0.30, 0.345, nm.y + feston) * smoothstep(0.35, 0.60, vert + feston * 0.6) * (1.0 - bois);
 	float ourlet = m * (1.0 - smoothstep(0.345, 0.47, nm.y + feston));
 	vec3 mousse = mix(vec3(0.10, 0.29, 0.22), vec3(0.19, 0.41, 0.21), ton) * (1.0 + 0.20 * ourlet);
 	float d2 = doux(a, 0.021, 0.55);
@@ -74,19 +77,24 @@ void fragment() {
 	// un liseré sombre entre la terre et la mousse
 	mousse *= 1.0 - 0.35 * smoothstep(0.607, 0.622, d2) * (1.0 - smoothstep(0.628, 0.638, d2)) * smoothstep(0.62, 0.78, nm.y);
 	mousse *= 0.84 + 0.32 * smoothstep(0.35, 0.65, h.r);
+	// des touffes, posées en petites touches
+	vec3 tf = texture(grain, pm.xz * 0.115 + d1 * 0.04).rgb;
+	float touffe = smoothstep(0.80, 0.88, tf.b) * smoothstep(0.47, 0.53, d1) * smoothstep(0.80, 0.92, nm.y) * (1.0 - terre);
+	mousse *= 1.0 + touffe * (tf.g > 0.5 ? 0.30 : -0.22);
 	// la rive : du sable clair au bord de l'eau (l'écume est dans eau.gdshader)
 	float rive = 1.0 - smoothstep(0.80, 1.0, length(pm.xz - mare.xz) / mare.w);
 	float haut = pm.y - mare.y;
 	mousse = mix(mousse, vec3(0.40, 0.38, 0.30), rive * (1.0 - smoothstep(0.20, 0.25, haut + feston * 0.5)));
 	c = mix(c, mousse, m);
 	// les racines : de longues fibres
-	c *= 1.0 - bois * 0.30 * smoothstep(0.50, 0.56, textureLod(grain, vec2(atan(nm.x, nm.z) * 0.318310, pm.y * 0.012), 1.6).g);
+	float fil = textureLod(grain, vec2(atan(vert - 0.5, UV.y - 0.5) * 0.318310, dot(pm, vec3(0.010, 0.013, 0.008))), 1.6).g;
+	c *= 1.0 + bois * (0.16 * (1.0 - smoothstep(0.38, 0.42, fil)) - 0.32 * smoothstep(0.50, 0.55, fil));
 	// les fissures : rares, franches
 	float ici = smoothstep(0.54, 0.74, h.g + (g.r - 0.5) * 0.3) * (1.0 - sol) * (1.0 - COLOR.a) * (1.0 - m) * (1.0 - bois);
 	c *= 1.0 - 0.68 * (1.0 - smoothstep(0.0, 0.02 + 0.11 * ici, g.b)) * smoothstep(0.05, 0.4, ici);
 	vec3 fond = c;
 	// l'ombre n'est jamais noire : elle garde la couleur de la pierre, en plus bleu
-	c = c * teinte * force * 1.55 + c * vec3(0.21, 0.22, 0.33) * (0.60 + 0.40 * nm.y);
+	c = c * teinte * force * 1.55 + c * vec3(0.21, 0.22, 0.33) * (0.60 + 0.40 * nm.y) * penombre;
 	// plafond de verre : de grandes plaques, chacune sa teinte, un joint épais, un biseau clair
 	float vitre = smoothstep(0.20, 0.27, COLOR.a + (d1 - 0.5) * 0.30);
 	if (vitre > 0.0) {

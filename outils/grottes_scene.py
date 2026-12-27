@@ -12,12 +12,13 @@ def lum_en(x,y,z):l=C.eclaire(np.array([[x,y,z]],float),np.array([[0,1.,0]]),LAM
 groupe('Vues')
 for n in cles:
     O.append(f'[node name="{n}" type="Node3D" parent="Vues"]\n');p='Vues/'+n
-    O.append(f'[node name="Roche" type="StaticBody3D" parent="{p}"]\nscript = ExtResource("roche")\n');O.append(f'[node name="Dessin" type="MeshInstance3D" parent="{p}/Roche"]\nmesh = ExtResource("{res("roche_"+n)}")\nmaterial_override = SubResource("{"mdessin" if n=="g2" else "mroche"}")\n')
+    O.append(f'[node name="Roche" type="StaticBody3D" parent="{p}"]\nscript = ExtResource("roche")\n');O.append(f'[node name="Dessin" type="MeshInstance3D" parent="{p}/Roche"]\nmesh = ExtResource("{res("roche_"+n)}")\nmaterial_override = SubResource("{dict(g2="mdessin",g4="mgalerie").get(n,"mroche")}")\n')
 def piece(x,y,z):return cles[int(np.argmin([max(abs(x-c[0])/r[0],abs(y-c[1])/r[1],abs(z-c[2])/r[2]) for c,r in SALLES3D.values()]))]
 for n,(pl,T_) in SE.items():
     c=T_[:,9:12].mean(0);O.append(f'[node name="{n}" type="MultiMeshInstance3D" parent="Vues/{piece(*c)}"]\nmultimesh = ExtResource("{res(n,"MultiMesh")}")\nmaterial_override = SubResource("mflore")\nvisibility_range_end = {dict(mousse=32,champi=50,fougere=58,corolle=48,roseau=70).get(pl,0)}.0\n')
 for i,(x,y,z,e,c,p) in enumerate(GEANTS):
-    O.append(f'[node name="Geant{i+1}" type="StaticBody3D" parent="Vues/g2"]\ntransform = {tr(x,y,z,0)}\n');O.append(f'[node name="Forme" type="CollisionShape3D" parent="Vues/g2/Geant{i+1}"]\ntransform = Transform3D(1, {-p[0]*.8:.3f}, 0, 0, 1, 0, 0, {-p[1]*.8:.3f}, 1, {-p[0]*e*.36:.2f}, {e*.36:.2f}, {-p[1]*e*.36:.2f})\nshape = SubResource("geant{i+1}")\n')
+    if x<204:continue      # au fond de la fosse, on passe au travers : s'y percher empêcherait la reprise
+    O.append(f'[node name="Geant{i+1}" type="StaticBody3D" parent="Vues/{"g2" if x>204 else "g4"}"]\ntransform = {tr(x,y,z,0)}\n');O.append(f'[node name="Forme" type="CollisionShape3D" parent="Vues/{"g2" if x>204 else "g4"}/Geant{i+1}"]\ntransform = Transform3D(1, {-p[0]*.8:.3f}, 0, 0, 1, 0, 0, {-p[1]*.8:.3f}, 1, {-p[0]*e*.36:.2f}, {e*.36:.2f}, {-p[1]*e*.36:.2f})\nshape = SubResource("geant{i+1}")\n')
 for x,z,y,r,c,b in PARA:
     h=y-C.sol(x,z,y-.6);pc=piece(x,y,z);noeud('Vues/'+pc,'Parasol','StaticBody3D',x,y,z,'parasol',f'rayon = {r}\nhaut = {h:.2f}\nteinte = "{c}"\nrebond = {float(b)}\nlumiere = {v3(np.clip(lum_en(x,y+.6,z),.12,1.6))}')
 def rai(x,y,z,h,r,f,pc=None,tan=0.):
@@ -46,6 +47,11 @@ shader_parameter/grain = ExtResource("grain")
 shader = ExtResource("sdessin")
 shader_parameter/grain = ExtResource("grain")
 shader_parameter/mare = Vector4(240, -68.35, -104, 14)
+
+[sub_resource type="ShaderMaterial" id="mgalerie"]
+shader = ExtResource("sdessin")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/penombre = 0.42
 '''+''.join(f'\n[sub_resource type="CylinderShape3D" id="geant{i+1}"]\nheight = {g[3]*.86:.2f}\nradius = {g[3]*.17:.2f}\n' for i,g in enumerate(GEANTS))+'''
 
 [sub_resource type="ShaderMaterial" id="mflore"]

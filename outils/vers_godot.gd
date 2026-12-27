@@ -27,15 +27,16 @@ func _initialize() -> void:
 		var format := int(Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		if m.has("w"):
 			# couleur propre et part vivante, un octet chacune ; part du jour à côté
-			var w := b.slice(int(m.w), int(m.w) + int(m.n) * 20).to_float32_array()
+			var nw := int(m.get("nw", 5))
+			var w := b.slice(int(m.w), int(m.w) + int(m.n) * nw * 4).to_float32_array()
 			var o := PackedByteArray()
 			o.resize(int(m.n) * 4)
 			var u2 := PackedVector2Array()
 			u2.resize(int(m.n))
 			for i in int(m.n):
 				for k in 4:
-					o[i * 4 + k] = clampi(roundi(w[i * 5 + k] * 255.0), 0, 255)
-				u2[i] = Vector2(w[i * 5 + 4], 0)
+					o[i * 4 + k] = clampi(roundi(w[i * nw + k] * 255.0), 0, 255)
+				u2[i] = Vector2(w[i * nw + 4], w[i * nw + 5] if nw > 5 else 0.0)
 			t[Mesh.ARRAY_CUSTOM0] = o
 			t[Mesh.ARRAY_TEX_UV2] = u2
 			format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
