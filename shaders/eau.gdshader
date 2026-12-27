@@ -6,6 +6,7 @@ uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform vec3 fond = vec3(0.02, 0.16, 0.20);
 uniform vec3 reflet = vec3(0.45, 1.0, 0.85);
 uniform bool rond = true;
+uniform bool dessin = false;
 varying vec3 pm;
 
 void vertex() {
@@ -23,4 +24,15 @@ void fragment() {
 	float f = faisceau(pm);
 	ALBEDO += vec3(1.0, 0.92, 0.78) * f * (0.010 + 0.16 * smoothstep(0.70, 1.0, 1.0 - b) * (0.3 + a)) + fond * feux(pm, vec3(0.0, 1.0, 0.0)) * 2.0;
 	ALPHA = (0.62 + 0.3 * rase) * (rond ? 1.0 - smoothstep(0.90, 1.0, r) : 1.0);
+	if (dessin) {
+		// clair au bord, profond au milieu, par paliers ; de larges reflets qui glissent
+		float bord = r + (a - 0.5) * 0.10;
+		vec3 c = mix(reflet, fond, 1.0 - smoothstep(0.50, 0.56, bord) * 0.5 - smoothstep(0.76, 0.81, bord) * 0.5);
+		float large = texture(grain, pm.xz * 0.055 + vec2(TIME * 0.006, -TIME * 0.004) + a * 0.03).b;
+		c += vec3(0.20, 0.34, 0.38) * (1.0 - smoothstep(0.03, 0.09, large)) * (0.35 + 0.65 * smoothstep(0.45, 0.60, a));
+		c += vec3(0.10, 0.20, 0.24) * rase;
+		c = mix(c, vec3(0.72, 0.90, 0.92), smoothstep(0.925, 0.94, bord) * 0.8);
+		ALBEDO = c + vec3(1.0, 0.92, 0.78) * f * 0.05 + reflet * feux(pm, vec3(0.0, 1.0, 0.0)) * 0.8;
+		ALPHA = (0.90 + 0.08 * rase) * (1.0 - smoothstep(0.965, 0.985, bord));
+	}
 }

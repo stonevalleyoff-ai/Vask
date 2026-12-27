@@ -277,6 +277,7 @@ shader_parameter/grain = ExtResource("grain")
 [sub_resource type="ShaderMaterial" id="mdessin"]
 shader = ExtResource("sdessin")
 shader_parameter/grain = ExtResource("grain")
+shader_parameter/mare = Vector4(240, -68.35, -104, 14)
 
 [sub_resource type="CylinderShape3D" id="geant1"]
 height = 6.36
@@ -1927,8 +1928,9 @@ force = 0.2
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 240.000, -68.350, -104.000)
 script = ExtResource("eau")
 taille = Vector2(25.0, 21.0)
-fond = Vector3(0.020, 0.150, 0.190)
-reflet = Vector3(0.450, 1.000, 0.850)
+fond = Vector3(0.030, 0.170, 0.340)
+reflet = Vector3(0.100, 0.420, 0.560)
+dessin = true
 
 [node name="Eau" type="MeshInstance3D" parent="Vues/g8"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 80.000, -65.280, -31.000)

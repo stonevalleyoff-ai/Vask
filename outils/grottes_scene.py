@@ -24,8 +24,8 @@ def rai(x,y,z,h,r,f,pc=None,tan=0.):
     noeud('Vues/'+(pc or piece(x,y-h/2,z)),'Rai','MeshInstance3D',x,y-h/2,z,'rai',f'rayon = {r}\nhauteur = {h}\nforce = {f}')
 rai(322.5,-15,-160,46,6,.30,'g1')
 for a in((246,-26,-100,42,7,.17),(268,-28,-112,38,5,.15),(224,-28,-94,36,4.6,.15),(238,-30,-120,34,3.,.12),(258,-28,-84,36,3.4,.13),(112,-20,-104,42,6,.16),(74,-20,-80,42,5,.13),(126,-24,-66,36,3.4,.13),(88,-40,-150,20,4.4,.20),(120,-40,-146,19,3,.14),(196,-48,-62,18,3.6,.13),(127,-12.6,-40,8,2,.2)):rai(*a)
-def eau(x,z,y,rx,rz,fond,refl,pc):noeud('Vues/'+pc,'Eau','MeshInstance3D',x,y,z,'eau',f'taille = Vector2({rx*2}, {rz*2})\nfond = {v3(fond)}\nreflet = {v3(refl)}')
-eau(240,-104,-68.35,12.5,10.5,(.02,.15,.19),(.45,1.,.85),'g2');eau(80,-31,-65.28,8,6.6,(.16,.10,.07),(1.,.78,.5),'g8')
+def eau(x,z,y,rx,rz,fond,refl,pc,plus=''):noeud('Vues/'+pc,'Eau','MeshInstance3D',x,y,z,'eau',f'taille = Vector2({rx*2}, {rz*2})\nfond = {v3(fond)}\nreflet = {v3(refl)}'+plus)
+eau(240,-104,-68.35,12.5,10.5,(.03,.17,.34),(.10,.42,.56),'g2','\ndessin = true');eau(80,-31,-65.28,8,6.6,(.16,.10,.07),(1.,.78,.5),'g8')
 exec(open('outils/grottes_jeu.py').read())
 ENT='''[gd_scene format=3]
 
@@ -45,6 +45,7 @@ shader_parameter/grain = ExtResource("grain")
 [sub_resource type="ShaderMaterial" id="mdessin"]
 shader = ExtResource("sdessin")
 shader_parameter/grain = ExtResource("grain")
+shader_parameter/mare = Vector4(240, -68.35, -104, 14)
 '''+''.join(f'\n[sub_resource type="CylinderShape3D" id="geant{i+1}"]\nheight = {g[3]*.86:.2f}\nradius = {g[3]*.17:.2f}\n' for i,g in enumerate(GEANTS))+'''
 
 [sub_resource type="ShaderMaterial" id="mflore"]

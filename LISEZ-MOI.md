@@ -208,7 +208,7 @@ Elle n'attaque jamais.
 
 - *Les formes* : `paver` et `styliser`, dans `outils/grottes_relief.py`. Les parois sont gonflées en grosses pierres rondes (`PAVE` règle leur taille), sans toucher au sol. `ROCHERS` et `POINTES` posent les rochers et les grosses stalactites ; `GEANTS`, dans `outils/grottes.py`, les grands cristaux.
 - *Les couleurs* : la fin de `teinte`, dans `outils/grottes.py`.
-- *La matière* : `shaders/grotte_dessin.gdshader`. Lumière par paliers, creux sombres et arêtes claires entre les pierres, mousse aux bords nets, fissures rares et épaisses, ombres bleutées plutôt que noires. Ce qui est commun aux deux matières de roche est dans `shaders/roche.gdshaderinc`.
+- *La matière* : `shaders/grotte_dessin.gdshader`. Lumière par paliers, creux sombres et arêtes claires entre les pierres, mousse aux bords nets, fissures rares et épaisses, ombres bleutées plutôt que noires. La terre est brune et l'eau bleue, pour qu'on ne confonde pas l'une avec l'autre ; `dessin` sur un nœud `Eau` lui donne ce style. L'avant-dernière ligne « un ton en dessous » règle la force générale des couleurs (0,84 ; 1 pour des couleurs pleines). Ce qui est commun aux deux matières de roche est dans `shaders/roche.gdshaderinc`.
 
 1. `outils/grottes_relief.py` : ce qui est creusé, ce qui est rempli, les lumières.
 2. `outils/grottes_flore.py` : les plantes. `outils/grottes_jeu.py` : salles, recoins, objets, bêtes.

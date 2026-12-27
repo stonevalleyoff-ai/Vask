@@ -9,6 +9,7 @@ varying vec3 nm;
 varying vec4 propre;
 varying float jour_part;
 
+uniform vec4 mare = vec4(0.0, -999.0, 0.0, 1.0);      // centre de la mare (y : niveau de l'eau), et jusqu'où va sa rive
 const float PALIERS = 0.95;         // nombre de paliers chaque fois que la lumière double
 
 void vertex() {
@@ -60,19 +61,23 @@ void fragment() {
 	float arete = smoothstep(0.55, 0.72, b) * (1.0 - smoothstep(0.90, 1.45, b)) * (1.0 - sol) * smoothstep(-0.35, 0.45, nm.y);
 	c = mix(c, c * vec3(0.26, 0.20, 0.42), creux * 0.85);
 	c *= 1.0 + 0.42 * arete;
-	// mousse posée sur le dessus des pierres et au sol, terre violette par plaques : des bords nets, festonnés
+	// mousse posée sur le dessus des pierres et au sol, terre brune par plaques : des bords nets, festonnés
 	float bois = step(0.5, UV.x);
 	float bas = 1.0 - smoothstep(-40.0, -35.0, pm.y);
 	float feston = (d1 - 0.5) * 0.75;
 	float m = smoothstep(0.30, 0.345, nm.y + feston) * bas * (1.0 - bois);
 	float ourlet = m * (1.0 - smoothstep(0.345, 0.47, nm.y + feston));
-	vec3 mousse = mix(vec3(0.07, 0.36, 0.27), vec3(0.16, 0.52, 0.23), ton) * (1.0 + 0.20 * ourlet);
+	vec3 mousse = mix(vec3(0.10, 0.29, 0.22), vec3(0.19, 0.41, 0.21), ton) * (1.0 + 0.20 * ourlet);
 	float d2 = doux(a, 0.021, 0.55);
-	float terre = smoothstep(0.600, 0.612, d2) * smoothstep(0.62, 0.78, nm.y);
-	mousse = mix(mousse, mix(vec3(0.24, 0.13, 0.30), vec3(0.33, 0.19, 0.36), smoothstep(0.655, 0.667, d2)), terre);
+	float terre = smoothstep(0.622, 0.634, d2) * smoothstep(0.62, 0.78, nm.y);
+	mousse = mix(mousse, mix(vec3(0.25, 0.18, 0.14), vec3(0.33, 0.25, 0.18), smoothstep(0.670, 0.682, d2)), terre);
 	// un liseré sombre entre la terre et la mousse
-	mousse *= 1.0 - 0.35 * smoothstep(0.585, 0.600, d2) * (1.0 - smoothstep(0.606, 0.616, d2)) * smoothstep(0.62, 0.78, nm.y);
+	mousse *= 1.0 - 0.35 * smoothstep(0.607, 0.622, d2) * (1.0 - smoothstep(0.628, 0.638, d2)) * smoothstep(0.62, 0.78, nm.y);
 	mousse *= 0.84 + 0.32 * smoothstep(0.35, 0.65, h.r);
+	// la rive : du sable clair au bord de l'eau (l'écume est dans eau.gdshader)
+	float rive = 1.0 - smoothstep(0.80, 1.0, length(pm.xz - mare.xz) / mare.w);
+	float haut = pm.y - mare.y;
+	mousse = mix(mousse, vec3(0.40, 0.38, 0.30), rive * (1.0 - smoothstep(0.20, 0.25, haut + feston * 0.5)));
 	c = mix(c, mousse, m);
 	// les racines : de longues fibres
 	c *= 1.0 - bois * 0.30 * smoothstep(0.50, 0.56, textureLod(grain, vec2(atan(nm.x, nm.z) * 0.318310, pm.y * 0.012), 1.6).g);
@@ -90,12 +95,14 @@ void fragment() {
 		float joint = 0.030 + 0.115 * smoothstep(0.40, 0.66, g.r);
 		// la teinte change lentement d'un bout à l'autre du plafond ; la plaque, elle, est unie
 		float t = smoothstep(0.35, 0.65, texture(grain, pm.xz * 0.0052 + 0.15).r);
-		vec3 v = mix(vec3(0.05, 0.50, 0.72), vec3(0.46, 0.86, 0.50), t);
+		vec3 v = mix(vec3(0.05, 0.50, 0.72), vec3(0.42, 0.72, 0.50), t);
 		v *= 0.70 + 0.30 * smoothstep(0.20, 0.60, p);
 		v = mix(vec3(0.015, 0.10, 0.12), v, smoothstep(joint * 0.6, joint, p));
 		v += vec3(0.16, 0.18, 0.20) * smoothstep(joint, joint + 0.05, p) * (1.0 - smoothstep(joint + 0.08, joint + 0.24, p));
 		c = mix(c, v * (0.40 + 0.72 * COLOR.a) * jour, vitre);
 	}
+	// un ton en dessous : les couleurs restent nettes sans crier
+	c = mix(vec3(dot(c, vec3(0.30, 0.55, 0.15))), c, 0.84);
 	c *= 1.0 - 0.95 * sombre;
 	// éclair d'un tir, charge du canon : même calcul que la roche ordinaire
 	vec3 vl = lueur.xyz - pm;

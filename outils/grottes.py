@@ -46,9 +46,9 @@ def teinte(P,N):
     veine=np.exp(-(np.abs(bx(P,11,5))/.045)**2)*L(.55,.2,np.abs(N[:,1]))*np.clip(dans(P,18,-92,34,30)+dans(P,14,5,20,22)+(x<34)*(z>-76)*1.,0,1)
     # le jardin, en aplats francs : de grandes zones de pierre bleue, violette et turquoise, des mousses vives, des racines orange
     J_=GR.au_jardin(P);J_=np.where((np.abs(x-248)<50)&(np.abs(z+104)<43),np.clip(J_*3,0,1),0.);i=np.flatnonzero(J_>0);p=P[i];b_,r_=GR.pierres(p);g1=bx(p,19,7);g2_=bx(p,14,8);n1=N[i,1]
-    f=mix((.10,.27,.46),(.30,.17,.50),L(-.25,.25,g1+(p[:,1]+50)*.018));f=mix(f,(.06,.40,.42),L(.10,.45,g2_-(p[:,1]+56)*.03));f=f*(.80+.42*r_)[:,None]
-    s_=mix((.09,.40,.27),(.17,.54,.25),L(-.1,.1,bx(p,9,9)));f=mix(f,s_,L(.50,.72,n1)*.6)       # la mousse et la terre sont peintes par la matière
-    f=np.where((rc[i]>0)[:,None],mix((.52,.17,.13),(.88,.44,.16),L(-66,-50,p[:,1])*L(-24,-34,p[:,1])),f);c[i]=mix(c[i],f,J_[i])
+    f=mix((.13,.25,.36),(.25,.20,.36),L(-.25,.25,g1+(p[:,1]+50)*.018));f=mix(f,(.11,.33,.35),L(.10,.45,g2_-(p[:,1]+56)*.03));f=f*(.80+.42*r_)[:,None]
+    s_=mix((.12,.31,.23),(.20,.41,.22),L(-.1,.1,bx(p,9,9)));f=mix(f,s_,L(.50,.72,n1)*.6)       # la mousse et la terre sont peintes par la matière
+    f=np.where((rc[i]>0)[:,None],mix((.42,.19,.14),(.72,.42,.22),L(-66,-50,p[:,1])*L(-24,-34,p[:,1])),f);c[i]=mix(c[i],f,J_[i])
     global CREUX,BOIS;BOIS=(rc>0)*1.;CREUX=np.ones(len(P));CREUX[i]=np.where(rc[i]>0,1.,np.maximum(np.clip(b_/3,0,1),L(.45,.70,n1)))
     return np.clip(c,0,1),verre,veine
 def proche(seg):
