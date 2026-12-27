@@ -139,6 +139,7 @@ func _grosse_boule(g: String) -> void:
 	var t := StandardMaterial3D.new()
 	t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	t.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	t.disable_fog = true
 	t.vertex_color_use_as_albedo = true
 	t.vertex_color_is_srgb = true
 	_traine.material_override = t

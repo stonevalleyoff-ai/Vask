@@ -34,8 +34,8 @@ void fragment() {
 		float ray = abs(fract(b / 6.2832 * k + h2(vec2(float(i), 3.0))) - 0.5) / k * 6.2832 * d;
 		float rond = abs(fract(d / fissures[i].z * 3.0 + bruit(vec2(floor(b / 6.2832 * k) * 3.7, float(i))) * 0.9) - 0.5) * fissures[i].z / 3.0;
 		float lr = fissures[i].z * (0.35 + 0.65 * h2(vec2(floor(b / 6.2832 * k + h2(vec2(float(i), 3.0))), float(i))));
-		float t1 = smoothstep(0.0024, 0.0008, ray) * step(d, lr);
-		float t2 = smoothstep(0.0016, 0.0004, rond) * step(d, fissures[i].z * 0.62) * step(0.5, h2(floor(vec2(b * k * 0.16, d / fissures[i].z * 3.0))));
+		float t1 = (1.0 - smoothstep(0.0008, 0.0024, ray)) * step(d, lr);
+		float t2 = (1.0 - smoothstep(0.0004, 0.0016, rond)) * step(d, fissures[i].z * 0.62) * step(0.5, h2(floor(vec2(b * k * 0.16, d / fissures[i].z * 3.0))));
 		float m = max(t1, t2) * (1.0 - d / fissures[i].z * 0.55);
 		COLOR = mix(COLOR, vec4(0.92, 0.98, 1.0, 1.0), m * 0.75);
 		COLOR.a = max(COLOR.a, m * 0.75);

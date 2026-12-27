@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_add, unshaded, cull_disabled, depth_draw_never;
+render_mode blend_add, unshaded, cull_disabled, depth_draw_never, fog_disabled;
 uniform vec3 teinte : source_color = vec3(0.56, 0.91, 1.0);
 uniform float force = 0.6;
 void fragment() {

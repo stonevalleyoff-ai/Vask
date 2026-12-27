@@ -43,6 +43,7 @@ class Bout:
 class Choc:
 	var noeud: Node3D
 	var flash: MeshInstance3D
+	var halo: MeshInstance3D                    # la lueur qui se répand dans l'air, bien plus large que l'étoile
 	var onde: MeshInstance3D
 	var marque: MeshInstance3D
 	var t := 99.0
@@ -105,9 +106,12 @@ func _ready() -> void:
 		var c := Choc.new()
 		c.noeud = Node3D.new()
 		c.flash = carre(0, true)
+		c.halo = carre(2, true)
+		for q in [c.flash, c.halo]:
+			q.material_override.set_shader_parameter("avance", 0.55)
 		c.onde = carre(1, false)
 		c.marque = carre(3, false)
-		for q in [c.flash, c.onde, c.marque]:
+		for q in [c.flash, c.halo, c.onde, c.marque]:
 			c.noeud.add_child(q)
 		c.noeud.visible = false
 		add_child(c.noeud)
@@ -144,6 +148,7 @@ func _gerbe_neuve() -> CPUParticles3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.disable_fog = true
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
 	e.material_override = m
@@ -339,7 +344,7 @@ func impact(p: Vector3, n: Vector3, teinte: Color, gros := 1.0, matiere := Color
 	c.noeud.global_basis = Basis(x, n.cross(x), n).orthonormalized()
 	c.marque.visible = marque
 	var t := Vector3(teinte.r, teinte.g, teinte.b)
-	for q in [c.flash, c.onde, c.marque]:
+	for q in [c.flash, c.halo, c.onde, c.marque]:
 		q.material_override.set_shader_parameter("teinte", t)
 		q.material_override.set_shader_parameter("graine", randf())
 	c.onde.position.z = 0.05
@@ -349,7 +354,7 @@ func impact(p: Vector3, n: Vector3, teinte: Color, gros := 1.0, matiere := Color
 		debris(p, n, matiere, int(3 + 7 * gros), 3.4 + 2.0 * gros, 0.045 + 0.030 * gros)
 		if gros > 0.7:
 			fumee(p + n * 0.2, n, 5, 0.7 * gros, 1.8)
-	eclairer(p + n * 0.4, teinte, 1.6 + 2.6 * gros, 6.0 + 4.0 * gros)
+	eclairer(p + n * 0.8, teinte, 2.4 + 2.8 * gros, 9.0 + 5.0 * gros)
 	if gros > 0.9:
 		souffler(p, 4.2, 7.5)
 
@@ -405,6 +410,11 @@ func _process(dt: float) -> void:
 		var o := clampf(c.t / (0.22 + 0.14 * c.gros), 0.0, 1.0)
 		c.flash.visible = a < 1.0
 		c.onde.visible = o < 1.0
+		var l := clampf(c.t / (0.30 + 0.15 * c.gros), 0.0, 1.0)
+		c.halo.visible = l < 1.0
+		c.halo.scale = Vector3.ONE * (2.2 + 3.6 * c.gros) * (0.75 + 0.35 * l)
+		c.halo.material_override.set_shader_parameter("age", l)
+		c.halo.material_override.set_shader_parameter("force", 0.42)
 		c.flash.scale = Vector3.ONE * (0.6 + 1.7 * c.gros) * (0.7 + 0.5 * a)
 		c.onde.scale = Vector3.ONE * (0.3 + 2.5 * c.gros)
 		c.flash.material_override.set_shader_parameter("age", a)
@@ -412,7 +422,7 @@ func _process(dt: float) -> void:
 		c.marque.material_override.set_shader_parameter("age", clampf(c.t / 2.3, 0.0, 1.0))
 		if c.t > 2.4:
 			c.noeud.visible = false
-	_force = maxf(0.0, _force - (_force * 13.0 + 2.0) * dt)
+	_force = maxf(0.0, _force - (_force * 6.5 + 1.6) * dt)
 	_lampe.visible = _force > 0.02
 	_lampe.light_energy = _force
 	var p := _lampe.global_position

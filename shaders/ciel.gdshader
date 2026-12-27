@@ -15,8 +15,8 @@ void sky() {
 	float s = step(0.9972, bruit(EYEDIR * 190.0)) * smoothstep(0.35, 0.7, h);
 	c += s * 0.7;
 	float a = acos(clamp(dot(EYEDIR, normalize(direction_etoile)), -1.0, 1.0));
-	c = mix(c, etoile, 0.18 * smoothstep(0.27, 0.262, a));
-	c = mix(c, etoile, 0.32 * smoothstep(0.215, 0.208, a));
-	c = mix(c, etoile * 1.25, smoothstep(0.163, 0.158, a));
+	c = mix(c, etoile, 0.18 * (1.0 - smoothstep(0.262, 0.27, a)));
+	c = mix(c, etoile, 0.32 * (1.0 - smoothstep(0.208, 0.215, a)));
+	c = mix(c, etoile * 1.25, (1.0 - smoothstep(0.158, 0.163, a)));
 	COLOR = c;
 }

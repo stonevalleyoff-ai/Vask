@@ -40,7 +40,7 @@ float anneau(vec3 p) {
 // 0 loin de Soren, 1 à ses pieds
 float eveil(vec3 p) {
 	float d = distance(p, soren.xyz);
-	float s = smoothstep(8.5, 1.0, d);
+	float s = (1.0 - smoothstep(1.0, 8.5, d));
 	return s * s * 0.75;
 }
 

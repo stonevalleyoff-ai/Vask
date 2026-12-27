@@ -20,7 +20,7 @@ void sky() {
 	float s = h3(q);
 	e += vec3(1.0, 0.95, 0.85) * step(0.9983, s) * (0.35 + 0.65 * h3(q + 7.0));
 	vec3 q2 = d * 90.0; vec3 c2 = floor(q2); float s2 = step(0.9986, h3(c2 + 3.0));
-	e += vec3(0.8, 0.95, 1.0) * s2 * smoothstep(0.5, 0.0, length(fract(q2) - 0.5)) * 1.6;
+	e += vec3(0.8, 0.95, 1.0) * s2 * (1.0 - smoothstep(0.0, 0.5, length(fract(q2) - 0.5))) * 1.6;
 	// air
 	float y = d.y + 0.06;
 	vec3 a = mix(vec3(0.941, 0.659, 0.518), vec3(0.165, 0.392, 0.439), smoothstep(0.02, 0.42, y));
@@ -36,9 +36,9 @@ void sky() {
 	float r = max(g - 0.150, 0.0);
 	vec3 vide = c + (vec3(1.0, 0.62, 0.32) * (0.55 * exp(-r * 9.0) + 0.20 * exp(-r * 2.6)) * (0.80 + 0.20 * ray) + et * 0.5 * exp(-r * 32.0));
 	vec3 sol = c + et * 0.13 * exp(-g * 5.5);
-	sol = mix(sol, et, 0.20 * smoothstep(0.27, 0.262, g));
-	sol = mix(sol, et, 0.34 * smoothstep(0.215, 0.208, g));
+	sol = mix(sol, et, 0.20 * (1.0 - smoothstep(0.262, 0.27, g)));
+	sol = mix(sol, et, 0.34 * (1.0 - smoothstep(0.208, 0.215, g)));
 	c = mix(vide, sol, air);
-	c = mix(c, et * 1.3, smoothstep(0.163, 0.156, g));
+	c = mix(c, et * 1.3, (1.0 - smoothstep(0.156, 0.163, g)));
 	COLOR = c;
 }

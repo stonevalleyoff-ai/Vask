@@ -86,7 +86,7 @@ void fragment() {
 		float loin = clamp(length(fwidth(pm)) * 14.0, 0.0, 1.0);
 		float bloc = h2(floor(q) + 7.0);
 		d = mix(d, 0.80, 0.45);
-		d *= mix(mix(0.42, 1.0, smoothstep(0.006, 0.034, w)), 0.93, loin) * (0.86 + 0.26 * bloc) * (1.0 + 0.12 * smoothstep(0.09, 0.04, w) * smoothstep(0.025, 0.05, w));
+		d *= mix(mix(0.42, 1.0, smoothstep(0.006, 0.034, w)), 0.93, loin) * (0.86 + 0.26 * bloc) * (1.0 + 0.12 * (1.0 - smoothstep(0.04, 0.09, w)) * smoothstep(0.025, 0.05, w));
 		c += c * vec3(0.05, 0.0, -0.05) * (bloc - 0.5) * 2.0;
 	}
 	c *= d;
@@ -113,7 +113,7 @@ void fragment() {
 			vec3 v = lampe.xyz - pm;
 			float l = length(v);
 			v /= l;
-			vec3 nb = relief(pm, nm, d * 0.16 * smoothstep(26.0, 6.0, l));
+			vec3 nb = relief(pm, nm, d * 0.16 * (1.0 - smoothstep(6.0, 26.0, l)));
 			float nl = max(0.0, dot(nb, v)) * smoothstep(-0.05, 0.15, dot(nm, v));
 			float o = ombres > 0.5 ? ombre_portee(pm, nm, FRAGCOORD.xy) : 1.0;
 			float mouille = pow(nl, 28.0) * (0.10 + 0.30 * k.g);

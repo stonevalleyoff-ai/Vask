@@ -36,6 +36,10 @@ var _souffle := 5.0
 var _dos: Node3D
 var _jambes: Node3D
 var _formes: Array[CollisionShape3D] = []
+var _tronc: CollisionShape3D                  # pattes rassemblées : une seule colonne pleine, où l'on ne peut pas se coincer
+var _serre := true
+var _plein := true
+const TRONC := 1.75
 var _voix: AudioStreamPlayer3D
 var _base := Transform3D()
 
@@ -132,6 +136,12 @@ func _corps() -> void:
 		c.shape.height = 5.6
 		_jambes.add_child(c)
 		_formes.append(c)
+	_tronc = CollisionShape3D.new()
+	_tronc.shape = CylinderShape3D.new()
+	_tronc.shape.radius = TRONC
+	_tronc.shape.height = 10.0
+	_tronc.position.y = SOL + 5.0
+	_jambes.add_child(_tronc)
 	_dos.add_to_group("scannables")
 
 
@@ -255,8 +265,39 @@ func _physics_process(dt: float) -> void:
 	_v = move_toward(_v, but, (2.4 if peur else 0.55) * dt)
 	s = fposmod(s + _v * dt, _long)
 	_base = _place(s)
+	_serrer(peur, d)
 	_marcher(dt)
 	_animer(dt)
+	_laisser_passer(j, d)
+
+
+## Il ne rassemble ses pattes que si Soren n'est pas au milieu.
+func _serrer(peur: bool, d: float) -> void:
+	if not peur or _fige < 0.02:
+		_serre = false
+	elif not _serre:
+		_serre = d > 3.4
+	elif not _plein and d < 2.8:
+		_serre = false
+	var plein := _serre and (_plein or d > TRONC + 0.6)
+	if plein and not _plein:
+		for q: Pied in _pattes:
+			var m := _maison(q, _base, 1.0)
+			plein = plein and q.u >= 1.0 and Vector2(m.x - q.ici.x, m.z - q.ici.z).length() < 0.45
+	_plein = plein
+
+
+## Une patte qui se pose sur Soren, ou qui le pousse contre un mur, le laisse passer au lieu de le coincer.
+func _laisser_passer(j: Joueur, d: float) -> void:
+	_tronc.position.x = _base.origin.x
+	_tronc.position.z = _base.origin.z
+	_tronc.disabled = not _plein or d < TRONC + 0.22
+	var c := j.global_position + Vector3(0, 0.9, 0)
+	for f in _formes:
+		var a: Vector3 = f.position + f.basis.y * f.shape.height * 0.5
+		var b: Vector3 = f.position - f.basis.y * f.shape.height * 0.5
+		var e := Geometry3D.get_closest_point_to_segment(c, a, b).distance_to(c)
+		f.disabled = _plein or e < (1.10 if f.disabled else 0.80)
 
 
 ## Un autre filambule marche juste devant.
@@ -288,7 +329,7 @@ func _marcher(dt: float) -> void:
 				var loin := _place(s + FOULEE * (DUREE_PAS + (1.0 - DUREE_PAS) * 0.5))
 				_lever(q, _maison(q, loin, 0.0), _yaw(loin), clampf(DUREE_PAS * FOULEE / _v, 0.5, 1.4))
 		else:
-			var m := _maison(q, _base, 1.0 if _fige > 0.02 and _peur > 0.0 else 0.0)
+			var m := _maison(q, _base, 1.0 if _serre else 0.0)
 			var occupe := false
 			for o: Pied in _pattes:
 				occupe = occupe or o.u < 0.55
@@ -367,6 +408,7 @@ func _jambe(q: Pied, inv: Transform3D, i: int) -> void:
 
 
 func _os(f: CollisionShape3D, a: Vector3, b: Vector3) -> void:
+	f.shape.height = a.distance_to(b) + 0.5
 	f.transform = Transform3D(_repere(b - a, Vector3(1, 0, 0.3)), (a + b) * 0.5)
 
 

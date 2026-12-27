@@ -184,6 +184,7 @@ func _avance() -> float:
 func _physics_process(dt: float) -> void:
 	if not actif:
 		return
+	_garder_dehors()
 	_minuteurs(dt)
 	_armes(dt)
 	if not _escalade.is_empty():
@@ -355,6 +356,35 @@ func _occupe(pos: Vector3, h: float) -> bool:
 	q.transform = Transform3D(Basis(), pos + Vector3(0, h / 2.0 + 0.02, 0))
 	q.collision_mask = 1
 	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## Peut-on se hisser là ? Une colonne creuse n'arrête que ce qui vient de dehors : la place peut sembler libre à l'intérieur.
+## On regarde donc aussi, depuis Soren, si rien ne barre le chemin.
+func _passe(but: Vector3) -> bool:
+	if _occupe(but, BAISSE):
+		return false
+	var d := Vector3(but.x - global_position.x, 0, but.z - global_position.z)
+	for h: float in [0.35, 0.8]:
+		var a := Vector3(global_position.x, but.y + h, global_position.z)
+		var r := _rayon(a, a + d + d.normalized() * 0.15)
+		if not r.is_empty() and r.normal.y < 0.6:
+			return false
+	return true
+
+
+var _libre := Vector3.INF
+
+
+## Soren ne traverse jamais la pierre : si son dernier pas a franchi une paroi, il revient d'où il vient.
+func _garder_dehors() -> void:
+	var d := global_position.distance_to(_libre)
+	if d > 0.002 and d < 1.2 and _escalade.is_empty():
+		var h := Vector3(0, 0.55, 0)
+		var r := _rayon(_libre + h, global_position + h)
+		if not r.is_empty() and r.collider is StaticBody3D and not r.collider is AnimatableBody3D:
+			global_position = _libre
+			velocity = velocity.slide(r.normal)
+	_libre = global_position
 
 
 func _plafond_bas() -> bool:
@@ -636,9 +666,18 @@ func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
 			continue
 		monte = r.position.y - global_position.y
 		but = Vector3(global_position.x, r.position.y + 0.02, global_position.z) - n * maxf(0.75, RAYON + e)
-		if not _occupe(but, BAISSE):
+		if _passe(but):
 			break
 		r = {}
+	if _au_sol and (r.is_empty() or monte < 0.05):
+		# un petit muret mince : on l'enjambe
+		var h := global_position - n * (RAYON + 0.12) + Vector3(0, 0.9, 0)
+		r = _rayon(h, h - Vector3(0, 0.85, 0))
+		if not r.is_empty() and r.normal.y > 0.7:
+			monte = r.position.y - global_position.y
+			but = Vector3(global_position.x, r.position.y + 0.02, global_position.z) - n * 0.75
+			if not _passe(but):
+				r = {}
 	if r.is_empty() or (r.collider.is_in_group("lisse") and not (_surf and r.collider.is_in_group("piste"))):
 		return
 	if monte < 0.05 or monte > (1.25 if _au_sol else 2.35) or (not _au_sol and velocity.y > 5.5 and monte > 0.5):

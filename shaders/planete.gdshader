@@ -37,7 +37,7 @@ void fragment() {
 		float nuage = smoothstep(0.50, 0.72, champ(pm * vec3(3.0, 11.0, 3.0) + champ(pm * 5.0) * 1.2 + 21.0));
 		s = mix(s, vec3(0.98, 0.86, 0.74), nuage * 0.62);
 		// une lueur verte dans la nuit : les Dunes de verre
-		float dune = smoothstep(0.30, 0.0, distance(pm, normalize(vec3(-0.25, 0.42, 0.86))));
+		float dune = (1.0 - smoothstep(0.0, 0.30, distance(pm, normalize(vec3(-0.25, 0.42, 0.86)))));
 		ALBEDO = s * mix(vec3(0.05, 0.075, 0.10), vec3(1.0), jour) + vec3(0.12, 0.85, 0.62) * dune * (0.12 + 0.55 * (1.0 - jour)) + vec3(1.0, 0.62, 0.42) * bord * (0.15 + 0.85 * jour) * 0.9;
 	}
 }

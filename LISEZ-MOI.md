@@ -232,7 +232,7 @@ Dix salles et sept recoins, sous la dune du temple. On y entre par les grottes, 
 
 **La gourde oumée** : une réserve de secours qui se remplit toute seule dès que Soren touche de l'eau (bassin, canal, puits, source chaude).
 
-**Les filambules** (`filambule.gd`) : trois échassiers de treize mètres, dont les pattes ressemblent aux colonnes de la citerne. Au moindre bruit, ils se figent, rassemblent leurs pattes et se confondent avec elles. Si on reste tranquille, ils se remettent à marcher et à boire. Quand la citerne est pleine, leur dos affleure et porte Soren : c'est le seul moyen d'atteindre un recoin. Ils n'attaquent jamais.
+**Les filambules** (`filambule.gd`) : trois échassiers de treize mètres, dont les pattes ressemblent aux colonnes de la citerne. Au moindre bruit, ils se figent, rassemblent leurs pattes et se confondent avec elles (sauf si Soren est au milieu : ils les gardent écartées, pour ne pas le coincer). Si on reste tranquille, ils se remettent à marcher et à boire. Quand la citerne est pleine, leur dos affleure et porte Soren : c'est le seul moyen d'atteindre un recoin. Ils n'attaquent jamais.
 
 **Les recoins :** logement du gardien (glissade), pilier fendu et dessus de la station (rebond de mur en mur), derrière la grande roue, fond de la citerne (Tir en éclats, citerne vide), niche du puits (sauter en route), à dos de filambule. Ils cachent quatre éclats, une réserve d'énergie, deux mots oumés et un carnet. Un troisième mot et un autre carnet sont sur le chemin.
 
@@ -253,10 +253,14 @@ Dans les grottes et l'aqueduc, `scripts/lampe.gd` s'occupe de tout ce qui bouge 
 - **La lampe du casque** s'allume seule sous terre. Le bouton **Lampe** (ou L) la coupe. Elle est plus douce là où le jour tombe : la force par salle est dans `LAMPE`, en haut de `grottes.gd` et `aqueduc.gd`.
 - **Ses ombres sont vraies.** Un petit œil placé dans la lampe, sur le côté du casque, regarde ce qu'elle voit : colonnes, bêtes, pirates, cristaux. Si l'image reste sous 45 images par seconde pendant quatre secondes, les ombres du décor s'arrêtent, puis celles des bêtes.
 - **Ce qui vit éclaire en respirant.** La lumière des plantes et des cristaux bat lentement, sur eux et sur la roche autour. Elle monte quand Soren approche. Une grosse chute ou une explosion envoie un anneau de lumière qui court dans la grotte.
-- **Les tirs et la charge** éclairent les parois en passant.
+- **Les tirs et la charge** éclairent les parois en passant, et chaque impact éclaire la roche à une dizaine de mètres.
 - **Le jour passe par les fêlures du verre** : ombres des fêlures au sol, lames de lumière et poussière dans les rais (`rai.gd`, `poussiere.gd`).
 
 La roche garde sa lumière calculée d'avance. Chaque point y range aussi la couleur propre de la pierre, et quelle part de sa lumière vient d'un être vivant ou du jour : c'est ce qui permet de la faire bouger pour presque rien. Le code commun est dans `shaders/sous_sol.gdshaderinc`. Une nouvelle zone souterraine n'a qu'à appeler `Lampe.creer(self, matière de la roche)`.
+
+Dans un shader, ne jamais écrire `smoothstep` avec la grande borne en premier : le résultat n'est pas défini et change d'un téléphone à l'autre. Écrire `1.0 - smoothstep(petite, grande, x)`.
+
+**Ne pas entrer dans la pierre.** Une colonne n'est pleine que vue de dehors. Avant de se hisser, Soren vérifie donc que rien ne barre le chemin (`_passe`), et si un pas franchit quand même une paroi, il est ramené (`_garder_dehors`, dans `joueur.gd`).
 
 ## Les pirates
 

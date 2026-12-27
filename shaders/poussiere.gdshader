@@ -19,13 +19,13 @@ void vertex() {
 		vec3 o = lampe.xyz + lampe_z.xyz * 4.2;
 		p = o + mod(g - o, boite) - boite * 0.5;
 		float l = distance(p, lampe.xyz);
-		eclat = faisceau(p) * smoothstep(0.7, 1.8, l) * smoothstep(9.0, 4.0, l) * 0.22;
+		eclat = faisceau(p) * smoothstep(0.7, 1.8, l) * (1.0 - smoothstep(4.0, 9.0, l)) * 0.22;
 	} else {
 		float a = h.x * 6.283 + TIME * (0.03 + 0.05 * h.w);
 		float r = sqrt(h.y) * rayon;
 		float y = fract(h.z + TIME * (0.004 + 0.006 * h.w));
 		p = (MODEL_MATRIX * vec4(cos(a) * r + 0.4 * sin(TIME * 0.3 + h.w * 50.0), (y - 0.5) * hauteur, sin(a) * r, 1.0)).xyz;
-		eclat = force * smoothstep(0.0, 0.08, y) * smoothstep(1.0, 0.6, y) * (0.35 + 0.65 * smoothstep(0.2, 1.0, sin(TIME * (0.5 + h.w) + h.x * 60.0)));
+		eclat = force * smoothstep(0.0, 0.08, y) * (1.0 - smoothstep(0.6, 1.0, y)) * (0.35 + 0.65 * smoothstep(0.2, 1.0, sin(TIME * (0.5 + h.w) + h.x * 60.0)));
 	}
 	vec4 v = VIEW_MATRIX * vec4(p, 1.0);
 	// jamais plus fin qu'un point de l'écran, mais alors plus pâle

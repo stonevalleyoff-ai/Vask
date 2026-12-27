@@ -81,6 +81,7 @@ var _iann := 0
 
 
 class Patte:
+	var lache := false
 	var c := ""
 	var haut := ""
 	var bas := ""
@@ -267,6 +268,7 @@ func _signes() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.disable_fog = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.albedo_color = Color(VIOLET, 0.25)
 	_sphere.material_override = m
@@ -306,6 +308,7 @@ func _tore(a: float, b: float, c: Color) -> MeshInstance3D:
 	m.mesh.ring_segments = 4
 	var v := AnimeOs.voile(c)
 	v.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	v.disable_fog = true
 	m.material_override = v
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.top_level = true
@@ -704,6 +707,8 @@ func _physics_process(dt: float) -> void:
 	if etat == Etat.MORT:
 		_t += dt
 		_v = 0.0
+		if _t > 8.0 and _vol.is_empty():
+			set_physics_process(false)
 	elif j.actif:
 		_ecouter_soren(j, dt)
 		_agir(j, dt)
@@ -1239,7 +1244,9 @@ func _squelette(dt: float) -> void:
 	for i in range(4, 9):
 		fw.append((_noeuds[i][0] - _noeuds[i + 1][0]).normalized())
 	var bv := _base(fw[2], _noeuds[2][1])
-	var souffle := 0.006 * sin(t * 2.2)
+	# son dernier souffle : la respiration, la queue et l'éventail s'arrêtent peu à peu
+	var vif := 1.0 if etat != Etat.MORT else clampf(1.0 - _t / 3.0, 0.0, 1.0)
+	var souffle := 0.006 * sin(t * 2.2) * vif
 	var inv := bv.transposed()
 	var origine: Vector3 = _noeuds[2][0] + bv * (Vector3(0, _haut + souffle, 0.12) * E)
 	var T := Transform3D(bv * Basis.from_scale(Vector3.ONE * E), origine)
@@ -1252,7 +1259,7 @@ func _squelette(dt: float) -> void:
 	for i in noms.size():
 		var ond := houle * sin(TAU * _phase - i * 0.75) * (1.0 + 0.25 * maxi(0, i - 3))
 		if i > 3:
-			ond += 0.05 * sin(t * 1.4 - i * 0.8) + _queue * (0.30 + 0.06 * i)
+			ond += 0.05 * sin(t * 1.4 - i * 0.8) * vif + _queue * (0.30 + 0.06 * i)
 			if etat == Etat.ALERTE and i > 6:
 				ond += 0.16 * sin(t * 60.0 + i)
 		var q := (inv * _base(fw[i], _noeuds[i][1])).get_rotation_quaternion() * Quaternion(Vector3.UP, ond)
@@ -1282,6 +1289,8 @@ func _squelette(dt: float) -> void:
 ## Les huit rayons de l'éventail : pliés vers la nuque, ou dressés. La membrane frémit au moindre son.
 func _eventail(t: float) -> void:
 	var f := 0.035 + 0.05 * clampf(_force, 0.0, 1.0) + (0.10 if etat == Etat.CRI and _fait else 0.0)
+	if etat == Etat.MORT:
+		f *= clampf(1.0 - _t / 3.0, 0.0, 1.0)
 	var vit := 34.0 if etat == Etat.CRI and _fait else 9.0
 	for n in _axes:
 		var k := int(n.substr(2, 1)) + (4 if n.ends_with("D") else 0)
@@ -1307,6 +1316,15 @@ func _jambe(q: Patte, T: Transform3D, dt: float) -> void:
 		_au_sol(q, maison, n)
 		q.p = q.vers
 		q.n = q.nv
+	elif etat == Etat.MORT:
+		# les pattes lâchent une seule fois, sans un bruit, puis plus rien ne bouge
+		if not q.lache:
+			q.lache = true
+			_au_sol(q, maison, n)
+			q.de = q.p
+		q.u = -1.0
+		q.p = q.de.lerp(q.vers, smoothstep(0.2, 2.2, _t - q.decal * 0.4))
+		q.n = q.n.lerp(q.nv, 1.0 - exp(-3.0 * dt)).normalized()
 	elif _v > 7.0:
 		# en pleine charge : une ruée, les pieds griffent le sol
 		var c := fposmod(_phase * 1.0 + q.decal, 1.0)
