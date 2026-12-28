@@ -99,10 +99,10 @@ func _physics_process(dt: float) -> void:
 	if j == null or not j.actif:
 		return
 	var o := global_position
-	var b := j.global_position + Vector3(0, 1.0, 0)
+	var b := j.global_position + Vector3(0, 0.5 if j.bas else 1.0, 0)
 	var d := b - o
 	var axe := -_tete.global_basis.z
-	var pris := d.length() < 44.0 and axe.angle_to(d) < deg_to_rad(ouverture) and get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o + axe * 0.9, b, 1)).is_empty()
+	var pris := d.length() < 44.0 and axe.angle_to(d) < deg_to_rad(ouverture) and Regard.part(self, o + axe * 0.9, j) > 0.3
 	_dedans = _dedans + dt if pris else maxf(0.0, _dedans - dt * 2.0)
 	_mat.albedo_color = Color(1.0, 0.95 - 0.6 * clampf(_dedans * 1.6, 0, 1), 0.75 - 0.6 * clampf(_dedans * 1.6, 0, 1), 0.10 + 0.08 * clampf(_dedans * 1.6, 0, 1))
 	if _dedans > 0.65:

@@ -216,6 +216,7 @@ func _paquet(g: String, n: PackedFloat32Array, qui: PackedInt32Array, parent: No
 	mi.custom_aabb = boite
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	mi.set_meta("cassable", true)
 	parent.add_child(mi)
 	return mi
 

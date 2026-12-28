@@ -33,10 +33,13 @@ const MOTS := {
 	"objet": ["Il a ramassé un truc, attention !", "Il va le lancer !"],
 	"mur": ["Il court sur les murs !", "Il est en l'air, visez !"],
 	"perdue": ["Vous le voyez ?", "Où il est passé ?", "Silence. Écoutez."],
-	"cherche": ["Fouillez-moi ça. Deux par deux.", "Restez groupés. Il est pas loin."],
+	"cherche": ["Fouillez-moi ça. Deux par deux.", "Regardez derrière les caisses !", "Il se cache. Il est pas loin."],
 	"abandon": ["Il est parti. Reprenez vos postes.", "Plus rien. On reste sur nos gardes."],
 	"doute": ["T'as entendu ?", "C'était quoi, ça ?", "Y a quelqu'un ?"],
-	"va_voir": ["%s, va voir.", "Couvre-moi, %s."],
+	"appel": ["%s, viens voir avec moi.", "%s ! Amène-toi, j'ai vu bouger.", "%s, avec moi. Y a quelque chose."],
+	"j_arrive": ["J'arrive.", "Je te suis.", "Je prends l'autre côté."],
+	"va_voir_seul": ["Je vais voir.", "Bouge pas, je t'ai entendu.", "Montre-toi..."],
+	"vide": ["Rien ici.", "Personne derrière.", "C'est vide."],
 	"rien": ["Rien. Sûrement un coyote.", "C'est le vent. Je déteste ce coin."],
 	"prevenir": ["Tiens-le ! Je vais prévenir les autres !", "Je cours chercher du monde !"],
 	"embuscade": ["Il arrive. Tout le monde en place.", "Planquez-vous. On l'attend."],
@@ -47,7 +50,12 @@ const MOTS := {
 }
 
 ## Ces phrases n'ont de sens que si quelqu'un est là pour répondre.
-const A_PLUSIEURS := ["recharge", "appui", "flanc", "flanc_pret", "cherche", "perdue", "repli", "assaut", "faible", "touche_lui", "grenade_fuite", "abandon", "charge_tir", "objet", "mur", "gros"]
+const A_PLUSIEURS := ["recharge", "appui", "flanc", "flanc_pret", "cherche", "perdue", "repli", "assaut", "faible", "touche_lui", "grenade_fuite", "abandon", "vide", "charge_tir", "objet", "mur", "gros"]
+
+## Secondes sans voir Soren avant d'abandonner la recherche.
+const PATIENCE := 32.0
+## Les coins déjà fouillés, partagés par tous : [endroit, instant]. On y revient au bout d'une demi-minute.
+static var _fouilles: Array = []
 
 var nom := ""
 var membres: Array[Pirate] = []
@@ -91,6 +99,27 @@ func ajouter(p: Pirate) -> void:
 	if contact:
 		for m in vaillants():
 			m.rassurer(0.35)
+
+
+static func noter(p: Vector3) -> void:
+	_fouilles.append([p, Engine.get_physics_frames()])
+	if _fouilles.size() > 60:
+		_fouilles.pop_front()
+
+
+static func deja_vu(p: Vector3) -> bool:
+	for f in _fouilles:
+		if Engine.get_physics_frames() - f[1] < 30 * Engine.physics_ticks_per_second and (f[0] as Vector3).distance_to(p) < 1.8:
+			return true
+	return false
+
+
+## Un autre s'en occupe déjà.
+func but_pris(p: Vector3, qui: Pirate) -> bool:
+	for m in get_tree().get_nodes_in_group("pirates"):
+		if m != qui and m.etat in [Pirate.Etat.DOUTE, Pirate.Etat.CHERCHE] and m._but != Vector3.INF and m._but.distance_to(p) < 2.2:
+			return true
+	return false
 
 
 func _joueur() -> Joueur:
@@ -141,6 +170,13 @@ func reperer(par: Pirate, surprise := false) -> void:
 		vu = j.global_position
 	sans_voir = 0.0
 	embuscade = false
+	_fouilles.clear()
+	if contact and par and manoeuvre == "recherche":
+		# retrouvé : ils se remettent au combat, tous
+		manoeuvre = "appui"
+		_t_man = randf_range(0.5, 1.2)
+		for m in vaillants():
+			m.mission = "appui"
 	if contact:
 		return
 	contact = true

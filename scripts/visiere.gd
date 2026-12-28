@@ -58,6 +58,8 @@ func _paroles(dt: float) -> void:
 		if r[5]:
 			var bord := size.x * 0.09 + l * 0.5
 			p = Vector2(clampf(p.x, bord, size.x - bord), clampf(p.y, size.y * 0.20, size.y * 0.62))
+			# au-dessus de l'œil, s'il y en a un
+			p.y -= 30.0 * float(_vus[r[0]][1]) if _vus.has(r[0]) else 0.0
 			b = Rect2(p.x - l * 0.5 - 12, p.y - 34, l + 24, 30)
 			for q in prises:
 				if q.intersects(b):
@@ -102,6 +104,76 @@ func _grenades() -> void:
 		draw_circle(p + Vector2(0, 9), 2.6, Color(1, 0.3, 0.15, k))
 
 
+## Un œil au-dessus de chaque pirate qui se doute de quelque chose. Il se remplit : plein, Soren est repéré.
+## Hors de l'écran, il se tient sur le bord, du côté du pirate. Il ne trahit pas ceux qui cherchent au loin derrière un mur :
+## on ne le voit que si Soren voit le pirate, si le pirate voit Soren, ou s'il est à moins de douze mètres.
+var _vus := {}
+
+
+func _yeux(dt: float) -> void:
+	var c := joueur.camera
+	for p: Node3D in get_tree().get_nodes_in_group("pirates"):
+		var cherche: bool = p.etat == Pirate.Etat.CHERCHE
+		var n: float = p.soupcon() if p.etat in [Pirate.Etat.GARDE, Pirate.Etat.DOUTE, Pirate.Etat.CHERCHE] else 0.0
+		var a: Array = _vus.get(p, [0.0, 0.0, 0.0, false])
+		a[0] = lerpf(a[0], n, minf(1.0, dt * 9.0))
+		a[2] -= dt
+		if a[2] <= 0.0:
+			a[2] = 0.2
+			a[3] = p.global_position.distance_to(joueur.global_position) < 12.0 or p.voit_soren() or _voit(p)
+		a[1] = move_toward(a[1], 1.0 if (n > 0.03 or cherche) and a[3] else 0.0, dt * 4.0)
+		_vus[p] = a
+		if a[1] <= 0.0 or p.global_position.distance_to(joueur.global_position) > 45.0:
+			continue
+		var w := p.global_position + Vector3(0, 2.75 if p.ferrailleur else 2.35, 0)
+		var o := c.unproject_position(w) * size / Vector2(get_viewport_rect().size)
+		var dos := c.is_position_behind(w)
+		var bord := dos or not Rect2(size * 0.09, size * 0.80).has_point(o)
+		if bord:
+			var l := c.global_transform.affine_inverse() * w
+			var s := Vector2(l.x, -l.y * 0.3 + (absf(l.z) * 0.5 if dos else 0.0)).normalized()
+			o = size * 0.5 + s * size * Vector2(0.38, 0.33)
+		var e := (0.8 if bord else clampf(10.0 / maxf(p.global_position.distance_to(joueur.global_position), 1.0), 0.72, 1.15)) * size.y / 720.0
+		_oeil(o, e, a[0], a[1], cherche, bord)
+	for p in _vus.keys():
+		if not is_instance_valid(p) or not p.is_in_group("pirates"):
+			_vus.erase(p)
+
+
+func _oeil(o: Vector2, e: float, n: float, alpha: float, cherche: bool, bord: bool) -> void:
+	var col := OR.lerp(Color("ff5a3c"), smoothstep(0.35, 0.9, n))
+	if cherche:
+		alpha *= 0.65 + 0.35 * sin(Time.get_ticks_msec() * 0.006)
+	var l := 34.0 * e
+	var h := 18.0 * e
+	var haut := PackedVector2Array()
+	var bas := PackedVector2Array()
+	for i in 13:
+		var x := -1.0 + i / 6.0
+		var y := (1.0 - x * x) * h
+		haut.append(o + Vector2(x * l, -y))
+		bas.append(o + Vector2(x * l, y))
+	var fond := haut.duplicate()
+	for i in range(11, 0, -1):
+		fond.append(bas[i])
+	draw_colored_polygon(fond, Color(NOIR, 0.62 * alpha))
+	# il se remplit par le bas
+	var niveau := lerpf(h, -h, clampf(n, 0.0, 1.0))
+	if n > 0.04:
+		var plein := Geometry2D.intersect_polygons(fond, PackedVector2Array([o + Vector2(-l, niveau), o + Vector2(l, niveau), o + Vector2(l, h + 1.0), o + Vector2(-l, h + 1.0)]))
+		for q in plein:
+			if q.size() > 2:
+				draw_colored_polygon(q, Color(col, 0.85 * alpha))
+	draw_polyline(haut, Color(col, alpha), 3.4 * e, true)
+	draw_polyline(bas, Color(col, alpha), 3.4 * e, true)
+	draw_circle(o, 8.0 * e, Color(NOIR, alpha))
+	draw_circle(o, 3.8 * e, Color(col, alpha))
+	if bord:
+		var d := (o - size * 0.5).normalized()
+		var g := d.orthogonal()
+		draw_colored_polygon(PackedVector2Array([o + d * 52.0 * e, o + d * 38.0 * e + g * 11.0 * e, o + d * 38.0 * e - g * 11.0 * e]), Color(col, alpha))
+
+
 func _process(_dt: float) -> void:
 	queue_redraw()
 
@@ -143,6 +215,7 @@ func _draw() -> void:
 		_rayures()
 	_paroles(get_process_delta_time())
 	_grenades()
+	_yeux(get_process_delta_time())
 	_ciblage()
 	_prise()
 	# viseur

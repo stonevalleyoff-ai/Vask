@@ -17,9 +17,10 @@ enum Acte { SURPRIS, COURT, COUVERT, SORT, LIBRE, LAME, GRENADE, ESQUIVE, A_TERR
 @export var degats_lame := 22.0
 @export var rafale := 1
 @export_group("Perception")
-@export var portee_vue := 27.0
-@export var angle_vue := 62.0
-@export var portee_ouie := 24.0
+## Portée en plein jour, Soren debout. Moins à l'ombre ou s'il se baisse, plus quand on le cherche.
+@export var portee_vue := 23.0
+## Moitié du cône où il voit net. Un peu plus large de près, du coin de l'œil.
+@export var angle_vue := 48.0
 
 # --- La difficulté se règle ici (et dans les valeurs de départ des scènes rodeur et ferrailleur) ---
 ## Vie et dégâts selon la zone, d'après la première lettre de la salle : cimetière d'épaves, camp, aqueduc.
@@ -71,6 +72,15 @@ var _t := 0.0
 var _frein := 0.0
 var _soupcon := 0.0
 var _voit := false
+var _mefiance := 0.0               # secondes pendant lesquelles il reste sur ses gardes
+var _lieu := Vector3.ZERO          # là où il croit avoir vu ou entendu quelque chose
+var _balai := 0.0                  # la tête tourne, le regard avec
+var _phase := 0                    # du doute : il fixe, il va voir, il fouille
+var _reste := 0                    # cachettes à regarder avant de laisser tomber
+var _attente := 0.0
+var _reprise := 0.0                # il l'avait perdu, il croit le revoir
+var _raison := 0.0                 # le plus fort de ce qui l'a intrigué
+var _binome: Pirate
 var _tic := randf() * 0.12
 var _tic_pense := randf() * 0.1
 var _i := 0
@@ -117,6 +127,7 @@ var _haut := 1.7
 func _ready() -> void:
 	add_to_group("pirates")
 	add_to_group("scannables")
+	add_to_group("oreilles")
 	rayon_cible = 1.25 if ferrailleur else 0.95
 	_sens = 1.0 if randf() < 0.5 else -1.0
 	_poste = global_position
@@ -326,6 +337,15 @@ func _afficher(t: String, c: Color) -> void:
 	_t_signe = 1.1
 
 
+## De 0 à 1 : à 1, Soren est repéré. L'œil dessiné dans la visière se remplit d'autant (visiere.gd).
+func soupcon() -> float:
+	return clampf(_soupcon, 0.0, 1.0)
+
+
+func voit_soren() -> bool:
+	return _voit
+
+
 ## Il a repéré Soren, ou un autre le lui a dit.
 func reperer(par_un_autre := false) -> void:
 	if mort or etat in [Etat.COMBAT, Etat.SIRENE, Etat.PEUR, Etat.RENDU, Etat.MESSAGER]:
@@ -333,6 +353,8 @@ func reperer(par_un_autre := false) -> void:
 	var calme := etat == Etat.GARDE
 	var surprise := calme and _soupcon < 0.5
 	etat = Etat.COMBAT
+	_binome = null
+	_balai = 0.0
 	_soupcon = 1.0
 	_afficher("!", Color("ff7a59"))
 	escouade.reperer(self if not par_un_autre else null, surprise)
@@ -390,7 +412,10 @@ func se_poster(danger: Vector3) -> void:
 
 func reprendre_poste() -> void:
 	if etat in [Etat.COMBAT, Etat.CHERCHE, Etat.POSTE]:
+		if etat != Etat.POSTE:
+			_mefiance = 60.0
 		etat = Etat.GARDE
+		_balai = 0.0
 		_soupcon = 0.0
 		_bas = false
 		_vise = false
@@ -419,82 +444,205 @@ func _oeil() -> Vector3:
 	return global_position + Vector3(0, 1.0 if _bas else 1.6, 0)
 
 
-func _oeil_voit(j: Joueur) -> bool:
-	return _rayon(_oeil(), j.global_position + Vector3(0, 0.7 if j.bas else 1.4, 0)).is_empty()
+## La part de Soren qu'il a sous les yeux, de 0 (caché) à 1. Il faut qu'il regarde par là : pas d'yeux dans le dos.
+func _regarder(j: Joueur, dist: float, chasse: bool) -> float:
+	if not j.actif or activite == "dort" and etat == Etat.GARDE:
+		return 0.0
+	var clair := Regard.lumiere(j)
+	# toute la bande l'a perdu depuis un moment : il faut le retrouver, pas seulement tourner la tête
+	var perdu := chasse and escouade.sans_voir > 1.5
+	var portee := portee_vue * (1.35 if chasse and not perdu else 1.12 if _mefiance > 0.0 or etat in [Etat.DOUTE, Etat.CHERCHE] else 1.0)
+	portee *= lerpf(1.0, clair, 0.4 if chasse and not perdu else 1.0) * (0.78 if j.bas and (perdu or not chasse) else 1.0)
+	if dist > portee:
+		return 0.0
+	var d := j.global_position - global_position
+	d.y = 0.0
+	var a := rotation.y + _balai
+	var angle := rad_to_deg(Vector3(sin(a), 0, cos(a)).angle_to(d)) if d.length() > 0.1 else 0.0
+	var plein := angle_vue * (0.7 if activite in ["repare", "assis", "radio"] and etat == Etat.GARDE else 1.0)
+	var net := 1.0
+	if chasse:
+		# en plein combat il le suit des yeux ; s'il l'a perdu, il doit le retrouver
+		if _depuis_vu > 1.2 and angle > (60.0 if perdu else 85.0):
+			return 0.0
+	elif angle > plein:
+		# du coin de l'œil, seulement de près et moins bien
+		if angle > plein + 27.0 or dist > 8.0:
+			return 0.0
+		net = 0.45
+	return Regard.part(self, _oeil(), j) * net
+
+
+## À quelle vitesse il comprend ce qu'il voit, par seconde.
+func _attention(j: Joueur, dist: float, vu: float) -> float:
+	var v := Vector2(j.velocity.x, j.velocity.z).length()
+	return 18.0 / (2.0 + dist * 0.3 + dist * dist * 0.16) * vu * Regard.lumiere(j) * (0.6 if j.bas else 1.0) * (1.4 if v > 9.0 else 0.8 if v < 0.5 else 1.0)
 
 
 func _percevoir(dt: float, j: Joueur, dist: float) -> void:
+	_mefiance -= dt
 	_tic -= dt
 	if _tic > 0.0:
 		return
 	_tic = 0.12
-	var alerte := etat in [Etat.COMBAT, Etat.SIRENE, Etat.CHERCHE, Etat.PEUR, Etat.MESSAGER]
-	_voit = j.actif and dist < portee_vue * (1.5 if alerte else 1.0) and _oeil_voit(j)
+	var chasse := etat in [Etat.COMBAT, Etat.SIRENE, Etat.PEUR, Etat.MESSAGER]
+	var vu := _regarder(j, dist, chasse)
+	_voit = vu > 0.0
+	if chasse and _voit and escouade.sans_voir > 1.5:
+		# une épaule qui dépasse de la caisse ne suffit pas d'un coup d'œil
+		_reprise += _attention(j, dist, vu) * 0.24
+		_voit = _reprise > 0.5
+	else:
+		_reprise = 0.0
 	_depuis_vu = 0.0 if _voit else _depuis_vu + 0.12
-	if alerte and etat != Etat.CHERCHE:
+	if chasse:
 		if _voit:
 			escouade.vu = j.global_position
 			escouade.sans_voir = 0.0
 		return
-	var d := j.global_position - global_position
-	d.y = 0.0
-	var face := Vector3(sin(rotation.y), 0, cos(rotation.y))
-	var angle := rad_to_deg(face.angle_to(d)) if d.length() > 0.1 else 0.0
 	if etat == Etat.POSTE:
 		# l'embuscade : ils attendent qu'il soit bien entré
 		if _voit and (dist < 15.0 or _a_t < 60.0):
 			reperer()
 		return
-	var vue := angle_vue * (0.0 if activite == "dort" else (0.7 if activite in ["repare", "assis", "radio"] else 1.0))
-	if _voit and (angle < vue or (dist < 3.0 and activite != "dort")):
-		# de près il comprend tout de suite, de loin il lui faut un instant
-		_soupcon += 0.12 / (0.12 + dist * 0.045) * (0.5 if j.bas else 1.0) * (1.6 if etat == Etat.CHERCHE else 1.0)
+	var v := Vector2(j.velocity.x, j.velocity.z).length()
+	if _voit:
+		# de près il comprend tout de suite ; de loin, à l'ombre, baissé ou à moitié caché, il lui faut du temps
+		_soupcon += _attention(j, dist, vu) * (1.5 if etat == Etat.CHERCHE or _mefiance > 0.0 else 1.0) * 0.12
+		_lieu = j.global_position
 		if _soupcon >= 1.0:
 			reperer()
 			return
-		if _soupcon > 0.35 and etat == Etat.GARDE:
-			_douter(j.global_position)
-	else:
-		_soupcon = maxf(0.0, _soupcon - 0.05)
-	# un tir s'entend de loin, une course dans son dos s'entend de près
-	if j.bruit > 0.0 and dist < portee_ouie or (dist < 5.0 and not j.bas and Vector2(j.velocity.x, j.velocity.z).length() > 6.0):
-		if etat == Etat.GARDE:
-			_douter(j.global_position)
-		else:
-			escouade.vu = j.global_position
+	elif _depuis_vu > 0.6:
+		_soupcon = maxf(0.42 if etat == Etat.DOUTE else 0.0, _soupcon - 0.03)
+	# ses pas : baissé, presque rien ; en courant, on l'entend de loin
+	if j.au_sol() and v > 1.0 and activite != "dort":
+		var portee := 1.3 if j.bas else lerpf(4.0, 14.0, clampf((v - 3.0) / 9.0, 0.0, 1.0))
+		if dist < portee * 2.0 and Regard.bouche(self, _oeil(), j.global_position + Vector3(0, 0.6, 0)):
+			portee *= 0.55
+		if dist < portee:
+			_soupcon = minf(0.95, _soupcon + (1.0 - dist / portee) * 0.24 + 0.02)
+			_lieu = _a_peu_pres(j.global_position, dist)
+			if etat == Etat.CHERCHE:
+				escouade.vu = _lieu
+	if _soupcon > 0.35:
+		_douter(_lieu, _soupcon)
 
 
-func _douter(p: Vector3) -> void:
+## On situe mal un bruit lointain.
+func _a_peu_pres(p: Vector3, dist: float) -> Vector3:
+	var e := dist * 0.10
+	return p + Vector3(randf_range(-e, e), 0, randf_range(-e, e))
+
+
+## Un tir, un vase qui casse, une caisse qui tombe (voir Ouie). C'est l'endroit du bruit qu'il va voir : de quoi l'attirer ailleurs.
+func entendre(p: Vector3, force: float) -> void:
+	if mort or corps == null or not etat in [Etat.GARDE, Etat.DOUTE, Etat.CHERCHE]:
+		return
+	var dist := global_position.distance_to(p)
+	var portee := force * 46.0
+	if dist > portee:
+		return
+	if Regard.bouche(self, _oeil(), p + Vector3(0, 0.5, 0)):
+		portee *= 0.75
+	var n := 1.0 - dist / portee
+	if n <= 0.0 or activite == "dort" and etat == Etat.GARDE and n < 0.45:
+		return
+	_lieu = _a_peu_pres(p, dist)
+	if etat == Etat.CHERCHE:
+		escouade.vu = _lieu
+		_but = Vector3.INF
+		return
+	_soupcon = clampf(maxf(_soupcon, 0.4) + 0.05 + n * 0.35, 0.0, 0.95)
+	_douter(_lieu, _soupcon)
+
+
+# --- le doute ----------------------------------------------------------------------------------------------
+## Quelque chose l'a intrigué. D'abord il s'arrête et regarde ; si ça se précise, il va voir, et il appelle quelqu'un.
+func _douter(p: Vector3, force := 0.5) -> void:
+	if etat == Etat.CHERCHE:
+		return
 	if etat == Etat.GARDE:
-		_afficher("?", Color("f4e26a"))
 		Sons.jouer_ici("scan", global_position, -4.0, 0.7)
-		# à deux, l'un va voir et l'autre couvre
-		var ami: Pirate = null
-		for m in escouade.vivants():
-			if m != self and m.etat == Etat.GARDE and m.global_position.distance_to(global_position) < 8.0:
-				ami = m
-		escouade.dire(self, "va_voir" if ami and cran > ami.cran else "doute", false, ami)
-		if ami:
-			ami.couvrir(p)
+		etat = Etat.DOUTE
+		modele.position = Vector3.ZERO
+		corps.pose = "garde"
+		corps.arreter()
+		if activite in ["dort", "assis", "appuye"]:
+			corps.jouer("se_leve", 1.3, 0.15, false, 0.3 if activite != "dort" else 0.0)
+			activite = "garde"
+		_phase = 0
+		_raison = 0.0
+		_t = randf_range(1.5, 2.1)
+		_but = p
+		escouade.dire(self, "doute")
+	elif _phase == 0:
+		_but = p
+	elif _voit and _but.distance_to(p) > 2.5:
+		# il vient de le revoir passer : il change de direction
+		_but = p
+		_phase = 1
+	_raison = maxf(_raison, force)
+	if force > 0.62 and _phase == 0 and _t > 0.5:
+		_t = 0.5
+
+
+## Il quitte son poste pour vérifier. À plusieurs, il ne part pas seul.
+func _aller_verifier() -> void:
+	_phase = 1
+	_t = 14.0
+	_reste = 2
+	_a_t = 0.0
+	escouade.noter(_but)
+	if _binome and is_instance_valid(_binome) and not _binome.mort:
+		return
+	_binome = _collegue()
+	if _binome:
+		corps.geste_haut("appelle", 1.3, CorpsPirate.HAUT)
+		escouade.dire(self, "appel", true, _binome)
+		_binome.venir_chercher(self, _but)
+		_t = 18.0
+		_reste = 3
+	else:
+		escouade.dire(self, "va_voir_seul")
+
+
+## Le plus proche qui soit libre, réveillé, et pas de garde sur un perchoir.
+func _collegue() -> Pirate:
+	var mieux: Pirate = null
+	var dm := 30.0
+	for m in get_tree().get_nodes_in_group("pirates"):
+		if m == self or m.mort or m.fixe or m._binome or not m.etat in [Etat.GARDE, Etat.DOUTE] or m.activite == "dort":
+			continue
+		if absf(m.global_position.y - global_position.y) > 2.5:
+			continue
+		var d: float = m.global_position.distance_to(global_position)
+		if d < dm and Carte.zone(m, m.global_position) == Carte.zone(self, global_position):
+			dm = d
+			mieux = m
+	return mieux
+
+
+## Un collègue l'appelle : il le rejoint, et prend un autre coin que lui.
+func venir_chercher(chef: Pirate, p: Vector3) -> void:
 	etat = Etat.DOUTE
+	_binome = chef
+	activite = "garde"
 	modele.position = Vector3.ZERO
 	corps.pose = "garde"
 	corps.arreter()
-	escouade.vu = p
-	_but = p
-	_t = 6.5
-	_a_n = 0
-
-
-## Un copain a entendu quelque chose : il se tourne et surveille.
-func couvrir(p: Vector3) -> void:
-	etat = Etat.DOUTE
-	modele.position = Vector3.ZERO
-	corps.pose = "garde"
-	corps.arreter()
-	_but = p
-	_t = 5.5
-	_a_n = 1
+	_soupcon = maxf(_soupcon, 0.45)
+	_phase = 2
+	_reste = 3
+	_t = 18.0
+	_a_t = 0.0
+	_lieu = p
+	_but = Vector3.INF
+	_regard = atan2(p.x - global_position.x, p.z - global_position.z)
+	_attente = randf_range(0.5, 1.0)
+	get_tree().create_timer(1.5).timeout.connect(func():
+		if is_instance_valid(self) and etat == Etat.DOUTE and not mort:
+			escouade.dire(self, "j_arrive"))
 
 
 # --- coups reçus ---------------------------------------------------------------------------------------------
@@ -783,6 +931,11 @@ func _physics_process(dt_reel: float) -> void:
 		Etat.RENDU:
 			regard = _supplier(dt, j, vers, dist)
 		Etat.COMBAT:
+			if not _voit and _depuis_vu > 0.7:
+				# il ne le voit plus : il se bat contre l'endroit où il l'a vu en dernier
+				vers = escouade.vu - global_position
+				vers.y = 0.0
+				dist = vers.length()
 			regard = _combattre(dt, j, vers, dist)
 			raideur = 11.0 if not ferrailleur else 5.0
 			_vivre_sa_peur(dt, dist)
@@ -894,48 +1047,130 @@ func _garder(dt: float) -> float:
 
 
 func _aller_voir(dt: float) -> float:
+	corps.regarder = true
+	corps.allure = "prudent"
+	_vise = _phase > 0 and _soupcon > 0.5
+	_bas = false
+	match _phase:
+		0:
+			# il s'arrête et fixe l'endroit
+			var d := _but - global_position
+			corps.cible = _but + Vector3(0, 1.1, 0)
+			_balai = 0.0
+			if _t <= 0.0:
+				if fixe:
+					_laisser_tomber()
+				elif _raison > 0.45:
+					_aller_verifier()
+				else:
+					_laisser_tomber()
+			return atan2(d.x, d.z)
+		1:
+			var d := _but - global_position
+			d.y = 0.0
+			corps.cible = _but + Vector3(0, 1.1, 0)
+			_balai = 0.0
+			if d.length() < 1.5 or _coince > 0.4 or _t < 4.0:
+				_phase = 2
+				_lieu = _but
+				_but = Vector3.INF
+				_regard = rotation.y
+				_attente = randf_range(1.3, 2.0)
+				_t = 13.0
+			_veut = _aller(_but, 1.9 if caractere != "bleu" else 1.4, dt) if _phase == 1 else Vector3.ZERO
+			return atan2(d.x, d.z)
+	if _t <= 0.0 or _reste <= 0:
+		_laisser_tomber()
+		return rotation.y
+	return _fouiller(dt, _lieu, 9.0, 2.3)
+
+
+func _laisser_tomber() -> void:
+	if _phase > 0 and (_binome == null or not is_instance_valid(_binome) or _binome.etat != Etat.DOUTE):
+		escouade.dire(self, "rien")
+	if _phase > 0:
+		_mefiance = 45.0
+	etat = Etat.GARDE
+	_binome = null
+	_soupcon = 0.0
+	_balai = 0.0
+	_bas = false
+	corps.pose = _pose_calme()
+	_t = 1.0
+
+
+## Il passe d'une cachette à l'autre : derrière chaque caisse, chaque muret. Il choisit celles qu'il ne voit pas d'où il est.
+func _fouiller(dt: float, centre_: Vector3, rayon: float, v: float) -> float:
+	if _attente > 0.0:
+		# il regarde autour de lui, la tête d'abord
+		_attente -= dt
+		_balai = sin(_attente * 3.4) * 0.95
+		var a := rotation.y + _balai
+		corps.cible = global_position + Vector3(sin(a) * 6.0, 1.0, cos(a) * 6.0)
+		return _regard
+	_balai = move_toward(_balai, 0.0, dt * 3.0)
+	if _but == Vector3.INF:
+		var c := _cachette(centre_, rayon)
+		if c == Vector3.INF:
+			_reste -= 1
+			_attente = 1.6
+			_regard = rotation.y + randf_range(-2.2, 2.2)
+			return _regard
+		_but = c
+		_a_t = 9.0
 	var d := _but - global_position
 	d.y = 0.0
-	corps.regarder = true
-	corps.cible = _but + Vector3(0, 1.3, 0)
-	corps.allure = "prudent"
-	_vise = _t < 5.6
-	if not fixe and _a_n == 0 and _t < 5.2 and d.length() > 2.4:
-		_veut = _aller(_but, 1.6 if caractere != "bleu" else 1.1, dt)
-	elif d.length() <= 2.4 and _t > 1.6:
-		_t = 1.6
-	if _t <= 0.0:
-		escouade.dire(self, "rien")
-		etat = Etat.GARDE
-		_soupcon = 0.0
-		corps.pose = _pose_calme()
-		_t = 1.0
-	return atan2(d.x, d.z) + (sin(_t * 2.4) * 0.8 if d.length() < 3.0 else 0.0)
+	if d.length() < 1.2 or _a_t <= 0.0 or _coince > 0.4:
+		escouade.noter(_but)
+		_reste -= 1
+		_but = Vector3.INF
+		_attente = randf_range(1.1, 1.9)
+		_regard = rotation.y + randf_range(-0.7, 0.7)
+		if randf() < 0.35:
+			escouade.dire(self, "vide")
+		return rotation.y
+	_veut = _aller(_but, v, dt)
+	corps.cible = _but + Vector3(0, 0.7, 0)
+	return atan2(_veut.x, _veut.z) if _veut.length() > 0.2 else rotation.y
 
 
-## Ils l'ont perdu : ils fouillent, un coin chacun, l'arme levée.
+func _cachette(p: Vector3, rayon: float) -> Vector3:
+	var l := []
+	for a in Carte.abris(self, p, rayon):
+		if escouade.deja_vu(a.p) or escouade.but_pris(a.p, self):
+			continue
+		var n: float = Vector2(a.p.x - p.x, a.p.z - p.z).length() + global_position.distance_to(a.p) * 0.35 + randf() * 2.5
+		l.append([n, a.p])
+	l.sort_custom(func(x, y): return x[0] < y[0])
+	var oeil := _oeil()
+	for i in mini(l.size(), 7):
+		var c: Vector3 = l[i][1]
+		if Regard.bouche(self, oeil, c + Vector3(0, 0.5, 0)):
+			return c
+		# il la voit d'ici, elle est vide : pas la peine d'y aller
+		if oeil.distance_to(c) < 12.0:
+			escouade.noter(c)
+	return l[0][1] if not l.is_empty() and rayon > 12.0 else Vector3.INF
+
+
+## Ils l'ont perdu : chacun son coin, l'arme levée. Plus le temps passe, plus ils s'écartent de l'endroit où ils l'ont vu.
 func _chercher(dt: float) -> float:
 	corps.allure = "prudent"
 	corps.regarder = true
 	_vise = true
 	_bas = false
-	if fixe:
-		return rotation.y + sin(_t) * dt
-	if _but == Vector3.INF or global_position.distance_to(_but) < 1.4 or _coince > 0.4:
-		if _a_t > 1.6:
-			_a_t = randf_range(0.9, 1.6)
-		if _a_t <= 0.0 or _but == Vector3.INF:
-			var c := escouade.vu + Vector3(randf_range(-9, 9), 0, randf_range(-9, 9))
-			var z := Carte.zone(self, global_position)
-			_but = c if z.is_empty() or Carte.sol(z, c.x, c.z) else global_position
-			_a_t = 12.0
-		corps.cible = global_position + Vector3(sin(rotation.y + sin(_t * 2.0) * 0.9), 1.4, cos(rotation.y + sin(_t * 2.0) * 0.9)) * Vector3(8, 1, 8)
-		return rotation.y + sin(_t * 1.7) * dt * 2.0
-	_veut = _aller(_but, 2.3, dt)
-	corps.cible = _but + Vector3(0, 1.3, 0)
-	if escouade.sans_voir > 22.0:
+	if escouade.sans_voir > Escouade.PATIENCE:
 		escouade.fin_de_recherche(self)
-	return atan2(_veut.x, _veut.z) if _veut.length() > 0.2 else rotation.y
+		return rotation.y
+	if fixe:
+		_balai = sin(_t * 1.1) * 0.9
+		corps.cible = global_position + Vector3(sin(rotation.y + _balai) * 6.0, 1.0, cos(rotation.y + _balai) * 6.0)
+		return rotation.y
+	if _but == Vector3.INF and not escouade.deja_vu(escouade.vu) and not escouade.but_pris(escouade.vu, self):
+		# le premier va droit où ils l'ont vu en dernier
+		_but = escouade.vu
+		_a_t = 9.0
+	return _fouiller(dt, escouade.vu, minf(22.0, 7.0 + escouade.sans_voir * 0.5), 2.7)
 
 
 func _arriver() -> void:
@@ -1085,6 +1320,8 @@ func _nouvel_acte() -> void:
 	if mission == "cherche" and not _voit:
 		etat = Etat.CHERCHE
 		_but = Vector3.INF
+		_attente = randf_range(0.0, 0.8)
+		_soupcon = 0.4
 		_a_t = 0.0
 		_t = 60.0
 		abri = {}

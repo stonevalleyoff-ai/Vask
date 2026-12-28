@@ -469,7 +469,7 @@ Un pirate seul se débrouille. À plusieurs, ils forment une bande qui réfléch
 - *Déloger* : Soren se cache ou ne bouge plus, une grenade arrive.
 - *Assaut* : Soren est faible, ou ils sont en confiance ; deux chargent.
 - *Repli* : le moral tombe, ils reculent d'un cran.
-- *Recherche* : ils l'ont perdu et fouillent, l'arme levée.
+- *Recherche* : ils l'ont perdu et fouillent, l'arme levée (voir « Se cacher »).
 
 Deux tireurs à la fois, trois dès qu'ils sont trois, quatre à partir de six. Une fois touché, un pirate peut rouler de côté au lieu d'attendre le tir suivant. Ils se découvrent pour tirer, rechargent, plongent quand un tir chargé les vise, et sautent les petits vides.
 
@@ -486,13 +486,22 @@ Vie d'un pirate : 7,5 (6 pour une recrue, 9 pour un ancien, 10,5 pour le meneur)
 
 **La grenade** (`scripts/grenade.gd`) est un bidon trafiqué qui clignote ; un cercle rouge montre sa portée. Les pinces l'attrapent, et Tir la renvoie. La garder plus d'une seconde et demie la fait sauter dans la main.
 
-**La radio.** La visière capte ce qu'ils se disent : si Soren voit celui qui parle, le texte s'affiche au-dessus de sa tête ; sinon il s'écrit en bas de la visière, toujours au même endroit, pour ne pas trahir sa position. Les « ? » et les « ! » ne se voient pas non plus à travers les murs. Les phrases sont dans `MOTS`, en haut de `scripts/escouade.gd`. Aucune voix, seulement un grésillement (`outils/sons_pirates.py`).
+**Se cacher.** Un pirate ne voit que devant lui, et seulement ce qui dépasse.
+
+- *Ce qu'il voit* (`_regarder`, `_attention` dans `scripts/pirate.gd`) : un cône de 48 degrés de chaque côté, jusqu'à 23 mètres en plein jour. Moins loin si Soren est à l'ombre ou baissé ; sous terre, éteindre la lampe divise presque la distance par deux. Plus Soren est loin, baissé ou à moitié caché, plus il met de temps à comprendre : environ une seconde à huit mètres, cinq à vingt mètres.
+- *Ce qui cache* (`scripts/regard.gd`) : tout le décor. Les murs, les caisses, même celles qu'on attrape, les vases tant qu'ils sont entiers, et les objets qu'on traverse en marchant (tas de tôle, machines, grandes feuilles). Baissé derrière une grande caisse, Soren est invisible ; debout, sa tête dépasse. Les drones et les projecteurs suivent la même règle.
+- *Ce qu'il entend* : les tirs, un vase cassé, une caisse lancée, et les pas. En courant on l'alerte à quatorze mètres, baissé à un mètre à peine. Il va voir **l'endroit du bruit** : une caisse lancée au loin l'attire ailleurs.
+- *L'œil dans la visière* (`_yeux` dans `scripts/visiere.gd`) : il apparaît au-dessus d'un pirate qui se doute de quelque chose et se remplit. Plein, Soren est repéré. Hors de l'écran, il se tient sur le bord, du côté du pirate.
+- *Le doute* : d'abord il s'arrête et regarde. Si ça se précise, il va voir, et il **appelle un collègue** s'il y en a un de libre à moins de trente mètres. Le collègue le rejoint et prend un autre côté. Ils regardent derrière quelques caisses, puis laissent tomber, mais restent méfiants 45 secondes : ils voient mieux et comprennent plus vite.
+- *La recherche* : après un combat, s'ils ne le voient plus pendant six secondes, chacun prend son coin. Le premier va où ils l'ont vu en dernier, les autres fouillent les cachettes autour (les abris de leur carte), de plus en plus loin, sans repasser au même endroit. Ils abandonnent au bout de 32 secondes sans le voir (`PATIENCE`, dans `scripts/escouade.gd`).
+
+**La radio.** La visière capte ce qu'ils se disent : si Soren voit celui qui parle, le texte s'affiche au-dessus de sa tête ; sinon il s'écrit en bas de la visière, toujours au même endroit, pour ne pas trahir sa position. Le « ! » ne se voit pas non plus à travers les murs. Les phrases sont dans `MOTS`, en haut de `scripts/escouade.gd`. Aucune voix, seulement un grésillement (`outils/sons_pirates.py`).
 
 **Les rencontres.** Les postes sont dans `PIR` (`outils/region_dunes.py`) et `app` (`outils/camp.py`) : `qui` pour le caractère, `fait` pour l'occupation avant l'alerte, `ronde`, et `vers` pour un messager. Dans la salle des moteurs, la recrue court prévenir la cale : si elle arrive, une embuscade attend Soren.
 
 **Les corps** (`scripts/corps_pirate.gd`). Les gestes viennent de vraies captures de mouvement, libres de droits, adaptées aux deux modèles. Par-dessus, tout est calculé : le pas s'allonge avec la vitesse sans glisser, les jambes courent dans un sens pendant que le buste vise dans l'autre, le corps plie là où le tir le touche, et la chute est physique. Les gardes de la scène du Colosse utilisent les mêmes.
 
-**Après avoir changé une salle où il y a des pirates**, refaire leur carte (cases, abris, sauts) : `godot --headless -s outils/carte.gd`. Pour les mouvements : `outils/mouvements/liste.py` (la liste), puis `adapter.py` et `ranger.gd`.
+**Après avoir changé une salle où il y a des pirates**, refaire leur carte (cases, abris, sauts) : `godot --headless -s outils/carte.gd`, puis ce qui leur cache la vue : `godot -s outils/regard.gd -- dunes_region aqueduc temple` (avec affichage), `python3 outils/regard.py` et `outils/regard_range.gd` avec les mêmes zones. Pour les mouvements : `outils/mouvements/liste.py` (la liste), puis `adapter.py` et `ranger.gd`.
 
 ## Les drones de récup
 

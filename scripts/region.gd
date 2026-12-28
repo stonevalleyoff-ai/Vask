@@ -107,6 +107,7 @@ func _ready() -> void:
 	if not venu.has("porte"):
 		joueur.orienter(normales[0].lacet)
 	add_child(Cassables.new())
+	Regard.poser(self)
 	_butin = butin
 	butin = []
 	if venu.is_empty():

@@ -159,7 +159,7 @@ func _joueur() -> Joueur:
 
 
 func _voit(j: Joueur) -> bool:
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position, j.global_position + Vector3(0, 1.2, 0), 1)).is_empty()
+	return Regard.part(self, global_position, j) > 0.0
 
 
 func _dire(cle: String, texte: String) -> void:
