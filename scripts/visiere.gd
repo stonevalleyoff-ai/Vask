@@ -104,9 +104,9 @@ func _grenades() -> void:
 		draw_circle(p + Vector2(0, 9), 2.6, Color(1, 0.3, 0.15, k))
 
 
-## Un œil au-dessus de chaque pirate qui se doute de quelque chose. Il se remplit : plein, Soren est repéré.
-## Hors de l'écran, il se tient sur le bord, du côté du pirate. Il ne trahit pas ceux qui cherchent au loin derrière un mur :
-## on ne le voit que si Soren voit le pirate, si le pirate voit Soren, ou s'il est à moins de douze mètres.
+## Un œil au-dessus d'un pirate qui se doute de quelque chose. Il se remplit : plein, Soren est repéré.
+## Seulement si Soren a le pirate sous les yeux : ni à travers le décor, ni hors de l'écran. Il ne trahit jamais personne.
+## [remplissage, opacité, prochaine vérification, vu par Soren, depuis combien de temps]
 var _vus := {}
 
 
@@ -115,32 +115,35 @@ func _yeux(dt: float) -> void:
 	for p: Node3D in get_tree().get_nodes_in_group("pirates"):
 		var cherche: bool = p.etat == Pirate.Etat.CHERCHE
 		var n: float = p.soupcon() if p.etat in [Pirate.Etat.GARDE, Pirate.Etat.DOUTE, Pirate.Etat.CHERCHE] else 0.0
-		var a: Array = _vus.get(p, [0.0, 0.0, 0.0, false])
-		a[0] = lerpf(a[0], n, minf(1.0, dt * 9.0))
-		a[2] -= dt
-		if a[2] <= 0.0:
-			a[2] = 0.2
-			a[3] = p.global_position.distance_to(joueur.global_position) < 12.0 or p.voit_soren() or _voit(p)
-		a[1] = move_toward(a[1], 1.0 if (n > 0.03 or cherche) and a[3] else 0.0, dt * 4.0)
-		_vus[p] = a
-		if a[1] <= 0.0 or p.global_position.distance_to(joueur.global_position) > 45.0:
-			continue
+		var a: Array = _vus.get(p, [0.0, 0.0, 0.0, false, 99.0])
+		var d := p.global_position.distance_to(joueur.global_position)
 		var w := p.global_position + Vector3(0, 2.75 if p.ferrailleur else 2.35, 0)
 		var o := c.unproject_position(w) * size / Vector2(get_viewport_rect().size)
-		var dos := c.is_position_behind(w)
-		var bord := dos or not Rect2(size * 0.09, size * 0.80).has_point(o)
-		if bord:
-			var l := c.global_transform.affine_inverse() * w
-			var s := Vector2(l.x, -l.y * 0.3 + (absf(l.z) * 0.5 if dos else 0.0)).normalized()
-			o = size * 0.5 + s * size * Vector2(0.38, 0.33)
-		var e := (0.8 if bord else clampf(10.0 / maxf(p.global_position.distance_to(joueur.global_position), 1.0), 0.72, 1.15)) * size.y / 720.0
-		_oeil(o, e, a[0], a[1], cherche, bord)
+		a[0] = lerpf(a[0], n, minf(1.0, dt * 9.0))
+		a[2] -= dt
+		a[4] += dt
+		if a[2] <= 0.0:
+			a[2] = 0.07 if a[3] or n > 0.03 else 0.2
+			a[3] = d < 45.0 and not c.is_position_behind(w) and Rect2(Vector2.ZERO, size).has_point(o) and _apercu(p, w)
+		if a[3]:
+			a[4] = 0.0
+		a[1] = move_toward(a[1], 1.0 if (n > 0.03 or cherche) and a[3] else 0.0, dt * (4.0 if a[3] else 12.0))
+		_vus[p] = a
+		if a[1] > 0.0 and not c.is_position_behind(w):
+			_oeil(o, clampf(10.0 / maxf(d, 1.0), 0.72, 1.15) * size.y / 720.0, a[0], a[1], cherche)
 	for p in _vus.keys():
 		if not is_instance_valid(p) or not p.is_in_group("pirates"):
 			_vus.erase(p)
 
 
-func _oeil(o: Vector2, e: float, n: float, alpha: float, cherche: bool, bord: bool) -> void:
+## Soren voit sa tête, et rien ne passe devant l'endroit où l'œil se dessine.
+func _apercu(p: Node3D, w: Vector3) -> bool:
+	var o := joueur.camera.global_position
+	var tete: Vector3 = p.corps.tete() if p.corps else p.global_position + Vector3(0, 1.6, 0)
+	return not Regard.bouche(joueur, o, tete) and not Regard.bouche(joueur, o, w)
+
+
+func _oeil(o: Vector2, e: float, n: float, alpha: float, cherche: bool) -> void:
 	var col := OR.lerp(Color("ff5a3c"), smoothstep(0.35, 0.9, n))
 	if cherche:
 		alpha *= 0.65 + 0.35 * sin(Time.get_ticks_msec() * 0.006)
@@ -168,10 +171,7 @@ func _oeil(o: Vector2, e: float, n: float, alpha: float, cherche: bool, bord: bo
 	draw_polyline(bas, Color(col, alpha), 3.4 * e, true)
 	draw_circle(o, 8.0 * e, Color(NOIR, alpha))
 	draw_circle(o, 3.8 * e, Color(col, alpha))
-	if bord:
-		var d := (o - size * 0.5).normalized()
-		var g := d.orthogonal()
-		draw_colored_polygon(PackedVector2Array([o + d * 52.0 * e, o + d * 38.0 * e + g * 11.0 * e, o + d * 38.0 * e - g * 11.0 * e]), Color(col, alpha))
+
 
 
 func _process(_dt: float) -> void:
@@ -231,7 +231,7 @@ func _draw() -> void:
 		_chaleur(m)
 	var g := Vector2(size.x * 0.05, size.y * (0.12 if DisplayServer.is_touchscreen_available() else 0.93))
 	_jauge(g, joueur.energie / joueur.energie_max, Color("ff7a59") if joueur.energie < 30.0 else OR, 1.0)
-	_jauge(Vector2(size.x - g.x, g.y), joueur.elan, Color("ff7a59"), -1.0)
+	_coin(get_process_delta_time())
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if boss.en_combat():
 			_vie_boss(Vector2(m.x, size.y * 0.155), boss)
@@ -250,6 +250,98 @@ func _draw() -> void:
 		draw_rect(Rect2(m.x - 50, y, 100, 5), Color(NOIR, 0.7))
 		# vive seulement quand il peut partir : rechargé, et le canon chargé
 		draw_rect(Rect2(m.x - 50, y, 100 * f, 5), GEL if joueur.armee and joueur.recharge <= 0.0 else Color(GEL, 0.35))
+
+
+## En haut à droite, trois filets gravés dans la visière, qui suivent sa courbe : vitesse, visibilité, température du canon.
+var _coin_pts: Array[PackedVector2Array] = []
+var _coin_taille := Vector2.ZERO
+var _coin_v := [0.0, 0.0, 0.0]
+var _visible := 0.5
+var _t_visible := 0.0
+
+
+## Un filet parallèle au bord, à d pixels, du haut jusqu'au côté droit.
+func _filet(d: float, x0: float, y1: float) -> PackedVector2Array:
+	var brut := PackedVector2Array()
+	for i in 241:
+		var a := -PI / 2.0 + PI / 2.0 * i / 240.0
+		var q := Vector2(0.5 + pow(maxf(cos(a), 0.0), 0.32) * 0.487, 0.5 - pow(maxf(-sin(a), 0.0), 0.32) * 0.482) * size
+		if brut.is_empty() or q.distance_to(brut[-1]) > 1.0:
+			brut.append(q)
+	var l := PackedVector2Array()
+	for i in range(1, brut.size() - 1):
+		var t := (brut[i + 1] - brut[i - 1]).normalized()
+		var q := brut[i] + Vector2(-t.y, t.x) * d
+		if q.x < x0 * size.x or q.y > y1 * size.y:
+			continue
+		if l.is_empty() or q.distance_to(l[-1]) > 5.0:
+			l.append(q)
+	return l
+
+
+func _coin(dt: float) -> void:
+	var e := size.y / 720.0
+	if _coin_taille != size:
+		_coin_taille = size
+		_coin_pts = [_filet(18.0 * e, 0.735, 0.285), _filet(34.0 * e, 0.752, 0.285), _filet(50.0 * e, 0.769, 0.285)]
+	_t_visible -= dt
+	if _t_visible <= 0.0:
+		_t_visible = 0.05
+		_visible = Regard.visibilite(joueur, _vus.keys().filter(func(p): return is_instance_valid(p) and _vus[p][4] < 8.0))
+	var but := [clampf(joueur.vitesse_kmh() / 80.0, 0.0, 1.0), _visible, clampf(joueur.chaleur, 0.0, 1.0)]
+	for i in 3:
+		_coin_v[i] = lerpf(_coin_v[i], but[i], 1.0 - exp(-dt * [14.0, 7.0, 20.0][i]))
+	var chaud := OR.lerp(Color("ff5a3c"), smoothstep(0.45, 0.9, _coin_v[2]))
+	if joueur.surchauffe:
+		chaud = chaud.lerp(Color("ffd08a"), 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.02))
+	var teintes := [OR.lerp(Color("ff9a4a"), smoothstep(0.35, 0.8, _coin_v[0])), GEL.lerp(OR, smoothstep(0.12, 0.45, _coin_v[1])).lerp(Color("ff5a3c"), smoothstep(0.55, 0.95, _coin_v[1])), chaud]
+	for i in 3:
+		var l := _coin_pts[i]
+		if l.size() < 4:
+			continue
+		draw_polyline(l, Color(NOIR, 0.40), 5.0 * e, true)
+		draw_polyline(l, Color(OR, 0.20), 1.4 * e, true)
+		var n: float = _coin_v[i] * (l.size() - 1)
+		var k := int(n)
+		var f := l.slice(0, k + 1)
+		if k + 1 < l.size():
+			f.append(l[k].lerp(l[k + 1], n - k))
+		if f.size() > 1 and _coin_v[i] > 0.01:
+			draw_polyline(f, Color(teintes[i], 0.80), 3.6 * e, true)
+			draw_circle(f[-1], 3.0 * e, Color(teintes[i], 0.95))
+		_signe(i, l[0] - Vector2(16.0 * e, 0), e * 1.3, Color(teintes[i], 0.85))
+	# le cran où la charge est prête
+	var c := _coin_pts[2]
+	var b := int(Joueur.BASCULE * (c.size() - 1))
+	var t := (c[b + 1] - c[b]).normalized().orthogonal() * 5.0 * e
+	draw_line(c[b] - t, c[b] + t, Color(1, 0.97, 0.86, 0.6), 1.6 * e, true)
+
+
+## Un petit signe par filet : un chevron double, un œil, un thermomètre.
+func _signe(i: int, o: Vector2, e: float, c: Color) -> void:
+	match i:
+		0:
+			for x in [-3.5, 1.0]:
+				draw_polyline(PackedVector2Array([o + Vector2(x - 2.0, -4.0) * e, o + Vector2(x + 2.0, 0) * e, o + Vector2(x - 2.0, 4.0) * e]), c, 1.8 * e, true)
+		1:
+			for s in [-1.0, 1.0]:
+				var l := PackedVector2Array()
+				for k in 9:
+					var x := -1.0 + k / 4.0
+					l.append(o + Vector2(x * 6.5, s * (1.0 - x * x) * 3.8) * e)
+				draw_polyline(l, c, 1.5 * e, true)
+			draw_circle(o, 1.7 * e, c)
+		2:
+			# le tube et sa boule, d'un seul trait, et le liquide dedans
+			var l := PackedVector2Array()
+			for k in 7:
+				l.append(o + (Vector2(0, -5.6) + Vector2.from_angle(PI + PI * k / 6.0) * 2.3) * e)
+			for k in 13:
+				l.append(o + (Vector2(0, 3.6) + Vector2.from_angle(-0.72 + (TAU - 1.70) * k / 12.0) * 3.7) * e)
+			l.append(l[0])
+			draw_polyline(l, c, 1.4 * e, true)
+			draw_line(o + Vector2(0, -2.0) * e, o + Vector2(0, 3.6) * e, c, 1.5 * e, true)
+			draw_circle(o + Vector2(0, 3.6) * e, 1.9 * e, c)
 
 
 ## La chaleur du canon : une jauge courbe à droite du viseur, avec un cran à la bascule.

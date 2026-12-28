@@ -25,9 +25,8 @@ func _ready() -> void:
 		carte.region = get_parent()
 		add_child(carte)
 	if DisplayServer.is_touchscreen_available():
-		for n in [$Energie, $Vitesse]:
-			n.anchor_top = 0.04
-			n.anchor_bottom = 0.04
+		$Energie.anchor_top = 0.04
+		$Energie.anchor_bottom = 0.04
 
 
 ## Bouton Retour du téléphone : deux appuis ramènent à l'écran de départ.
@@ -83,4 +82,3 @@ func _process(dt: float) -> void:
 	$Objectif.modulate.a = 1.0 if not efface or joueur.scan else maxf(0.0, 1.0 + _reste * 1.5)
 	$Voile.color.a = _voile
 	$Energie.text = "%d  Énergie" % maxi(0, ceili(joueur.energie))
-	$Vitesse.text = "%d  km/h" % joueur.vitesse_kmh()

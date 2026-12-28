@@ -11,6 +11,8 @@ const MASQUE := 1 | 8 | 16 | 32
 const DEBOUT := [[1.62, 0.0, 0.2], [1.2, 0.24, 0.22], [1.2, -0.24, 0.22], [0.75, 0.0, 0.2], [0.3, 0.0, 0.16]]
 const BAISSE := [[0.86, 0.0, 0.2], [0.58, 0.26, 0.25], [0.58, -0.26, 0.25], [0.28, 0.0, 0.3]]
 
+static var _expo := PackedFloat32Array([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+static var _tour := 0
 static var _clair := 1.0
 static var _t_clair := -1000
 
@@ -71,3 +73,35 @@ static func lumiere(j: Node3D) -> float:
 			if not j.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + soleil.global_basis.z * 70.0, 1)).is_empty():
 				_clair = 0.7
 	return _clair
+
+
+## À quel point l'endroit est exposé : part des alentours d'où quelqu'un, debout à sept mètres, le verrait.
+## Deux directions sur douze à chaque appel ; ne dit rien de la présence d'un ennemi.
+static func exposition(j: Node3D) -> float:
+	var h: Array = [0.8, 0.5] if j.bas else [1.6, 1.0]
+	for k in 2:
+		_tour = (_tour + 1) % 12
+		var a := _tour * TAU / 12.0
+		var loin := j.global_position + Vector3(cos(a) * 7.0, 1.6, sin(a) * 7.0)
+		var s := 0.0
+		for y: float in h:
+			if not bouche(j, j.global_position + Vector3(0, y, 0), loin):
+				s += 0.5
+		_expo[_tour] = s
+	var n := 0.0
+	for x in _expo:
+		n += x
+	return n / 12.0
+
+
+## La jauge de la visière, de 0 (personne ne peut le voir) à 1. Un ennemi que Soren a sous les yeux, ou vient de perdre de vue,
+## compte pour ce qu'il voit vraiment ; ceux qu'il n'a pas vus ne changent rien à la jauge, pour ne pas les trahir.
+static func visibilite(j: Node3D, connus: Array) -> float:
+	var v := Vector2(j.velocity.x, j.velocity.z).length()
+	var n := exposition(j)
+	if not connus.is_empty():
+		var p := 0.0
+		for q: Node3D in connus:
+			p = maxf(p, part(j, q.global_position + Vector3(0, 1.6, 0), j))
+		n = maxf(p, n * 0.2)
+	return clampf(n * lumiere(j) * (0.5 if j.bas else 1.0) * (0.75 if v < 0.5 else lerpf(0.88, 1.0, clampf((v - 4.0) / 6.0, 0.0, 1.0))), 0.0, 1.0)
