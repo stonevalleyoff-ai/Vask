@@ -4,13 +4,6 @@ O_=lambda x,z,prof,n=24:tour(x,z,prof,n)
 # le pilon d'une presse : sa face du bas est à la hauteur 0
 assemblage('pilon',[(O_(0,0,[(1.55,0),(1.95,.35),(1.95,1.5),(1.72,1.75),(1.72,11.)],28),CREME),(anneau(0,0,.55,.85,1.9,2.03,28)+anneau(0,0,1.12,1.26,1.9,2.02,28)+somme([anneau(0,0,y,y+.16,1.68,1.80,28) for y in(3.2,4.4,5.6,6.8)]),OR_C),(anneau(0,0,-.04,.05,.55,1.30,28)+cy(0,0,-.05,.05,.28,n=16),NUIT_C)],1.6)
 assemblage('plateau',[(cy(0,0,-.5,0,3.25,3.4,40),CREME),(cy(0,0,-.2,.03,2.7,n=40)-cy(0,0,-1,1,1.0,n=32),NUIT_C),(anneau(0,0,-.2,.05,2.7,2.86,40)+anneau(0,0,-.2,.05,.86,1.0,32)+somme([bo((1.0,2.7),(-.2,.045),(-.05,.05)).rotate((0,a,0)) for a in range(0,360,45)]),OR_C)],1.8)
-# un battant de la grande porte : charnière en z=0, il va jusqu'à z=6 ; un demi-soleil et des rayons
-def battant(s):
-    f=lambda m:m if s>0 else m.scale((1,1,-1))
-    p=bo((-.35,.35),(0,12),(.03,6));cl=somme([(cy(0,0,-.47,.47,r+.16,n=48)-cy(0,0,-2,2,r,n=48)).rotate((0,0,90)).translate((0,6.2,6)) for r in(1.6,2.5,4.6)])
-    ra=somme([M.batch_hull([bo((-.44,.44),(2.8,2.9),(-.22,.22)),bo((-.44,.44),(4.4,4.5),(-.03,.03))]).rotate((a,0,0)).translate((0,6.2,6)) for a in range(-180,1,18)]);bords=bo((-.45,.45),(0,.35),(.03,6))+bo((-.45,.45),(11.65,12),(.03,6))+bo((-.45,.45),(0,12),(.03,.4))
-    dis=cy(0,0,-.5,.5,1.35,n=40).rotate((0,0,90)).translate((0,6.2,6));cl=(cl+ra+dis)^bo((-1,1),(.3,11.7),(.03,5.97));return [(f(p),np.array((.56,.38,.16))),(f(cl),OR_C*1.05),(f(bords),np.array((.68,.46,.18)))]
-assemblage('battant_g',battant(1),2.4);assemblage('battant_d',battant(-1),2.4)
 # ---------------------------------------------------------------- le gardien : la plus grande statue d'un Oumé jamais faite, en morceaux
 g_p,g_o=statue('bras')
 E4=4.6

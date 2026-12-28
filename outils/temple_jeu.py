@@ -1,5 +1,5 @@
 # suite de temple_scene.py : les machines, les portes, les salles, les objets, les pirates
-SCRIPTS=['bloc','panneau','salle','roche','rai','porte','apparition','objet_libre','terminal','plaque_oume','serrure','pilon','plateau_oume','battants','astre','fresque','gardien','reflet','lampions']
+SCRIPTS=['bloc','panneau','salle','roche','rai','porte','apparition','objet_libre','terminal','plaque_oume','serrure','pilon','plateau_oume','astre','fresque','gardien','reflet','lampions']
 RESERVE,MOT,CLE,ECLAT,CARNET,ESQ=0,4,5,6,7,8
 def rai(p,x,y,z,h,r,f,t=(1.,.92,.74)):noeud('Vues/'+p,'Rai','MeshInstance3D',x,y-h/2,z,'rai',f'rayon = {r}\nhauteur = {h}\nforce = {f}\nteinte = Color({t[0]}, {t[1]}, {t[2]}, 1)')
 rai('t4',X4,-50,Z4,20,1.9,.24);rai('t11',XG,1.4,ZG_,17.4,2.6,.18);rai('t6',X1,24,-174,30,4.,.14,(.62,.80,1.));rai('t3',-136.7,-3.6,Z3,22,1.6,.12,(1.,.66,.40))
@@ -29,11 +29,10 @@ O.append(f'[node name="Coeur" type="MeshInstance3D" parent="{p}"]\nvisible = fal
 # ---------------------------------------------------------------- le gardien
 groupe('T11_Gardien');noeud('T11_Gardien','Gardien','Node3D',XG,Y3,ZG_,'gardien')
 # ---------------------------------------------------------------- le grand hall
-groupe('T1_Hall');p='T1_Hall';noeud(p,'Battants','Node3D',-120.8,0,-112,'battants');noeud(p,'Astre','Node3D',X1,16.2,-120.,'astre')
+groupe('T1_Hall');p='T1_Hall';noeud(p,'Astre','Node3D',X1,16.2,-120.,'astre')
 noeud(p,'Levier','Node3D',-127.2,.02,-112,'terminal','texte = "La grande porte. Reste devant : elle réfléchit."\nbalise = true\ndelai = 1.8')
-noeud(p,'VersDunes','Node3D',-114.,3.4,-112,'passage','taille = Vector3(1.6, 8, 13)\nvers = "dunes"\ncode = "d1"\nentree = "temple"');noeud(p,'VersArene','Node3D',-163.6,2.4,-112,'passage','taille = Vector3(1.6, 6, 6)\nvers = "arene"\ncode = "t2"\nentree = "temple"')
+noeud(p,'GrandePorte','Node3D',-121,0,-112,'porte','genre = "grande"\ncle = "grande"\nvers = "dunes"\ncode = "d1"\nentree = "temple"\ncote = -1.0\nlumiere = Vector3(0.95, 0.80, 0.58)');noeud(p,'PorteArene','Node3D',-163,0,-112,'porte','cle = "terrasse"\nvers = "arene"\ncode = "t2"\nentree = "temple"\nlumiere = Vector3(0.92, 0.80, 0.64)')
 O.append(f'[node name="Rai" type="MeshInstance3D" parent="{p}"]\ntransform = Transform3D(1, 0, 0, 0.16, 1, 0, 0, 0, 1, -136.5, 4.0, -112)\nmaterial_override = SubResource("mjour")\ncast_shadow = 0\nmesh = SubResource("faisceau")\nvisible = false\n')
-O.append(f'[node name="Dehors" type="MeshInstance3D" parent="{p}"]\ntransform = {tr(-110.2,6,-112,-math.pi/2)}\nmaterial_override = SubResource("mdehors")\ncast_shadow = 0\nmesh = SubResource("dehors")\n')
 for i,(x,z,k) in enumerate(((-148.2,-146.4,1),(-131.8,-146.4,2),(-156.6,-118.2,2),(-123.4,-102.,1))[:3]):O.append(f'[node name="Banniere{i+1}" type="MeshInstance3D" parent="Vues/t1"]\ntransform = {tr(x,14.6 if i<2 else 14.2,z,0 if i<2 else math.pi/2,1.)}\nmesh = ExtResource("{res("banniere_%d"%k)}")\nmaterial_override = SubResource("mbann")\n')
 for i,(x,z) in enumerate(((-149.6,-126.8),(-130.4,-126.8),(-149.6,-136.2),(-130.4,-136.2))):s=1 if x<X1 else -1;O.append(f'[node name="BanniereC{i+1}" type="MeshInstance3D" parent="Vues/t1"]\ntransform = {tr(x+s*1.2,9.3,z,s*math.pi/2,1.)}\nmesh = ExtResource("{res("banniere_%d"%(1+i%2))}")\nmaterial_override = SubResource("mbann")\n')
 panneau(p,X1,.5,-132.6,'« Le plus grand des Oumé. » Il y en a cinq autres dans la salle avec la même plaque.',4.5);panneau(p,-150.6,7.8,-105.,'L\'escalier d\'honneur. Le reste de l\'honneur est tombé.',3.4)

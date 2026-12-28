@@ -93,11 +93,6 @@ func _portes() -> void:
 			_poser_coeur($T11_Gardien.global_position + Vector3(-93, -16, -143))
 	if fait("coeur"):
 		_porte("PorteEscalier", true)
-	if fait("grande_porte"):
-		$T1_Hall/Battants.ouvrir(true)
-		_jour = 1.0
-	else:
-		$T1_Hall/VersDunes.set_physics_process(false)
 	if fait("miroirs"):
 		$T7_Miroirs/Reflet.queue_free()
 		$T7_Miroirs/Vitre.ouvrir()
@@ -321,11 +316,9 @@ func _ouvrir_grande_porte() -> void:
 	if fait("grande_porte"):
 		return
 	faire("grande_porte")
-	$T1_Hall/Battants.ouvrir()
+	$T1_Hall/GrandePorte.inaugurer()
 	joueur.secouer(0.25)
-	create_tween().tween_property(self, "_jour", 1.0, 4.6).set_trans(Tween.TRANS_SINE)
 	hud.dire("La grande porte n'avait pas été ouverte depuis mille ans. Elle s'en plaint.", 5.0)
-	$T1_Hall/VersDunes.set_physics_process(true)
 	hud.objectif("La grande porte est ouverte, vers les dunes\nEn face, un couloir mène à la terrasse")
 
 
@@ -343,7 +336,7 @@ func piece(p: Vector3) -> String:
 
 
 func _montrees_changees() -> void:
-	for g in [["T1_Hall/Astre", "t1"], ["T11_Gardien/Gardien", "t11"], ["T7_Miroirs", "t7"], ["T1_Hall/Battants", "t1"]]:
+	for g in [["T1_Hall/Astre", "t1"], ["T11_Gardien/Gardien", "t11"], ["T7_Miroirs", "t7"]]:
 		get_node(g[0]).visible = voit(g[1])
 
 
@@ -370,12 +363,25 @@ func _fond() -> Array:
 	return ["grotte", -15.0]
 
 
+## Le jour entre par la grande porte, tant qu'elle est ouverte.
+func _eclairer_hall() -> void:
+	var k: float = $T1_Hall/GrandePorte.jour()
+	_jour = maxf(k, 0.22 if fait("grande_porte") else 0.0)
+	_pierre_hall.set_shader_parameter("ouvert", lerpf(0.10, 1.0, _jour))
+	$T1_Hall/Rai.visible = k > 0.01 and $Vues/t1.visible
+	$T1_Hall/Rai.material_override.set_shader_parameter("ouvert", k)
+
+
+func veiller() -> void:
+	super()
+	_eclairer_hall()
+
+
 func _process(_dt: float) -> void:
 	for m: ShaderMaterial in [_roche, _pierre, _pierre_hall]:
 		m.set_shader_parameter("lueur", Effets.lueur)
 		m.set_shader_parameter("lueur_teinte", Effets.lueur_teinte)
-	_pierre_hall.set_shader_parameter("ouvert", lerpf(0.10, 1.0, _jour))
-	$T1_Hall/Rai.visible = _jour > 0.05 and $Vues/t1.visible
+	_eclairer_hall()
 	var e := 1.0 if joueur.a_frein else 0.25
 	_pierre.set_shader_parameter("energie", e)
 	_pierre_hall.set_shader_parameter("energie", e)

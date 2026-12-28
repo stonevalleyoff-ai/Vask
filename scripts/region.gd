@@ -397,10 +397,12 @@ func _prendre_air(d: Dictionary) -> void:
 func _rendre_air(duree: float) -> void:
 	if _ambiant:
 		_ambiant.kill()
+	var l := AIR_DOUX.filter(func(k): return _env.get(k) != _sien[k])
+	if l.is_empty():
+		return
 	_ambiant = create_tween().set_parallel()
-	for k in AIR_DOUX:
-		if _env.get(k) != _sien[k]:
-			_ambiant.tween_property(_env, k, _sien[k], duree)
+	for k in l:
+		_ambiant.tween_property(_env, k, _sien[k], duree)
 
 
 ## L'air d'une salle : brouillard, densité, lumière ambiante. Sur le seuil, on attend d'être entré.
@@ -423,6 +425,7 @@ func s_ouvrir(duree: float) -> void:
 ## Soren est passé.
 func _franchir() -> void:
 	_franchie = true
+	Voisinage.de(self).franchir()
 	_sonner()
 	if _lampe == null and joueur.lampe:
 		joueur.lampe.partir()
@@ -556,6 +559,11 @@ func voit(nom: String) -> bool:
 
 func _montrees_changees() -> void:
 	pass
+
+
+## Ce que fait encore une zone quand elle n'est plus qu'un décor derrière une porte ouverte.
+func veiller() -> void:
+	_montrer()
 
 
 ## Soren est dans cette partie du décor : son air, sa lampe. Les souterrains le remplissent.

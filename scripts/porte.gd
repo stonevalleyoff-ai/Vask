@@ -52,6 +52,7 @@ var _connue := false
 var _lente := 1.0
 var _t := 0.0
 var repos_scan := 5.0
+var _veilleuse: Porte                 # quand celle-ci dort, sa jumelle, dans la zone active
 
 
 func _ready() -> void:
@@ -168,6 +169,11 @@ func reveiller() -> void:
 	_repos = 0.4
 	_lente = 1.0
 	_placer()
+
+
+## Ce qu'elle laisse entrer de lumière, de 0 à 1. Celle d'en face, si c'est elle qui veille.
+func jour() -> float:
+	return smoothstep(0.0, 1.0, _veilleuse.k if dort and is_instance_valid(_veilleuse) else k)
 
 
 func region() -> Region:
@@ -320,7 +326,7 @@ func _physics_process(dt: float) -> void:
 	if _region.en_route:
 		return
 	var v := Voisinage.de(self)
-	if d < 24.0 and (d < 8.0 or _vient(j)) and (ok or d < 10.0 and alimentee() and genre != "grande"):
+	if d < 24.0 and (d < 8.0 or _vient(j)) and (ok or d < 10.0 and alimentee()):
 		v.approcher(self)
 	match etat:
 		Etat.FERMEE:
@@ -384,6 +390,7 @@ func _vient(j: Joueur) -> bool:
 
 ## La porte de l'autre zone prend la suite, exactement là où celle-ci en était.
 func prendre(q: Porte) -> void:
+	q._veilleuse = self
 	k = q.k
 	_t = q._t
 	_tour = q._tour

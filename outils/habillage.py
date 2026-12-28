@@ -14,6 +14,7 @@ PAL={ # matière : (couleurs courantes, couleurs d'accent, dessous)
  ROUILLE:(['#a95c39','#9a5033','#b56a42','#8c4a34'],[CREME,'#5b6d86','#6b3a2b','#cf8550'],'#2b1f1d'),
  SOMBRE:(['#444953','#4c525d','#3e434c','#484c54'],['#5b6d86','#6a4a3a','#33373f',CREME],'#1c1e23')}
 # morceaux du décor que des scripts font bouger ou disparaître : ils gardent leur propre dessin
+ENTIERS=('Temple',)                        # blocs dessinés même sous le sable : creux, on verrait au travers
 SANS=[]                                    # volumes où l'on ne perce pas de fenêtre : une grande porte, par exemple (x0,x1,y0,y1,z0,z1)
 MOBILE=('Tete','Tige','Spire','Barreau','Traverse','Grille','PorteCamp','Herse','Trappe','PorteEntree','PorteForage','PorteArmurerie','FondDuPuits')
 GRIMPE=('Tole','Blindage','Lame','MurDore','Dore','Mur1','Pied','Montant','Barricade','Conteneur','Caisse','Statue','Colonne','Pylone','Temple','Linteau','Jambage')
@@ -114,7 +115,7 @@ def visibles(ch,k,R,rects):
     P=A(P);d=ch.dedans(P,k).reshape(-1,5);o=[]
     for i,q in enumerate(rects):
         l=[P[i*5+j] for j in range(5) if not d[i,j]]
-        if l and not all(ch.enfoui(p) for p in l):o.append(q)
+        if l and (ch.L[k].nom.startswith(ENTIERS) or not all(ch.enfoui(p) for p in l)):o.append(q)
     return o
 # ------------------------------------------------------------------ une face selon sa matière
 def face_metal(ch,k,b,m,i,s,R,tu,tv,ep,S):

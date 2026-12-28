@@ -24,12 +24,12 @@ func _ready() -> void:
 				for n in ["Portes/PorteDesChutes", "Portes/Eboulis"]:
 					get_node(n).ouvrir()).call_deferred()
 		else:
-			_poser_cle(Vector3(-75, -19.9, 0))
+			_poser_cle(Vector3(-252.8, -19.95, -112))
 
 
 func _arriver(entree: String) -> void:
 	if entree == "temple":
-		joueur.global_position = Vector3(8.6, 0.2, 0)
+		joueur.global_position = Vector3(-169.2, 0.2, -112)
 		joueur.orienter(PI / 2.0)
 		joueur.reset_physics_interpolation()
 

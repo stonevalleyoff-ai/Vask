@@ -92,7 +92,7 @@ func _process(dt: float) -> void:
 		Etape.MONTAGE:
 			_monter()
 	if _autre and is_instance_valid(active):
-		_autre._montrer()
+		_autre.veiller()
 		_eclairer(dt)
 
 
@@ -154,6 +154,7 @@ func ouvrir(p: Porte) -> void:
 	_transplanter(a, b)
 	b.seuil = b.porte(p.cle)
 	a.seuil = p
+	b.avec_pirates = a.avec_pirates
 	Region.passage = d
 	active = b
 	_autre = a
@@ -167,6 +168,14 @@ func ouvrir(p: Porte) -> void:
 	_eclairer(0.0)
 	_porte.prendre(p)
 	b.s_ouvrir(p.m.temps)
+
+
+## Soren est entré. Les bêtes de l'autre côté ne le suivent pas à l'intérieur.
+func franchir() -> void:
+	if _autre:
+		for m in _autre.get_children():
+			if m is Meute:
+				m._souffler()
 
 
 func _transplanter(a: Region, b: Region) -> void:
