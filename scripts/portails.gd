@@ -43,7 +43,7 @@ func _ready() -> void:
 func _lier() -> void:
 	_j = get_tree().get_first_node_in_group("joueur")
 	_j.portails = self
-	_j.camera.cull_mask = (_j.camera.cull_mask | BRAS | Portail.FENETRE) & ~Portail.REFLET
+	_j.camera.cull_mask = (_j.camera.cull_mask | BRAS | Portail.FENETRE) & ~(Portail.REFLET | Portail.SECONDE | Portail.FOND)
 	for m in _j.canon.find_children("*", "VisualInstance3D", true, false):
 		m.layers = BRAS
 	# Soren se voit lui-même par les portails
@@ -195,9 +195,37 @@ func _process(dt: float) -> void:
 		if _anime.current_animation != n:
 			_anime.play(n, 0.15)
 		_anime.speed_scale = clampf(v / 6.0, 0.6, 1.7) if n == "course" else 1.0
+	_menager(dt)
 	for p in paire:
 		p.regarder(_j.camera, dt)
 		p.reste(float(passages) / passages_max if paire[0].ouvert and paire[1].ouvert else 1.0)
+
+
+## Si une vue ralentit le téléphone, elle perd un peu de finesse, par petites marches. On compare au rythme sans vue.
+func _menager(dt: float) -> void:
+	if not menager:
+		return
+	dt = clampf(dt, 0.004, 0.06)
+	if not paire.any(func(p): return p._vue.render_target_update_mode == SubViewport.UPDATE_ALWAYS):
+		_calme = lerpf(_calme, dt, 0.02)
+		_rythme = _calme
+		_lent = 0.0
+		return
+	_rythme = lerpf(_rythme, dt, 0.06)
+	_lent = _lent + dt if _rythme > maxf(0.0190, _calme * 1.2) else 0.0
+	if _lent < 0.6 or Portail.qualite <= 0.65:
+		return
+	_lent = 0.0
+	if Portail.qualite < 1.1 and Portail.profond:
+		Portail.profond = false
+	else:
+		Portail.qualite -= 0.1
+
+
+var menager := OS.has_feature("mobile")
+var _calme := 1.0 / 60.0              # durée d'une image quand aucune vue n'est dessinée
+var _rythme := 1.0 / 60.0
+var _lent := 0.0
 
 
 func _ouvrir(i: int, d: DallePortail, t: Transform3D) -> void:
@@ -409,7 +437,7 @@ func _passer(c: PhysicsBody3D, p: Vector3, a: Portail) -> void:
 		c._sourd = 1.0 if v.length() > 11.0 else 0.12
 		c._esquive = 0.0
 		c.liberer(false)
-		c.reset_physics_interpolation()
+		c.replacer(_roulis)
 		passages -= 1
 		Sons.jouer("dash", -6.0, 0.7)
 		traverse.emit(c)
@@ -438,12 +466,58 @@ func _epuiser() -> void:
 	fermer()
 
 
-## Un tir du canon arrive sur une dalle : s'il tombe dans une ouverture, il ressort de l'autre côté.
-func traverser_tir(d: DallePortail, p: Vector3, v: Vector3) -> Array:
-	if not pret():
-		return []
-	var q := d.portail_en(p)
+## L'ouverture où tombe ce point d'une dalle, si l'on peut passer.
+func ouverture(d: Object, p: Vector3) -> Portail:
+	return (d as DallePortail).portail_en(p) if d is DallePortail and pret() else null
+
+
+## Le viseur est-il dans une ouverture ? Rend le portail, et le point visé de l'autre côté ramené de ce côté-ci,
+## comme s'il n'y avait pas de mur : le tir qui part vers lui passe l'ouverture sans tourner.
+func vise_au_travers(cam: Transform3D, angle: float, masque: int) -> Dictionary:
+	var f := -cam.basis.z
+	var r := _j._rayon(cam.origin, cam.origin + f * 60.0, masque)
+	var q := ouverture(r.collider, r.position) if not r.is_empty() else null
 	if q == null:
-		return []
+		return {}
 	var m := q.passage()
-	return [m * p + q.autre.global_basis.z * 0.1, m.basis * v]
+	var s: Vector3 = m * r.position
+	var g := m.basis * f
+	var but := s + g * 60.0
+	var mieux := angle
+	var cible: Node3D = null
+	for c in get_tree().get_nodes_in_group("cibles"):
+		var p: Vector3 = c.centre()
+		var d := p - m * cam.origin
+		var a := d.angle_to(g)
+		var aide = c.get("aide_max")
+		if a > mieux or aide != null and a > aide or d.length() > 75.0 or (p - q.autre.global_position).dot(q.autre.global_basis.z) < 0.0:
+			continue
+		if _entre(q, cam.origin, m.affine_inverse() * p) and _voit(q.autre.dalle, m * cam.origin, p, _j._rayon_cible(c)):
+			mieux = a
+			cible = c
+	if cible:
+		but = cible.centre()
+	else:
+		var u := PhysicsRayQueryParameters3D.create(s, but, masque, [q.autre.dalle.get_rid()])
+		var w := get_world_3d().direct_space_state.intersect_ray(u)
+		if not w.is_empty():
+			but = w.position
+	return {"portail": q, "but": m.affine_inverse() * but}
+
+
+## La droite de a vers b passe-t-elle dans l'ouverture ?
+func _entre(q: Portail, a: Vector3, b: Vector3, marge := 0.05) -> bool:
+	var i := q.global_transform.affine_inverse()
+	var la := i * a
+	var lb := i * b
+	if la.z <= 0.0 or lb.z >= 0.0:
+		return false
+	return q.dedans(la.lerp(lb, la.z / (la.z - lb.z)), marge)
+
+
+func _voit(sauf: DallePortail, a: Vector3, b: Vector3, gros: float) -> bool:
+	# on part de la sortie, pas de derrière le mur
+	var i := sauf.global_transform.affine_inverse()
+	var k := (i * a).z / minf(-0.001, (i * a).z - (i * b).z)
+	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a.lerp(b, clampf(k, 0.0, 1.0)), b, 1, [sauf.get_rid()]))
+	return r.is_empty() or r.position.distance_to(b) < gros + 0.6

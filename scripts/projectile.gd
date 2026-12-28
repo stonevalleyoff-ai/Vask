@@ -19,6 +19,13 @@ var _halo: MeshInstance3D
 var _boule: MeshInstance3D
 var _traine: CPUParticles3D
 var _spirale := 0.0
+var _sortie: DallePortail             # la dalle du portail par où il vient de sortir
+var _seuil := 0.0                     # distance parcourue au passage du portail
+var _retour := Transform3D()          # de ce côté-ci du portail vers celui d'avant
+var _porte := Plane()                 # l'ouverture qu'il va franchir, ou celle d'où il vient
+var _devant := false                  # elle est juste devant : le trait visible y sera avant le calcul
+var _aller := Transform3D()
+var _copie: MeshInstance3D
 static var _fuseau: ArrayMesh
 static var _plasmas := {}
 static var _halos := {}
@@ -176,7 +183,7 @@ func _process(dt: float) -> void:
 func _dessiner(dt: float) -> void:
 	var dir := _v.normalized()
 	var d := minf(_v.length() * _age, _parcouru + 0.7)
-	if not _ricoche and (_bouche == Vector3.INF or d < 3.6) and is_instance_valid(_camera):
+	if not _ricoche and _sortie == null and (_bouche == Vector3.INF or d < 3.6) and is_instance_valid(_camera):
 		_bouche = _camera.get_global_transform_interpolated() * _bouche_locale
 	# la traîne reste accrochée au canon sur les trois premiers mètres, puis suit la tête
 	var court := genre.begins_with("eclats")
@@ -193,8 +200,27 @@ func _dessiner(dt: float) -> void:
 	var x := axe.cross(Vector3.UP if absf(axe.y) < 0.99 else Vector3.RIGHT).normalized()
 	# le fuseau est dressé sur Y : fin côté canon, épais côté tête
 	var e: float = {"normal": 0.062, "charge": 0.17, "frein": 0.13}.get(genre, 0.036) * clampf(0.35 + d / 9.0, 0.35, 1.0)
-	$Dessin.global_transform = Transform3D(Basis(x * e, axe * long, x.cross(axe) * e), tete - axe * long * 0.5)
+	var trait_ := Transform3D(Basis(x * e, axe * long, x.cross(axe) * e), tete - axe * long * 0.5)
 	var bout := tete - axe * long * 0.14
+	$Dessin.global_transform = trait_
+	# à cheval sur une ouverture : un trait de chaque côté, et la tête franchit la pierre d'un coup
+	var pente := maxf(0.2, absf(dir.dot(_porte.normal)))
+	var reste := _porte.distance_to(bout)
+	if _devant and _porte.distance_to(tete) < 0.0:
+		_doubler()
+		$Dessin.global_transform = _aller * trait_
+		_copie.global_transform = trait_
+		if reste < 0.2:
+			bout = _aller * (bout + dir * maxf(0.0, reste + 0.2) / pente)
+	elif _sortie:
+		_doubler(_porte.distance_to(tete - axe * long) < 0.0)
+		_copie.global_transform = _retour * trait_
+		if reste < -0.2:
+			bout = _retour * bout
+		else:
+			bout += dir * maxf(0.0, 0.2 - reste) / pente
+	elif _copie:
+		_copie.visible = false
 	_halo.visible = d > 1.2 or not court
 	_halo.global_position = bout
 	if _boule:
@@ -217,15 +243,31 @@ func _physics_process(dt: float) -> void:
 		# des éclats de matière : ils retombent
 		_v.y -= 26.0 * dt
 	var a := global_position
-	var b := a + _v * dt
-	var q := PhysicsRayQueryParameters3D.create(a, b, 1 | 4 | ObjetLibre.COUCHE)
-	q.collide_with_areas = true
-	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	var b := a
+	var r := {}
+	var reste := _v.length() * dt
+	for tour in 4:
+		b = a + _v.normalized() * reste
+		var q := PhysicsRayQueryParameters3D.create(a, b, 1 | 4 | ObjetLibre.COUCHE)
+		q.collide_with_areas = true
+		if _sortie and _parcouru < _seuil + 0.4:
+			q.exclude = [_sortie.get_rid()]
+		r = get_world_3d().direct_space_state.intersect_ray(q)
+		var o := _ouverture(r)
+		if o == null:
+			break
+		# il traverse, et finit son pas de l'autre côté, sur la même ligne
+		var fait := a.distance_to(r.position)
+		_parcouru += fait
+		reste -= fait
+		_traverser(o)
+		a = o.passage() * (r.position as Vector3)
+		global_position = a
+		reset_physics_interpolation()
 	if r.is_empty() and _vie > 0.0 and not (genre == "frein" and _frole(b)):
 		global_position = b
-		_parcouru += _v.length() * dt
-		return
-	if not r.is_empty() and r.collider is DallePortail and _par_un_portail(r):
+		_parcouru += reste
+		_guetter(b)
 		return
 	var p: Vector3 = r.position if not r.is_empty() else b
 	if not r.is_empty() and not _ricoche and genre != "frein" and r.collider.has_method("toucher_tir"):
@@ -261,25 +303,60 @@ func _physics_process(dt: float) -> void:
 	queue_free()
 
 
-## Le tir entre dans un portail ouvert et ressort par l'autre.
-func _par_un_portail(r: Dictionary) -> bool:
+## Ce que le tir vient de toucher est-il une ouverture ?
+func _ouverture(r: Dictionary) -> Portail:
+	if r.is_empty() or not r.collider is DallePortail:
+		return null
 	var j: Joueur = get_tree().get_first_node_in_group("joueur")
-	var s: Array = j.portails.traverser_tir(r.collider, r.position, _v) if j and j.portails else []
-	if s.is_empty():
-		return false
-	_v = s[1]
-	# le canon est à côté de l'œil : au-delà du portail, le tir suit la ligne du viseur
-	var o := j.camera.global_position
-	if _age < 1.0 and _bouche.distance_to(j.canon.global_position) < 1.5:
-		_v = j.portails.traverser_tir(r.collider, r.position, (r.position - o).normalized() * _v.length())[1]
-	_bouche = s[0]
-	_depart = s[0]
-	_parcouru = 0.0
-	_age = 0.008
-	_vie = maxf(_vie, 0.8)
-	global_position = s[0]
-	reset_physics_interpolation()
-	return true
+	return j.portails.ouverture(r.collider, r.position) if j and j.portails else null
+
+
+## Le tir passe d'un portail à l'autre. Tout son trajet est transporté d'un bloc, le trait visible compris : rien ne tourne au passage.
+## Tant que la traîne n'a pas fini d'entrer, une copie du trait reste de ce côté-ci.
+func _traverser(q: Portail) -> void:
+	var m := q.passage()
+	_v = m.basis * _v
+	_depart = m * _depart
+	if _bouche == Vector3.INF and is_instance_valid(_camera):
+		_bouche = _camera.global_transform * _bouche_locale
+	if _bouche != Vector3.INF:
+		_bouche = m * _bouche
+	_retour = m.affine_inverse()
+	_seuil = _parcouru
+	_sortie = q.autre.dalle
+	_porte = Plane(q.autre.global_basis.z, q.autre.global_position)
+	_devant = false
+
+
+## Une ouverture juste devant ? Le trait visible y sera avant le calcul.
+func _guetter(p: Vector3) -> void:
+	if _devant:
+		return
+	var j: Joueur = get_tree().get_first_node_in_group("joueur")
+	if j == null or j.portails == null or not j.portails.pret():
+		return
+	var q := PhysicsRayQueryParameters3D.create(p, p + _v.normalized() * 1.4, 1 | 4 | ObjetLibre.COUCHE)
+	if _sortie and _parcouru < _seuil + 0.4:
+		q.exclude = [_sortie.get_rid()]
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	var o := _ouverture(r)
+	if o and (_sortie == null or not _copie or not _copie.visible):
+		_devant = true
+		_aller = o.passage()
+		_porte = Plane(o.global_basis.z, o.global_position)
+
+
+## Le second trait, de l'autre côté de l'ouverture.
+func _doubler(vu := true) -> void:
+	if _copie == null:
+		_copie = MeshInstance3D.new()
+		_copie.mesh = $Dessin.mesh
+		_copie.material_override = $Dessin.material_override
+		_copie.top_level = true
+		_copie.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_copie.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		add_child(_copie)
+	_copie.visible = vu
 
 
 ## Couleur des éclats arrachés à ce qu'on touche.
@@ -306,9 +383,14 @@ func _lacher_traine() -> void:
 
 ## Renvoyé par une plaque de verre : il repart, sans plus rien blesser.
 func _rebondir(p: Vector3, n: Vector3) -> void:
+	_sortie = null
+	_devant = false
 	_v = _v.bounce(n) * 0.7
 	Effets.ici(self).gerbe(p, (n + _v.normalized()).normalized(), Color(1, 0.95, 0.8), 9, 9.0, 30.0, 0.05, 0.35)
 	_ricoche = true
+	if _copie:
+		_copie.visible = false
+		_copie = null
 	_vie = 0.3
 	_bouche = p
 	_depart = p

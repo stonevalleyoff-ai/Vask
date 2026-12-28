@@ -201,6 +201,15 @@ func orienter(lacet: float, tangage := 0.0) -> void:
 	_tangage = tangage
 
 
+## Déplacé d'un coup (portail) : la tête se place tout de suite, sans attendre la prochaine image, qui serait fausse.
+func replacer(roulis := 0.0) -> void:
+	roulis_libre = roulis
+	tete.position.y = _oeil - _affaisse
+	tete.rotation = Vector3(0, _lacet, 0)
+	camera.rotation = Vector3(_tangage, 0, _roulis + roulis_libre)
+	reset_physics_interpolation()
+
+
 func _souhait() -> Vector3:
 	var v := Input.get_vector("gauche", "droite", "avancer", "reculer") + tactile
 	return (Basis(Vector3.UP, _lacet) * Vector3(v.x, 0, v.y)).limit_length(1.0)
@@ -998,16 +1007,39 @@ func cible(angle_max: float) -> Node3D:
 		return verrou
 	var mieux: Node3D = null
 	for c in get_tree().get_nodes_in_group("cibles"):
-		var d: Vector3 = c.centre() - camera.global_position
+		var p: Vector3 = c.centre()
+		var d := p - camera.global_position
 		var a := d.angle_to(f)
 		# certaines cibles se visent presque sans aide
 		var aide = c.get("aide_max")
 		if aide != null and a > aide:
 			continue
-		if d.length() < 75.0 and a < angle_max:
+		# pas d'aide vers ce qu'un mur cache : le tir partirait de travers
+		if d.length() < 75.0 and a < angle_max and _en_vue(c, p, _rayon_cible(c)):
 			angle_max = a
 			mieux = c
 	return mieux
+
+
+## D'où part un tir, et vers où. Au travers d'un portail, on vise ce qu'on voit de l'autre côté : la ligne reste droite.
+func _ligne_de_tir(aide: float) -> Array:
+	var b := camera.global_basis
+	var oeil := camera.global_position
+	var o := oeil + b * Vector3(0.26, -0.2, -0.7)
+	if portails and is_instance_valid(portails):
+		var v: Dictionary = portails.vise_au_travers(camera.global_transform, aide, 1 | 4)
+		if not v.is_empty():
+			# tout au bord de l'ouverture, le canon est de trop : le tir part de l'œil
+			return [o if portails._entre(v.portail, o, v.but) else oeil - b.z * 0.2, v.but, true]
+	var but := oeil - b.z * 60.0
+	var c := cible(aide)
+	if c:
+		but = c.centre()
+	else:
+		var r := _rayon(oeil, but, 1 | 4)
+		if not r.is_empty():
+			but = r.position
+	return [o, but, c != null]
 
 
 ## Passe d'une forme de tir à l'autre.
@@ -1025,11 +1057,9 @@ func _gerbe(forte: bool) -> void:
 	bruit = 0.4
 	Ouie.faire(self, global_position, 0.75 if forte else 0.6)
 	var b := camera.global_basis
-	var o := camera.global_position + b * Vector3(0.26, -0.2, -0.7)
-	var axe := -b.z
-	var c := cible(0.17 if DisplayServer.is_touchscreen_available() else 0.06)
-	if c and c.centre().distance_to(o) < 18.0:
-		axe = (c.centre() - o).normalized()
+	var l := _ligne_de_tir(0.17 if DisplayServer.is_touchscreen_available() else 0.06)
+	var o: Vector3 = l[0]
+	var axe: Vector3 = (l[1] - o).normalized() if l[2] and o.distance_to(l[1]) < 18.0 else -b.z
 	for i in (14 if forte else 8):
 		var a := randf() * TAU
 		var r := sqrt(randf()) * (0.10 if forte else 0.12)
@@ -1046,16 +1076,9 @@ func _gerbe(forte: bool) -> void:
 func _tirer(genre: String) -> void:
 	bruit = 0.4
 	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4}[genre])
-	var b := camera.global_basis
-	var o := camera.global_position + b * Vector3(0.26, -0.2, -0.7)
-	var but := camera.global_position - b.z * 60.0
-	var c := cible(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
-	if c:
-		but = c.centre()
-	else:
-		var r := _rayon(camera.global_position, but, 1 | 4)
-		if not r.is_empty():
-			but = r.position
+	var l := _ligne_de_tir(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
+	var o: Vector3 = l[0]
+	var but: Vector3 = l[1]
 	var p: Projectile = PROJECTILE.instantiate()
 	get_parent().add_child(p)
 	p.lancer(o, (but - o).normalized(), genre)

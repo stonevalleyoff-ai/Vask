@@ -522,13 +522,17 @@ L'ordre des signes et le chemin des dalles changent à chaque visite.
 - Seule la **pierre claire** accepte un bloc. Le viseur s'entoure d'un anneau de la couleur du prochain quand la surface convient. Ailleurs, le bloc rebondit et revient dans le canon.
 - Les blocs sont la munition : quatre au départ, six au plus. On en ramasse par deux, et ils reviennent au bout de quatorze secondes.
 - Une paire sert **quatre fois**, puis les iris se referment. La couronne s'éteint et l'iris se resserre un peu à chaque passage ; les traits sous la réserve de blocs le comptent aussi. Poser un nouveau bloc remet les quatre passages.
-- L'élan traverse avec Soren, les tirs et les caisses lancées aussi.
+- L'élan traverse avec Soren, les tirs et les caisses lancées aussi. **Un tir passe tout droit** : il touche ce que montre le viseur de l'autre côté, sans tourner à l'ouverture.
+- **Aucune différence entre la vue et le jeu** : même échelle, même finesse, mêmes couleurs. Un portail vu à travers un portail montre lui aussi l'autre côté.
 
 **Le parcours** : franchir un vide, monter sur une corniche, tomber dans un puits pour être projeté plus loin, ouvrir une porte en tirant à travers les portails, puis une grande salle libre avec sol, plafond et murs clairs. Tomber ramène au début de l'épreuve. 
 
 **Où régler quoi.**
 - `scripts/portails.gd` : la réserve de blocs (`charges`, `charges_max`), leur vitesse (`VITESSE`), le nombre de passages (`passages_max`), les couleurs (`TEINTES`), la traversée. Le nœud **Portails** se pose dans une zone à côté de Joueur et HUD : c'est lui qui donne le pouvoir.
-- `scripts/portail.gd` : le bloc, la couronne, l'ouverture (`RAYON`) et la vue qu'on a dedans ; `shaders/portail.gdshader` dessine les lames de l'iris. De près, seul le morceau visible est dessiné, plus finement ; de loin, l'image est plus petite. Un portail qu'on ne regarde pas ne coûte rien.
+- `scripts/portail.gd` : le bloc, la couronne, l'ouverture (`RAYON`) et la vue qu'on a dedans ; `shaders/portail.gdshader` dessine les lames de l'iris. Un portail qu'on ne regarde pas ne coûte rien.
+- **La finesse de la vue** : `qualite` (1 = la même finesse que l'image du jeu, réglé à 1,25 parce que la vue est relue de biais) et `NIVEAUX`, les tailles d'image selon la distance. De tout près, seul le morceau visible est dessiné. `profond` coupe la vue d'un portail dans un portail. Sur téléphone, `_menager` (dans `portails.gd`) baisse ces réglages tout seul si une vue ralentit le jeu.
+- **Les tirs** : `_ligne_de_tir` (`scripts/joueur.gd`) choisit le point visé, `vise_au_travers` (`scripts/portails.gd`) le cherche de l'autre côté de l'ouverture, et `_traverser` (`scripts/projectile.gd`) transporte tout le trajet d'un bloc. L'aide à la visée ne tire plus vers une cible cachée par un mur.
+- `rendre`, dans `shaders/portail.gdshader`, compense un défaut du moteur, qui assombrit un peu tout ce qu'il dessine : sans lui, la vue serait plus sombre que le jeu.
 - `scripts/dalle_portail.gd` : la pierre claire. `scripts/eclat_portail.gd` : les blocs à ramasser. `scripts/terminal.gd` : le terminal, réutilisable pour les autres pouvoirs.
 
 ## Appli Android

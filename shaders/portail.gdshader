@@ -11,6 +11,33 @@ uniform vec2 centre = vec2(0.0, -0.15);
 uniform float rayon = 1.4;
 uniform vec2 coin = vec2(0.0);       // le morceau de fenêtre que montre l'image, depuis le bas à gauche
 uniform vec2 part = vec2(1.0);
+uniform float piqu = 0.12;            // netteté rendue à l'image, qu'on relit de biais
+
+// Le moteur assombrit un peu les tons sombres de tout ce qu'il dessine. La vue est déjà passée par là :
+// on lui rend d'avance ce qu'elle va perdre une seconde fois.
+vec3 rendre(vec3 v) {
+	vec3 y = pow((v + 0.055) / 1.055, vec3(2.4));
+	vec3 x = v + 0.02;
+	for (int i = 0; i < 3; i++) {
+		x -= (((0.305306011 * x + 0.682171111) * x + 0.012522878) * x - y) / ((0.915918033 * x + 1.364342222) * x + 0.012522878);
+	}
+	return x;
+}
+
+vec3 dehors(vec2 u) {
+	vec3 c = textureLod(vue, u, 0.0).rgb;
+	if (piqu > 0.0) {
+		vec2 t = 1.0 / vec2(textureSize(vue, 0));
+		vec3 a = textureLod(vue, u + vec2(t.x, 0.0), 0.0).rgb;
+		vec3 b = textureLod(vue, u - vec2(t.x, 0.0), 0.0).rgb;
+		vec3 d = textureLod(vue, u + vec2(0.0, t.y), 0.0).rgb;
+		vec3 e = textureLod(vue, u - vec2(0.0, t.y), 0.0).rgb;
+		vec3 bas = min(c, min(min(a, b), min(d, e)));
+		vec3 haut = max(c, max(max(a, b), max(d, e)));
+		c = clamp(c + piqu * (4.0 * c - a - b - d - e), bas, haut);
+	}
+	return rendre(c);
+}
 
 void fragment() {
 	vec2 q = vec2(UV.x - 0.5, 0.5 - UV.y) * taille - centre;
@@ -50,7 +77,7 @@ void fragment() {
 		c = mix(c, mix(teinte, vec3(1.0), 0.45), smoothstep(0.045, 0.035, d));
 	} else {
 		vec3 fond = mix(teinte, vec3(1.0), 0.5) * (0.75 + 0.25 * sin(TIME * 3.0));
-		c = mix(fond, texture(vue, vec2((UV.x - coin.x) / part.x, 1.0 - (1.0 - UV.y - coin.y) / part.y)).rgb, lie * smoothstep(0.02, 0.10, iris));
+		c = mix(fond, dehors(vec2((UV.x - coin.x) / part.x, 1.0 - (1.0 - UV.y - coin.y) / part.y)), lie * smoothstep(0.02, 0.10, iris));
 		float b = max(trou, r - rayon);
 		c = mix(c, teinte, 0.8 * smoothstep(-0.07, 0.0, b) * smoothstep(-0.07, 0.0, b));
 	}
