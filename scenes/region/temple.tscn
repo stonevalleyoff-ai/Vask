@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/roche.gd" id="roche"]
 [ext_resource type="Script" path="res://scripts/rai.gd" id="rai"]
 [ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/porte.gd" id="porte"]
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
 [ext_resource type="Script" path="res://scripts/objet_libre.gd" id="objet_libre"]
 [ext_resource type="Script" path="res://scripts/terminal.gd" id="terminal"]
@@ -1516,13 +1517,16 @@ matiere = 7
 
 [node name="T5_Cellier" type="Node3D" parent="."]
 
-[node name="VersAqueduc" type="Node3D" parent="T5_Cellier"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.600, -69.500, -104.000)
-script = ExtResource("passage")
-taille = Vector3(1.6, 7, 8)
+[node name="PorteAqueduc" type="Node3D" parent="T5_Cellier"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -117.200, -73.000, -104.000)
+script = ExtResource("porte")
+genre = "pirate"
+cle = "cellier"
 vers = "aqueduc"
 code = "q10"
 entree = "temple"
+cote = -1.0
+lumiere = Vector3(0.84, 0.74, 0.62)
 
 [node name="Barricade" type="StaticBody3D" parent="T5_Cellier"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -139.400, -72.440, -104.600)

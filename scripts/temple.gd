@@ -18,13 +18,10 @@ const AIRS := {
 }
 const PIECES := {"v1": "t5", "v2": "t1", "v3": "t3", "v4": "t4"}
 const LAMPE := {"t1": 0.55, "t4": 0.55, "t11": 0.6, "t3": 0.75, "t12": 0.6, "t6": 0.5, "t7": 0.6, "t0": 0.7}
-var _air := ""
-var _env: Environment
 var _roche: ShaderMaterial
 var _pierre: ShaderMaterial
 var _pierre_hall: ShaderMaterial
 var _flore: ShaderMaterial
-var _lampe: Lampe
 var _sombre := 0.0
 var _embuscade := 0                   # 0 : rien, 1 : dans le noir, 2 : la lumière est revenue
 var _t_emb := 0.0
@@ -57,16 +54,12 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	zone = "temple"
 	_vues = Vues.charger("temple")
-	_env = $Environnement.environment
 	_roche = $Vues/t5/Roche/Dessin.material_override
 	_pierre = $Vues/t5/Pierre/Dessin.material_override
 	_pierre_hall = $Vues/t1/Pierre/Dessin.material_override
 	for n in $Vues.find_children("*", "MultiMeshInstance3D", true, false):
 		_flore = n.material_override
 		break
-	Sons.ambiance.stream = Sons.boucle("grotte")
-	Sons.ambiance.volume_db = -15.0
-	Sons.ambiance.play()
 	var direct := essai
 	if direct in ["temple", "gardien", "hall"]:
 		essai = ""
@@ -248,6 +241,7 @@ func _soren_tombe() -> void:
 func assombrir(k: float) -> void:
 	_sombre = k
 	_env.ambient_light_energy = lerpf(0.62, 0.08, k)
+	_sien.ambient_light_energy = _env.ambient_light_energy
 	var c: Color = AIRS[_air if _air != "" else "t5"][0]
 	_env.fog_light_color = c.darkened(0.9 * k)
 	_env.background_color = c.darkened(0.35 + 0.6 * k)
@@ -361,17 +355,7 @@ func _voir(code: String, tout_de_suite := false) -> void:
 		_lampe.clarte = LAMPE.get(code, 1.0)
 	_montrer(VISIBLES[code])
 	var a: Array = AIRS[code]
-	if _fondu:
-		_fondu.kill()
-	var d := 0.01 if tout_de_suite else 1.4
-	_fondu = create_tween().set_parallel()
-	_fondu.tween_property(_env, "fog_light_color", (a[0] as Color).darkened(0.9 * _sombre), d)
-	_fondu.tween_property(_env, "background_color", (a[0] as Color).darkened(0.35 + 0.6 * _sombre), d)
-	_fondu.tween_property(_env, "fog_density", a[1], d)
-	_fondu.tween_property(_env, "ambient_light_color", a[2], d)
-
-
-var _fondu: Tween
+	_respirer([(a[0] as Color).darkened(0.9 * _sombre), a[1], a[2]], 0.01 if tout_de_suite else 1.4)
 
 
 func _objectif() -> void:
@@ -382,10 +366,8 @@ func _objectif() -> void:
 		hud.objectif("")
 
 
-func _exit_tree() -> void:
-	Sons.ambiance.stream = Sons.boucle("ambiance")
-	Sons.ambiance.volume_db = -19.0
-	Sons.ambiance.play()
+func _fond() -> Array:
+	return ["grotte", -15.0]
 
 
 func _process(_dt: float) -> void:

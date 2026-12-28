@@ -22,8 +22,7 @@
 [ext_resource type="Script" path="res://scripts/objet_libre.gd" id="objet_libre"]
 [ext_resource type="Script" path="res://scripts/antre.gd" id="antre"]
 [ext_resource type="Script" path="res://scripts/carillon.gd" id="carillon"]
-[ext_resource type="Script" path="res://scripts/porte_oumee.gd" id="porte_oumee"]
-[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/porte.gd" id="porte"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/region/grottes_habits.scn" id="habits"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
@@ -6213,38 +6212,16 @@ taille = Vector3(8.2, 0.12, 1.5)
 matiere = 2
 nu = true
 
-[node name="Montant" type="StaticBody3D" parent="G10_MonteCharge"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.400, -62.500, 1.700)
-script = ExtResource("bloc")
-taille = Vector3(1.6, 5.4, 1.4)
-matiere = 1
-nu = true
-
-[node name="Montant2" type="StaticBody3D" parent="G10_MonteCharge"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.400, -62.500, 8.300)
-script = ExtResource("bloc")
-taille = Vector3(1.6, 5.4, 1.4)
-matiere = 1
-nu = true
-
-[node name="Fronton" type="StaticBody3D" parent="G10_MonteCharge"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.400, -59.200, 5.000)
-script = ExtResource("bloc")
-taille = Vector3(1.6, 1.2, 8)
-matiere = 1
-nu = true
-
 [node name="PorteAqueduc" type="Node3D" parent="G10_MonteCharge"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.500, -62.500, 5.000)
-script = ExtResource("porte_oumee")
-
-[node name="VersAqueduc" type="Node3D" parent="G10_MonteCharge"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.400, -62.000, 5.000)
-script = ExtResource("passage")
-taille = Vector3(3, 7, 8)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.500, -65.000, 5.000)
+script = ExtResource("porte")
+cle = "aqueduc"
 vers = "aqueduc"
 code = "q1"
 entree = "porte"
+lumiere = Vector3(0.80, 0.76, 0.66)
+besoin = "montecharge"
+refus = "L'aqueduc oumé. La porte n'a plus d'énergie, comme le monte-charge."
 
 [node name="G8_Source" type="Node3D" parent="."]
 

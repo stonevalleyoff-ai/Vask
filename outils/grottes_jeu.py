@@ -1,5 +1,5 @@
 # suite de grottes_scene.py : salles, recoins, objets, bêtes, énigmes
-SCRIPTS=['bloc','panneau','salle','roche','parasol','rai','eau','apparition','illusion','barriere','harde','drefenain','lampions','cristaux','cristal_chanteur','rideau','montecharge','source','objet_libre','antre','carillon','porte_oumee','passage']
+SCRIPTS=['bloc','panneau','salle','roche','parasol','rai','eau','apparition','illusion','barriere','harde','drefenain','lampions','cristaux','cristal_chanteur','rideau','montecharge','source','objet_libre','antre','carillon','porte']
 f_=lambda x,z,y:round(C.sol(x,z,y)+.12,2)
 RESERVE,MOT,ECLAT,CARNET,AUDIO=0,4,6,7,14
 def pose(p,n,m,x,y,z,yaw=0,e=1.,tan=0.,mat='mflore1',lum=None):O.append(f'[node name="{nom(n,p)}" type="MeshInstance3D" parent="{p}"]\ntransform = {tr(x,y,z,yaw,e,tan)}\nmesh = ExtResource("{res(m)}")\nmaterial_override = SubResource("{mat}")\n')
@@ -40,8 +40,7 @@ for s in(-1,1):
     B(p,'Rail',(16.5+s*2.5-.18,16.5+s*2.5+.18),(-65,-10),(12.1,12.5),DORE)
     B(p,'Colonne',(16.5+s*3.6-.6,16.5+s*3.6+.6),(-65.4,-58),(3.4,4.6),PALE)
 B(p,'Linteau',(12.3,20.7),(-58,-56.8),(3.3,4.7),PALE);B(p,'Lisere',(12.4,20.6),(-58.12,-58),(3.25,4.75),DORE)
-for z in(1.7,8.3):B(p,'Montant',(-3.2,-1.6),(-65.2,-59.8),(z-.7,z+.7),PALE)
-B(p,'Fronton',(-3.2,-1.6),(-59.8,-58.6),(1,9),PALE);noeud(p,'PorteAqueduc','Node3D',-2.5,-62.5,5,'porte_oumee','');noeud(p,'VersAqueduc','Node3D',-6.4,-62,5,'passage','taille = Vector3(3, 7, 8)\nvers = "aqueduc"\ncode = "q1"\nentree = "porte"')
+noeud(p,'PorteAqueduc','Node3D',-2.5,-65,5,'porte','cle = "aqueduc"\nvers = "aqueduc"\ncode = "q1"\nentree = "porte"\nlumiere = Vector3(0.80, 0.76, 0.66)\nbesoin = "montecharge"\nrefus = "L\'aqueduc oumé. La porte n\'a plus d\'énergie, comme le monte-charge."')
 # --- source chaude
 groupe('G8_Source');noeud('G8_Source','Source','Node3D',80,-65.2,-31,'source')
 # --- crâne, voix, faille

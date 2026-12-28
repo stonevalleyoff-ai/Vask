@@ -112,6 +112,7 @@ exec(open('outils/aqueduc_garnir.py').read())
 FT={**FL.TOUT(),**OB.TOUT()};[MA_.__setitem__(n,FT[n]) for n in sorted({pl for pl,_ in SE.values()})]
 os.makedirs('scenes/region/aqueduc',exist_ok=True)
 for a in os.listdir('scenes/region/aqueduc'):os.remove('scenes/region/aqueduc/'+a)
+exec(open('outils/percer.py').read().split('if __name__')[0]);percer(MA_,SE,'aqueduc')
 J=dict(maillages={},semis={})
 with open('/tmp/aqueduc.bin','wb') as h:
     def ec(a,t):o_=h.tell();h.write(np.ascontiguousarray(a,dtype=t).tobytes());return o_

@@ -1,5 +1,5 @@
 # suite de aqueduc_scene.py : l'eau, les machines, les salles, les objets, les pirates
-SCRIPTS=['bloc','panneau','salle','roche','rai','eau','bief','passage','pompe','deluge','partiteur','roue_eau','flotteur','radeau','jet','barriere','apparition','objet_libre','lampions','filambule','poissons']
+SCRIPTS=['bloc','panneau','salle','roche','rai','eau','bief','porte','pompe','deluge','partiteur','roue_eau','flotteur','radeau','jet','barriere','apparition','objet_libre','lampions','filambule','poissons']
 FLOTS=['station','canal','haut','pont','partiteur','citerne','roue','puits'];OU=dict(station='q3',canal='q4',haut='q2',pont='q2',partiteur='q6',citerne='q5',roue='q7',puits='q9')
 RESERVE,MOT,ECLAT,CARNET,GOURDE=0,4,6,7,15
 v3l=lambda l:'PackedVector3Array('+', '.join('%.3f, %.3f, %.3f'%tuple(a) for a in l)+')'
@@ -8,7 +8,7 @@ for n in FLOTS:
 def rai(p,x,y,z,h,r,f,t=(1.,.92,.72)):noeud('Vues/'+p,'Rai','MeshInstance3D',x,y-h/2,z,'rai',f'rayon = {r}\nhauteur = {h}\nforce = {f}\nteinte = Color({t[0]}, {t[1]}, {t[2]}, 1)')
 for a in(('q2',-50,-30,14,52,5.,.17),('q2',-74,-31,2,50,4.,.15),('q2',-38,-31,-2,48,3.,.12),('q3',-104,-35,8,15,4.,.16),('q5',-68,-61,-96.7,25,3.6,.16),('q5',-90,-61,-105.2,25,4.2,.18),('q5',-74,-61,-114,25,2.6,.14),('q6',-60,-57,-62,13,3.2,.20),('q7',-34,-48,-86,26,3.6,.15),('q8',-15.5,-45,-46,14,3.4,.18),('q9',-35.5,-5,-55,62,2.2,.16)):rai(*a)
 # ---------------------------------------------------------------- passages
-groupe('Q1_Vestibule');noeud('Q1_Vestibule','VersGrottes','Node3D',.2,-62,5.1,'passage','taille = Vector3(3, 7, 8)\nvers = "grottes"\ncode = "g10"\nentree = "aqueduc"')
+groupe('Q1_Vestibule');noeud('Q1_Vestibule','PorteGrottes','Node3D',-2.5,-65,5,'porte','cle = "aqueduc"\nvers = "grottes"\ncode = "g10"\nentree = "aqueduc"\ncote = -1.0\nlumiere = Vector3(0.90, 0.80, 0.66)')
 panneau('Q1_Vestibule',-15.2,-64.9,7.2,'Une porte haute d\'un mètre. Avec un paillasson.',2.6);panneau('Q1_Vestibule',-28.5,-64.9,6.5,'L\'aqueduc des Oumé. À sec. Quelque part au-dessus, un moteur tousse.',5)
 groupe('Q2_Arche');panneau('Q2_Arche',-46.5,-63.9,8,'Le tablier s\'est effondré. Le mur, à droite, tient encore.',3.4)
 # ---------------------------------------------------------------- la station
@@ -42,7 +42,7 @@ for i,(z,c) in enumerate(((-57.2,0.),(-52.,1.4),(-37.4,.7),(-34.2,2.1))):
     s=-1 if i%2 else 1;x=-15.5+s*7.6;noeud(p,f'Jet{i+1}','Node3D',x,-52.9,z,'jet',f'long = 13.0\ndecalage = {c}',yaw=math.pi/2*s)
 panneau(p,-15.6,-53.9,-61.5,'De l\'eau sous pression, et une poutre. Regarde le rythme avant d\'y aller.',3.5)
 groupe('Q9_Puits');noeud('Q9_Puits','Flotteur','AnimatableBody3D',-35.5,-69.75,-55,'flotteur','course = 63.0')
-groupe('Q10_Seuil');p='Q10_Seuil';B(p,'Porte',(-117.2,-116.2),(-72.9,-65.9),(-107.4,-100.6),FERME);B(p,'Fente',(-116.24,-116.14),(-72.6,-66.4),(-104.06,-103.94),DORE);noeud(p,'VersTemple','Node3D',-118.1,-69.4,-104,'passage','taille = Vector3(1.4, 8, 8)\nvers = "temple"\ncode = "t5"\nentree = "seuil"');panneau(p,-113.4,-72.6,-104,'Le sous-sol du temple. Porte scellée, de l\'intérieur. Quelqu\'un tient à ce que ça reste fermé.',4.2)
+groupe('Q10_Seuil');p='Q10_Seuil';noeud(p,'PorteTemple','Node3D',-117.2,-73,-104,'porte','genre = "pirate"\ncle = "cellier"\nvers = "temple"\ncode = "t5"\nentree = "seuil"\nlumiere = Vector3(0.86, 0.78, 0.66)');panneau(p,-113.4,-72.6,-104,'Le sous-sol du temple. Porte scellée, de l\'intérieur. Quelqu\'un tient à ce que ça reste fermé.',4.2)
 # ---------------------------------------------------------------- salles
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
 S_=[('q1','Vestibule',(-32.6,2),(-68,-56),(0,20),(-7,-64.88,5.1),1.57,-79,'L\'aqueduc est à sec. Remonte jusqu\'à ce qui le vide'),

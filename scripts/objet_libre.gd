@@ -2,13 +2,18 @@ class_name ObjetLibre
 extends RigidBody3D
 ## Caisse, bidon ou pierre : les tirs le bousculent, les pinces du canon l'attrapent, et Tir le lance.
 
-@export_enum("caisse", "bidon", "roche") var genre := "caisse"
+## Vissé quelque part, il vient de lâcher : arraché par les pinces, ou sauté sous les tirs.
+signal arrache
+
+@export_enum("caisse", "bidon", "roche", "boitier") var genre := "caisse"
 @export var taille := 1.0
-const VIES := {"caisse": 3.0, "bidon": 5.0, "roche": 9999.0}
-const MATIERES := {"caisse": Color(0.55, 0.36, 0.22), "bidon": Color(0.62, 0.26, 0.12), "roche": Color(0.34, 0.36, 0.44)}
+const VIES := {"caisse": 3.0, "bidon": 5.0, "roche": 9999.0, "boitier": 5.0}
+const MATIERES := {"caisse": Color(0.55, 0.36, 0.22), "bidon": Color(0.62, 0.26, 0.12), "roche": Color(0.34, 0.36, 0.44), "boitier": Color(0.56, 0.24, 0.16)}
 ## Couche à part : les ennemis et Soren ne butent pas dessus, ils les bousculent.
 const COUCHE := 8
 const MASQUE := 1 | 2 | 4 | 8
+## Encore vissé à son mur.
+var fixe := false
 var rayon := 0.4
 var _main := 0.0
 var _avant := Vector3.ZERO
@@ -54,14 +59,27 @@ func _ready() -> void:
 			f.shape.height = 0.55 * taille
 			rayon = 0.24 * taille
 			mass = 8.0 * taille
+		"boitier":
+			d = Node3D.new()
+			var q := MeshInstance3D.new()
+			q.mesh = load("res://scenes/region/portes/pirate_boitier.res")
+			q.material_override = Bloc.peint()
+			q.rotation.y = -PI / 2.0          # l'emblème devant : c'est ce côté-là que Soren verra dans ses pinces
+			d.add_child(q)
+			f.shape = BoxShape3D.new()
+			f.shape.size = Vector3(0.80, 1.04, 0.30)
+			rayon = 0.45
+			mass = 9.0
 		_:
 			d = MeshInstance3D.new()
-			d.mesh = _pierre(hash(name), 0.30 * taille)
+			var c := _caillou(hash(name))
+			d.mesh = c[0]
+			d.scale = Vector3.ONE * taille
 			var m := StandardMaterial3D.new()
 			m.albedo_color = MATIERES.roche
 			m.roughness = 0.9
 			d.material_override = m
-			f.shape = d.mesh.create_convex_shape(true, true)
+			f.shape = _galet(c[1], taille)
 			rayon = 0.30 * taille
 			mass = 9.0 * taille
 			angular_damp = 2.5
@@ -70,6 +88,28 @@ func _ready() -> void:
 	add_child(d)
 	add_child(f)
 	body_entered.connect(_heurte)
+	if fixe:
+		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		freeze = true
+
+
+## Une demi-douzaine de pierres suffit : les tailler une par une coûtait une seconde à chaque chargement.
+const CAILLOUX := 7
+static var _cailloux := {}
+
+
+static func _caillou(graine: int) -> Array:
+	var i := posmod(graine, CAILLOUX)
+	if not _cailloux.has(i):
+		var m := _pierre(i * 7919 + 13, 0.30)
+		_cailloux[i] = [m, (m.create_convex_shape(true, true) as ConvexPolygonShape3D).points]
+	return _cailloux[i]
+
+
+static func _galet(p: PackedVector3Array, t: float) -> ConvexPolygonShape3D:
+	var f := ConvexPolygonShape3D.new()
+	f.points = Transform3D(Basis.from_scale(Vector3.ONE * t), Vector3.ZERO) * p
+	return f
 
 
 ## Pierre à facettes : une sphère grossière, cabossée.
@@ -107,12 +147,20 @@ func centre() -> Vector3:
 
 
 func saisir() -> void:
+	_devisser()
 	tenu = true
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	freeze = true
 	collision_layer = 0
 	collision_mask = 0
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+func _devisser() -> void:
+	if fixe:
+		fixe = false
+		freeze = false
+		arrache.emit()
 
 
 ## Le bras de Soren est dessiné en réduction, tout près de l'œil : l'objet tenu l'est aussi.
@@ -158,6 +206,8 @@ func toucher(n: float, _p: Vector3) -> void:
 	vie -= n
 	if vie <= 0.0:
 		casser()
+	elif fixe:
+		Sons.jouer_ici("boite", global_position, -8.0, 0.7)
 
 
 func _heurte(b: Node) -> void:
@@ -214,6 +264,7 @@ func _froler() -> void:
 func casser() -> void:
 	if is_queued_for_deletion():
 		return
+	_devisser()
 	var e := Effets.ici(self)
 	e.debris(global_position, Vector3.UP, MATIERES[genre], 16, 5.0, 0.12 * taille)
 	e.fumee(global_position, Vector3.UP, 5, 0.7, 1.4)

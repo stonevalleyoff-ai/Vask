@@ -1,5 +1,5 @@
 # suite de temple_scene.py : les machines, les portes, les salles, les objets, les pirates
-SCRIPTS=['bloc','panneau','salle','roche','rai','passage','apparition','objet_libre','terminal','plaque_oume','serrure','pilon','plateau_oume','battants','astre','fresque','gardien','reflet','lampions']
+SCRIPTS=['bloc','panneau','salle','roche','rai','porte','apparition','objet_libre','terminal','plaque_oume','serrure','pilon','plateau_oume','battants','astre','fresque','gardien','reflet','lampions']
 RESERVE,MOT,CLE,ECLAT,CARNET,ESQ=0,4,5,6,7,8
 def rai(p,x,y,z,h,r,f,t=(1.,.92,.74)):noeud('Vues/'+p,'Rai','MeshInstance3D',x,y-h/2,z,'rai',f'rayon = {r}\nhauteur = {h}\nforce = {f}\nteinte = Color({t[0]}, {t[1]}, {t[2]}, 1)')
 rai('t4',X4,-50,Z4,20,1.9,.24);rai('t11',XG,1.4,ZG_,17.4,2.6,.18);rai('t6',X1,24,-174,30,4.,.14,(.62,.80,1.));rai('t3',-136.7,-3.6,Z3,22,1.6,.12,(1.,.66,.40))
@@ -9,7 +9,7 @@ B(p,'HerseSeuil',(-126.7,-126.1),(Y5,-66),(-107,-101),FERME);B(p,'HerseSanctuair
 B(p,'HerseGardien',(-110.2,-109.6),(Y3,-10),(-145.4,-140.6),FERME);B(p,'PorteEscalier',(-119.7,-115.3),(Y3,-10.4),(-150.9,-150.3),FERME)
 B(p,'PorteReserve',(-126.7,-126.1),(Y4,-64.8),(Z4-1.95,Z4+1.95),FERME);B(p,'PorteBiblio',(X1-2.6,X1+2.6),(Y6,17.),(-184.6,-184.),FERME)
 # ---------------------------------------------------------------- le cellier
-groupe('T5_Cellier');p='T5_Cellier';noeud(p,'VersAqueduc','Node3D',-116.6,-69.5,-104,'passage','taille = Vector3(1.6, 7, 8)\nvers = "aqueduc"\ncode = "q10"\nentree = "temple"')
+groupe('T5_Cellier');p='T5_Cellier';noeud(p,'PorteAqueduc','Node3D',-117.2,-73,-104,'porte','genre = "pirate"\ncle = "cellier"\nvers = "aqueduc"\ncode = "q10"\nentree = "temple"\ncote = -1.0\nlumiere = Vector3(0.84, 0.74, 0.62)')
 for x,z,l,t in((-139.4,-104.6,2.6,True),(-148.6,-101.2,2.6,True),(-148.4,-107.4,2.4,True),(-139.6,-93.4,2.4,False),(-139.8,-114.6,2.4,True),(-156.4,-104.2,2.6,True)):barricade(p,x,z,l,t,Y5+.02)
 for a in((-157.2,-155.8,1.5,-100.4,-99.),(-157.4,-156.3,1.1,-101.9,-100.8),(-146.2,-144.8,1.3,-90.2,-88.8),(-150.2,-149.,1.1,-114.6,-113.4),(-133.4,-132.2,1.2,-90.4,-89.2)):B(p,'Caisse',a[:2],(Y5+.02,Y5+.02+a[2]),a[3:],COQUE)
 B(p,'Groupe',(-156.8,-154.4),(Y5+.02,Y5+1.5),(-94.9,-93.7),ROUILLE);B(p,'Table',(-143.4,-141.2),(Y5+.02,Y5+.9),(-90.4,-89.),SOMBRE)

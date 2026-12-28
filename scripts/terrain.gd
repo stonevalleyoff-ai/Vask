@@ -6,6 +6,4 @@ extends StaticBody3D
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	var f := CollisionShape3D.new()
-	f.shape = ($Dessin as MeshInstance3D).mesh.create_trimesh_shape()
-	add_child(f)
+	Voisinage.solidifier(self, ($Dessin as MeshInstance3D).mesh)
