@@ -175,7 +175,7 @@ def decor(terre,h1,de):
         for x,z,q in((128.6,-9.6,2.),(128.4,11.5,1.8),(222,-94.5,1.6)):tas_eclats(m,x,terre(x,z),z,q,r,14)
     return extra
 
-STYLES_ARENE={'T2_':dict(genre='epave',dens=1.2),'AR3':dict(genre='epave',dens=1.3,galerie=1),'AR1':dict(genre='oume',propre=1,galerie=1),'AR4':dict(genre='epave',galerie=1),'':dict(genre='epave')}
+STYLES_ARENE={'TempleOuest':dict(genre='oume'),'T2_':dict(genre='epave',dens=1.2),'AR3':dict(genre='epave',dens=1.3,galerie=1),'AR1':dict(genre='oume',propre=1,galerie=1),'AR4':dict(genre='epave',galerie=1),'':dict(genre='epave')}
 def decor_arene(h1,CX,FOND):
     """autour de la cuvette : des vagues figées qui déferlent vers la machine, et ce qu'elle a arraché aux épaves"""
     from habillage import MAILLES

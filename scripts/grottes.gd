@@ -16,12 +16,9 @@ const AIRS := {
 	"g9": [Color(0.12, 0.08, 0.20), 0.013, Color(0.62, 0.54, 0.84)], "g10": [Color(0.13, 0.10, 0.09), 0.014, Color(0.80, 0.68, 0.50)],
 	"g11": [Color(0.08, 0.13, 0.21), 0.012, Color(0.78, 0.80, 0.94)],
 }
-var _air := ""
-var _env: Environment
 var _flore: ShaderMaterial
 var _roches: Array[ShaderMaterial] = []
 var _sombre := 0.0
-var _lampe: Lampe
 var _tombe := false
 ## Force de la lampe de Soren : douce sous le verre, pleine dans les galeries.
 const LAMPE := {"g1": 0.75, "g2": 0.7, "g6": 0.75, "g7": 0.85, "g9": 0.85}
@@ -30,16 +27,12 @@ const LAMPE := {"g1": 0.75, "g2": 0.7, "g6": 0.75, "g7": 0.85, "g9": 0.85}
 func _ready() -> void:
 	zone = "grottes"
 	_vues = Vues.charger("grottes")
-	_env = $Environnement.environment
 	for n in $Vues.find_children("*", "MultiMeshInstance3D", true, false):
 		_flore = n.material_override
 		break
 	for v in $Vues.get_children():
 		if not v.get_node("Roche/Dessin").material_override in _roches:
 			_roches.append(v.get_node("Roche/Dessin").material_override)
-	Sons.ambiance.stream = Sons.boucle("grotte")
-	Sons.ambiance.volume_db = -11.0
-	Sons.ambiance.play()
 	var direct := essai in ["grottes", "tympane"]
 	var devant := essai == "tympane"
 	if direct:
@@ -81,13 +74,7 @@ func _voir(code: String, tout_de_suite := false) -> void:
 	_montrer(VISIBLES[code])
 	if _lampe:
 		_lampe.clarte = LAMPE.get(code, 1.0)
-	var a: Array = AIRS[code]
-	var t := create_tween().set_parallel()
-	var d := 0.01 if tout_de_suite else 1.6
-	t.tween_property(_env, "fog_light_color", a[0], d)
-	t.tween_property(_env, "background_color", (a[0] as Color).darkened(0.35), d)
-	t.tween_property(_env, "fog_density", a[1], d)
-	t.tween_property(_env, "ambient_light_color", a[2], d)
+	_respirer(AIRS[code], 0.01 if tout_de_suite else 1.6)
 
 
 ## La harde ne marche que si on peut la voir.
@@ -95,10 +82,8 @@ func _montrees_changees() -> void:
 	$G6_Caverne/Harde.process_mode = Node.PROCESS_MODE_INHERIT if voit("g6") else Node.PROCESS_MODE_DISABLED
 
 
-func _exit_tree() -> void:
-	Sons.ambiance.stream = Sons.boucle("ambiance")
-	Sons.ambiance.volume_db = -19.0
-	Sons.ambiance.play()
+func _fond() -> Array:
+	return ["grotte", -11.0]
 
 
 func _entrer(s: Salle) -> void:
@@ -160,6 +145,7 @@ func assombrir(k: float) -> void:
 		_lampe.hoqueter(3.4)
 	_sombre = k
 	_env.ambient_light_energy = lerpf(0.62, 0.10, k)
+	_sien.ambient_light_energy = _env.ambient_light_energy
 	_env.fog_light_color = (AIRS[_air][0] as Color).darkened(0.9 * k)
 	_env.background_color = (AIRS[_air][0] as Color).darkened(0.35 + 0.6 * k)
 	$JourVerre.light_energy = lerpf(0.75, 0.03, k)

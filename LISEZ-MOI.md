@@ -309,7 +309,7 @@ Dix salles et sept recoins, sous la dune du temple. On y entre par les grottes, 
 
 **Les recoins :** logement du gardien (glissade), pilier fendu et dessus de la station (rebond de mur en mur), derrière la grande roue, fond de la citerne (Tir en éclats, citerne vide), niche du puits (sauter en route), à dos de filambule. Ils cachent quatre éclats, une réserve d'énergie, deux mots oumés et un carnet. Un troisième mot et un autre carnet sont sur le chemin.
 
-**La suite :** la porte du temple, au bout de la citerne, au ras des hautes eaux. Quand Soren s'en approche, on chuchote derrière, puis elle s'ouvre toute seule (`_ouvrir_seuil`, dans `scripts/aqueduc.gd`).
+**La suite :** la porte du temple, au bout de la citerne, au ras des hautes eaux. Quand Soren s'en approche, on chuchote derrière (`_ouvrir_seuil`, dans `scripts/aqueduc.gd`). C'est une porte pirate : il la force (voir **Les portes**).
 
 **L'allure.** Le même dessin que les grottes. La roche est bleu canard, en grosses pierres rondes. La pierre des Oumé est crème et rosée : de gros blocs aux coins arrondis, chacun d'un seul ton, de longueurs inégales, un sur quinze gravé de cercles, et des filets d'or qui s'allument avec l'eau (`shaders/pierre_dessin.gdshader`). L'eau est bleue, par larges nappes, avec des traînées d'écume dans le courant. Jarres, colonnes couchées, lianes, racines et mousse sont posées par `outils/aqueduc_garnir.py` ; rien ne pend à hauteur de tête. La station a reçu les guirlandes, les étendards et les tourets des pirates (`decor_aqueduc`, dans `outils/aqueduc_scene.py`).
 
@@ -333,7 +333,7 @@ Neuf salles et quatre recoins, entre l'aqueduc, les dunes et l'arène. Accès di
 | La salle des presses | Quatre presses rondes au-dessus d'un vide, un pilier pour souffler au milieu. Au bout, un socle avec un creux rond |
 | La salle du gardien | Une statue en morceaux, qui a l'air en panne |
 | L'escalier | Une rampe qui s'enroule jusqu'au grand hall. Il s'ouvre avec le cœur du gardien |
-| Le grand hall | Les statues, la grande mécanique, l'escalier d'honneur cassé, la tribune. **La grande porte** s'ouvre de l'intérieur, sur les dunes, pour toujours. En face, le couloir de la terrasse et de l'arène |
+| Le grand hall | Les statues, la grande mécanique, l'escalier d'honneur cassé, la tribune. **La grande porte** s'ouvre de l'intérieur, sur les dunes. Ensuite elle se rouvre toute seule, des deux côtés. En face, le couloir de la terrasse et de l'arène |
 | La galerie des fresques | Six peintures à lire en mode scan. Au nord, un pont disparu mène à la bibliothèque, pour plus tard (Mémoire) |
 | La salle des miroirs | Un double de verre refait les pas de Soren, à l'envers, mais pas avec les mêmes meubles. Récompense : deux esquives à la suite |
 
@@ -348,7 +348,7 @@ Neuf salles et quatre recoins, entre l'aqueduc, les dunes et l'arène. Accès di
 
 Réglages en haut du script : `vie_max` (84), `duree_frein`, `mefiance`. Un joueur simulé habile le bat en une minute environ, un joueur moyen en une à trois minutes.
 
-**Les scripts.** `scripts/temple.gd` : l'embuscade, les portes, le jour qui entre par la grande porte. `pilon.gd` : les presses rondes. `plateau_oume.gd` : l'ascenseur. `battants.gd` : la grande porte, des deux côtés. `astre.gd` : la mécanique du hall. `fresque.gd`. `reflet.gd` : le double de verre. `yeux_rouges.gd`.
+**Les scripts.** `scripts/temple.gd` : l'embuscade, les portes, le jour qui entre par la grande porte. `pilon.gd` : les presses rondes. `plateau_oume.gd` : l'ascenseur. `porte.gd` : la grande porte et les autres (voir **Les portes**). `astre.gd` : la mécanique du hall. `fresque.gd`. `reflet.gd` : le double de verre. `yeux_rouges.gd`.
 
 **Les événements d'une partie.** `region.faire("gardien")` les retient, `region.fait("gardien")` les relit, et la sauvegarde les garde (`faits`) : `seuil`, `embuscade`, `gardien`, `coeur`, `grande_porte`, `miroirs`, `fouisseuse`.
 
@@ -361,6 +361,40 @@ Réglages en haut du script : `vie_max` (84), `duree_frein`, `mefiance`. Un joue
 5. `python3 outils/temple.py`, puis `godot -s outils/vers_godot.gd -- /tmp/temple.json /tmp/temple.bin scenes/region/temple/` (avec affichage), puis `godot --headless -s outils/habits.gd -- temple`. Si les murs du cellier ont changé : `outils/carte.gd`.
 
 Dans la matière de la pierre (`shaders/pierre_dessin.gdshader`) : `module` règle la taille des blocs, `fissures` le nombre de lézardes, `ouvert` la part du jour qui entre.
+
+## Les portes
+
+Quatre portes coulissantes séparent les zones. On passe de l'une à l'autre en marchant : ni couloir, ni écran noir.
+
+| Porte | Entre | Sorte | La première fois |
+|---|---|---|---|
+| Vestibule | grottes et aqueduc | oumée | rendre l'énergie au monte-charge, puis scanner le disque |
+| Cellier | aqueduc et temple | pirate | arracher le boîtier avec les pinces, ou le faire sauter : un tir chargé, ou cinq tirs |
+| Grande porte | temple et dunes | grande | la commander de l'intérieur |
+| Terrasse | temple et arène | oumée | scanner le disque |
+
+**La règle.** Rouge : fermée. Or : ouverte à Soren. Une porte n'est scannée ou forcée qu'une fois (`fait("porte_<clé>")`, `grande_porte`), et pour les deux côtés. Ensuite elle s'ouvre toute seule quand il approche, et se referme derrière lui. Elle ne se referme jamais sur lui ni sur une bête, et elle pousse dehors une caisse oubliée. Dans une partie d'avant les portes, un côté déjà visité compte comme ouvert.
+
+**Le chargement caché** (`scripts/voisinage.gd`) :
+
+1. À moins de 24 mètres, si Soren vient vers la porte, la zone d'à côté se lit en tâche de fond, puis ses collisions se préparent, quelques millisecondes par image.
+2. Si elle n'est pas prête quand il arrive, la porte force : elle vibre, elle clignote, elle grince.
+3. Porte encore fermée, tout change de place d'un coup : Soren, sa visière, sa lampe et ce qu'il tient passent dans la nouvelle zone, sans bouger. L'ancienne reste là, visible et solide, mais ne décide plus de rien.
+4. La porte s'ouvre. L'air, la lumière du ciel et le fond sonore se fondent quand il passe.
+5. Elle se referme : la zone qu'il a quittée s'en va, petit à petit. S'il est resté de son côté, c'est la nouvelle qui s'en va, et l'ancienne reprend où elle en était.
+
+L'écran noir (`Region.aller`) ne sert plus qu'à la chute du forage, au monte-charge, au puits et aux salles d'épreuve. C'est aussi le secours si une zone refuse de se charger.
+
+**Règles à garder :**
+
+- Toutes les zones partagent les mêmes coordonnées. Leur racine reste à l'origine, sans rotation. L'arène est dessinée autour de sa terrasse, puis `percer.decaler` la met à sa place, 177,8 mètres à l'ouest.
+- Chaque zone s'arrête net au plan de la porte (`outils/percer.py`, appelé par les générateurs). Déplacer une porte : changer ses coordonnées dans les deux générateurs et dans `COUPES`, puis refaire les salles visibles.
+- Une porte se pose dans les deux zones, au même endroit, avec la même `cle`, et `cote` à 1 du côté des x positifs, à -1 de l'autre. Elle regarde toujours vers l'est ou l'ouest.
+- Le temple est creux dans les dunes et dans l'arène : son dessin est entier, sa collision n'est qu'une coquille (`percer.coquille`), et le sable n'y entre pas (`percer.evider`).
+- Une zone n'a qu'un `WorldEnvironment`, nommé `Environnement`. Ses réglages propres sont dans `_sien` ; `_rendre_air` y revient en douceur.
+- Un script qui charge un gros modèle dans `_ready` doit le demander avec `preload` : sinon l'image se fige à l'ouverture.
+
+**Refaire les portes.** `python3 outils/portes.py` (il faut `pip install manifold3d`), puis `godot --headless -s outils/portes_range.gd`. Leurs mesures sont dans `MESURES`, en haut de `scripts/porte.gd`. Les pierres à lancer sont taillées d'avance par `outils/cailloux.gd`.
 
 ## La lumière des sous-sols
 

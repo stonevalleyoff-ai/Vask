@@ -5,6 +5,7 @@ extends CharacterBody3D
 @export var plan_x := -111.0           # le miroir
 @export var limites := AABB()          # sa moitié de la salle
 @export var entree := AABB()           # la moitié de Soren : quand il y entre, le reflet se met en face de lui
+const CORPS := preload("res://modeles/soren.glb")
 var _dedans := false
 var _avant := Vector3.ZERO
 var _corps: Node3D
@@ -26,7 +27,7 @@ func _ready() -> void:
 	f.shape.height = 1.5
 	f.position.y = 0.95
 	add_child(f)
-	_corps = load("res://modeles/soren.glb").instantiate()
+	_corps = CORPS.instantiate()
 	add_child(_corps)
 	_mat = PetitOume.voile().duplicate()
 	_mat.set_shader_parameter("teinte", Vector3(0.62, 0.86, 1.0))

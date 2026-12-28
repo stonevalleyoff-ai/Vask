@@ -38,13 +38,19 @@ var _lent := 0.0
 var _mesure := 6.0
 var _poudre: MultiMeshInstance3D
 static var _noir: ShaderMaterial
+var _zones := {}                              # zone -> ses matières de roche
 
 
 static func creer(region: Region, roches: Array[ShaderMaterial]) -> Lampe:
+	if region.joueur.lampe:
+		# elle arrive avec Soren, par une porte : la même lampe, qui apprend de nouvelles roches
+		region.joueur.lampe.adopter(region, roches)
+		return region.joueur.lampe
 	var l := Lampe.new()
 	l.name = "Lampe"
 	l._joueur = region.joueur
-	l._roches = roches
+	l._roches = roches.duplicate()
+	l._zones[region] = roches
 	region.add_child(l)
 	return l
 
@@ -96,13 +102,45 @@ func _ready() -> void:
 		r.set_shader_parameter("carte", _vue.get_texture())
 	_poudre = Poussiere.faisceau()
 	add_child(_poudre)
-	_recenser.call_deferred()
+	_recenser.call_deferred(get_parent())
+
+
+## Soren passe une porte : la lampe change de zone avec lui, et éclaire les deux côtés.
+func adopter(region: Region, roches: Array[ShaderMaterial] = []) -> void:
+	if get_parent() != region:
+		get_parent().remove_child(self)
+		region.add_child(self)
+	if _zones.has(region):
+		return
+	_zones[region] = roches
+	for r in roches:
+		if not r in _roches:
+			_roches.append(r)
+		r.set_shader_parameter("carte", _vue.get_texture())
+	_recenser.call_deferred(region)
+
+
+## Cette zone s'en va.
+func oublier(region: Region) -> void:
+	if not _zones.has(region):
+		return
+	for r in _zones[region]:
+		_roches.erase(r)
+	_zones.erase(region)
+	_decor = _decor.filter(func(d): return is_instance_valid(d) and not region.is_ancestor_of(d))
+
+
+## Soren sort au grand jour : elle s'éteint doucement, et reste derrière.
+func partir() -> void:
+	clarte = 0.0
 
 
 ## Roches, colonnes, grands champignons, pièces de pierre : chacun reçoit un double que seul l'œil de la lampe voit.
 ## La roche lit l'image de cet œil : elle ne doit donc jamais y être dessinée elle-même.
-func _recenser() -> void:
-	for m: MeshInstance3D in get_parent().find_children("*", "MeshInstance3D", true, false):
+func _recenser(region: Region) -> void:
+	if not is_instance_valid(region):
+		return
+	for m: MeshInstance3D in region.find_children("*", "MeshInstance3D", true, false):
 		var s := m.material_override as ShaderMaterial
 		if s and s.shader and s.shader.resource_path.get_file() in ["grotte_dessin.gdshader", "pierre_dessin.gdshader", "flore.gdshader"]:
 			var d := _double(m)

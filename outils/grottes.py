@@ -167,6 +167,7 @@ for n,m in {**FL.TOUT(),**OB.TOUT()}.items():MA_[n]=(m[0],m[1],m[2],m[3],m[4])
 # ---------------------------------------------------------------- fichiers
 os.makedirs('scenes/region/grottes',exist_ok=True)
 for a in os.listdir('scenes/region/grottes'):os.remove('scenes/region/grottes/'+a)
+exec(open('outils/percer.py').read().split('if __name__')[0]);percer(MA_,SE,'grottes')
 J=dict(maillages={},semis={})
 with open('/tmp/grottes.bin','wb') as h:
     def ec(a,t):o=h.tell();h.write(np.ascontiguousarray(a,dtype=t).tobytes());return o

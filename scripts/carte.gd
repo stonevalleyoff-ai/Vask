@@ -4,6 +4,8 @@ extends RefCounted
 
 static var _source := ""
 static var _zones: Array[Dictionary] = []
+## Les deux dernières zones lues : quand une porte est ouverte, les pirates des deux côtés cherchent leur chemin.
+static var _lues := {}
 
 
 static func _charger(n: Node) -> void:
@@ -14,7 +16,13 @@ static func _charger(n: Node) -> void:
 	if f == _source:
 		return
 	_source = f
+	if _lues.has(f):
+		_zones = _lues[f]
+		return
 	_zones = []
+	if _lues.size() > 1:
+		_lues.erase(_lues.keys()[0])
+	_lues[f] = _zones
 	if not ResourceLoader.exists(f):
 		return
 	for z: Dictionary in (load(f) as CarteTactique).zones:

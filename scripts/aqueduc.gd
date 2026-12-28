@@ -20,15 +20,12 @@ const NOYADE := [Color(0.02, 0.17, 0.19), 0.055]
 ## Longueur de chaque ruban d'eau, en mètres : l'eau y avance, puis s'en retire.
 const FLOTS := ["station", "canal", "haut", "pont", "partiteur", "citerne", "roue", "puits"]
 const SORTIES := ["citerne", "roue", "puits"]
-var _air := ""
-var _env: Environment
 var _roche: ShaderMaterial
 var _pierre: ShaderMaterial
 var _flore: ShaderMaterial
 var _flots := {}
 var _biefs: Array = []
 var _sous := false
-var _lampe: Lampe
 ## Force de la lampe de Soren : douce sous les puits de jour, pleine dans les galeries.
 const LAMPE := {"q2": 0.8, "q3": 0.75, "q5": 0.85, "q8": 0.85}
 var _grave: AudioEffectLowPassFilter
@@ -39,7 +36,6 @@ func _ready() -> void:
 	zone = "aqueduc"
 	_vues = Vues.charger("aqueduc")
 	_mats = _mats.filter(func(m): return false)
-	_env = $Environnement.environment
 	_roche = $Vues/q1/Roche/Dessin.material_override
 	_pierre = $Vues/q1/Pierre/Dessin.material_override
 	for n in $Vues.find_children("*", "MultiMeshInstance3D", true, false):
@@ -49,9 +45,6 @@ func _ready() -> void:
 		var m: MeshInstance3D = $Vues.find_child("Flot_" + f, true, false)
 		var b := m.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV] as PackedVector2Array
 		_flots[f] = {"mat": m.material_override, "long": b[b.size() - 1].x + 3.0, "front": 0.0, "v": 0.0, "fin": -10.0, "vf": 0.0}
-	Sons.ambiance.stream = Sons.boucle("grotte")
-	Sons.ambiance.volume_db = -13.0
-	Sons.ambiance.play()
 	var direct := essai
 	if direct in ["aqueduc", "citerne"]:
 		essai = ""
@@ -66,10 +59,6 @@ func _ready() -> void:
 			_flots[f].front = _flots[f].long
 	_pierre.set_shader_parameter("energie", 1.0 if eau else 0.0)
 	_niveaux(true)
-	if fait("seuil"):
-		(func():
-			$Q10_Seuil/Porte.ouvrir()
-			$Q10_Seuil/Fente.ouvrir()).call_deferred()
 	_lampe = Lampe.creer(self, [_roche, _pierre])
 	_air = ""
 	_voir(piece(joueur.global_position), true)
@@ -164,7 +153,7 @@ func _physics_process(dt: float) -> void:
 	var h := 0.0
 	for b: Bief in _biefs:
 		h = maxf(h, b.hauteur(p))
-	if _seuil == 0 and eau and p.x < -109.5 and p.x > -117.0 and salle and salle.code == "q10" and not fait("seuil"):
+	if _seuil == 0 and eau and p.x < -109.5 and p.x > -117.0 and salle and salle.code == "q10" and not fait("seuil") and not fait("porte_cellier"):
 		_ouvrir_seuil()
 	var avant := joueur.immersion
 	joueur.immersion = h
@@ -178,27 +167,17 @@ func _physics_process(dt: float) -> void:
 var _seuil := 0
 
 
-## La porte scellée du temple s'ouvre toute seule. Il y a du monde derrière.
+## Derrière la porte du temple, il y a du monde. Personne n'a la clé.
 func _ouvrir_seuil() -> void:
 	_seuil = 1
-	for l in [["(derrière la porte) « Il arrive. »", 1.5], ["« Chut. — Je chuchote. — Tu chuchotes fort. »", 2.6], ["« Bon. On ouvre, et on fait comme si de rien n'était. »", 2.8]]:
+	for l in [["(derrière la porte) « Il arrive. — Chut. — Je chuchote. — Tu chuchotes fort. »", 3.4], ["« Il n'a pas la clé. — La porte n'a pas de clé. »", 2.6], ["« ... Ah. »", 1.4]]:
 		Sons.jouer("radio2", -16.0, 0.8)
 		hud.dire(l[0], l[1])
 		await get_tree().create_timer(l[1]).timeout
-		if not is_inside_tree():
+		if not is_inside_tree() or en_route:
 			return
-	var b: Bloc = $Q10_Seuil/Porte
-	$Q10_Seuil/Fente.ouvrir()
-	Sons.jouer_ici("grince", b.global_position, 0.0, 0.5)
-	Sons.jouer_ici("eboule", b.global_position, -8.0, 0.7)
-	var t := create_tween()
-	t.tween_property(b, "position:y", b.position.y - 7.3, 2.6).set_trans(Tween.TRANS_SINE)
-	t.tween_callback(func():
-		b.ouvrir()
-		b.position.y += 7.3)
 	faire("seuil")
-	hud.dire("La porte s'ouvre toute seule. C'est rarement bon signe.", 4.0)
-	hud.objectif("Entre dans le temple")
+	hud.objectif("Force la porte du temple")
 
 
 func _dans_un_flot(p: Vector3) -> bool:
@@ -232,27 +211,13 @@ func _voir(code: String, tout_de_suite := false) -> void:
 		_lampe.clarte = LAMPE.get(code, 1.0)
 	_montrer(VISIBLES[code])
 	if not _sous:
-		_brume(AIRS[code], 0.01 if tout_de_suite else 1.6)
-
-
-var _fondu: Tween
-
-
-func _brume(a: Array, d: float) -> void:
-	if _fondu:
-		_fondu.kill()
-	_fondu = create_tween().set_parallel()
-	_fondu.tween_property(_env, "fog_light_color", a[0], d)
-	_fondu.tween_property(_env, "background_color", (a[0] as Color).darkened(0.35), d)
-	_fondu.tween_property(_env, "fog_density", a[1], d)
-	if a.size() > 2:
-		_fondu.tween_property(_env, "ambient_light_color", a[2], d)
+		_respirer(AIRS[code], 0.01 if tout_de_suite else 1.6)
 
 
 ## La tête sous l'eau : tout devient vert, sourd et proche.
 func _plonger(oui: bool) -> void:
 	_sous = oui
-	_brume(NOYADE if oui else AIRS[_air], 0.12)
+	_respirer(NOYADE if oui else AIRS[_air], 0.12)
 	var bus := AudioServer.get_bus_index(&"Effets")
 	if oui and _grave == null:
 		_grave = AudioEffectLowPassFilter.new()
@@ -266,10 +231,13 @@ func _plonger(oui: bool) -> void:
 
 
 func _exit_tree() -> void:
-	_plonger(false)
-	Sons.ambiance.stream = Sons.boucle("ambiance")
-	Sons.ambiance.volume_db = -19.0
-	Sons.ambiance.play()
+	if _sous:
+		_plonger(false)
+	super()
+
+
+func _fond() -> Array:
+	return ["grotte", -13.0]
 
 
 func _entrer(s: Salle) -> void:

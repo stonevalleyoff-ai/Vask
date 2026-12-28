@@ -16,14 +16,20 @@ ajoute(np.arange(-160,40.1,1.5),np.arange(-60,60.1,1.5),hauteur,trou)
 loin=lambda x,z:9+(bruit(x*.02,z*.02)-.5)*14
 x0,x1,z0,z1=-160,39.5,-60,60
 for a in((np.linspace(-520,x0,14),np.linspace(-460,460,30)),(np.linspace(x1,400,14),np.linspace(-460,460,30)),(np.linspace(x0,x1,16),np.linspace(-460,z0,14)),(np.linspace(x0,x1,16),np.linspace(z1,460,14))):ajoute(*a,loin)
+# le temple est là, à l'est, et son couloir débouche sur la terrasse
+import percer;percer.evider(blocs,[(13.4,18.,-1.2,9,-4.8,4.8),(17.9,57.7,-9,24.5,-37.8,11.8)])
 ecrire_relief('scenes/region/arene_terrain.obj')
 # --- terrasse
 g=groupe('T2_TerrasseOuest');B(g,'Dalle',(-11,11),(-1,.05),(-14,14),COQUE)
 for x,z in((-7,-10),(-7,10),(5,-10),(5,10)):B(g,'Pilier',(x-1,x+1),(0,7),(z-1,z+1),PALE)
 B(g,'LisereDore',(-9,11),(.05,.09),(-.25,.25),DORE)
 for s in(-1,1):B(g,'Jambage',(10.6,13.6),(-1,7.4),(min(s*2.4,s*5.2),max(s*2.4,s*5.2)),PALE)
-B(g,'Linteau',(10.6,13.6),(5.2,8.4),(-5.2,5.2),PALE);B(g,'Seuil',(10.4,16),(-1,.05),(-2.6,2.6),COQUE);B(g,'FondNoir',(15.4,16),(-1,8),(-5.2,5.2),PALE)
-O.append(f'[node name="VersTemple" type="Node3D" parent="{g}"]\ntransform = {tr(14.2,2.6,0)}\nscript = ExtResource("passage")\ntaille = Vector3(1.6, 6, 6)\nvers = "temple"\ncode = "t1"\nentree = "terrasse"\n')
+B(g,'Linteau',(10.6,13.6),(5.2,8.4),(-5.2,5.2),PALE);B(g,'Seuil',(10.4,14),(-1,.05),(-2.6,2.6),COQUE)
+O.append(f'[node name="PorteTemple" type="Node3D" parent="{g}"]\ntransform = {tr(14.8,.05,0)}\nscript = ExtResource("porte")\ncle = "terrasse"\nvers = "temple"\ncode = "t1"\nentree = "terrasse"\ncote = -1.0\nlumiere = Vector3(1.02, 0.92, 0.80)\n')
+g=groupe('TempleOuest')
+for s in(-1,1):B(g,'Porche',(13.6,17.9),(-1,9.4),(min(s*4.7,s*6.2),max(s*4.7,s*6.2)),PALE)
+B(g,'Porche',(13.6,17.9),(7.85,9.4),(-4.7,4.7),PALE)
+for y0,y1,a,b,c,d in((-2,25,-160,-120,-150,-100),(25,50,-157,-124,-147,-105),(50,74,-153,-128,-142,-111),(74,112,-146,-135,-132,-120)):B(g,'Temple',(a+177.8,b+177.8),(y0,y1),(c+112,d+112),PALE)
 # --- couloir de l'hélice
 g=groupe('AR3_CouloirDeLHelice');X=(-44,-10)
 B(g,'Sol',X,(-1.5,0.05),(-4.8,4.8),SOMBRE);B(g,'Toit',X,(6.6,8.2),(-4.8,4.8),COQUE);B(g,'Mur',X,(0,6.6),(-4.8,-3.3),COQUE);B(g,'Mur',X,(0,6.6),(3.3,4.8),COQUE)
@@ -85,11 +91,16 @@ O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 # --- habillage : ce qu'on voit (outils/habillage.py)
 import habillage as ha, mises_en_scene as mi
 def extra(ch,pose=mi.decor_arene(h1,CX,FOND)):pose(ch);ha.ombre_relief(hauteur,-160,40,-60,60,3.,trou)
+ha.SANS.append((17,19,0,8,-6,6))
 ha.habiller('arene',h1,mi.STYLES_ARENE,extra)
-R_='''[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+percer.trouer_habits('arene',[(16.8,18.9,-3,6.2,-2.75,2.75)])
+percer.coquille(O,B,'TempleOuest','Temple',[((17.8,18.8),(-2,25),(-38,-2.75)),((17.8,18.8),(-2,25),(2.75,12)),((17.8,18.8),(6.2,25),(-2.75,2.75))],PALE)
+R_='''[ext_resource type="Script" path="res://scripts/porte.gd" id="porte"]
 [ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
 [ext_resource type="Script" path="res://scripts/fouisseuse.gd" id="fouisseuse"]
 [ext_resource type="PackedScene" path="res://modeles/helice.glb" id="pales"]
 [ext_resource type="PackedScene" path="res://scenes/region/arene_habits.scn" id="habits"]
 '''
 ecrire_scene('scenes/region/arene.tscn','Arene','arene.gd','arene_terrain.obj',(8,.1,0),R_)
+# tout est dessiné autour de la terrasse ; dans le jeu, l'arène est à sa place, à l'ouest du temple
+percer.decaler('scenes/region/arene.tscn',(-177.8,-.05,-112))

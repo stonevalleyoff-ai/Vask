@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://scripts/rai.gd" id="rai"]
 [ext_resource type="Script" path="res://scripts/eau.gd" id="eau"]
 [ext_resource type="Script" path="res://scripts/bief.gd" id="bief"]
-[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/porte.gd" id="porte"]
 [ext_resource type="Script" path="res://scripts/pompe.gd" id="pompe"]
 [ext_resource type="Script" path="res://scripts/deluge.gd" id="deluge"]
 [ext_resource type="Script" path="res://scripts/partiteur.gd" id="partiteur"]
@@ -2882,13 +2882,15 @@ teinte = Color(1.0, 0.92, 0.72, 1)
 
 [node name="Q1_Vestibule" type="Node3D" parent="."]
 
-[node name="VersGrottes" type="Node3D" parent="Q1_Vestibule"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.200, -62.000, 5.100)
-script = ExtResource("passage")
-taille = Vector3(3, 7, 8)
+[node name="PorteGrottes" type="Node3D" parent="Q1_Vestibule"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.500, -65.000, 5.000)
+script = ExtResource("porte")
+cle = "aqueduc"
 vers = "grottes"
 code = "g10"
 entree = "aqueduc"
+cote = -1.0
+lumiere = Vector3(0.90, 0.80, 0.66)
 
 [node name="Panneau" type="Marker3D" parent="Q1_Vestibule"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -15.200, -64.900, 7.200)
@@ -3244,26 +3246,15 @@ course = 63.0
 
 [node name="Q10_Seuil" type="Node3D" parent="."]
 
-[node name="Porte" type="StaticBody3D" parent="Q10_Seuil"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.700, -69.400, -104.000)
-script = ExtResource("bloc")
-taille = Vector3(1, 7, 6.8)
-matiere = 7
-
-[node name="Fente" type="StaticBody3D" parent="Q10_Seuil"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.190, -69.500, -104.000)
-script = ExtResource("bloc")
-taille = Vector3(0.1, 6.2, 0.12)
-matiere = 2
-nu = true
-
-[node name="VersTemple" type="Node3D" parent="Q10_Seuil"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -118.100, -69.400, -104.000)
-script = ExtResource("passage")
-taille = Vector3(1.4, 8, 8)
+[node name="PorteTemple" type="Node3D" parent="Q10_Seuil"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -117.200, -73.000, -104.000)
+script = ExtResource("porte")
+genre = "pirate"
+cle = "cellier"
 vers = "temple"
 code = "t5"
 entree = "seuil"
+lumiere = Vector3(0.86, 0.78, 0.66)
 
 [node name="Panneau" type="Marker3D" parent="Q10_Seuil"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -113.400, -72.600, -104.000)

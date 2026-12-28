@@ -17,6 +17,12 @@ var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
 var en_route := false
+## La porte ouverte sur la zone d'à côté, s'il y en a une (voir Voisinage).
+var seuil: Porte
+## Air et lampe des souterrains.
+var _env: Environment
+var _lampe: Lampe
+var _air := ""
 var salle: Salle
 var vues := 0
 var secrets := 0
@@ -77,7 +83,17 @@ func _ready() -> void:
 	passage = {}
 	if not venu.is_empty():
 		sauvegarde = venu.sauvegarde
-	joueur.message.connect(hud.dire)
+	if not joueur.message.is_connected(hud.dire):
+		joueur.message.connect(hud.dire)
+	_recevoir_hud()
+	_env = $Environnement.environment.duplicate()
+	$Environnement.environment = _env
+	_sien = _air_ici()
+	if venu.has("porte"):
+		_prendre_air(venu.porte)
+	else:
+		Voisinage.de(self).active = self
+		_sonner()
 	var normales: Array[Salle] = []
 	for s in $Salles.get_children():
 		if s.secret:
@@ -87,7 +103,8 @@ func _ready() -> void:
 	_salles.append_array(normales)
 	for o in $Objets.get_children():
 		o.pris.connect(_pris)
-	joueur.orienter(normales[0].lacet)
+	if not venu.has("porte"):
+		joueur.orienter(normales[0].lacet)
 	_butin = butin
 	butin = []
 	if venu.is_empty():
@@ -95,10 +112,9 @@ func _ready() -> void:
 	else:
 		_appliquer(venu.etat)
 		joueur.energie = venu.energie
-		_arriver(venu.entree)
+		if not venu.has("porte"):
+			_arriver(venu.entree)
 	_deposer_butin()
-	if has_node("D1_DuneDuTemple/VersTemple"):
-		_porte_du_temple()
 	if not debout:
 		var r := Reveil.new()
 		r.region = self
@@ -146,19 +162,10 @@ func _arriver(entree: String) -> void:
 		joueur.global_position = $D1_DuneDuTemple/Margelle.arrivee()
 		joueur.orienter(PI / 2.0)
 		joueur.reset_physics_interpolation()
-	elif entree == "temple" and has_node("D1_DuneDuTemple/GrandePorte"):
+	elif entree == "temple" and porte("grande"):
 		joueur.global_position = Vector3(-114.5, 1.2, -112)
 		joueur.orienter(-PI / 2.0)
 		joueur.reset_physics_interpolation()
-
-
-## La grande porte du temple s'ouvre de l'intérieur. Avant, on ne passe pas.
-func _porte_du_temple() -> void:
-	var p: Passage = $D1_DuneDuTemple/VersTemple
-	if fait("grande_porte"):
-		$D1_DuneDuTemple/GrandePorte.ouvrir(true)
-	else:
-		p.set_physics_process(false)
 
 
 ## Quitte la zone pour une autre. code : la salle où l'on arrive.
@@ -235,6 +242,13 @@ func _physics_process(dt: float) -> void:
 	_analyser(dt)
 	_montrer()
 	var p := joueur.global_position
+	if seuil:
+		# la porte est ouverte : tant qu'il n'est pas passé, il n'est pas encore ici
+		if seuil.profondeur(p) < 0.35:
+			_dehors = 0.0
+			return
+		if not _franchie:
+			_franchir()
 	var pres := false
 	var ici: Salle = null
 	for s in _salles:
@@ -344,6 +358,197 @@ func a_lire(texte: String) -> bool:
 	return salle == null or not salle.code in _vues_avant
 
 
+# --- les portes : deux zones côte à côte (voir Voisinage et Porte) -----------------
+## L'air d'une zone : ce qui se fond de l'une à l'autre, et ce qui bascule d'un coup, porte fermée.
+const AIR_DOUX := ["fog_light_color", "fog_density", "fog_sky_affect", "ambient_light_color", "ambient_light_energy", "tonemap_exposure", "background_color"]
+const AIR_FOND := ["background_mode", "sky"]
+var _sien := {}
+var _franchie := false
+var _ambiant: Tween
+var _soleils := {}
+
+
+func porte(cle: String) -> Porte:
+	for p in find_children("*", "Porte", true, false):
+		if p.cle == cle:
+			return p
+	return null
+
+
+## Vrai si la zone est à ciel ouvert.
+func dehors() -> bool:
+	return _sien.background_mode == Environment.BG_SKY
+
+
+func _air_ici() -> Dictionary:
+	var d := {"tonemap_mode": _env.tonemap_mode}
+	for k in AIR_DOUX + AIR_FOND:
+		d[k] = _env.get(k)
+	return d
+
+
+## Tout commence avec l'air de l'autre zone : rien ne doit changer à l'écran.
+func _prendre_air(d: Dictionary) -> void:
+	if d.background_mode == Environment.BG_SKY or not dehors():
+		for k in AIR_FOND:
+			_env.set(k, d[k])
+	for k in AIR_DOUX:
+		_env.set(k, d[k])
+	# les deux rendus n'ont pas la même courbe : on rattrape l'écart, et il se fond avec le reste
+	if d.tonemap_mode != _env.tonemap_mode:
+		_env.tonemap_exposure = d.tonemap_exposure * (1.06 if _env.tonemap_mode == Environment.TONE_MAPPER_LINEAR else 0.95)
+
+
+func _rendre_air(duree: float) -> void:
+	if _ambiant:
+		_ambiant.kill()
+	var l := AIR_DOUX.filter(func(k): return _env.get(k) != _sien[k])
+	if l.is_empty():
+		return
+	_ambiant = create_tween().set_parallel()
+	for k in l:
+		_ambiant.tween_property(_env, k, _sien[k], duree)
+
+
+## L'air d'une salle : brouillard, densité, lumière ambiante. Sur le seuil, on attend d'être entré.
+func _respirer(a: Array, duree: float) -> void:
+	_sien.fog_light_color = a[0]
+	_sien.background_color = (a[0] as Color).darkened(0.35)
+	_sien.fog_density = a[1]
+	if a.size() > 2:
+		_sien.ambient_light_color = a[2]
+	if seuil == null or _franchie:
+		_rendre_air(duree)
+
+
+## La porte commence à s'ouvrir. Si elle donne dehors, l'œil se fait déjà à la lumière.
+func s_ouvrir(duree: float) -> void:
+	if dehors():
+		_rendre_air(duree * 1.2)
+
+
+## Soren est passé.
+func _franchir() -> void:
+	_franchie = true
+	Voisinage.de(self).franchir()
+	_sonner()
+	if _lampe == null and joueur.lampe:
+		joueur.lampe.partir()
+	_rendre_air(1.4)
+
+
+## Est-il entré depuis que cette porte est ouverte ?
+func passe() -> bool:
+	return _franchie
+
+
+## La porte s'est refermée derrière lui.
+func installer() -> void:
+	for k in AIR_FOND:
+		_env.set(k, _sien[k])
+	if not _franchie:
+		_franchir()
+
+
+## La zone passe la main : elle reste là, mais ne décide plus de rien.
+func ceder() -> Dictionary:
+	en_route = true
+	_franchie = false
+	set_process(false)
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+	var d := {"etat": _etat(), "sauvegarde": sauvegarde, "entree": "", "energie": joueur.energie, "porte": _air_ici()}
+	d.etat.salle = ""
+	d.etat.zone = zone
+	_noeud_air = $Environnement
+	remove_child(_noeud_air)
+	return d
+
+
+var _noeud_air: WorldEnvironment
+
+
+## La porte s'est refermée sans que Soren passe : la zone reprend là où elle en était.
+func reprendre(d: Dictionary) -> void:
+	_prendre_air(d.porte)
+	add_child(_noeud_air)
+	_noeud_air = null
+	en_route = false
+	_franchie = true
+	set_process(true)
+	set_physics_process(true)
+	_recevoir_hud()
+	var e: Dictionary = d.etat
+	var ici := _salles.map(func(q): return q.code)
+	_vues_ailleurs = e.vues.filter(func(k): return not k in ici)
+	temps = e.temps
+	eclats = e.eclats
+	mots = e.mots
+	radio = e.radio
+	chef_battu = e.chef
+	raie_battue = e.raie
+	colosse_battu = e.colosse
+	forage = e.forage
+	puits = e.puits
+	if salle:
+		joueur.reprise = salle.depart
+		joueur.reprise_lacet = salle.lacet
+		_salle_neuve = false
+		_objectif()
+		_sauver()
+	for k in AIR_FOND:
+		_env.set(k, _sien[k])
+	_rendre_air(0.8)
+	_sonner()
+	if _lampe:
+		_lampe.adopter(self)
+	if _air != "":
+		var a := _air
+		_air = ""
+		_voir(a)
+
+
+func _exit_tree() -> void:
+	if _noeud_air:
+		_noeud_air.free()
+	var v := Voisinage.de(self) if Voisinage.existe() else null
+	if v and v.active == self:
+		v.vider()
+		Sons.ambiance.stream = Sons.boucle("ambiance")
+		Sons.ambiance.volume_db = -19.0
+		Sons.ambiance.play()
+
+
+## Le fond sonore de la zone.
+func _fond() -> Array:
+	return ["ambiance", -19.0]
+
+
+func _sonner() -> void:
+	var f := _fond()
+	var b := Sons.boucle(f[0])
+	if Sons.ambiance.stream != b:
+		Sons.ambiance.stream = b
+		Sons.ambiance.play()
+	create_tween().tween_property(Sons.ambiance, "volume_db", f[1], 0.8)
+
+
+func _recevoir_hud() -> void:
+	if hud.get("carte"):
+		hud.carte.region = self
+
+
+## Force des lumières du ciel de cette zone, de 0 à 1.
+func eclairer(k: float) -> void:
+	if _soleils.is_empty():
+		for l in get_children():
+			if l is DirectionalLight3D:
+				_soleils[l] = l.light_energy
+	for l: DirectionalLight3D in _soleils:
+		l.light_energy = _soleils[l] * k
+		l.visible = k > 0.01
+
+
 # --- ce qu'on dessine : les salles visibles d'où l'on est -------------------------
 var _vues: Vues
 var _montrees := 0
@@ -354,7 +559,10 @@ func _montrer(defaut: Array = []) -> void:
 	if _vues == null:
 		return
 	var c := get_viewport().get_camera_3d()
-	var m := _vues.masque(c.global_position if c else joueur.global_position + Vector3(0, 1.6, 0))
+	var o := c.global_position if c else joueur.global_position + Vector3(0, 1.6, 0)
+	if seuil:
+		o = seuil.regard(o)
+	var m := _vues.masque(o)
 	if m == 0:
 		# caméra dans la roche : on garde ce qu'on voyait
 		m = _montrees
@@ -374,6 +582,16 @@ func voit(nom: String) -> bool:
 
 
 func _montrees_changees() -> void:
+	pass
+
+
+## Ce que fait encore une zone quand elle n'est plus qu'un décor derrière une porte ouverte.
+func veiller() -> void:
+	_montrer()
+
+
+## Soren est dans cette partie du décor : son air, sa lampe. Les souterrains le remplissent.
+func _voir(_code: String, _tout_de_suite := false) -> void:
 	pass
 
 

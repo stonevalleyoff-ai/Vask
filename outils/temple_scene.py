@@ -56,12 +56,13 @@ shader_parameter/lumiere = Vector3(0.85, 0.78, 0.66)
 [sub_resource type="Shader" id="cjour"]
 code = "shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float ouvert = 1.0;
 varying vec3 pm;
 void vertex() { pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float d = clamp((-119.0 - pm.x) / 34.0, 0.0, 1.0);
 	float r = 0.75 + 0.25 * sin(pm.z * 2.1 + pm.y * 1.3 + TIME * 0.12);
-	ALBEDO = vec3(1.0, 0.86, 0.60) * 0.085 * (1.0 - d) * (1.0 - d) * r;
+	ALBEDO = vec3(1.0, 0.86, 0.60) * 0.085 * ouvert * (1.0 - d) * (1.0 - d) * r;
 }
 "
 
@@ -70,27 +71,6 @@ shader = SubResource("cjour")
 
 [sub_resource type="BoxMesh" id="faisceau"]
 size = Vector3(34, 11, 11)
-
-[sub_resource type="Shader" id="cdehors"]
-code = "shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
-void fragment() {
-	// ce qu'on voit des dunes, ébloui : un ciel d'or, une ligne de dunes de verre
-	float y = 1.0 - UV.y;
-	float crete = 0.30 + 0.05 * sin(UV.x * 9.0) + 0.03 * sin(UV.x * 23.0 + 1.0);
-	float loin = 0.38 + 0.04 * sin(UV.x * 6.0 + 2.0);
-	vec3 ciel = mix(vec3(1.0, 0.90, 0.66), vec3(0.98, 0.72, 0.44), smoothstep(0.4, 1.0, y));
-	vec3 c = mix(vec3(0.62, 0.40, 0.34), ciel, smoothstep(loin, loin + 0.01, y));
-	c = mix(vec3(0.20, 0.21, 0.27), c, smoothstep(crete, crete + 0.012, y));
-	ALBEDO = c;
-}
-"
-
-[sub_resource type="ShaderMaterial" id="mdehors"]
-shader = SubResource("cdehors")
-
-[sub_resource type="QuadMesh" id="dehors"]
-size = Vector2(12, 12)
 
 [sub_resource type="Shader" id="cglace"]
 code = "shader_type spatial;
