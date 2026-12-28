@@ -326,7 +326,7 @@ func _physics_process(dt: float) -> void:
 	if _region.en_route:
 		return
 	var v := Voisinage.de(self)
-	if d < 24.0 and (d < 8.0 or _vient(j)) and (ok or d < 10.0 and alimentee()):
+	if d < 24.0 and (d < 8.0 or _vient(j) or etat == Etat.FORCE) and (ok or d < 10.0 and alimentee()):
 		v.approcher(self)
 	match etat:
 		Etat.FERMEE:
@@ -394,6 +394,8 @@ func prendre(q: Porte) -> void:
 	k = q.k
 	_t = q._t
 	_tour = q._tour
+	_coeur.albedo_color = q._coeur.albedo_color
+	_filets.albedo_color = q._filets.albedo_color
 	_lente = q._lente
 	_connue = true
 	_attend = false

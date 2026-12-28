@@ -391,7 +391,7 @@ func _prendre_air(d: Dictionary) -> void:
 		_env.set(k, d[k])
 	# les deux rendus n'ont pas la même courbe : on rattrape l'écart, et il se fond avec le reste
 	if d.tonemap_mode != _env.tonemap_mode:
-		_env.tonemap_exposure = d.tonemap_exposure * (1.16 if _env.tonemap_mode == Environment.TONE_MAPPER_LINEAR else 0.86)
+		_env.tonemap_exposure = d.tonemap_exposure * (1.06 if _env.tonemap_mode == Environment.TONE_MAPPER_LINEAR else 0.95)
 
 
 func _rendre_air(duree: float) -> void:

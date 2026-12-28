@@ -134,10 +134,10 @@ static func _trancher(f: PackedVector3Array, d: int) -> ConcavePolygonShape3D:
 ## La collision d'une paroi ou d'un sol : celle qu'on a préparée, sinon on la fait tout de suite.
 static func solidifier(corps: StaticBody3D, m: Mesh) -> void:
 	var l: Array = _formes[m.get_instance_id()][1] if _formes.has(m.get_instance_id()) else [m.create_trimesh_shape()]
+	# sans passer par des CollisionShape3D : ils refont leur dessin de mise au point à chaque fois
+	var o := corps.create_shape_owner(corps)
 	for s in l:
-		var f := CollisionShape3D.new()
-		f.shape = s
-		corps.add_child(f)
+		corps.shape_owner_add_shape(o, s)
 
 
 # --- passer ------------------------------------------------------------------------------------

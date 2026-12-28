@@ -93,53 +93,19 @@ func _ready() -> void:
 		freeze = true
 
 
-## Une demi-douzaine de pierres suffit : les tailler une par une coûtait une seconde à chaque chargement.
+## Sept pierres suffisent, taillées d'avance (outils/cailloux.gd) : les tailler ici coûtait une seconde à chaque chargement.
 const CAILLOUX := 7
-static var _cailloux := {}
 
 
 static func _caillou(graine: int) -> Array:
 	var i := posmod(graine, CAILLOUX)
-	if not _cailloux.has(i):
-		var m := _pierre(i * 7919 + 13, 0.30)
-		_cailloux[i] = [m, (m.create_convex_shape(true, true) as ConvexPolygonShape3D).points]
-	return _cailloux[i]
+	return [load("res://scenes/cailloux/pierre_%d.res" % i), (load("res://scenes/cailloux/forme_%d.res" % i) as ConvexPolygonShape3D).points]
 
 
 static func _galet(p: PackedVector3Array, t: float) -> ConvexPolygonShape3D:
 	var f := ConvexPolygonShape3D.new()
 	f.points = Transform3D(Basis.from_scale(Vector3.ONE * t), Vector3.ZERO) * p
 	return f
-
-
-## Pierre à facettes : une sphère grossière, cabossée.
-static func _pierre(graine: int, r0: float) -> ArrayMesh:
-	var r := RandomNumberGenerator.new()
-	r.seed = graine
-	var s := SphereMesh.new()
-	s.radius = r0
-	s.height = r0 * 1.8
-	s.radial_segments = 8
-	s.rings = 4
-	var t := SurfaceTool.new()
-	t.create_from(s, 0)
-	var o := MeshDataTool.new()
-	o.create_from_surface(t.commit(), 0)
-	var deja := {}
-	for i in o.get_vertex_count():
-		var v := o.get_vertex(i)
-		var k := v.snapped(Vector3.ONE * 0.01)
-		if not deja.has(k):
-			deja[k] = r.randf_range(0.78, 1.18)
-		o.set_vertex(i, v * deja[k])
-	var a := ArrayMesh.new()
-	o.commit_to_surface(a)
-	t = SurfaceTool.new()
-	t.create_from(a, 0)
-	t.deindex()
-	t.set_smooth_group(-1)
-	t.generate_normals()
-	return t.commit()
 
 
 func centre() -> Vector3:
