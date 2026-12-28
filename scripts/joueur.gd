@@ -447,6 +447,12 @@ var _essais := 0
 var _cap_essai := Vector3.ZERO
 
 
+## Devant une porte qui s'ouvre : il pousse le stick, mais il n'est pas coincé.
+func patienter() -> void:
+	_fixe = 0.0
+	_essais = 0
+
+
 ## Coincé dans une fente : il pousse le stick, il ne bouge plus et il ne tient sur rien (ou il a essayé de partir
 ## dans plusieurs sens). Il revient alors là où il marchait juste avant.
 func _se_degager(dt: float) -> void:

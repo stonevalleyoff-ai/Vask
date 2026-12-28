@@ -210,12 +210,24 @@ func refermee(p: Porte) -> void:
 		a = b
 	else:
 		b.installer()
+	_ramasser(a)
 	active.seuil = null
 	active.eclairer(1.0)
 	_autre = null
 	_porte = null
 	_dormeuse = null
 	_quitter(a)
+
+
+## Ce qui a roulé de ce côté-ci de la porte y reste.
+func _ramasser(r: Region) -> void:
+	var p := active.seuil
+	for o in get_tree().get_nodes_in_group("agrippables"):
+		if o is ObjetLibre and not o.fixe and r.is_ancestor_of(o) and p.profondeur(o.global_position) > 0.0 and absf(o.global_position.y - p.global_position.y) < 30.0:
+			var v: Vector3 = o.linear_velocity
+			o.get_parent().remove_child(o)
+			(active.get_node("Libres") if active.has_node("Libres") else active).add_child(o)
+			o.linear_velocity = v
 
 
 ## Une zone dont on n'a plus besoin : elle disparaît d'un coup, et se défait petit à petit.
@@ -259,6 +271,7 @@ func _menage() -> void:
 func vider() -> void:
 	for r: Node in _adieu + [_autre]:
 		if r and is_instance_valid(r):
+			r.process_mode = Node.PROCESS_MODE_DISABLED
 			r.queue_free()
 	_adieu.clear()
 	_autre = null

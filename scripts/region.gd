@@ -432,6 +432,11 @@ func _franchir() -> void:
 	_rendre_air(1.4)
 
 
+## Est-il entré depuis que cette porte est ouverte ?
+func passe() -> bool:
+	return _franchie
+
+
 ## La porte s'est refermée derrière lui.
 func installer() -> void:
 	for k in AIR_FOND:
@@ -469,9 +474,23 @@ func reprendre(d: Dictionary) -> void:
 	set_physics_process(true)
 	_recevoir_hud()
 	var e: Dictionary = d.etat
+	var ici := _salles.map(func(q): return q.code)
+	_vues_ailleurs = e.vues.filter(func(k): return not k in ici)
 	temps = e.temps
 	eclats = e.eclats
 	mots = e.mots
+	radio = e.radio
+	chef_battu = e.chef
+	raie_battue = e.raie
+	colosse_battu = e.colosse
+	forage = e.forage
+	puits = e.puits
+	if salle:
+		joueur.reprise = salle.depart
+		joueur.reprise_lacet = salle.lacet
+		_salle_neuve = false
+		_objectif()
+		_sauver()
 	for k in AIR_FOND:
 		_env.set(k, _sien[k])
 	_rendre_air(0.8)

@@ -233,6 +233,8 @@ func fiche() -> Array:
 		return []
 	match genre:
 		"pirate":
+			if connue():
+				return ["porte_forcee", "Porte forcée", "Sans son boîtier, elle s'ouvre à n'importe qui. Les pirates appellent ça une porte ouverte."]
 			return ["porte_pirate", "Porte rafistolée", "Des tôles de la Main Noire sur une porte oumée. Le boîtier, à côté, tient par la peinture : les pinces l'arrachent, un tir chargé aussi."]
 		"grande":
 			return ["grande_porte", "La grande porte", "Douze mètres d'or et de pierre. Elle s'est ouverte une fois en mille ans. Depuis, elle ne s'en lasse pas." if connue() else "Douze mètres d'or et de pierre. Elle ne se commande que de l'intérieur."]
@@ -307,7 +309,12 @@ func _libre() -> bool:
 	q.transform.origin = global_position + Vector3(0, m.haut * 0.5 + 0.2, 0)
 	q.collision_mask = 2 | 4 | ObjetLibre.COUCHE
 	for r in get_world_3d().direct_space_state.intersect_shape(q, 4):
-		if r.collider is RigidBody3D or r.collider is CharacterBody3D:
+		if r.collider is ObjetLibre and not r.collider.freeze:
+			# une caisse oubliée dans l'embrasure : la porte la pousse dehors
+			r.collider.sleeping = false
+			r.collider.linear_velocity = Vector3(4.0 if r.collider.global_position.x > global_position.x else -4.0, 1.2, 0)
+			return false
+		if r.collider is CharacterBody3D:
 			return false
 	return true
 
@@ -350,7 +357,7 @@ func _physics_process(dt: float) -> void:
 				Sons.jouer_ici("presse", centre(), -14.0, 1.3)
 		Etat.OUVERTE:
 			var s := profondeur(j.global_position)
-			if _repos <= 0.0 and (d > m.portee * 1.25 or s > m.cadre + 2.4) and _libre():
+			if _repos <= 0.0 and (d > m.portee * 1.25 or s > m.cadre + 2.4 or _region.passe() and s < -m.cadre - 2.4) and _libre():
 				etat = Etat.FERME
 				Sons.jouer_ici("grince", centre(), -7.0, 0.8 if genre != "pirate" else 1.3)
 		Etat.FERME:
@@ -371,6 +378,7 @@ func _physics_process(dt: float) -> void:
 ## Elle veut s'ouvrir, mais l'autre côté n'est pas prêt : le mécanisme peine, puis cède.
 func _forcer(dt: float, d: float, v: Voisinage) -> void:
 	_force += dt
+	_region.joueur.patienter()
 	if d > m.portee * 1.5:
 		etat = Etat.FERMEE
 		return
