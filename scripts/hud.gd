@@ -9,6 +9,8 @@ var noir := false
 var _retour := 0.0
 var _objectif := ""
 var _reste := INF
+## La carte holographique, si l'on est dans une zone de la région.
+var carte: CarteHolo
 
 
 func _ready() -> void:
@@ -17,6 +19,11 @@ func _ready() -> void:
 	$Choc.suivre(joueur, $Visiere)
 	$Tactile.joueur = joueur
 	joueur.mort.connect(func(): _voile = 1.0)
+	if CarteHolo.connue(get_parent()):
+		carte = CarteHolo.new()
+		carte.name = "Carte"
+		carte.region = get_parent()
+		add_child(carte)
 	if DisplayServer.is_touchscreen_available():
 		for n in [$Energie, $Vitesse]:
 			n.anchor_top = 0.04
@@ -27,12 +34,27 @@ func _ready() -> void:
 func _notification(quoi: int) -> void:
 	if quoi != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
+	if carte and carte.ouverte:
+		carte.fermer()
+		return
 	if _retour > 0.0:
 		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file.call_deferred("res://scenes/titre.tscn")
 	else:
 		_retour = 3.0
 		dire("Appuie encore sur Retour pour revenir au menu.", 3.0)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("carte"):
+		ouvrir_carte()
+
+
+func ouvrir_carte() -> void:
+	if carte == null or noir:
+		return
+	$Tactile.relacher_tout()
+	carte.ouvrir()
 
 
 func dire(t: String, duree := 3.5) -> void:

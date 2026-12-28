@@ -326,6 +326,11 @@ func fait(n: String) -> bool:
 	return n in faits
 
 
+## Les salles où Soren est déjà entré, dans toutes les zones.
+func salles_vues() -> Array:
+	return _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code)
+
+
 func _nombre(secret: bool) -> int:
 	return _salles.filter(func(s): return s.secret == secret).size()
 
@@ -380,6 +385,8 @@ func _entrer(s: Salle) -> void:
 	joueur.reprise_lacet = s.lacet
 	if not s.vue:
 		s.vue = true
+		if hud.get("carte"):
+			hud.carte.neuve = true
 		if s.secret:
 			secrets += 1
 			hud.dire("Recoin caché : %s" % s.nom, 3.2)
@@ -530,7 +537,7 @@ func _ecrire(d: Dictionary) -> void:
 func _etat() -> Dictionary:
 	return {
 		"zone": zone, "salle": salle.code if salle else "", "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
-		"vues": _vues_ailleurs + _salles.filter(func(s): return s.vue).map(func(s): return s.code),
+		"vues": salles_vues(),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
 		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,

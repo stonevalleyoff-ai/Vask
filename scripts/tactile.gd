@@ -27,6 +27,8 @@ func _placer() -> Dictionary:
 		d[joueur.outil.nom] = [Vector2(s.x - 165, s.y - 292) if not joueur.a_frein else Vector2(s.x - 282, s.y - 290), 46.0]
 	if joueur and joueur.a_eclats:
 		d["Arme"] = [Vector2(s.x - 282, s.y - 196), 40.0]
+	if _carte() and joueur.actif:
+		d["Carte"] = [Vector2(62, 128), 36.0]
 	if joueur and joueur.lampe:
 		d["Lampe"] = [Vector2(s.x - 58, s.y - 418), 32.0]
 	for n in masques:
@@ -80,6 +82,21 @@ func _input(e: InputEvent) -> void:
 			joueur.tourner(e.relative * 0.0042)
 
 
+func _carte() -> bool:
+	return get_parent().get("carte") != null
+
+
+## Tous les doigts levés d'un coup : la carte s'ouvre, le jeu s'arrête.
+func relacher_tout() -> void:
+	for i in _boutons.keys():
+		_appui(_boutons[i], false)
+	_boutons.clear()
+	_regards.clear()
+	_appuis.clear()
+	_stick = -1
+	joueur.tactile = Vector2.ZERO
+
+
 func _appui(b: String, on: bool) -> void:
 	if joueur.outil and b == joueur.outil.nom:
 		if on:
@@ -99,6 +116,7 @@ func _appui(b: String, on: bool) -> void:
 		"Portail": if on: joueur.tirer_portail()
 		"Arme": if on: joueur.changer_arme()
 		"Lampe": if on: joueur.lampe.basculer()
+		"Carte": if on: get_parent().ouvrir_carte.call_deferred()
 		"Scan": if on: joueur.scan_tactile = not joueur.scan_tactile
 
 
@@ -126,6 +144,9 @@ func _draw() -> void:
 			draw_circle(l[n][0], l[n][1] + 8.0 + b * 8.0, Color("ff7a59", 0.35 + 0.4 * b))
 		draw_circle(l[n][0], l[n][1], Color("f4e26a", 0.75) if on else Color(0.04, 0.12, 0.15, 0.5))
 		draw_arc(l[n][0], l[n][1], 0, TAU, 40, Color(1, 0.97, 0.86, 0.6), 2.0, true)
+		if n == "Carte" and get_parent().carte.neuve:
+			# une salle de plus sur la carte
+			draw_arc(l[n][0], l[n][1] + 3.0, 0, TAU, 40, Color("ffd45a", 0.45 + 0.35 * sin(Time.get_ticks_msec() * 0.005)), 4.0, true)
 		if n == "Tir" and joueur.chaleur > 0.01:
 			# la chaleur du canon, autour du pouce
 			var c := joueur.chaleur
@@ -147,7 +168,7 @@ func _draw() -> void:
 			draw_arc(l[n][0], l[n][1] - 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(joueur.outil.jauge, 0.0, 1.0), 40, Color(joueur.outil.teinte, 1.0 if joueur.outil.utilisable() else 0.35), 5.0, true)
 			if not joueur.outil.utilisable():
 				draw_circle(l[n][0], l[n][1], Color(0.02, 0.05, 0.07, 0.45))
-		draw_string(f, l[n][0] + Vector2(-50, 6), _nom(n), HORIZONTAL_ALIGNMENT_CENTER, 100, 14 if n == "Lampe" else 17, Color("0b1f27") if on else Color("fdf8dc"))
+		draw_string(f, l[n][0] + Vector2(-50, 6), _nom(n), HORIZONTAL_ALIGNMENT_CENTER, 100, {"Lampe": 14, "Carte": 16}.get(n, 17), Color("0b1f27") if on else Color("fdf8dc"))
 	if _stick >= 0:
 		draw_arc(_origine, 78, 0, TAU, 48, Color(1, 0.97, 0.86, 0.4), 2.0, true)
 		draw_circle(_origine + (_pos - _origine).limit_length(60.0), 30, Color(1, 0.97, 0.86, 0.5))

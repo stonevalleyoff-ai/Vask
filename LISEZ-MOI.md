@@ -122,6 +122,18 @@ Pour le téléphone, chaque morceau existe en trois finesses selon la distance, 
 
 Le Frein se gagne au sanctuaire du temple, sur un terminal oumé qui envoie dans sa salle d'épreuve. Les combats en accès direct le donnent pour l'essai.
 
+## La carte
+
+Bouton **Carte** en haut à gauche, touche M, ou bouton Select de la manette. C'est un hologramme en relief : une forme par salle, taillée d'après les vrais sols du jeu.
+
+- **Une salle s'ajoute quand Soren y entre**, et se construit sous les yeux du joueur à l'ouverture suivante. Le bouton est cerclé d'or tant qu'il y a du nouveau. Un recoin caché n'apparaît qu'une fois trouvé, et rien ne le trahit avant.
+- **En or** : la salle où l'on est, la flèche de Soren (elle montre où il regarde), et les losanges, là où un passage n'a pas encore été pris. Chaque zone a sa lumière.
+- **Un doigt tourne, deux doigts déplacent et zooment, une touche donne le nom d'une salle.** « Région » montre toutes les zones d'un coup, l'une au-dessus de l'autre, avec les puits qui les relient. Le jeu est arrêté pendant ce temps, et rien d'autre n'est dessiné.
+
+**Où régler quoi.** `scripts/carte_holo.gd` : les couleurs (`TEINTES`), la caméra, les commandes, les textes. `shaders/plan_faces.gdshader`, `plan_traits.gdshader`, `plan_socle.gdshader` et `plan_fond.gdshader` : la lumière des murs, les arêtes, les cercles du socle, le fond. Les formes sont dans `scenes/region/plan.res`.
+
+**À refaire dès qu'une salle change de forme**, dans cet ordre : `godot --headless -s outils/plan.gd`, `python3 outils/plan.py` (il faut `pip install embreex scipy opencv-python triangle`, compter une minute), puis `godot --headless -s outils/plan_range.gd`. Une nouvelle zone s'ajoute dans `ZONES`, et ce qui la relie aux autres dans `LIAISONS`, en haut de `outils/plan.py`.
+
 ## Les recoins cachés
 
 La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à part sur la visière. Les faciles donnent une histoire ou un éclat (quatre éclats = 20 points d'énergie), les plus durs une vraie amélioration.
@@ -549,7 +561,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, huit zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, huit zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
