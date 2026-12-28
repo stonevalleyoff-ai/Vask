@@ -6,5 +6,5 @@ extends Resource
 @export var salles: Array[Dictionary] = []
 ## { a, b (codes des deux salles), p } : là où l'on passe de l'une à l'autre.
 @export var passages: Array[Dictionary] = []
-## { a, b, haut, bas } : ce qui relie deux zones.
+## { a, b, haut, bas, porte } : ce qui relie deux zones. porte : la clé de la porte coulissante, s'il y en a une.
 @export var liaisons: Array[Dictionary] = []

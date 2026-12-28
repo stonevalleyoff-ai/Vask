@@ -128,11 +128,12 @@ Bouton **Carte** en haut à gauche, touche M, ou bouton Select de la manette. C'
 
 - **Une salle s'ajoute quand Soren y entre**, et se construit sous les yeux du joueur à l'ouverture suivante. Le bouton est cerclé d'or tant qu'il y a du nouveau. Un recoin caché n'apparaît qu'une fois trouvé, et rien ne le trahit avant.
 - **En or** : la salle où l'on est, la flèche de Soren (elle montre où il regarde), et les losanges, là où un passage n'a pas encore été pris. Chaque zone a sa lumière.
+- **Les portes coulissantes** : deux vantaux rouges tant qu'elles sont fermées, dorés et écartés une fois ouvertes à Soren.
 - **Un doigt tourne, deux doigts déplacent et zooment, une touche donne le nom d'une salle.** « Région » montre toutes les zones d'un coup, l'une au-dessus de l'autre, avec les puits qui les relient. Le jeu est arrêté pendant ce temps, et rien d'autre n'est dessiné.
 
 **Où régler quoi.** `scripts/carte_holo.gd` : les couleurs (`TEINTES`), la caméra, les commandes, les textes. `shaders/plan_faces.gdshader`, `plan_traits.gdshader`, `plan_socle.gdshader` et `plan_fond.gdshader` : la lumière des murs, les arêtes, les cercles du socle, le fond. Les formes sont dans `scenes/region/plan.res`.
 
-**À refaire dès qu'une salle change de forme**, dans cet ordre : `godot --headless -s outils/plan.gd`, `python3 outils/plan.py` (il faut `pip install embreex scipy opencv-python triangle`, compter une minute), puis `godot --headless -s outils/plan_range.gd`. Une nouvelle zone s'ajoute dans `ZONES`, et ce qui la relie aux autres dans `LIAISONS`, en haut de `outils/plan.py`.
+**À refaire dès qu'une salle change de forme**, dans cet ordre : `godot --headless -s outils/plan.gd`, `python3 outils/plan.py` (il faut `pip install embreex scipy opencv-python triangle`, compter une minute), puis `godot --headless -s outils/plan_range.gd`. Une nouvelle zone s'ajoute dans `ZONES`, et ce qui la relie aux autres dans `LIAISONS` (avec la clé de la porte, s'il y en a une), en haut de `outils/plan.py`.
 
 ## Les recoins cachés
 

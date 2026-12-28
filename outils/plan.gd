@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --headless -s outils/plan.gd     écrit /tmp/plan_<zone>.json et .bin
 const ZONES := ["dunes_region", "grottes", "aqueduc", "temple", "arene"]
 ## Ce qui s'ouvre, tombe ou bouge n'est pas un mur : la carte passe au travers.
-const PASSANTS := ["Barriere", "Raccourci", "Battants", "BlocChute", "PorteOumee", "Rideau", "Effondrement", "Illusion", "Descente", "Hangar"]
+const PASSANTS := ["Porte", "Barriere", "Raccourci", "Battants", "BlocChute", "PorteOumee", "Rideau", "Effondrement", "Illusion", "Descente", "Hangar"]
 var _i := 0
 var _t := 0
 var _n: Node
@@ -31,10 +31,9 @@ func _physics_process(_d: float) -> bool:
 
 func _sortir(zone: String) -> void:
 	var tri := PackedVector3Array()
-	var d := {"salles": [], "passages": [], "genres": {}}
-	for c in _n.find_children("*", "CollisionShape3D", true, false):
-		var b: Node = c.get_parent()
-		if not b is StaticBody3D or b is AnimatableBody3D or c.shape == null or c.disabled:
+	var d := {"salles": [], "genres": {}}
+	for b in _n.find_children("*", "StaticBody3D", true, false):
+		if b is AnimatableBody3D:
 			continue
 		var g := _genre(b)
 		var q: Node = b
@@ -43,27 +42,29 @@ func _sortir(zone: String) -> void:
 			if _genre(q) in PASSANTS:
 				passe = true
 			q = q.get_parent()
-		var f: PackedVector3Array = c.shape.get_faces() if c.shape is ConcavePolygonShape3D else c.shape.get_debug_mesh().get_faces()
-		if c.shape is BoxShape3D:
-			var m := BoxMesh.new()
-			m.size = c.shape.size
-			f = m.get_faces()
-		var e: Array = d.genres.get(g, [0, 0, passe])
-		d.genres[g] = [e[0] + 1, e[1] + f.size() / 3, passe]
-		if passe:
-			continue
-		for p in f:
-			tri.append(c.global_transform * p)
+		for o in b.get_shape_owners():
+			if b.is_shape_owner_disabled(o):
+				continue
+			var x: Transform3D = b.global_transform * b.shape_owner_get_transform(o)
+			for k in b.shape_owner_get_shape_count(o):
+				var s: Shape3D = b.shape_owner_get_shape(o, k)
+				var f: PackedVector3Array = s.get_faces() if s is ConcavePolygonShape3D else s.get_debug_mesh().get_faces()
+				if s is BoxShape3D:
+					var m := BoxMesh.new()
+					m.size = s.size
+					f = m.get_faces()
+				var e: Array = d.genres.get(g, [0, 0, passe])
+				d.genres[g] = [e[0] + 1, e[1] + f.size() / 3, passe]
+				if not passe:
+					for v in f:
+						tri.append(x * v)
 	for s in _n.get_node("Salles").get_children():
 		if _genre(s) == "Salle":
-			d.salles.append({"code": s.code, "nom": s.nom, "o": _l(s.position), "t": _l(s.taille), "depart": _l(s.depart), "secret": s.secret})
-	for p in _n.find_children("*", "", true, false):
-		if _genre(p) == "Passage":
-			d.passages.append({"o": _l(p.global_position), "vers": p.vers, "code": p.code})
+			d.salles.append({"code": s.code, "nom": s.nom, "o": _l(s.global_position), "t": _l(s.taille), "depart": _l(s.depart), "secret": s.secret})
 	d.tri = tri.size() / 3
 	FileAccess.open("/tmp/plan_%s.bin" % zone, FileAccess.WRITE).store_buffer(tri.to_byte_array())
 	FileAccess.open("/tmp/plan_%s.json" % zone, FileAccess.WRITE).store_string(JSON.stringify(d))
-	print(zone, " triangles ", d.tri, " genres ", d.genres, " passages ", d.passages)
+	print(zone, " triangles ", d.tri, " genres ", d.genres)
 
 
 func _l(v: Vector3) -> Array:

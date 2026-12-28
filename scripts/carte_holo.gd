@@ -9,8 +9,6 @@ const CLAIR := Color("fdf8dc")
 ## Une lumière par zone ; l'or reste pour Soren et pour les passages.
 const TEINTES := {"dunes": Color(0.40, 0.72, 1.0), "grottes": Color(0.20, 0.92, 0.70), "aqueduc": Color(0.26, 0.62, 1.0), "temple": Color(0.70, 0.64, 1.0), "arene": Color(0.62, 0.88, 0.48)}
 const NOMS := {"dunes": "Les Dunes de verre", "grottes": "Les grottes", "aqueduc": "L'aqueduc", "temple": "Le temple", "arene": "L'arène"}
-## L'arène est construite à part : sa place dans la région.
-const DECALAGE := {"arene": Vector3(-177.8, -0.2, -112)}
 static var _plan: PlanMonde
 ## Les salles déjà montrées : les nouvelles se construisent sous les yeux du joueur.
 static var _connues := {}
@@ -181,7 +179,7 @@ func _exit_tree() -> void:
 
 ## Où est Soren sur la carte.
 func _soren() -> Vector3:
-	return region.joueur.global_position + DECALAGE.get(region.zone, Vector3.ZERO)
+	return region.joueur.global_position
 
 
 ## Une forme par salle visitée. Les nouvelles attendent leur tour pour se construire.
@@ -496,6 +494,13 @@ func _dessiner() -> void:
 	var y := size.y - 58.0
 	_losange(Vector2(40, y - 6), 8.0, Color(OR, a))
 	_texte(f, Vector2(58, y), "Passage pas encore pris", 16, Color(CLAIR, 0.8 * a))
+	for i in 2:
+		var cp: Color = [Color("ff5a3c"), OR][i]
+		_dessus.draw_rect(Rect2(256 + i * 142, y - 14, 16, 16), Color(cp, a), false, 2.0)
+		_dessus.draw_rect(Rect2(260 + i * 142, y - 10, 8 if i == 0 else 2, 8), Color(cp, a))
+		if i:
+			_dessus.draw_rect(Rect2(266 + i * 142, y - 10, 2, 8), Color(cp, a))
+		_texte(f, Vector2(280 + i * 142, y), ["Porte fermée", "Porte ouverte"][i], 16, Color(CLAIR, 0.8 * a))
 	var aide := "Un doigt : tourner.   Deux doigts : déplacer et zoomer.   Touche une salle pour lire son nom." if DisplayServer.is_touchscreen_available() else "Glisser : tourner.   Clic droit : déplacer.   Molette : zoomer.   M : fermer."
 	_texte(f, Vector2(30, y + 30), aide, 15, Color(CLAIR, 0.55 * a))
 	# les boutons
@@ -541,7 +546,7 @@ func _inconnus() -> Array:
 				l.append(p.p)
 	for p in _plan.liaisons:
 		var va: bool = p.a in _vus
-		if va != (p.b in _vus):
+		if p.porte == "" and va != (p.b in _vus):
 			var ici := _fiche(p.a if va else p.b)
 			if not ici.is_empty() and _zone_vue(ici):
 				l.append(p.haut if va else p.bas)
@@ -562,9 +567,12 @@ func _passages(a: float) -> void:
 			_losange(_ecran(p), 8.0 + 2.5 * b, Color(OR, a * (0.65 + 0.35 * b)))
 
 
-## Les puits et les portes d'une zone à l'autre, une fois les deux côtés connus.
+## Les puits d'une zone à l'autre, une fois les deux côtés connus, et les portes coulissantes dès qu'on en a vu un.
 func _liens(a: float) -> void:
 	for p in _plan.liaisons:
+		if p.porte != "":
+			_porte(p, a)
+			continue
 		if not (p.a in _vus and p.b in _vus) or _cam.is_position_behind(p.haut) or _cam.is_position_behind(p.bas):
 			continue
 		var u := _ecran(p.haut)
@@ -579,6 +587,23 @@ func _liens(a: float) -> void:
 			var d := _fiche(q[1])
 			if not d.is_empty() and _zone_vue(d):
 				_dessus.draw_arc(q[0], 7.0, 0, TAU, 24, Color(CLAIR, 0.8 * a), 2.0, true)
+
+
+## Une porte coulissante : rouge tant qu'elle est fermée, en or une fois ouverte à Soren.
+func _porte(p: Dictionary, a: float) -> void:
+	var va: bool = p.a in _vus
+	var vb: bool = p.b in _vus
+	if not (va or vb) or _cam.is_position_behind(p.haut) or not (va and _zone_vue(_fiche(p.a)) or vb and _zone_vue(_fiche(p.b))):
+		return
+	var ouvre: bool = va and vb or region.fait("grande_porte" if p.porte == "grande" else "porte_" + p.porte)
+	var c := Color(OR if ouvre else Color("ff5a3c"), a * (1.0 if va and vb else 0.70 + 0.30 * sin(_t * 4.0)))
+	var o := _ecran(p.haut)
+	var e := 4.5 if ouvre else 0.8
+	_dessus.draw_rect(Rect2(o - Vector2(13, 13), Vector2(26, 26)), Color(0.01, 0.05, 0.07, 0.75 * a))
+	_dessus.draw_rect(Rect2(o - Vector2(13, 13), Vector2(26, 26)), c, false, 2.0)
+	for s in [-1.0, 1.0]:
+		var x: float = o.x + s * e
+		_dessus.draw_rect(Rect2(minf(x, x + s * (9.5 - e)), o.y - 9.5, 9.5 - e, 19), c)
 
 
 ## Soren : une flèche qui montre où il regarde.

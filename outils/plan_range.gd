@@ -71,7 +71,7 @@ func _initialize() -> void:
 	for p in d.passages:
 		r.passages.append({"a": p[0], "b": p[1], "p": _v(p[2])})
 	for l in d.liaisons:
-		r.liaisons.append({"a": l[0], "b": l[1], "haut": _v(l[2]), "bas": _v(l[3])})
+		r.liaisons.append({"a": l[0], "b": l[1], "haut": _v(l[2]), "bas": _v(l[3]), "porte": l[4] if l.size() > 4 else ""})
 	ResourceSaver.save(r, "res://scenes/region/plan.res", ResourceSaver.FLAG_COMPRESS)
 	print("plan : ", r.salles.size(), " salles, ", nt, " triangles, ", FileAccess.get_file_as_bytes("res://scenes/region/plan.res").size() / 1024, " Ko")
 	quit()
