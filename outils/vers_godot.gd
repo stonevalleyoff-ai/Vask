@@ -1,11 +1,13 @@
 extends SceneTree
 ## Range les maillages calculés par grottes.py dans des ressources Godot légères.
-## godot --headless -s outils/vers_godot.gd -- fichier.json fichier.bin dossier/
+## godot --headless -s outils/vers_godot.gd -- fichier.json fichier.bin dossier/ [début des noms à refaire]
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
 	var b := FileAccess.get_file_as_bytes(a[1])
 	for n in d.maillages:
+		if a.size() > 3 and not n.begins_with(a[3]):
+			continue
 		var m: Dictionary = d.maillages[n]
 		var t := []
 		t.resize(Mesh.ARRAY_MAX)
@@ -24,7 +26,8 @@ func _initialize() -> void:
 			uu[i] = Vector2(u[i * 2], u[i * 2 + 1])
 		t[Mesh.ARRAY_TEX_UV] = uu
 		t[Mesh.ARRAY_INDEX] = b.slice(int(m.f), int(m.f) + int(m.nf) * 12).to_int32_array()
-		var format := int(Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+		# la roche et la pierre gardent leurs positions exactes : arrondies salle par salle, elles laisseraient des fentes aux raccords
+		var format := 0 if n.begins_with("roche_") or n.begins_with("pierre_") else int(Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 		if m.has("w"):
 			# couleur propre et part vivante, un octet chacune ; part du jour à côté
 			var nw := int(m.get("nw", 5))
@@ -44,6 +47,8 @@ func _initialize() -> void:
 		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t, [], {}, format)
 		ResourceSaver.save(r, "res://" + a[2] + n + ".res", ResourceSaver.FLAG_COMPRESS)
 	for n in d.semis:
+		if a.size() > 3 and not n.begins_with(a[3]):
+			continue
 		var m: Dictionary = d.semis[n]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

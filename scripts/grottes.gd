@@ -2,7 +2,7 @@ class_name Grottes
 extends Region
 ## Les grottes sous le verre : zone à part, presque sans combat. On y tombe par le forage, on en sort par le monte-charge.
 
-## Ce qu'on peut voir depuis chaque salle : le reste n'est pas dessiné, pour le téléphone.
+## Les salles voisines, si l'on ne sait pas mieux. Ce qu'on dessine vraiment vient de Vues (outils/vues.py).
 const VISIBLES := {
 	"g1": ["g1", "g2", "g3"], "g2": ["g2", "g1", "g3", "g4"], "g3": ["g3", "g1", "g2"], "g4": ["g4", "g2", "g5", "g6"], "g5": ["g5", "g4"],
 	"g6": ["g6", "g4", "g7", "g8", "g11"], "g7": ["g7", "g6"], "g8": ["g8", "g6"], "g9": ["g9", "g11", "g10"], "g10": ["g10", "g9"], "g11": ["g11", "g9"],
@@ -29,6 +29,7 @@ const LAMPE := {"g1": 0.75, "g2": 0.7, "g6": 0.75, "g7": 0.85, "g9": 0.85}
 
 func _ready() -> void:
 	zone = "grottes"
+	_vues = Vues.charger("grottes")
 	_env = $Environnement.environment
 	for n in $Vues.find_children("*", "MultiMeshInstance3D", true, false):
 		_flore = n.material_override
@@ -77,10 +78,7 @@ func _voir(code: String, tout_de_suite := false) -> void:
 	if code == _air:
 		return
 	_air = code
-	for v in $Vues.get_children():
-		v.visible = String(v.name) in VISIBLES[code]
-	# la harde ne marche que si on peut la voir
-	$G6_Caverne/Harde.process_mode = Node.PROCESS_MODE_INHERIT if "g6" in VISIBLES[code] else Node.PROCESS_MODE_DISABLED
+	_montrer(VISIBLES[code])
 	if _lampe:
 		_lampe.clarte = LAMPE.get(code, 1.0)
 	var a: Array = AIRS[code]
@@ -90,6 +88,11 @@ func _voir(code: String, tout_de_suite := false) -> void:
 	t.tween_property(_env, "background_color", (a[0] as Color).darkened(0.35), d)
 	t.tween_property(_env, "fog_density", a[1], d)
 	t.tween_property(_env, "ambient_light_color", a[2], d)
+
+
+## La harde ne marche que si on peut la voir.
+func _montrees_changees() -> void:
+	$G6_Caverne/Harde.process_mode = Node.PROCESS_MODE_INHERIT if voit("g6") else Node.PROCESS_MODE_DISABLED
 
 
 func _exit_tree() -> void:

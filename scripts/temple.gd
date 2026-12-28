@@ -3,6 +3,7 @@ extends Region
 ## Le temple oumé : du cellier, où débouche l'aqueduc, jusqu'à la grande porte des dunes.
 ## L'embuscade des pirates, le sanctuaire du Frein, les presses, le gardien, le grand hall, les fresques et le double de verre.
 
+## Les salles voisines, si l'on ne sait pas mieux. Ce qu'on dessine vraiment vient de Vues (outils/vues.py).
 const VISIBLES := {
 	"t5": ["t5", "t4"], "t4": ["t4", "t5", "t0"], "t0": ["t0", "t4", "t3"], "t3": ["t3", "t0", "t11", "t12"], "t11": ["t11", "t3"],
 	"t12": ["t12", "t3", "t1"], "t1": ["t1", "t12", "t6"], "t6": ["t6", "t1", "t7"], "t7": ["t7", "t6"],
@@ -55,6 +56,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	zone = "temple"
+	_vues = Vues.charger("temple")
 	_env = $Environnement.environment
 	_roche = $Vues/t5/Roche/Dessin.material_override
 	_pierre = $Vues/t5/Pierre/Dessin.material_override
@@ -346,16 +348,18 @@ func piece(p: Vector3) -> String:
 	return mieux
 
 
+func _montrees_changees() -> void:
+	for g in [["T1_Hall/Astre", "t1"], ["T11_Gardien/Gardien", "t11"], ["T7_Miroirs", "t7"], ["T1_Hall/Battants", "t1"]]:
+		get_node(g[0]).visible = voit(g[1])
+
+
 func _voir(code: String, tout_de_suite := false) -> void:
 	if code == _air:
 		return
 	_air = code
 	if _lampe:
 		_lampe.clarte = LAMPE.get(code, 1.0)
-	for v in $Vues.get_children():
-		v.visible = String(v.name) in VISIBLES[code]
-	for g in [["T1_Hall/Astre", ["t1", "t6"]], ["T11_Gardien/Gardien", ["t11", "t3"]], ["T7_Miroirs", ["t7", "t6"]], ["T1_Hall/Battants", ["t1", "t6", "t12"]]]:
-		get_node(g[0]).visible = code in g[1]
+	_montrer(VISIBLES[code])
 	var a: Array = AIRS[code]
 	if _fondu:
 		_fondu.kill()

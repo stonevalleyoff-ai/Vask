@@ -133,7 +133,7 @@ La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à
 | Interrupteur touché en plein saut | pont supérieur : **plaques trempées** |
 | Semelles de verre | corniche de la cuvette, dans la crevasse : **réserve**, évacuation du forage |
 | Tir en éclats (cristaux violets) | la cellule de l'armurerie, la cache de la salle des moteurs : **réserve** |
-| Frein | les grandes lames : **réserve**, conduit de la turbine, chantier suspendu et son atelier : **module d'esquive** |
+| Frein | les grandes lames, par les marches aux dessus dorés ou la cheminée de derrière : **réserve**, conduit de la turbine, chantier suspendu et son atelier : **module d'esquive** |
 | Scan | derrière la fausse paroi (après la turbine) |
 | Deux esquives | balcon de la coque : **réserve** |
 | Plus tard | blindage rouge (Percuteur), anneau doré (grappin) |
@@ -267,7 +267,9 @@ Elle n'attaque jamais.
 2. `outils/grottes_flore.py` : les plantes. `outils/grottes_jeu.py` : salles, recoins, objets, bêtes.
 3. Pour tout refaire : `python3 outils/grottes.py`, puis `godot -s outils/vers_godot.gd -- /tmp/grottes.json /tmp/grottes.bin scenes/region/grottes/` (avec affichage : sans lui, les plantes sont perdues), et `godot --headless -s outils/habits.gd -- grottes`.
 
-Seules la salle où l'on est et ses voisines sont dessinées : la liste est dans `scripts/grottes.gd` (`VISIBLES`). Les modèles des bêtes sortent de `outils/blender/g_ouramble.py` et `g_drefenain.py`, les sons de `outils/sons_grottes.py`.
+**Ce qu'on dessine.** Dans les grottes, l'aqueduc et le temple, le jeu ne dessine que les salles qu'on peut voir de là où l'on est. C'est calculé d'avance, case par case, en lançant des rayons partout : `scenes/region/<zone>_vues.tres`, lu par `scripts/vues.gd` et `_montrer` (`scripts/region.gd`). **À refaire dès que la roche ou la pierre d'une zone change**, sinon des trous apparaissent dans les parois : `godot --headless -s outils/vues.gd -- grottes aqueduc temple`, puis `python3 outils/vues.py grottes aqueduc temple` (il faut `pip install embreex scipy`, compter quatre minutes). La liste `VISIBLES` de chaque zone ne sert plus que de secours.
+
+Les modèles des bêtes sortent de `outils/blender/g_ouramble.py` et `g_drefenain.py`, les sons de `outils/sons_grottes.py`.
 
 **Passer d'une zone à l'autre.** `region.aller("grottes", "g1", "chute")` garde tout l'équipement et la sauvegarde. Une seule partie relie toutes les zones, et « Continuer » reprend dans la bonne. Une nouvelle zone s'ajoute dans `SCENES`, en haut de `scripts/region.gd`.
 

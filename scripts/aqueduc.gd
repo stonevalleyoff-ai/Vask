@@ -3,6 +3,7 @@ extends Region
 ## L'aqueduc oumé, entre les grottes et la dune du temple. Il est à sec tant que la pompe des pirates tourne.
 ## Ensuite, le partiteur envoie l'eau vers la citerne, la roue ou le puits (eau_vers : 0, 1, 2).
 
+## Les salles voisines, si l'on ne sait pas mieux. Ce qu'on dessine vraiment vient de Vues (outils/vues.py).
 const VISIBLES := {
 	"q1": ["q1", "q2"], "q2": ["q2", "q1", "q3", "q8"], "q3": ["q3", "q2", "q4"], "q4": ["q4", "q3", "q6"], "q5": ["q5", "q6", "q10"],
 	"q6": ["q6", "q4", "q5", "q7", "q9"], "q7": ["q7", "q6", "q8"], "q8": ["q8", "q7", "q2"], "q9": ["q9", "q6"], "q10": ["q10", "q5"],
@@ -36,6 +37,7 @@ static var _mats: Array[ShaderMaterial] = []
 
 func _ready() -> void:
 	zone = "aqueduc"
+	_vues = Vues.charger("aqueduc")
 	_mats = _mats.filter(func(m): return false)
 	_env = $Environnement.environment
 	_roche = $Vues/q1/Roche/Dessin.material_override
@@ -216,17 +218,19 @@ func piece(p: Vector3) -> String:
 	return mieux
 
 
+func _montrees_changees() -> void:
+	for g in get_tree().get_nodes_in_group("habitants_aqueduc"):
+		g.process_mode = Node.PROCESS_MODE_INHERIT if voit("q5") else Node.PROCESS_MODE_DISABLED
+		g.visible = voit("q5")
+
+
 func _voir(code: String, tout_de_suite := false) -> void:
 	if code == _air:
 		return
 	_air = code
 	if _lampe:
 		_lampe.clarte = LAMPE.get(code, 1.0)
-	for v in $Vues.get_children():
-		v.visible = String(v.name) in VISIBLES[code]
-	for g in get_tree().get_nodes_in_group("habitants_aqueduc"):
-		g.process_mode = Node.PROCESS_MODE_INHERIT if "q5" in VISIBLES[code] else Node.PROCESS_MODE_DISABLED
-		g.visible = "q5" in VISIBLES[code]
+	_montrer(VISIBLES[code])
 	if not _sous:
 		_brume(AIRS[code], 0.01 if tout_de_suite else 1.6)
 

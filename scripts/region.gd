@@ -233,6 +233,7 @@ func _physics_process(dt: float) -> void:
 		return
 	temps += dt
 	_analyser(dt)
+	_montrer()
 	var p := joueur.global_position
 	var pres := false
 	var ici: Salle = null
@@ -336,6 +337,39 @@ func a_lire(texte: String) -> bool:
 		return false
 	_lus.append(cle)
 	return salle == null or not salle.code in _vues_avant
+
+
+# --- ce qu'on dessine : les salles visibles d'où l'on est -------------------------
+var _vues: Vues
+var _montrees := 0
+
+
+## À chaque pas : on n'allume que les salles qu'on peut voir de là où se trouve la caméra.
+func _montrer(defaut: Array = []) -> void:
+	if _vues == null:
+		return
+	var c := get_viewport().get_camera_3d()
+	var m := _vues.masque(c.global_position if c else joueur.global_position + Vector3(0, 1.6, 0))
+	if m == 0:
+		# caméra dans la roche : on garde ce qu'on voyait
+		m = _montrees
+		for n in defaut:
+			m |= _vues.bit(n)
+	if m == _montrees:
+		return
+	_montrees = m
+	for v in $Vues.get_children():
+		v.visible = voit(v.name)
+	_montrees_changees()
+
+
+## Cette salle est-elle dessinée en ce moment ?
+func voit(nom: String) -> bool:
+	return _vues == null or _montrees & _vues.bit(nom) != 0
+
+
+func _montrees_changees() -> void:
+	pass
 
 
 func _entrer(s: Salle) -> void:

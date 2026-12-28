@@ -2611,6 +2611,61 @@ taille = Vector3(4.5, 11, 6.4)
 matiere = 6
 nu = true
 
+[node name="Marche" type="StaticBody3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -23.900, -1.150, 17.150)
+script = ExtResource("bloc")
+taille = Vector3(3.4, 4.6, 3.5)
+matiere = 6
+nu = true
+
+[node name="Dessus" type="StaticBody3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -23.900, 1.325, 17.080)
+script = ExtResource("bloc")
+taille = Vector3(3.5, 0.35, 3.64)
+matiere = 2
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.400, -0.380, 17.100)
+script = ExtResource("bloc")
+taille = Vector3(3.6, 7.46, 3.8)
+matiere = 6
+nu = true
+
+[node name="Dessus2" type="StaticBody3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.400, 3.525, 17.030)
+script = ExtResource("bloc")
+taille = Vector3(3.7, 0.35, 3.94)
+matiere = 2
+nu = true
+
+[node name="Marche3" type="StaticBody3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -31.100, 0.390, 17.300)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 10.32, 3.4)
+matiere = 6
+nu = true
+
+[node name="Dessus3" type="StaticBody3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -31.100, 5.725, 17.230)
+script = ExtResource("bloc")
+taille = Vector3(3.9, 0.35, 3.54)
+matiere = 2
+nu = true
+
+[node name="Dessus4" type="StaticBody3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.300, 7.870, 22.200)
+script = ExtResource("bloc")
+taille = Vector3(4.6, 0.34, 6.6)
+matiere = 2
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="S04_GrandesLames"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.200, 8.400, 22.000)
+script = ExtResource("panneau")
+texte = "La nacelle ne ralentit jamais. Il faut courir sur le mur doré, et la figer avec le Frein avant de sauter."
+rayon = 2.6
+
 [node name="Mur1" type="StaticBody3D" parent="S04_GrandesLames"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -39.250, 9.500, 17.600)
 script = ExtResource("bloc")

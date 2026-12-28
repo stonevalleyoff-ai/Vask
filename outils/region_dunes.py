@@ -135,6 +135,11 @@ g=groupe('S03_ToitDeLaSoute');B(g,'Rebord',(19,28),(6.6,7),(-1,.8),ROUILLE);B(g,
 secret('s03','Toit de la soute',(19.5,29),(5.2,9),(3.8,12),(22,5.5,6),0,-30.);cache('Eclat03',27.6,5.4,10.6,ECLAT);B(g,'Caisse',(24.4,26.2),(5.4,7),(9.2,11.6),COQUE)
 # les grandes lames : cheminée, puis trois murs à enchaîner sans toucher le sable
 g=groupe('S04_GrandesLames');B(g,'Lame',(-26,-20.5),(-3,10.6),(19.9,20.7),VERRE);B(g,'Lame',(-26,-20.5),(-3,10.6),(23.7,24.5),VERRE);B(g,'Perchoir',(-30.5,-26),(-3,8),(19,25.4),VERRE)
+# un escalier de verre brisé sur la face que l'on voit de la mer : la cheminée, derrière, reste un raccourci
+for x0,x1,z0,z1,h in((-25.6,-22.2,15.4,18.9,1.5),(-29.2,-25.6,15.2,19,3.7),(-33,-29.2,15.6,19,5.9)):
+    B(g,'Marche',(x0,x1),(-3-h*.3,h-.35),(z0,z1),VERRE);B(g,'Dessus',(x0-.05,x1+.05),(h-.35,h),(z0-.14,z1),DORE)      # le dessus doré, comme le mur : c'est par là
+B(g,'Dessus',(-30.6,-26),(7.7,8.04),(18.9,25.5),DORE)
+panneau(g,-28.2,8.4,22,'La nacelle ne ralentit jamais. Il faut courir sur le mur doré, et la figer avec le Frein avant de sauter.',2.6)
 B(g,'Mur1',(-45,-33.5),(5,14),(17.2,18),DORE);B(g,'Pied',(-39.5,-38.5),(-4,5),(17.2,18),SOMBRE);noeud(g,'Nacelle','AnimatableBody3D',-55.75,7.4,20,'nacelle','taille = Vector3(6.5, 0.8, 5.2)\nphase = 1.7')
 B(g,'Arrivee',(-75,-67.5),(-3,7.5),(17,24.6),VERRE);B(g,'Butee',(-75.6,-75),(-3,11),(17,24.6),VERRE)
 secret('s04','Les grandes lames',(-75.5,-67.3),(7,12),(16.6,25),(-70,7.6,21),-1.57,-30.)
