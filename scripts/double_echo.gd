@@ -78,7 +78,7 @@ func _physics_process(dt: float) -> void:
 		_anime.speed_scale = clampf(_v / 6.0, 0.6, 1.7) if n == "course" else 1.0
 	while _tir < tirs.size() and tirs[_tir][0] <= _t:
 		var q: Array = tirs[_tir]
-		var p: Projectile = Joueur.PROJECTILE.instantiate()
+		var p: Projectile = load("res://scenes/projectile.tscn").instantiate()
 		get_parent().add_child(p)
 		p.lancer(q[2], q[3], q[1])
 		Sons.jouer("tir", -16.0, 1.25)

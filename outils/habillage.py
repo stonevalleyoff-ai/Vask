@@ -409,7 +409,7 @@ def dessiner(ch,k,b,S):
     for i,s,R,tu,tv,ep in faces(b):f(ch,k,b,m,i,s,R,tu,tv,ep,S)
 def habiller(nom,terre,styles,extra=None,dessin=None):
     """styles : début du nom du lieu -> réglages. extra(ch) : pièces posées à la main. dessin(ch,k,b) : remplace le style par défaut"""
-    O=blocs.O;L,gene=lire(O);ch=Champ(L,terre,gene);MAILLES.clear();cherche=lambda g:next((dict(v) for k,v in styles.items() if g.startswith(k)),{})
+    O=blocs.O;L,gene=lire(O);ch=Champ(L,terre,gene);MAILLES.clear();import details as D;D.CASSE.clear();cherche=lambda g:next((dict(v) for k,v in styles.items() if g.startswith(k)),{})
     for k,b in enumerate(ch.L):
         if dessin:ombre(b);dessin(ch,k,b);continue
         S=cherche(b.gr);ch.gal=S.get('galerie',False);dessiner(ch,k,b,S);semer_details(ch,k,b,S)
@@ -425,5 +425,5 @@ def habiller(nom,terre,styles,extra=None,dessin=None):
         P,N,C,U,W,F=m.fini();e={'n':len(P),'nf':len(F)};q=n.split('_')[0];T[q]=T.get(q,0)+len(F)
         for q,x in zip(('v','n_','c','u','w','f'),(P,N,C,U,W,F)):e[q]=len(b);b+=x.tobytes()
         d[n]=e
-    open(f'/tmp/{nom}_habits.bin','wb').write(b);json.dump(d,open(f'/tmp/{nom}_habits.json','w'));print('habillage',len(ch.L),'blocs,',len(d),'maillages,','triangles :',T)
+    open(f'/tmp/{nom}_habits.bin','wb').write(b);json.dump(dict(mailles=d,casse=D.CASSE),open(f'/tmp/{nom}_habits.json','w'));print('habillage',len(ch.L),'blocs,',len(d),'maillages,','triangles :',T,'cassables :',len(D.CASSE))
     O.append('[node name="Habits" parent="." instance=ExtResource("habits")]\n')

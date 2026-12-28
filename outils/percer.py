@@ -87,7 +87,7 @@ def decaler(chemin,D):
 def trouer_habits(nom,boites):
     """l'habillage d'une façade, percé là où se trouve une porte (/tmp/<nom>_habits.*)"""
     import json
-    J=json.load(open(f'/tmp/{nom}_habits.json'));B=open(f'/tmp/{nom}_habits.bin','rb').read();b=b'';T=(('v',3),('n_',3),('c',4),('u',2),('w',2));D={}
+    J=json.load(open(f'/tmp/{nom}_habits.json'));C=J['casse'];J=J['mailles'];B=open(f'/tmp/{nom}_habits.bin','rb').read();b=b'';T=(('v',3),('n_',3),('c',4),('u',2),('w',2));D={}
     for n,m in J.items():
         A=[np.frombuffer(B,'f4',m['n']*k,m[c]).reshape(-1,k) for c,k in T];F=np.frombuffer(B,'i4',m['nf']*3,m['f']).reshape(-1,3);P=A[0]
         if any((P.max(0)>np.array(q[::2])).all() and (P.min(0)<np.array(q[1::2])).all() for q in boites):
@@ -98,7 +98,7 @@ def trouer_habits(nom,boites):
         e={'n':len(A[0]),'nf':len(F)}
         for (c,_),x in zip(T,A):e[c]=len(b);b+=x.astype('f4').tobytes()
         e['f']=len(b);b+=F.astype('i4').tobytes();D[n]=e
-    open(f'/tmp/{nom}_habits.bin','wb').write(b);json.dump(D,open(f'/tmp/{nom}_habits.json','w'))
+    open(f'/tmp/{nom}_habits.bin','wb').write(b);C=[o for o in C if not any(all(q[2*i]-.25<o[1][9+i]<q[2*i+1]+.25 for i in range(3)) for q in boites)];json.dump(dict(mailles=D,casse=C),open(f'/tmp/{nom}_habits.json','w'))
 if __name__=='__main__':
     import sys
     for z in sys.argv[1:]:refaire(z)

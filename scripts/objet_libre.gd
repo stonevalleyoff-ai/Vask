@@ -7,8 +7,9 @@ signal arrache
 
 @export_enum("caisse", "bidon", "roche", "boitier") var genre := "caisse"
 @export var taille := 1.0
-const VIES := {"caisse": 3.0, "bidon": 5.0, "roche": 9999.0, "boitier": 5.0}
+const VIES := {"caisse": 1.0, "bidon": 2.0, "roche": 9999.0, "boitier": 5.0}
 const MATIERES := {"caisse": Color(0.55, 0.36, 0.22), "bidon": Color(0.62, 0.26, 0.12), "roche": Color(0.34, 0.36, 0.44), "boitier": Color(0.56, 0.24, 0.16)}
+const PEINTURES := {"caisse": Color("434a56"), "bidon": Color("a95c39")}
 ## Couche à part : les ennemis et Soren ne butent pas dessus, ils les bousculent.
 const COUCHE := 8
 const MASQUE := 1 | 2 | 4 | 8
@@ -206,6 +207,8 @@ func _heurte(b: Node) -> void:
 
 ## Lancé, il touche aussi ce qu'il frôle.
 func _froler() -> void:
+	for c: Cassables in get_tree().get_nodes_in_group("cassables"):
+		c.faucher(global_position, rayon + 0.1, linear_velocity.normalized())
 	# les grosses bêtes ont des zones à viser : plaques, point faible
 	if _avant.distance_to(global_position) < 3.0:
 		var q := PhysicsRayQueryParameters3D.create(_avant, global_position + linear_velocity.normalized() * rayon, 4)
@@ -232,9 +235,18 @@ func casser() -> void:
 		return
 	_devisser()
 	var e := Effets.ici(self)
-	e.debris(global_position, Vector3.UP, MATIERES[genre], 16, 5.0, 0.12 * taille)
+	var c := get_tree().get_first_node_in_group("cassables") as Cassables
+	if c and genre in ["caisse", "bidon"]:
+		# les mêmes morceaux que les caissettes et les bidons du décor
+		var m := Vector3(0.42, 0.32, 0.35) if genre == "caisse" else Vector3(0.182, 0.55, 0.182)
+		var t := Transform3D(global_basis.orthonormalized().scaled_local(m * taille), global_transform * Vector3(0, -m.y * 0.5 * taille, 0))
+		c.eclater(Cassables.genres()["caissette" if genre == "caisse" else "bidon"], t, PEINTURES[genre], null, _avant, linear_velocity.normalized() if linear_velocity.length() > 3.0 else Vector3.ZERO, 1.5)
+		c.bruit("bois" if genre == "caisse" else "tole", global_position, 0.3 * taille)
+		e.debris(global_position, Vector3.UP, MATIERES[genre], 10, 5.0, 0.06 * taille)
+	else:
+		e.debris(global_position, Vector3.UP, MATIERES[genre], 16, 5.0, 0.12 * taille)
+		Sons.jouer_ici("boite", global_position, -4.0, 0.8)
 	e.fumee(global_position, Vector3.UP, 5, 0.7, 1.4)
-	Sons.jouer_ici("explose" if genre == "bidon" else "boite", global_position, -4.0, 0.8)
 	Goutte.creer(get_parent(), global_position + Vector3(0, 0.3, 0), 2)
 	queue_free()
 

@@ -64,7 +64,7 @@ func _victoire(p: Vector3) -> void:
 	for d in get_tree().get_nodes_in_group("drones"):
 		if d.global_position.distance_to(global_position) < 30.0:
 			d.toucher(99.0, d.global_position)
-	var o: Objet = Region.OBJET.instantiate()
+	var o: Objet = region.OBJET.instantiate()
 	o.name = "AimantChef"
 	o.genre = Objet.Genre.AIMANT
 	o.texte = "Module aimant : l'énergie que lâchent les ennemis vient à toi."

@@ -1,8 +1,9 @@
 extends Node3D
 ## Zone d'essai des Dunes de verre : repères de reprise, combat, Frein, objectifs.
 
-const PIRATE := preload("res://scenes/rodeur.tscn")
-const GROS := preload("res://scenes/ferrailleur.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var PIRATE: PackedScene = load("res://scenes/rodeur.tscn")
+var GROS: PackedScene = load("res://scenes/ferrailleur.tscn")
 const REPRISES := [[-99.0, Vector3(0, 0.05, 4)], [54.0, Vector3(0, 4.45, -55)], [95.0, Vector3(0, 4.45, -96)], [132.0, Vector3(0, 4.45, -133)], [148.0, Vector3(0, 4.45, -148.4)], [193.0, Vector3(0, 4.45, -194)]]
 
 var _repere := 0

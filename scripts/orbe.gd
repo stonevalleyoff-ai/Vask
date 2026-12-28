@@ -38,8 +38,13 @@ func _physics_process(dt: float) -> void:
 	var k := dt * (0.14 if _frein > 0.0 else 1.0)
 	_vie -= k
 	var b := global_position + _v * k
-	var q := PhysicsRayQueryParameters3D.create(global_position, b, 1)
+	var q := PhysicsRayQueryParameters3D.create(global_position, b, 1 | Cassables.COUCHE)
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	if not r.is_empty() and r.collider is Cassables:
+		# les tirs des pirates font voler les vases en passant, et continuent
+		r.collider.frapper(r.rid, 1.0, r.position, _v.normalized())
+		q.collision_mask = 1
+		r = get_world_3d().direct_space_state.intersect_ray(q)
 	global_position = b
 	var j: Joueur = get_tree().get_first_node_in_group("joueur")
 	var fini := not r.is_empty() or _vie <= 0.0

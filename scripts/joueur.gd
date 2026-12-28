@@ -61,7 +61,8 @@ const TEMPS_CHARGE := 1.6         # secondes pour charger le canon, sans module
 const RAYON := 0.36
 const DEBOUT := 1.75
 const BAISSE := 0.95
-const PROJECTILE := preload("res://scenes/projectile.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var PROJECTILE: PackedScene = load("res://scenes/projectile.tscn")
 
 var energie := 100.0
 var energie_max := 100.0
@@ -324,6 +325,11 @@ func appui_saut(on: bool) -> void:
 
 
 ## Un appui = une glissade. Rester appuyé ne la prolonge pas. À l'arrêt, il se baisse, et un nouvel appui le relève.
+## Il fonce, glisse ou tombe de haut : les vases et les caissettes ne l'arrêtent pas.
+func fonce() -> bool:
+	return _glisse > 0.0 or _esquive > 0.0 or _surf or velocity.y < -9.0
+
+
 func demander_glisse() -> void:
 	_demande_glisse = 0.2
 
@@ -1028,12 +1034,15 @@ func cible(angle_max: float) -> Node3D:
 
 
 ## D'où part un tir, et vers où. Au travers d'un portail, on vise ce qu'on voit de l'autre côté : la ligne reste droite.
+const VISE := 1 | 4 | ObjetLibre.COUCHE | Cassables.COUCHE
+
+
 func _ligne_de_tir(aide: float) -> Array:
 	var b := camera.global_basis
 	var oeil := camera.global_position
 	var o := oeil + b * Vector3(0.26, -0.2, -0.7)
 	if portails and is_instance_valid(portails):
-		var v: Dictionary = portails.vise_au_travers(camera.global_transform, aide, 1 | 4)
+		var v: Dictionary = portails.vise_au_travers(camera.global_transform, aide, VISE)
 		if not v.is_empty():
 			# tout au bord de l'ouverture, le canon est de trop : le tir part de l'œil
 			return [o if portails._entre(v.portail, o, v.but) else oeil - b.z * 0.2, v.but, true]
@@ -1042,9 +1051,15 @@ func _ligne_de_tir(aide: float) -> Array:
 	if c:
 		but = c.centre()
 	else:
-		var r := _rayon(oeil, but, 1 | 4)
+		var r := _rayon(oeil, but, VISE)
 		if not r.is_empty():
 			but = r.position
+		if DisplayServer.is_touchscreen_available() and (r.is_empty() or r.collider is Terrain or r.collider is Roche or r.collider is Bloc):
+			# au doigt, on vise à peu près : un vase tout près de la mire attire le tir
+			for k: Cassables in get_tree().get_nodes_in_group("cassables"):
+				var v := k.viser(oeil, -b.z, minf(24.0, oeil.distance_to(but) + 0.6), 0.03)
+				if v != Vector3.INF:
+					but = v
 	return [o, but, c != null]
 
 

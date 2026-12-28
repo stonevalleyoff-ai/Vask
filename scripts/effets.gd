@@ -230,10 +230,11 @@ func gerbe(p: Vector3, dir: Vector3, teinte: Color, nombre := 10, vitesse := 9.0
 	e.restart()
 
 
-func fumee(p: Vector3, dir: Vector3, nombre := 5, taille := 0.35, vitesse := 1.6, duree := 1.0) -> void:
+func fumee(p: Vector3, dir: Vector3, nombre := 5, taille := 0.35, vitesse := 1.6, duree := 1.0, teinte := Color.WHITE) -> void:
 	var e: CPUParticles3D = _fumees[_f]
 	_f = (_f + 1) % FUMEES
 	e.emitting = false
+	e.color = Color(teinte, 1.0)
 	e.amount = nombre
 	e.lifetime = duree
 	e.direction = dir
@@ -361,6 +362,7 @@ func impact(p: Vector3, n: Vector3, teinte: Color, gros := 1.0, matiere := Color
 
 ## Souffle d'explosion : il pousse les objets libres autour.
 func souffler(p: Vector3, rayon: float, force: float) -> void:
+	get_tree().call_group("cassables", "souffler", p, rayon * 0.6)
 	for o in get_tree().get_nodes_in_group("agrippables"):
 		var d: Vector3 = o.global_position - p
 		if d.length() < rayon and not o.freeze:

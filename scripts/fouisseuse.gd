@@ -29,7 +29,8 @@ const TETE := preload("res://modeles/f_tete.glb")
 const FORET := preload("res://modeles/f_foret.glb")
 const ANNEAU := preload("res://modeles/f_anneau.glb")
 const QUEUE := preload("res://modeles/f_queue.glb")
-const ORBE := preload("res://scenes/orbe.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var ORBE: PackedScene = load("res://scenes/orbe.tscn")
 const PLONGEE := 3.5
 const HAUTEUR := 12.0
 const ROUGE := Color("ff4a2b")

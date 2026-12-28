@@ -108,7 +108,7 @@ Le style suit la direction artistique : dessiné à la main, couleurs simples, d
 Les blocs de la scène ne servent plus qu'aux collisions (`nu = true`). Leur dessin est fabriqué à part, d'un seul tenant :
 
 1. `python3 outils/region_dunes.py` (ou `outils/arene.py`) écrit la scène et calcule l'habillage ;
-2. `godot --headless -s outils/habits.gd -- dunes` (ou `arene`) le range dans `scenes/region/dunes_habits.scn`.
+2. `godot --headless -s outils/habits.gd -- dunes` (ou `arene`) le range dans `scenes/region/dunes_habits.scn`, avec la liste des objets qui se cassent.
 
 Les deux étapes sont à refaire dès qu'un bloc bouge. Où régler quoi :
 
@@ -134,6 +134,24 @@ Bouton **Carte** en haut à gauche, touche M, ou bouton Select de la manette. C'
 **Où régler quoi.** `scripts/carte_holo.gd` : les couleurs (`TEINTES`), la caméra, les commandes, les textes. `shaders/plan_faces.gdshader`, `plan_traits.gdshader`, `plan_socle.gdshader` et `plan_fond.gdshader` : la lumière des murs, les arêtes, les cercles du socle, le fond. Les formes sont dans `scenes/region/plan.res`.
 
 **À refaire dès qu'une salle change de forme**, dans cet ordre : `godot --headless -s outils/plan.gd`, `python3 outils/plan.py` (il faut `pip install embreex scipy opencv-python triangle`, compter une minute), puis `godot --headless -s outils/plan_range.gd`. Une nouvelle zone s'ajoute dans `ZONES`, et ce qui la relie aux autres dans `LIAISONS` (avec la clé de la porte, s'il y en a une), en haut de `outils/plan.py`.
+
+## Ce qui se casse
+
+Les vases, jarres, caissettes, bidons, lampes du camp, piles de livres et coffres se brisent quand on tire dessus. Ils sont environ mille cinq cents.
+
+- **Un tir simple** suffit (deux pour un coffre). **La grosse décharge** traverse les vases sans ralentir et souffle ceux d'à côté, en vague. Les grenades, les caisses lancées et les tirs des pirates cassent aussi.
+- **Glisser, esquiver ou tomber de haut** dans un tas de vases les fait voler. En marchant, Soren passe entre eux sans rien casser.
+- **Les caissettes empilées** : casser celle du bas fait tomber les autres.
+- **La récompense** : de temps en temps une goutte d'énergie, plus souvent quand Soren est mal en point. Un coffre en donne toujours. Et à force de tout casser (vingt-cinq objets en une visite), un **éclat de réserve** tombe, un seul par zone et par partie : dunes, grottes, aqueduc, temple.
+- Le bruit s'entend : la Tympane et les pirates tendent l'oreille.
+- Tout est de nouveau en place quand on revient dans la zone.
+
+**Comment c'est fait.** Un vase est découpé d'avance en tessons qui se recollent exactement. À l'instant du choc on voit donc encore le vase, puis il s'ouvre. Les morceaux rebondissent, se couchent à plat, et rentrent dans le sol au bout de six à huit secondes. Le jeu n'en garde jamais plus de quarante de la même forme.
+
+- `scripts/cassables.gd` : un seul nœud par zone. `CHANCES` : l'énergie laissée par chaque objet. `SEUIL` : le nombre d'objets à casser pour l'éclat. `REPOS` : le temps que les morceaux restent au sol. `eclater` : la force du départ.
+- `outils/casse.py`, puis `godot --headless -s outils/casse_range.gd` : le dessin des objets et de leurs morceaux, rangés dans `modeles/casse.res`. `GENRES` dit combien de coups il faut (`vie`) et quel bruit ils font (`son`).
+- À la surface, `outils/details.py` note leur place au lieu de les fondre dans le décor (`cassable`), et `outils/habits.gd` range la liste. Dans les zones creusées, `godot -s outils/jarres.gd -- grottes aqueduc temple` (avec affichage) relève les jarres semées : **à refaire dès qu'une de ces zones est refaite**.
+- `outils/sons_casse.py` : les bruits, montés à partir de vrais vases et de vraies planches cassés.
 
 ## Les recoins cachés
 

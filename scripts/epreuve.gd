@@ -5,7 +5,8 @@ extends Node3D
 
 const POUVOIRS := ["frein", "portail", "ancre", "memoire", "echo", "moteur"]
 const NOMS := {"frein": "le Frein", "portail": "le portail", "ancre": "l'Ancre", "memoire": "la Mémoire", "echo": "l'Écho", "moteur": "le moteur du temps"}
-const RODEUR := preload("res://scenes/rodeur.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var RODEUR: PackedScene = load("res://scenes/rodeur.tscn")
 @export var pouvoir := "portail"
 @export var reprises := PackedVector3Array()
 @export var seuils := PackedFloat32Array()

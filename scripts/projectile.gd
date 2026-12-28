@@ -2,7 +2,8 @@ class_name Projectile
 extends Node3D
 ## Tir du canon-bras. Genres : normal, charge, frein.
 
-const CHAMP := preload("res://scenes/champ_frein.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var CHAMP: PackedScene = load("res://scenes/champ_frein.tscn")
 var genre := "normal"
 var _v := Vector3.ZERO
 var _vie := 1.3
@@ -246,13 +247,18 @@ func _physics_process(dt: float) -> void:
 	var b := a
 	var r := {}
 	var reste := _v.length() * dt
-	for tour in 4:
+	for tour in 8:
 		b = a + _v.normalized() * reste
-		var q := PhysicsRayQueryParameters3D.create(a, b, 1 | 4 | ObjetLibre.COUCHE)
+		var q := PhysicsRayQueryParameters3D.create(a, b, 1 | 4 | ObjetLibre.COUCHE | (0 if genre == "frein" or _ricoche else Cassables.COUCHE))
 		q.collide_with_areas = true
 		if _sortie and _parcouru < _seuil + 0.4:
 			q.exclude = [_sortie.get_rid()]
 		r = get_world_3d().direct_space_state.intersect_ray(q)
+		if genre == "charge" and not r.is_empty() and r.collider is Cassables:
+			# la grosse boule traverse les vases sans ralentir
+			r.collider.frapper(r.rid, 5.0, r.position, _v.normalized())
+			r = {}
+			continue
 		var o := _ouverture(r)
 		if o == null:
 			break
@@ -277,6 +283,8 @@ func _physics_process(dt: float) -> void:
 			return
 	elif _ricoche:
 		pass
+	elif not r.is_empty() and r.collider is Cassables:
+		r.collider.frapper(r.rid, {"eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p, _v.normalized())
 	elif not r.is_empty() and r.collider is Barriere and genre != "frein":
 		r.collider.frapper("eclats" if genre.begins_with("eclats") else genre, p)
 	elif not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
@@ -291,6 +299,11 @@ func _physics_process(dt: float) -> void:
 		# bout de course : le tir s'effiloche en l'air
 		if genre != "eclats" and genre != "eclats_forts":
 			e.gerbe(p, _v.normalized(), (TEINTES[genre] as Color).lightened(0.4), 6, 7.0, 25.0, 0.05, 0.3)
+	elif r.collider is Cassables or r.collider is ObjetLibre and r.collider.is_queued_for_deletion() and genre != "charge":
+		# presque rien : c'est l'objet qui éclate qu'on doit voir, pas l'éclair du tir
+		if genre != "eclats":
+			e.gerbe(p, r.normal, (TEINTES[genre] as Color).lightened(0.3), 7, 7.0, 60.0, 0.05, 0.25)
+			e.eclairer(p + r.normal * 0.5, TEINTES[genre], 1.6, 6.0)
 	else:
 		var dur: bool = r.collider is Terrain or r.collider is Roche or r.collider is Bloc or r.collider is StaticBody3D and not r.collider.has_method("toucher")
 		e.impact(p, r.normal, TEINTES[genre], gros, _matiere(r.collider) if dur else Color(0, 0, 0, 0), dur and genre != "frein")

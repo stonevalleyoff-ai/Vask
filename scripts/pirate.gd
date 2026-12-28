@@ -31,7 +31,8 @@ const ROULADE := {"bleu": 0.12, "gars": 0.34, "dur": 0.50, "meneur": 0.42, "fou"
 const VITESSE_TIR := 24.0                     # celle du gros est un peu plus basse
 const ECART_TIR := 0.010                      # dispersion quand il est calme ; la peur et la course de Soren l'augmentent
 var palier := 1.0
-const ORBE := preload("res://scenes/orbe.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var ORBE: PackedScene = load("res://scenes/orbe.tscn")
 ## Courage de départ, puis part de peur en moins quand il est entouré.
 const CRAN := {"bleu": 0.28, "gars": 0.52, "dur": 0.76, "meneur": 0.84, "fou": 1.05}
 const PRENOMS := ["Vek", "Jorr", "Sarn", "Tob", "Rusk", "Nash", "Brann", "Ozo", "Fenn", "Griss", "Mako", "Dern", "Pell", "Yann", "Korb", "Lutz"]

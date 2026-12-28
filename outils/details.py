@@ -78,8 +78,11 @@ def armes(m,R,H,r,S):
         x=-.54+i*.36
         if r.random()<.25:continue
         t=r.uniform(-.05,.05);p=dep(R,x,1.35,.16,t);tube(m,[pt(p,0,-.62,0),pt(p,0,-.1,0)],[.055,.04],CUIR,MAT,6);pave(m,p,0,.05,.055,.22,.09,ch_(r,['#3b414c','#5b6d86','#8c4a34']),PEINT,.02,-.05);tube(m,[pt(p,0,.2,0),pt(p,0,.72,0)],.028,ACIER,NU,6);pave(m,p,.06,-.02,.03,.1,.05,ORANGE,PEINT,.01,-.02)
+# ce que les tirs cassent n'est pas fondu dans le décor : (genre, trois axes, origine, couleur), dessiné par outils/casse.py
+CASSE=[]
+def cassable(genre,R,o,dims,c):CASSE.append((genre,[*(R[1]*dims[0]),*(R[2]*dims[1]),*(R[3]*dims[2]),*o],[float(x) for x in ton(c,1.)]))
 def lanterne(m,R,H,r,S):
-    y=min(H-.35,r.uniform(2.1,2.6));pave(m,R,0,y+.2,.05,.09,.06,ACIER,NU);tube(m,coude([pt(R,0,y+.22,.05),pt(R,0,y+.26,.3),pt(R,0,y+.14,.3)],.06),.02,ACIER,NU,5);q=(pt(R,0,y-.2,.3),R[1],-R[3],R[2]);tour(m,q,0,0,[(.0,0),(.1,.0),(.1,.05)],'#3b414c',PEINT,8);tour(m,q,0,0,[(.075,.05),(.09,.14),(.07,.24)],AMBRE,LUEUR,8);tour(m,q,0,0,[(.12,.24),(.09,.3),(.03,.34),(0,.34)],ORANGE,PEINT,8)
+    y=min(H-.35,r.uniform(2.1,2.6));pave(m,R,0,y+.2,.05,.09,.06,ACIER,NU);tube(m,coude([pt(R,0,y+.22,.05),pt(R,0,y+.26,.3),pt(R,0,y+.14,.3)],.06),.02,ACIER,NU,5);cassable('lampe',R,pt(R,0,y-.2,.3),(1,1,1),ORANGE)
 def outils(m,R,H,r,S):
     pave(m,R,0,1.5,.7,.42,.03,'#6b4a35',PEINT,.015)
     for i in range(5):
@@ -111,13 +114,13 @@ def engrenages(m,R,H,r,S):
 def bidons(m,R,H,r,S):
     x=-.45
     for i in range(int(r.integers(2,4))):
-        q=r.uniform(.15,.2);h=r.uniform(.4,.7);c=ch_(r,[ORANGE,'#4f6078',CREME,'#6b7c55']);tour(m,(pt(R,x,0,q+.02),R[1],-R[3],R[2]),0,0,[(q,0),(q,h*.3),(q*1.06,h*.33),(q,h*.36),(q,h*.64),(q*1.06,h*.67),(q,h*.7),(q,h*.97),(q*.9,h),(0,h*.98)],c,PEINT,10);x+=2*q+r.uniform(.02,.12)
+        q=r.uniform(.15,.2);h=r.uniform(.4,.7);c=ch_(r,[ORANGE,'#4f6078',CREME,'#6b7c55']);cassable('bidon',R,pt(R,x,0,q+.02),(q,h,q),c);x+=2*q+r.uniform(.02,.12)
 def caissettes(m,R,H,r,S):
     x=-.55
     for i in range(int(r.integers(2,4))):
         w,h=r.uniform(.16,.28),r.uniform(.14,.24);c=ch_(r,['#7a5a3a','#6b7c55','#5b6d86','#a95c39']);y=0
         for k in range(int(r.integers(1,4))):
-            pave(m,R,x+w,y+h,w,h,.3-.03*k,c,PEINT,.02);pave(m,R,x+w,y+h,w*.7,.03,.01,ton(c,.6),PEINT,.005,.3-.03*k);y+=2*h
+            d=.3-.03*k;cassable('caissette',R,pt(R,x+w,y,d/2+.02),(2*w,2*h,d),c);y+=2*h
             if r.random()<.5:break
         x+=2*w+.05
 def ferraille(m,R,H,r,S):
@@ -130,7 +133,7 @@ def ferraille(m,R,H,r,S):
 def amphores(m,R,H,r,S):
     x=-.4
     for i in range(int(r.integers(2,4))):
-        q=r.uniform(.13,.22);h=q*r.uniform(2.,2.8);c=ch_(r,['#a8794c','#cdb092','#7f9a94','#8c6a48']);T=(pt(R,x,0,q+.03),R[1],-R[3],R[2]);tour(m,T,0,0,[(q*.5,0),(q,h*.35),(q*.9,h*.6),(q*.45,h*.82),(q*.6,h),(q*.4,h),(0,h*.8)],c,PIERRE,10);tour(m,T,0,0,[(q*1.0,h*.36),(q*1.03,h*.42),(q*.99,h*.5)],OR_,PIERRE,10);x+=2*q+.08
+        q=r.uniform(.13,.22);h=q*r.uniform(2.,2.8);c=ch_(r,['#a8794c','#cdb092','#7f9a94','#8c6a48']);cassable('amphore',R,pt(R,x,0,q+.03),(q,h,q),c);x+=2*q+.08
 def niche(m,R,H,r,S):
     """niche oumée : arche, petite figure ronde, filet d'or"""
     y=.95;w,h=.3,.42;a=np.linspace(0,math.pi,8);arc=[(math.cos(t)*w,y+h+math.sin(t)*w) for t in a];p=[(-w,y-h*.6),(w,y-h*.6)]+arc;feuille(m,R,[(q*1.5,y+(c-y)*1.22) for q,c in p],'#c8ab8b',PIERRE,.09);plat(m,R,[(q*1.16,y+(c-y)*1.08) for q,c in p],OR_,PIERRE,.095);plat(m,R,p,'#3a3038',MAT,.10)

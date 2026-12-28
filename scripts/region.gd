@@ -2,9 +2,10 @@ class_name Region
 extends Node3D
 ## Région des Dunes de verre : suit la salle où l'on se trouve, les reprises, les pirates et les objets.
 
-const RODEUR := preload("res://scenes/rodeur.tscn")
-const OBJET := preload("res://scenes/region/objet.tscn")
-const FERRAILLEUR := preload("res://scenes/ferrailleur.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var RODEUR: PackedScene = load("res://scenes/rodeur.tscn")
+var OBJET: PackedScene = load("res://scenes/region/objet.tscn")
+var FERRAILLEUR: PackedScene = load("res://scenes/ferrailleur.tscn")
 
 @export var avec_pirates := true
 ## Nom du fichier de sauvegarde. Vide : rien n'est gardé.
@@ -105,6 +106,7 @@ func _ready() -> void:
 		o.pris.connect(_pris)
 	if not venu.has("porte"):
 		joueur.orienter(normales[0].lacet)
+	add_child(Cassables.new())
 	_butin = butin
 	butin = []
 	if venu.is_empty():

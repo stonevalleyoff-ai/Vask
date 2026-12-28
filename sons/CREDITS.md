@@ -49,6 +49,15 @@ Les voix des bêtes, montées par `outils/sons_betes.py`, viennent de la même c
 | Tympane | Porcs, lion, chien, cheval | JarredGibb, roman_cgr, pnthr, metaepitome | 233151, 233153, 233155, 233173, 223978, 341178, 275388 |
 | Pas lourds | Choc sourd | Faulkin | 336487 |
 
+Les bruits de casse, montés par `outils/sons_casse.py`, viennent de la même collection, en CC0 :
+
+| Son | Auteur | Numéro |
+|---|---|---|
+| Vases et tessons | kingsrow, zerolagtime | 194682, 194683, 194684, 194685, 214336 |
+| Bois | corkscr3w, SoundCollectah | 183450, 183453, 109359 |
+| Choc sourd | animationIsaac | 149899 |
+| Tôle | Alexbuk, Anthousai | 392070, 398984 |
+
 Les autres sons et la musique de l'introduction, valse de la radio comprise, sont fabriqués par calcul (`outils/musique_intro.py`, `outils/musique_bord.py`, `outils/bruits_intro.py`).
 
 Les voix des personnages sont synthétiques : Qwen3-TTS, licence Apache 2.0, à partir de descriptions écrites.

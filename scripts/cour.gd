@@ -7,7 +7,8 @@ extends Node3D
 enum { ATTENTE, SCENE, COMBAT, FINI }
 
 const PIRATE := preload("res://modeles/rodeur.glb")
-const ORBE := preload("res://scenes/orbe.tscn")
+# load et non preload : ces scènes et ces scripts se citent en rond, et le premier lu se retrouverait sans son script
+var ORBE: PackedScene = load("res://scenes/orbe.tscn")
 
 @export var grilles: Array[NodePath] = []       # devant la récompense, ouvertes après la victoire
 @export var entree: NodePath                     # se ferme derrière Soren

@@ -17,6 +17,10 @@ varying float tremble;
 varying float brillant;
 
 void vertex() {
+	// objets répétés (caissettes, bidons, amphores) : leurs points gris prennent la couleur propre à chacun
+	if (INSTANCE_CUSTOM.a > 0.5 && abs(COLOR.r - COLOR.g) + abs(COLOR.g - COLOR.b) < 0.004) {
+		COLOR.rgb = min(vec3(1.0), INSTANCE_CUSTOM.rgb * COLOR.r * 1.25);
+	}
 	pl = VERTEX;
 	nl = NORMAL;
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

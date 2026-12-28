@@ -11,7 +11,8 @@ func _demi(b: PackedByteArray, m: Dictionary) -> float:
 
 func _initialize() -> void:
 	var nom := OS.get_cmdline_user_args()[0]
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/%s_habits.json" % nom))
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/%s_habits.json" % nom))
+	var d: Dictionary = j.mailles
 	var b := FileAccess.get_file_as_bytes("/tmp/%s_habits.bin" % nom)
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/decor.gdshader")
@@ -19,6 +20,14 @@ func _initialize() -> void:
 	mat.set_shader_parameter("facettes", load("res://modeles/facettes.png"))
 	var racine := Node3D.new()
 	racine.name = "Habits"
+	# les objets que les tirs cassent, relus par scripts/cassables.gd : genre -> 12 nombres de placement et 4 de couleur chacun
+	var casse := {}
+	for o in j.casse:
+		if not casse.has(o[0]):
+			casse[o[0]] = PackedFloat32Array()
+		casse[o[0]].append_array(PackedFloat32Array(o[1]))
+		casse[o[0]].append_array(PackedFloat32Array([o[2][0], o[2][1], o[2][2], 1.0]))
+	racine.set_meta("casse", casse)
 	for n in d:
 		var m: Dictionary = d[n]
 		var k := int(m.n)
