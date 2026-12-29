@@ -32,6 +32,12 @@ func _arriver(entree: String) -> void:
 		joueur.global_position = Vector3(-169.2, 0.2, -112)
 		joueur.orienter(PI / 2.0)
 		joueur.reset_physics_interpolation()
+	elif entree == "chutes":
+		# on remonte de la faille : en haut de l'escalier, face à l'arène
+		joueur.global_position = Vector3(-314.0, 0.2, -112)
+		joueur.reprise = joueur.global_position
+		joueur.orienter(-PI / 2.0)
+		joueur.reset_physics_interpolation()
 
 
 func _physics_process(dt: float) -> void:

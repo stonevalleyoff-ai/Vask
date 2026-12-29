@@ -612,9 +612,11 @@ Sa vie est coupée en trois. À chaque tiers perdu, elle s'arrache au Frein et c
 
 Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé du Cœur, la voix de Maar, la porte de l'ouest et le terrier au sud.
 
-## Les Chutes suspendues (essai : le Défilé de l'ouest)
+## Les Chutes suspendues : le Défilé de l'ouest
 
-La deuxième région, à peine commencée : une seule salle, pour juger l'ambiance. On y va par le bouton **Les Chutes** de l'écran de départ. Elle n'est pas encore reliée à l'arène, et ses deux portes restent fermées.
+La deuxième région, à peine commencée : une seule salle pour l'instant. Son ambiance est validée.
+
+**Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Les Chutes** de l'écran de départ. La porte de l'ouest, vers les Terrasses, reste fermée.
 
 **L'idée.** L'inverse des dunes : un canyon vertical, humide, vivant et lumineux, mais muet. La grande cascade est arrêtée net, ses éclaboussures et ses gouttes restent en l'air. Ce qui est figé ne bouge plus du tout ; le peu qui vit encore (l'eau du bassin, les plantes, les toiles) se remarque.
 
@@ -627,7 +629,7 @@ La deuxième région, à peine commencée : une seule salle, pour juger l'ambian
 - **derrière la chute** : on passe de chaque côté des filets d'eau, jusqu'à une alcôve et une cache avec une réserve d'énergie (recoin) ;
 - **l'ancien chemin des Oumé** : des dalles dans le sable, puis des pas dans la rivière, jusqu'à la porte des Terrasses (fermée).
 
-Pas d'ennemi pour l'instant. Une volée de bêtes de falaise est arrêtée en plein virage au-dessus du bassin.
+**Qui s'y trouve.** Quatre dynamiteurs de la Main Noire sur leur chantier, que les pirates ont nivelé : un fait sa ronde, un travaille au pied de la paroi, deux traînent près du conteneur, et un drone veille au-dessus de l'échafaudage. Ils se battent comme ceux des dunes (abris, contournement, grenades). Une volée de bêtes de falaise est arrêtée en plein virage au-dessus du bassin ; sept autres, bien vivantes, tournent haut dans le cirque et battent des ailes de temps en temps (`scripts/voliers.gd`).
 
 **Les couleurs.** Falaises ocre chaud en strates, eau turquoise franche, verdure en deux verts, eau figée pâle et laiteuse. Le rouge reste aux portes fermées, le doré au chemin.
 
@@ -639,7 +641,7 @@ Pas d'ennemi pour l'instant. Une volée de bêtes de falaise est arrêtée en pl
 |---|---|
 | La forme du canyon, la chute, les rochers, la corniche | `outils/chutes.py` (un volume qu'on creuse et qu'on remplit, comme les grottes) |
 | Les plantes et leur nombre, la volée, l'eau figée, les séchoirs, les buttes du fond | `outils/chutes_decor.py` |
-| Les portes, le chemin, le chantier, les jarres, les rais, le ciel, la brume | `outils/chutes_scene.py` |
+| Les portes, le chemin, le chantier et ses pirates, les jarres, les rais, le ciel, la brume | `outils/chutes_scene.py` |
 | Les couleurs de la roche, la mousse, l'ombre | `shaders/canyon.gdshader` |
 | L'eau arrêtée | `shaders/eau_figee.gdshader` |
 | Le ciel | `shaders/ciel_chutes.gdshader` |
@@ -653,7 +655,7 @@ godot -s outils/vers_godot.gd -- /tmp/chutes.json /tmp/chutes.bin scenes/region/
 godot --headless -s outils/habits.gd -- chutes
 ```
 
-La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai moteur d'image, les semis de plantes sont enregistrés vides.
+La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai moteur d'image, les semis de plantes sont enregistrés vides. Si le chantier change de place ou de forme, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
 
 ## Les salles d'épreuve oumées
 
@@ -713,7 +715,9 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
-**À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve ; l'ambiance des Chutes suspendues, dans le Défilé de l'ouest.
+**À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
+
+**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

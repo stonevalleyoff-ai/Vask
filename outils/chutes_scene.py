@@ -7,15 +7,18 @@ DEPART=(12.,terre(12.,ZC(12.))+.2,float(ZC(12.)))
 # --- la porte de l'est : on vient de l'arène
 g=BL.groupe('CH1_PorteDeLArene');zc=float(ZC(20.5));y0=terre(20.5,zc)
 for s in(-1,1):B(g,'Jambage',(19.5,21.7),(y0-2,y0+6),(min(zc+s*2.2,zc+s*5.6),max(zc+s*2.2,zc+s*5.6)),PALE)
-B(g,'Linteau',(19.5,21.7),(y0+4.6,y0+7.6),(zc-5.6,zc+5.6),PALE);B(g,'PorteDeLArene',(20.3,21.),(y0-1.5,y0+4.6),(zc-2.2,zc+2.2),FERME)
-BL.panneau(g,17,y0+.5,zc,'La porte de l\'arène. Elle ne s\'ouvrira que quand cette zone sera reliée au reste.',4)
+B(g,'Linteau',(19.5,21.7),(y0+4.6,y0+7.6),(zc-5.6,zc+5.6),PALE)
+for i in range(8):B(g,'Marche',(21.6+i*1.15,22.75+i*1.15),(y0-1.2,y0+.5*(i+1)),(zc-2.3,zc+2.3),PALE)
+B(g,'LisereDore',(21.6,21.75),(y0+.5,y0+.54),(zc-2.3,zc+2.3),DORE)
+O.append(f'[node name="VersLArene" type="Node3D" parent="{g}"]\ntransform = {tr(27.2,y0+4.2,zc)}\nscript = ExtResource("passage")\ntaille = Vector3(2.4, 9, 6)\nvers = "arene"\ncode = "ar1"\nentree = "chutes"\n')
+O.append(f'[node name="Arrivee" type="Marker3D" parent="."]\ntransform = {tr(16.5,terre(16.5,float(ZC(16.5)))+.15,float(ZC(16.5)))}\n')
 # --- la corniche des séchoirs
 g=BL.groupe('CH3_Sechoirs');B(g,'Dalle',(-95.2,-72.8),(13.6,14.06),(ZF+.3,max(ZD-.3,ZF+3.4)),PALE);B(g,'LisereDore',(-78.4,-74.6),(14.06,14.1),(ZF+.5,ZF+.78),DORE)
 for x in(-89.6,-79.):B(g,'Banc',(x-1.3,x+1.3),(14.06,14.52),(ZD-1.5,ZD-.75),PALE)
 B(g,'Stele',(-85.,-84.),(14.06,16.3),(ZD-1.2,ZD-.7),PALE)
 BL.panneau(g,-84.5,14.6,ZD-2.2,'Les Oumé faisaient sécher ici ce qu\'ils tissaient. Ils sont partis sans rien décrocher.',4)
 # --- le chantier des pirates, au pied de la paroi sud
-g=BL.groupe('CH4_Chantier');zw=min(paroi(x,4.) for x in(-117,-111,-105));y0=min(terre(x,zw-3.5) for x in(-117,-111,-105));ZW=zw;YC=y0
+g=BL.groupe('CH4_Chantier');zw=min(paroi(x,4.) for x in(-117,-111,-105));y0=CHANTIER[4];ZW=zw;YC=y0
 for k,(a,b,h) in enumerate(((-117.2,-104.8,2.1),(-114.4,-105.6,4.7),(-112.,-106.8,7.3))):B(g,'Plancher',(a,b),(y0+h-.22,y0+h),(zw-3.7,zw-.5),ROUILLE)
 for x,h in((-117.,2.1),(-111.,7.3),(-105.,7.3),(-114.2,4.7)):
     for z in(zw-3.45,zw-.75):B(g,'Pylone',(x-.25,x+.25),(y0-2.5,y0+h-.22),(z-.25,z+.25),SOMBRE)
@@ -53,6 +56,20 @@ BL.salle('ch1c','Corniche des séchoirs',(-96.5,-71.5),(13.5,21),(ZF-.5,ZD+1.5),
 BL.salle('ch1','Défilé de l\'ouest',(-162,32),(-9,72),(-66,64),DEPART,1.57,-9.,'Traverse le canyon vers l\'ouest')
 O.append('[node name="Objets" type="Node3D" parent="."]\n');BL.objet('ReserveChute',CACHE[0],CACHE[1],CACHE[2],0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
+# les dynamiteurs : un qui fait sa ronde, un au pied de la paroi, deux près du conteneur, et un drone au-dessus de l'échafaudage
+YP=CHANTIER[4]+.1
+def poste(n,x,y,z,k,**o):
+    t=f'[node name="{n}" type="Marker3D" parent="Pirates"]\ntransform = {tr(x,y,z,o.get("yaw",0))}\nscript = ExtResource("apparition")\nsalle = "ch1"\ngenre = "{k}"\n'
+    if 'ronde' in o:t+='ronde = PackedVector3Array('+', '.join(f'{a}, {YP}, {b}' for a,b in o['ronde'])+')\n'
+    if 'fixe' in o:t+='fixe = true\n'
+    if 'qui' in o:t+=f'caractere = "{o["qui"]}"\n'
+    if 'fait' in o:t+=f'activite = "{o["fait"]}"\n'
+    t+=f'prevenir = Vector3(-109, {YP}, 21)\n';O.append(t)
+poste('Rodeur1',-100.,YP,18.,'rodeur',qui='gars',ronde=[(-100,18),(-118,17.5),(-119,25.5),(-101,25)])
+poste('Rodeur2',-113.2,YP,ZW-4.6,'rodeur',yaw=3.14,qui='dur',fait='repare')
+poste('Rodeur3',-99.2,YP,ZW-8.4,'rodeur',yaw=1.1,qui='meneur',fait='bras_croises')
+poste('Rodeur4',-101.,YP,ZW-9.6,'rodeur',yaw=-2.,qui='bleu',fait='assis')
+poste('Guetteur1',-109.5,YC+10.5,ZW-5.5,'guetteur')
 # --- habillage
 def extra(ch):
     r=np.random.default_rng(4);m=ha.MAILLES.setdefault('grand_chantier',FO.M());y0=YC;zw=ZW
@@ -103,6 +120,7 @@ for n,(plante,nb) in SEMES.items():
     c=np.frombuffer(bytes(BIN[SE[n]['d']:SE[n]['d']+nb*64]),'f4').reshape(-1,16)[:,9:12];demi=float(np.linalg.norm(c.max(0)-c.min(0))/2)
     S.append(f'[node name="{n}" type="MultiMeshInstance3D" parent="Flore"]\ncast_shadow = 0\nmultimesh = ExtResource("x_{n}")\nmaterial_override = SubResource("mflore")\nvisibility_range_end = {PORTEE[plante]+demi:.0f}\n')
 for n in VOLEE:S.append(f'[node name="{n}" type="MultiMeshInstance3D" parent="Flore"]\ncast_shadow = 0\nmultimesh = ExtResource("x_{n}")\nmaterial_override = SubResource("mflore")\n')
+S.append(f'[node name="Voliers" type="Node3D" parent="."]\ntransform = {tr(-96,31,4)}\nscript = ExtResource("voliers")\n')
 S.append(f'[node name="Eau" type="MeshInstance3D" parent="."]\ntransform = {tr(-116,EAU,-15)}\nscript = ExtResource("eau")\ntaille = Vector2(100, 70)\nfond = Vector3(0.03, 0.36, 0.44)\nreflet = Vector3(0.30, 0.78, 0.76)\ndessin = true\n')
 # les rais : ils passent par-dessus le bord nord et traversent le cirque, devant la paroi à l'ombre
 for i,(x,z,q,fo) in enumerate(((-66,6,4.2,.075),(-84,12,5.5,.07),(-100,3,3.6,.08),(-112,14,4.6,.065),(-56,16,3.,.07),(-124,6,3.4,.06),(-76,-2,2.6,.065))):
@@ -119,6 +137,9 @@ ENT=f'''[gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/roche.gd" id="roche"]
 [ext_resource type="Script" path="res://scripts/eau.gd" id="eau"]
 [ext_resource type="Script" path="res://scripts/rai.gd" id="rai"]
+[ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/voliers.gd" id="voliers"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/region/chutes_habits.scn" id="habits"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]

@@ -33,6 +33,7 @@ ZC=lambda x:5.5*np.sin(x/11.)                                           # le dé
 ZG=lambda x:5+6*np.sin((x+134)/9.)                                      # la gorge de l'ouest aussi
 RIVIERE=[(-92,-24),(-100,-7),(-110,8),(-123,10.5),(-134,7.5),(-146,ZG(-146)),(-163,ZG(-163))]
 BASSIN=(-92.,-24.)
+CHANTIER=(-123.,-95.,13.,29.5,-.5)                                       # le terre-plein des pirates : x, z, et sa hauteur
 def plan_(x,z):
     fente=np.maximum(np.abs(z-ZC(np.maximum(x,-47.)))-3.4,np.maximum(x-23.,-60.-x))
     p=2.6;rho=(np.abs((x+92)/46.)**p+np.abs((z+2)/37.)**p)**(1/p);cirque=(rho-1)*38+(bruit2(x,z,22,5)-.5)*9
@@ -43,6 +44,7 @@ def sol_(x,z):
     pl,poids=plan_(x,z)
     s=-.2-1.0*lis(20,-46,x)+((bruit2(x,z,9,11)-.5)*1.2+(bruit2(x,z,26,12)-.5)*2.4)*lis(-44,-60,x)
     s=s+3.2*lis(-9,0,pl)*(1-poids)                                       # le pied des parois remonte en éboulis
+    c=lis(0,3,np.minimum(np.minimum(x-CHANTIER[0],CHANTIER[1]-x),np.minimum(z-CHANTIER[2],CHANTIER[3]-z)));s=s*(1-c)+CHANTIER[4]*c     # les pirates ont nivelé leur chantier
     d_=np.hypot(x-BASSIN[0],z-BASSIN[1]);b=lis(16.5,9.5,d_);s=s*(1-b)-3.35*b-1.35*lis(8.,3.5,d_)     # au milieu, on perd pied
     r=lis(5.2,2.4,capsule2(x,z,RIVIERE));return np.minimum(s,s*(1-r)-3.05*r)       # la rivière creuse, sans reboucher le bassin
 plan,poids=plan_(x2,z2);bord=bord_(x2,z2);sol=sol_(x2,z2)
@@ -80,6 +82,8 @@ def paroi(x,y,cote=1):
     return 62.*cote
 # deux blocs coincés dans le défilé, et une arche à sa sortie
 roc((-20,22,ZC(-20)),(4.6,3.6,6.8),1.2,.3);roc((-31,31,ZC(-31)),(3.2,2.6,6.),1.,-.2);roc((-44,29,ZC(-44)),(6.5,6.,11.),2.)
+# derrière la porte de l'est, l'escalier oumé qui remonte vers l'arène
+for t in np.linspace(0,1,7):vide((21.+9.5*t,1.8+4.4*t,ZC(20.5)),(2.7,3.,2.5),1.)
 # la grande chute : une entaille au bord du plateau, un surplomb, une alcôve derrière, et une cache au fond
 CHZ=paroi(-92,30,-1);CH=(-92.,CHZ+.8)                                    # la paroi nord, et là où l'eau tombe
 for z in np.arange(-66,CHZ+2,2.):vide((CH[0],59.2-.10*(z+66),z),(4.8,3.2,3.),1.)
@@ -110,7 +114,7 @@ for x,y,z,r in SUSPENDUS:roc((x,y,z),(r,r*.8,r*1.15),.8,R.random()*3)
 BLOCS=[]
 while len(BLOCS)<17:
     x,z=R.uniform(-134,-50),R.uniform(-34,32);pl=float(plan_(np.array(x),np.array(z))[0])
-    if pl>-5 or math.hypot(x-BASSIN[0],z-BASSIN[1])<19 or capsule2(np.array(x),np.array(z),RIVIERE)<8 or abs(z-ZC(-47))<5 and x>-62 or any(math.hypot(x-a,z-b)<4 for a,_,b in PAS_):continue
+    if pl>-5 or (CHANTIER[0]-3<x<CHANTIER[1]+3 and z>CHANTIER[2]-3) or math.hypot(x-BASSIN[0],z-BASSIN[1])<19 or capsule2(np.array(x),np.array(z),RIVIERE)<8 or abs(z-ZC(-47))<5 and x>-62 or any(math.hypot(x-a,z-b)<4 for a,_,b in PAS_):continue
     r=R.uniform(1.5,3.3)*(1.25 if pl>-12 else 1.);BLOCS.append((x,z,r));roc((x,float(sol_(np.array(x),np.array(z)))+r*.2,z),(r,r*.72,r*R.uniform(.9,1.3)),.9,R.random()*3)
 D[[0,-1]]=3;D[:,0]=3;D[:,:,[0,-1]]=3
 print('volume',D.shape,round(time.time()-t0,1))

@@ -11,7 +11,7 @@ def hauteur(x,z):
     t=boite(x,z,-134,0,9,9,4);return np.where(t<8,-1+(h+1)*lisse(0,8,t),h)         # sortie vers les Chutes
 blocs.sol=hauteur
 def trou(x,z):
-    return (abs(z)<4.4 and (-20<x<-9.5 or -47<x<-36)) or (abs(z)<4.9 and -126<x<-95.6) or (abs(x-CX)<4.4 and 21<z<37)
+    return (abs(z)<3.4 and -158.6<x<-143.2) or (abs(z)<4.4 and (-20<x<-9.5 or -47<x<-36)) or (abs(z)<4.9 and -126<x<-95.6) or (abs(x-CX)<4.4 and 21<z<37)
 ajoute(np.arange(-160,40.1,1.5),np.arange(-60,60.1,1.5),hauteur,trou)
 loin=lambda x,z:9+(bruit(x*.02,z*.02)-.5)*14
 x0,x1,z0,z1=-160,39.5,-60,60
@@ -73,7 +73,13 @@ for i in range(8):
 B(g,'Linteau',(-98.2,-97),(-14,-10.5),(-6,6),PALE)
 B(g,'Palier',(-143,-125),(-1.5,.02),(-8,8),COQUE);B(g,'LisereDore',(-141,-126),(.02,.06),(-.25,.25),DORE)
 for z in(-6,6):B(g,'Pilier',(-141,-139),(0,8),(z-1,z+1),PALE)
-B(g,'Arche',(-141,-139),(8,9.6),(-7,7),PALE);panneau(g,-136,.5,0,'La route des Chutes de sable. Cette zone reste à construire.',5)
+B(g,'Arche',(-141,-139),(8,9.6),(-7,7),PALE);panneau(g,-136,.5,0,'La faille des Chutes. L\'escalier des Oumé descend dans le défilé.',5)
+# l'escalier qui s'enfonce sous la dune, vers les Chutes suspendues
+for i in range(10):B(g,'Marche',(-144.7-1.4*i,-143.3-1.4*i),(-12.5,-.85*(i+1)),(-3,3),PALE)
+B(g,'LisereDore',(-143.45,-143.3),(-.85,-.81),(-3,3),DORE)
+for s in(-1,1):B(g,'Paroi',(-158.6,-143.),(-12.5,6.2),(min(s*3,s*4.6),max(s*3,s*4.6)),PALE)
+B(g,'Paroi',(-160.,-158.6),(-12.5,6.2),(-4.6,4.6),PALE);B(g,'Toit',(-160.,-143.),(5.,6.4),(-4.6,4.6),PALE)
+O.append(f'[node name="VersLesChutes" type="Node3D" parent="{g}"]\ntransform = {tr(-154.5,-5.5,0)}\nscript = ExtResource("passage")\ntaille = Vector3(2.4, 9, 6)\nvers = "chutes"\ncode = "ch1"\nentree = "arene"\n')
 g=groupe('Portes');B(g,'PorteDesChutes',(-98,-97.2),(-20,-14),(-4,4),FERME);B(g,'Eboulis',(CX-3,CX+3),(-20,-15),(22.4,23.4),FERME)
 # --- la machine
 O.append(f'[node name="Fouisseuse" type="Node3D" parent="."]\ntransform = {tr(CX,FOND,0)}\nscript = ExtResource("fouisseuse")\n')
@@ -97,6 +103,7 @@ percer.trouer_habits('arene',[(16.8,18.9,-3,6.2,-2.75,2.75)])
 percer.coquille(O,B,'TempleOuest','Temple',[((17.8,18.8),(-2,25),(-38,-2.75)),((17.8,18.8),(-2,25),(2.75,12)),((17.8,18.8),(6.2,25),(-2.75,2.75))],PALE)
 R_='''[ext_resource type="Script" path="res://scripts/porte.gd" id="porte"]
 [ext_resource type="Script" path="res://scripts/helice.gd" id="helice"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
 [ext_resource type="Script" path="res://scripts/fouisseuse.gd" id="fouisseuse"]
 [ext_resource type="PackedScene" path="res://modeles/helice.glb" id="pales"]
 [ext_resource type="PackedScene" path="res://scenes/region/arene_habits.scn" id="habits"]

@@ -1,6 +1,6 @@
 class_name Chutes
 extends Region
-## Les Chutes suspendues, première salle : le Défilé de l'ouest. Un essai d'ambiance, ouvert depuis l'écran de départ.
+## Les Chutes suspendues, première salle : le Défilé de l'ouest. On y arrive par l'arène, ou par l'écran de départ.
 ## Le décor vient de outils/chutes.py. Ici : le vent, l'écho du canyon, et les mines des pirates qu'on entend de très loin.
 
 const EAU := -2.25
@@ -9,14 +9,27 @@ var _mine := 0.0
 
 func _ready() -> void:
 	zone = "chutes"
+	# depuis l'écran de départ, ou lancée toute seule : un essai, sans toucher à la partie
+	var direct := essai == "chutes" or passage.is_empty() and zone_reprise() != "chutes"
 	essai = ""
-	sauvegarde = ""
+	if direct:
+		sauvegarde = ""
 	super()
 	Sons.resonner(true)
 	_mine = randf_range(20.0, 45.0)
 	# une seule nappe pour le bassin et la rivière : ses bords sont sous la berge
 	($Eau as MeshInstance3D).material_override.set_shader_parameter("rond", false)
-	hud.dire("Essai d'ambiance : le Défilé de l'ouest, première salle des Chutes suspendues.", 5.0)
+	if direct:
+		hud.dire("Accès direct, pour l'essai : le Défilé de l'ouest.", 4.0)
+
+
+## On arrive de l'arène par l'escalier oumé, derrière la porte de l'est.
+func _arriver(entree: String) -> void:
+	if entree == "arene":
+		joueur.global_position = $Arrivee.global_position
+		joueur.reprise = joueur.global_position
+		joueur.orienter(PI / 2.0)
+		joueur.reset_physics_interpolation()
 
 
 func _fond() -> Array:
