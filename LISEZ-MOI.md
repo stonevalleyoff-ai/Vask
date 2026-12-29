@@ -159,6 +159,24 @@ Réglages de l'image : `_air_de`, `BRUME`, `FROID`, `CLARTE` et `_esseuler` dans
 
 Réglages du son : `scripts/solitude.gd` (`GOUTTES`, `LOINTAIN`, `PIANO` : les silences entre deux sons ; `_respirer` : le souffle ; `_marcher` : les pas), `resonner` dans `scripts/sons.gd` (l'écho), `_fond` dans `scripts/grottes.gd` (le niveau du fond). Les sons sont montés par `outils/sons_solitude.py` à partir de vrais enregistrements.
 
+## Le souffle et l'eau sur la visière
+
+Dans tout le jeu, vus de l'intérieur du casque (`scripts/haleine.gd`, `shaders/buee.gdshader`).
+
+**L'essoufflement.** Quand Soren sprinte longtemps (élan plein, plus de 30 km/h, les pieds au sol), il perd son souffle : on l'entend respirer de plus en plus fort et de plus en plus vite, et de la buée monte sur le bas du verre. Elle se regonfle à chaque expiration. Dès qu'il ralentit, le souffle revient, puis la buée s'en va. Glisser sur le verre, tomber ou nager ne coûte rien.
+
+**Sous l'eau.** Quand l'eau arrive à la hauteur du casque, on voit sa surface monter sur la visière. Dessous : un voile turquoise, et tous les sons deviennent sourds. À la sortie, des gouttes restent sur le verre ; quelques-unes ruissellent, toutes sèchent en quelques secondes. Pour l'essayer : le milieu du bassin des Chutes (on y perd pied), ou la citerne de l'aqueduc.
+
+| Réglage (en tête de `scripts/haleine.gd`) | Ce qu'il fait | Valeur |
+|---|---|---|
+| `MONTEE` | secondes de sprint pour être hors d'haleine | 7 |
+| `RETOUR` | secondes pour retrouver son souffle, à l'arrêt | 7 |
+| `SEUIL` | part d'effort sous laquelle rien ne se voit ni ne s'entend | 0,22 |
+| `BUEE` | secondes que met la buée à quitter le verre | 5 |
+| `SECHAGE` | secondes que mettent les gouttes à sécher | 6,5 |
+
+Dans les grottes, l'essai de solitude règle déjà le souffle de Soren : c'est le même son, et la buée le suit.
+
 ## Ce qui se casse
 
 Les vases, jarres, caissettes, bidons, lampes du camp, piles de livres et coffres se brisent quand on tire dessus. Ils sont environ mille cinq cents.
@@ -603,7 +621,7 @@ La deuxième région, à peine commencée : une seule salle, pour juger l'ambian
 **Ce qu'on y trouve, d'est en ouest :**
 
 - **le défilé** : une fente étroite et sombre, deux blocs coincés au-dessus, de grands cercles oumés gravés dans la roche, et un filet d'or au sol qui montre la route ;
-- **le cirque** : la cascade figée au nord, à l'ombre ; le bassin turquoise et la rivière ; la paroi sud en plein soleil ;
+- **le cirque** : la cascade figée au nord, à l'ombre ; le bassin turquoise (on perd pied au milieu) et la rivière ; la paroi sud en plein soleil ;
 - **les rochers suspendus** : le coup de mine des pirates a arraché un pan de paroi, et les blocs sont restés en l'air. Ils font un escalier jusqu'à la **corniche des séchoirs**, où les toiles des Oumé pendent encore (recoin) ;
 - **le chantier de la Main Noire**, au pied de la paroi sud, et le fil de mine qui court jusqu'à la plaie ;
 - **derrière la chute** : on passe de chaque côté des filets d'eau, jusqu'à une alcôve et une cache avec une réserve d'énergie (recoin) ;

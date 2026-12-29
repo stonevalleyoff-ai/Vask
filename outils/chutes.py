@@ -43,8 +43,8 @@ def sol_(x,z):
     pl,poids=plan_(x,z)
     s=-.2-1.0*lis(20,-46,x)+((bruit2(x,z,9,11)-.5)*1.2+(bruit2(x,z,26,12)-.5)*2.4)*lis(-44,-60,x)
     s=s+3.2*lis(-9,0,pl)*(1-poids)                                       # le pied des parois remonte en éboulis
-    b=lis(16.5,9.5,np.hypot(x-BASSIN[0],z-BASSIN[1]));s=s*(1-b)-3.35*b
-    r=lis(5.2,2.4,capsule2(x,z,RIVIERE));return s*(1-r)-3.05*r
+    d_=np.hypot(x-BASSIN[0],z-BASSIN[1]);b=lis(16.5,9.5,d_);s=s*(1-b)-3.35*b-1.35*lis(8.,3.5,d_)     # au milieu, on perd pied
+    r=lis(5.2,2.4,capsule2(x,z,RIVIERE));return np.minimum(s,s*(1-r)-3.05*r)       # la rivière creuse, sans reboucher le bassin
 plan,poids=plan_(x2,z2);bord=bord_(x2,z2);sol=sol_(x2,z2)
 # ------------------------------------------------------------------ les parois : évasées, en strates qui débordent
 evase=.14*(1-poids)+.035*poids

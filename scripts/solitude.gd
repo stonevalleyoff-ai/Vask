@@ -235,8 +235,14 @@ func _respirer(dt: float, j: Joueur, v: float) -> void:
 	_effort = move_toward(_effort, cible, dt * (0.25 if cible > _effort else 0.07))
 	_immobile = _immobile + dt if v < 0.6 else 0.0
 	var db := lerpf(-26.0, -11.0, _effort) + (5.0 if _immobile > 1.2 else 0.0)
-	_souffle.volume_db = lerpf(_souffle.volume_db, db, 1.0 - exp(-dt * 2.0))
-	_souffle.pitch_scale = lerpf(_souffle.pitch_scale, 0.94 + 0.3 * _effort, 1.0 - exp(-dt * 1.5))
+	# un seul souffle par casque : celui de la visière, pour que la buée suive ce qu'on entend
+	var h := Haleine.de(j)
+	var s: AudioStreamPlayer = h.voix if h else _souffle
+	if h:
+		_effort = maxf(_effort, smoothstep(Haleine.SEUIL, 1.0, h.effort))
+		_souffle.stop()
+	s.volume_db = lerpf(s.volume_db, db, 1.0 - exp(-dt * 2.0))
+	s.pitch_scale = lerpf(s.pitch_scale, 0.94 + 0.3 * _effort + (0.18 * smoothstep(Haleine.SEUIL, 1.0, h.effort) if h else 0.0), 1.0 - exp(-dt * 1.5))
 
 
 ## Ses pas : jamais en rafale, même quand il file.

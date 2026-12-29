@@ -17,6 +17,12 @@ func _ready() -> void:
 	joueur = get_parent().get_node("Joueur")
 	$Visiere.joueur = joueur
 	$Choc.suivre(joueur, $Visiere)
+	# la buée et l'eau : sous tout le reste de la visière
+	var h := Haleine.new()
+	h.name = "Haleine"
+	h.joueur = joueur
+	add_child(h)
+	move_child(h, 0)
 	$Tactile.joueur = joueur
 	joueur.mort.connect(func(): _voile = 1.0)
 	if CarteHolo.connue(get_parent()):
