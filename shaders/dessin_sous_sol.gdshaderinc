@@ -14,6 +14,10 @@ varying float jour_part;
 varying float vert;                 // uv2.y : là où la mousse et la terre ont le droit de pousser
 
 uniform vec4 mare = vec4(0.0, -999.0, 0.0, 1.0);      // centre de la mare (y : niveau de l'eau), et jusqu'où va sa rive
+// Essai de solitude (grottes) : 1 = le monde tire vers le froid et s'éteint un peu, les parois respirent moins, et Soren a une ombre.
+uniform float seul = 0.0;
+uniform vec4 pieds = vec4(0.0, -999.0, 0.0, 0.0);     // les pieds de Soren, et vers où il regarde
+uniform vec3 jour_vers = vec3(-0.21, 0.877, 0.432);   // d'où vient le jour (JourVerre)
 uniform float penombre = 1.0;       // clarté des ombres : 1 dans une salle ouverte au jour, moins dans une salle où la lampe doit servir
 // ce qui se pose sur le dessus des pierres et au sol : mousse et terre au jardin, sable et sable tassé près du lac...
 uniform vec3 dessus_a = vec3(0.10, 0.29, 0.22);
@@ -60,6 +64,12 @@ float doux(vec3 a, float e, float o) {
 	return textureLod(grain, pm.zy * e + o, 2.6).r * a.x + textureLod(grain, pm.xz * e + o, 2.6).r * a.y + textureLod(grain, pm.xy * e + o, 2.6).r * a.z;
 }
 
+// Ombre d'une boule sur ce point : large et floue quand elle est loin.
+float tache(vec3 s, float r) {
+	float t = dot(s, jour_vers);
+	return step(0.0, t) * (1.0 - smoothstep(r, r + 0.08 + 0.07 * t, length(s - jour_vers * t)));
+}
+
 void fragment() {
 	vec3 a = pow(abs(nm), vec3(6.0));
 	a /= a.x + a.y + a.z;
@@ -71,7 +81,17 @@ void fragment() {
 	vec3 lum = COLOR.rgb * COLOR.rgb * 4.0 / brute / 1.5;
 	float vie = propre.a * (1.0 - sombre);
 	lum *= mix(1.0, ouvert, jour_part);
-	lum *= 1.0 + vie * (0.24 * respire(pm) + 0.80 * eveil(pm) + 1.5 * anneau(pm));
+	// l'ombre de Soren, là où le jour tombe : la seule silhouette qu'il croisera. Six boules : jambes, torse, épaules, casque.
+	if (seul > 0.0 && jour_part > 0.12) {
+		vec3 q = pieds.xyz - pm;
+		if (dot(q.xz, q.xz) < 30.0 && abs(q.y) < 6.0) {
+			vec3 cote = vec3(cos(pieds.w), 0.0, -sin(pieds.w)) * 0.27;
+			float o = max(tache(q + vec3(0.0, 0.28, 0.0), 0.19), max(tache(q + vec3(0.0, 0.70, 0.0), 0.22), tache(q + vec3(0.0, 1.10, 0.0), 0.25)));
+			o = max(o, max(tache(q + vec3(0.0, 1.38, 0.0) + cote, 0.18), max(tache(q + vec3(0.0, 1.38, 0.0) - cote, 0.18), tache(q + vec3(0.0, 1.68, 0.0), 0.20))));
+			lum *= 1.0 - 0.70 * o * smoothstep(0.12, 0.55, jour_part) * seul;
+		}
+	}
+	lum *= 1.0 + vie * (0.24 * (1.0 - 0.6 * seul) * respire(pm) + 0.80 * eveil(pm) + 1.5 * anneau(pm));
 	vec3 ciel = texture(grain, pm.xz * 0.030 + vec2(pm.y * 0.010 + TIME * 0.0016, TIME * 0.0011)).rgb;
 	float plaque = 0.35 + 1.25 * smoothstep(0.42, 0.56, ciel.r);
 	lum *= mix(1.0, plaque, smoothstep(0.25, 0.85, jour_part) * (0.25 + 0.75 * smoothstep(0.1, 0.7, nm.y)));
@@ -209,6 +229,8 @@ void fragment() {
 	oume = c * or_ * (0.18 + energie * (0.75 + 0.30 * sin(TIME * 2.2 - pm.z * 0.25 + pm.x * 0.12)));
 #endif
 	c = c * teinte * force * 1.55 + c * vec3(0.21, 0.22, 0.33) * (0.60 + 0.40 * nm.y) * penombre;
+	// seul : plus froid, un peu éteint. Les filons d'or, la lampe et les tirs viennent après, et gardent leur chaleur
+	c = mix(vec3(dot(c, vec3(0.30, 0.55, 0.15))), c, 1.0 - 0.24 * seul) * mix(vec3(1.0), vec3(0.80, 0.94, 1.15), seul);
 	c += oume;
 	// plafond de verre : de grandes plaques, chacune sa teinte, un joint épais, un biseau clair
 	float vitre = smoothstep(0.20, 0.27, COLOR.a + (d1 - 0.5) * 0.30);

@@ -1,11 +1,12 @@
 extends SceneTree
 ## Range ce que outils/casse.py a dessiné : modeles/casse.res, lu par scripts/cassables.gd.
-## godot --headless -s outils/casse_range.gd
+## godot --headless -s outils/casse_range.gd            (ou : -- halte , pour outils/halte.py et modeles/halte.res)
 
 
 func _initialize() -> void:
-	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/casse.json"))
-	var b := FileAccess.get_file_as_bytes("/tmp/casse.bin")
+	var nom := "casse" if OS.get_cmdline_user_args().is_empty() else OS.get_cmdline_user_args()[0]
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/%s.json" % nom))
+	var b := FileAccess.get_file_as_bytes("/tmp/%s.bin" % nom)
 	var mailles := {}
 	for n in j.mailles:
 		var m: Dictionary = j.mailles[n]
@@ -23,5 +24,5 @@ func _initialize() -> void:
 	var o := Resource.new()
 	o.set_meta("mailles", mailles)
 	o.set_meta("genres", j.genres)
-	print("casse ", mailles.size(), " ", ResourceSaver.save(o, "res://modeles/casse.res", ResourceSaver.FLAG_COMPRESS))
+	print(nom, " ", mailles.size(), " ", ResourceSaver.save(o, "res://modeles/%s.res" % nom, ResourceSaver.FLAG_COMPRESS))
 	quit()

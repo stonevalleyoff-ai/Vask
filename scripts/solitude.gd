@@ -100,8 +100,10 @@ func _process(dt: float) -> void:
 	_t_goutte -= dt
 	if _t_goutte <= 0.0:
 		_t_goutte = randf_range(GOUTTES.x, GOUTTES.y)
-		_poser(j, "goutte%d" % randi_range(1, 8), randf_range(5.0, 22.0), randf_range(0.5, 6.0), randf_range(-13.0, -5.0), randf_range(0.88, 1.12))
+		if not _tomber(j):
+			_poser(j, "goutte%d" % randi_range(1, 8), randf_range(5.0, 22.0), randf_range(0.5, 6.0), randf_range(-13.0, -5.0), randf_range(0.88, 1.12))
 		joues.goutte += 1
+	_couler(dt)
 	if _calme > 6.0:
 		_t_loin -= dt
 		_t_piano -= dt
@@ -132,6 +134,73 @@ func _process(dt: float) -> void:
 			n.volume_db = randf_range(-12.0, -9.0)
 			n.play()
 			joues.note += 1
+
+
+# --- les gouttes qu'on voit : presque rien d'autre ne bouge -------------------------------------------------------
+var _gouttes: Array = []            # [filet, rond, départ, arrivée, temps, durée de la chute, son]
+
+
+## Une goutte se détache du plafond, de préférence devant Soren. Le bruit vient quand elle touche le sol. Faux : pas de plafond ici.
+func _tomber(j: Joueur) -> bool:
+	var e := j.get_world_3d().direct_space_state
+	var a := j.camera.global_rotation.y + PI + randf_range(-0.9, 0.9) if randf() < 0.65 else randf() * TAU
+	var d := randf_range(4.0, 15.0)
+	var p := j.global_position + Vector3(-sin(a + PI) * d, 1.0, -cos(a + PI) * d)
+	var haut := e.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3(0, 16, 0), 1))
+	var bas := e.intersect_ray(PhysicsRayQueryParameters3D.create(p, p - Vector3(0, 9, 0), 1))
+	if haut.is_empty() or bas.is_empty() or haut.position.y - bas.position.y < 2.0 or _gouttes.size() >= 3:
+		return false
+	var filet := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.035, 0.30)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	m.albedo_color = Color(0.72, 0.88, 1.0, 0.75)
+	q.material = m
+	filet.mesh = q
+	var rond := MeshInstance3D.new()
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(0.9, 0.9)
+	var mr := ShaderMaterial.new()
+	mr.shader = load("res://shaders/rond.gdshader")
+	pl.material = mr
+	rond.mesh = pl
+	rond.visible = false
+	for n: MeshInstance3D in [filet, rond]:
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.top_level = true
+		add_child(n)
+	filet.global_position = haut.position
+	rond.global_position = bas.position + bas.normal * 0.03
+	_gouttes.append([filet, rond, haut.position, bas.position, 0.0, sqrt(2.0 * (haut.position.y - bas.position.y) / 9.8), "goutte%d" % randi_range(1, 8)])
+	return true
+
+
+func _couler(dt: float) -> void:
+	for g in _gouttes.duplicate():
+		g[4] += dt
+		var t: float = g[4]
+		if t < g[5]:
+			g[0].global_position = Vector3(g[2].x, g[2].y - 4.9 * t * t, g[2].z)
+			continue
+		if g[0].visible:
+			g[0].visible = false
+			g[1].visible = true
+			var v := _ici[_k % 3]
+			_k += 1
+			v.stream = son(g[6])
+			v.global_position = g[3]
+			v.volume_db = randf_range(-9.0, -3.0)
+			v.pitch_scale = randf_range(0.88, 1.12)
+			v.play()
+		var k: float = (t - g[5]) / 0.9
+		(g[1].mesh.material as ShaderMaterial).set_shader_parameter("t", k)
+		if k >= 1.0:
+			g[0].queue_free()
+			g[1].queue_free()
+			_gouttes.erase(g)
 
 
 ## Ni pirate en alerte, ni gros combat.

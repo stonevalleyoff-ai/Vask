@@ -145,7 +145,18 @@ Un Metroidvania, c'est aussi être seul. Cet essai joue sur deux leviers, le son
 - **Presque pas de musique.** Deux ou trois notes de piano, toutes les deux à quatre minutes, seulement quand tout est calme. En ré mineur, comme les cristaux chanteurs.
 - **La visière ne dit rien d'elle-même.** Le nom d'un lieu passe une fois quand on le découvre. Le conseil de la salle et les comptes de salles et de recoins n'apparaissent qu'en mode scan, ou sur la carte. Une consigne (un boss, une porte) s'efface au bout de sept secondes ; le scan la redonne.
 
-Réglages : `scripts/solitude.gd` (`GOUTTES`, `LOINTAIN`, `PIANO` : les silences entre deux sons ; `_respirer` : le souffle ; `_marcher` : les pas), `resonner` dans `scripts/sons.gd` (l'écho), `_fond` dans `scripts/grottes.gd` (le niveau du fond). Les sons sont montés par `outils/sons_solitude.py` à partir de vrais enregistrements.
+Et à l'image, six leviers :
+
+- **Chaud contre froid.** La roche et les plantes tirent vers le bleu et s'éteignent d'un quart. Ce qui reste chaud vient après dans le calcul et n'est pas touché : la lampe de Soren, la lueur de ses tirs, les filons d'or. Les codes (doré, rouge, rose) gardent leur sens.
+- **Des îlots de lumière.** Les ombres sont presque deux fois plus sombres ; les endroits éclairés n'ont pas bougé.
+- **Le lointain s'efface** dans une brume bleue, deux fois plus épaisse.
+- **L'immobilité.** Les plantes bougent trois fois moins, les parois respirent moins. À la place, on voit tomber les gouttes : un filet, puis un rond au sol, et le bruit arrive au même instant.
+- **Des lieux faits pour plusieurs, vides** (`scripts/halte.gd`, meubles dessinés par `outils/halte.py`) : au bord de la source chaude, une table basse avec ses bols et sept sièges oumés, dont un renversé ; devant la stèle des cristaux, deux rangs de sièges tournés vers elle, une place vide.
+- **Sa propre silhouette.** L'ombre de Soren sur le sol là où le jour tombe (calculée dans la matière de roche, `tache` dans `shaders/dessin_sous_sol.gdshaderinc`), et son reflet quand il a les pieds dans l'eau et regarde en bas (`shaders/reflet.gdshader`, posé par `scripts/eau.gd`).
+
+Réglages de l'image : `_air_de`, `BRUME`, `FROID`, `CLARTE` et `_esseuler` dans `scripts/grottes.gd` ; le réglage `seul` des matières de roche et de plantes (0 : comme avant).
+
+Réglages du son : `scripts/solitude.gd` (`GOUTTES`, `LOINTAIN`, `PIANO` : les silences entre deux sons ; `_respirer` : le souffle ; `_marcher` : les pas), `resonner` dans `scripts/sons.gd` (l'écho), `_fond` dans `scripts/grottes.gd` (le niveau du fond). Les sons sont montés par `outils/sons_solitude.py` à partir de vrais enregistrements.
 
 ## Ce qui se casse
 

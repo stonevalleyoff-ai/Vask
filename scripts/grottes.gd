@@ -16,6 +16,11 @@ const AIRS := {
 	"g9": [Color(0.12, 0.08, 0.20), 0.013, Color(0.62, 0.54, 0.84)], "g10": [Color(0.13, 0.10, 0.09), 0.014, Color(0.80, 0.68, 0.50)],
 	"g11": [Color(0.08, 0.13, 0.21), 0.012, Color(0.78, 0.80, 0.94)],
 }
+## Essai de solitude, côté image. Le monde tire vers le froid, le noir gagne entre deux lumières, le lointain se fond
+## dans une brume bleue, presque plus rien ne bouge. Ce qui est chaud, c'est Soren : sa lampe, son canon, les filons d'or.
+const BRUME := Color(0.08, 0.14, 0.27)
+const FROID := Color(0.50, 0.60, 0.86)
+const CLARTE := 0.42               # lumière ambiante des objets ; 0,62 avant l'essai
 var _flore: ShaderMaterial
 var _roches: Array[ShaderMaterial] = []
 var _sombre := 0.0
@@ -43,6 +48,7 @@ func _ready() -> void:
 		hud.dire("Accès direct, pour l'essai : Soren a déjà les Semelles de verre et le Tir en éclats.", 4.0)
 	_regler("energie", 1.0 if montecharge else 0.0)
 	_lampe = Lampe.creer(self, _roches)
+	_esseuler()
 	if _tombe:
 		_lampe.couper()
 	_air = ""
@@ -74,7 +80,7 @@ func _voir(code: String, tout_de_suite := false) -> void:
 	_montrer(VISIBLES[code])
 	if _lampe:
 		_lampe.clarte = LAMPE.get(code, 1.0)
-	_respirer(AIRS[code], 0.01 if tout_de_suite else 1.6)
+	_respirer(_air_de(code), 0.01 if tout_de_suite else 1.6)
 
 
 ## La harde ne marche que si on peut la voir.
@@ -84,6 +90,28 @@ func _montrees_changees() -> void:
 
 func discret() -> bool:
 	return true
+
+
+## L'air d'une salle, vu par l'essai : la brume est plus bleue et plus épaisse, la lumière des objets plus froide.
+func _air_de(code: String) -> Array:
+	var a: Array = AIRS[code]
+	return [(a[0] as Color).lerp(BRUME, 0.7), a[1] * 2.3, (a[2] as Color).lerp(FROID, 0.55)]
+
+
+func _esseuler() -> void:
+	_env.ambient_light_energy = CLARTE
+	_sien.ambient_light_energy = CLARTE
+	for r in _roches:
+		# les matières sont partagées d'une visite à l'autre : on repart toujours de la valeur d'origine
+		if not r.has_meta("penombre"):
+			var v: Variant = r.get_shader_parameter("penombre")
+			r.set_meta("penombre", 1.0 if v == null else float(v))
+		r.set_shader_parameter("penombre", float(r.get_meta("penombre")) * 0.55)
+		r.set_shader_parameter("seul", 1.0)
+		r.set_shader_parameter("jour_vers", $JourVerre.global_basis.z)
+	_flore.set_shader_parameter("seul", 1.0)
+	_flore.set_shader_parameter("souffle", 0.3)
+	Halte.poser(self, _flore)
 
 
 func _fond() -> Array:
@@ -148,10 +176,10 @@ func assombrir(k: float) -> void:
 		# son cri souffle aussi la lampe de Soren ; elle repart en hoquetant
 		_lampe.hoqueter(3.4)
 	_sombre = k
-	_env.ambient_light_energy = lerpf(0.62, 0.10, k)
+	_env.ambient_light_energy = lerpf(CLARTE, 0.10, k)
 	_sien.ambient_light_energy = _env.ambient_light_energy
-	_env.fog_light_color = (AIRS[_air][0] as Color).darkened(0.9 * k)
-	_env.background_color = (AIRS[_air][0] as Color).darkened(0.35 + 0.6 * k)
+	_env.fog_light_color = (_air_de(_air)[0] as Color).darkened(0.9 * k)
+	_env.background_color = (_air_de(_air)[0] as Color).darkened(0.35 + 0.6 * k)
 	$JourVerre.light_energy = lerpf(0.75, 0.03, k)
 	_regler("sombre", k)
 	_flore.set_shader_parameter("sombre", k)
@@ -192,6 +220,7 @@ func _regler(nom: String, v: Variant) -> void:
 func _process(_dt: float) -> void:
 	var p := joueur.global_position
 	_regler("lueur", Effets.lueur)
+	_regler("pieds", Vector4(p.x, p.y, p.z, joueur.camera.global_basis.get_euler().y))
 	_regler("lueur_teinte", Effets.lueur_teinte)
 	for m: ShaderMaterial in [_flore] + Parasol._mats.values():
 		m.set_shader_parameter("joueur", p)

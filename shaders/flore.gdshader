@@ -7,6 +7,7 @@ uniform vec3 joueur = vec3(0.0, -999.0, 0.0);
 uniform vec4 lueur = vec4(0.0, -999.0, 0.0, 0.0);
 uniform vec3 lueur_teinte = vec3(1.0);
 uniform float souffle = 1.0;
+uniform float seul = 0.0;           // essai de solitude : plus froid, un peu éteint (les lueurs gardent leur couleur)
 uniform float sombre : hint_range(0.0, 1.0) = 0.0;
 uniform bool seme = true;
 uniform vec3 lumiere = vec3(0.35, 0.45, 0.42);
@@ -26,7 +27,7 @@ void vertex() {
 	vec3 ici = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	lum += feux(ici, normalize(feu_a.xyz - ici + 0.001)) * 0.9 + vec3(1.0, 0.92, 0.78) * faisceau(ici) * mix(0.30, 0.62, dur);
 	// jamais noir, jamais brûlé : ce qui est dur reste dans sa couleur
-	lum = max(lum, mix(vec3(0.17, 0.20, 0.28), vec3(0.26, 0.29, 0.40), dur) * (1.0 - 0.9 * sombre));
+	lum = max(lum, mix(vec3(0.17, 0.20, 0.28), vec3(0.26, 0.29, 0.40), dur) * (1.0 - 0.9 * sombre) * (1.0 - 0.35 * seul));
 	lum = mix(lum, 1.35 * lum / (1.0 + 0.85 * max(lum.r, max(lum.g, lum.b))), dur);
 	vif = 1.0 + 0.32 * respire(ici) + 1.15 * eveil(ici) + 1.6 * anneau(ici);
 	phase = (seme ? INSTANCE_CUSTOM.a : fract(o.x * 0.13 + o.z * 0.17)) * 6.283;
@@ -54,5 +55,7 @@ void fragment() {
 	float net = smoothstep(-0.02, 0.10, n.y * 0.85 + n.x * 0.30);
 	vec3 demi = mix(vec3(0.62 + 0.38 * n.y), mix(vec3(0.46, 0.50, 0.66), vec3(1.05), net), dur);
 	float bat = 0.90 + 0.10 * sin(TIME * 1.3 + phase * 3.0);
-	ALBEDO = COLOR.rgb * lum * demi * 1.25 + COLOR.rgb * COLOR.a * 1.05 * bat * vif * (1.0 - 0.45 * sombre);
+	vec3 mat_ = COLOR.rgb * lum * demi * 1.25;
+	mat_ = mix(vec3(dot(mat_, vec3(0.30, 0.55, 0.15))), mat_, 1.0 - 0.24 * seul) * mix(vec3(1.0), vec3(0.80, 0.94, 1.15), seul);
+	ALBEDO = mat_ + COLOR.rgb * COLOR.a * 1.05 * bat * vif * (1.0 - 0.45 * sombre);
 }
