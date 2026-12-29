@@ -53,6 +53,7 @@ Le modèle : `outils/blender/canon_body.py` (sculpture) et `outils/blender/g_can
 - `scenes/region/dunes_region.tscn` : la vraie première région, en blocs simples. Un groupe par salle (`D2_MerDeVerre`, `C3_SalleDesMoteurs`...).
 - `scenes/region/grottes.tscn` : les grottes sous le verre, chargées à part.
 - `scenes/region/aqueduc.tscn` : l'aqueduc oumé, chargé à part lui aussi.
+- `scenes/region/chutes.tscn` : le Défilé de l'ouest, première salle des Chutes suspendues (essai).
 - `scenes/region/arene.tscn` : l'arène de la Fouisseuse. Clique sur le nœud **Fouisseuse** pour régler sa vie, sa vitesse, ses dégâts et la durée du Frein.
 - `scenes/dunes.tscn` : la petite zone d'essai, pour le combat, les presses et la plateforme. Six terminaux oumés, au départ, mènent aux salles d'épreuve.
 - `scenes/epreuve_….tscn` : les six salles d'épreuve, une par pouvoir oumé. Bouton **Épreuves** sur l'écran de départ.
@@ -593,6 +594,49 @@ Sa vie est coupée en trois. À chaque tiers perdu, elle s'arrache au Frein et c
 
 Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé du Cœur, la voix de Maar, la porte de l'ouest et le terrier au sud.
 
+## Les Chutes suspendues (essai : le Défilé de l'ouest)
+
+La deuxième région, à peine commencée : une seule salle, pour juger l'ambiance. On y va par le bouton **Les Chutes** de l'écran de départ. Elle n'est pas encore reliée à l'arène, et ses deux portes restent fermées.
+
+**L'idée.** L'inverse des dunes : un canyon vertical, humide, vivant et lumineux, mais muet. La grande cascade est arrêtée net, ses éclaboussures et ses gouttes restent en l'air. Ce qui est figé ne bouge plus du tout ; le peu qui vit encore (l'eau du bassin, les plantes, les toiles) se remarque.
+
+**Ce qu'on y trouve, d'est en ouest :**
+
+- **le défilé** : une fente étroite et sombre, deux blocs coincés au-dessus, de grands cercles oumés gravés dans la roche, et un filet d'or au sol qui montre la route ;
+- **le cirque** : la cascade figée au nord, à l'ombre ; le bassin turquoise et la rivière ; la paroi sud en plein soleil ;
+- **les rochers suspendus** : le coup de mine des pirates a arraché un pan de paroi, et les blocs sont restés en l'air. Ils font un escalier jusqu'à la **corniche des séchoirs**, où les toiles des Oumé pendent encore (recoin) ;
+- **le chantier de la Main Noire**, au pied de la paroi sud, et le fil de mine qui court jusqu'à la plaie ;
+- **derrière la chute** : on passe de chaque côté des filets d'eau, jusqu'à une alcôve et une cache avec une réserve d'énergie (recoin) ;
+- **l'ancien chemin des Oumé** : des dalles dans le sable, puis des pas dans la rivière, jusqu'à la porte des Terrasses (fermée).
+
+Pas d'ennemi pour l'instant. Une volée de bêtes de falaise est arrêtée en plein virage au-dessus du bassin.
+
+**Les couleurs.** Falaises ocre chaud en strates, eau turquoise franche, verdure en deux verts, eau figée pâle et laiteuse. Le rouge reste aux portes fermées, le doré au chemin.
+
+**La lumière.** L'étoile est haute, au nord : la paroi sud est au soleil, le fond et la paroi nord dans une ombre qui tire vers le bleu, réchauffée par ce que renvoie la roche éclairée. L'ombre des parois est calculée d'avance, point par point ; une peau simplifiée du canyon porte ombre sur Soren et sur ce qui est construit. Des rais traversent le cirque devant la paroi à l'ombre.
+
+**Les sons.** Le vent en fond, l'écho du canyon sur les bruits de Soren, et de loin en loin une mine des pirates, sourde.
+
+| Pour changer | Où |
+|---|---|
+| La forme du canyon, la chute, les rochers, la corniche | `outils/chutes.py` (un volume qu'on creuse et qu'on remplit, comme les grottes) |
+| Les plantes et leur nombre, la volée, l'eau figée, les séchoirs, les buttes du fond | `outils/chutes_decor.py` |
+| Les portes, le chemin, le chantier, les jarres, les rais, le ciel, la brume | `outils/chutes_scene.py` |
+| Les couleurs de la roche, la mousse, l'ombre | `shaders/canyon.gdshader` |
+| L'eau arrêtée | `shaders/eau_figee.gdshader` |
+| Le ciel | `shaders/ciel_chutes.gdshader` |
+| Le vent, les mines au loin, l'eau où l'on patauge | `scripts/chutes.gd` |
+
+Pour refaire la salle :
+
+```
+python3 outils/chutes.py
+godot -s outils/vers_godot.gd -- /tmp/chutes.json /tmp/chutes.bin scenes/region/chutes/
+godot --headless -s outils/habits.gd -- chutes
+```
+
+La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai moteur d'image, les semis de plantes sont enregistrés vides.
+
 ## Les salles d'épreuve oumées
 
 Un essai, à part de l'aventure : on y teste chaque technologie oumée avant de décider où Soren la trouve. On y va par les six terminaux au départ de la zone d'essai, ou par le bouton **Épreuves** de l'écran de départ. Chaque salle est géométrique, à la façon de Tron, dessinée par les Oumé : trois ou quatre épreuves, puis une grande salle libre où un solide d'or attend en hauteur. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et un autre recommence ; chez le Frein et l'Écho, un troisième appelle deux Rôdeurs.
@@ -651,7 +695,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
-**À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
+**À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve ; l'ambiance des Chutes suspendues, dans le Défilé de l'ouest.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
