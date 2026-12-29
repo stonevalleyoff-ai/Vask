@@ -49,6 +49,16 @@ Les voix des bêtes, montées par `outils/sons_betes.py`, viennent de la même c
 | Tympane | Porcs, lion, chien, cheval | JarredGibb, roman_cgr, pnthr, metaepitome | 233151, 233153, 233155, 233173, 223978, 341178, 275388 |
 | Pas lourds | Choc sourd | Faulkin | 336487 |
 
+Les sons de la solitude (`sol_*.wav`), montés par `outils/sons_solitude.py`, viennent de la même collection, en CC0 :
+
+| Son | Auteur | Numéro |
+|---|---|---|
+| Air de la grotte, gouttes | corkob, eeriedescence, rucisko, northern87 | 392668, 419741, 343741, 369989 |
+| Pierre qui tombe, roche qui craque, grincement | 16coreyn, Bini_trns, jemburyturner | 381155, 354104, 273466 |
+| Vent et grondement | BenjaminNelan, Fasolt, Walter_Odington | 410369, 113173, 26189 |
+| Pas sur la pierre | KieranKeegan, IPaddeh, sturmankin | 422756, 422762, 422856, 273117 |
+| Piano | TylerAM | 389671 |
+
 Les bruits de casse, montés par `outils/sons_casse.py`, viennent de la même collection, en CC0 :
 
 | Son | Auteur | Numéro |

@@ -60,11 +60,38 @@ func son(nom: String) -> AudioStreamWAV:
 	return _sons[nom]
 
 
+## Les bruits de Soren lui-même. Là où le lieu résonne (Solitude), ils passent par l'écho : entendre revenir son propre bruit,
+## c'est sentir qu'il n'y a personne d'autre. Les bêtes et les pirates gardent leur son tel quel.
+const PROPRES := ["saut", "atterrir", "pas_mur", "glisse", "dash", "tir", "tir_charge", "eclats", "frein"]
+var echo := false
+
+
+func resonner(oui: bool) -> void:
+	echo = oui
+	if AudioServer.get_bus_index(&"Echo") >= 0:
+		return
+	AudioServer.add_bus()
+	var i := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(i, &"Echo")
+	AudioServer.set_bus_send(i, &"Master")
+	var r := AudioEffectReverb.new()
+	r.room_size = 0.78
+	r.damping = 0.5
+	r.spread = 1.0
+	r.hipass = 0.12
+	r.predelay_msec = 70.0
+	r.predelay_feedback = 0.25
+	r.dry = 1.0
+	r.wet = 0.3
+	AudioServer.add_bus_effect(i, r)
+
+
 func jouer(nom: String, db := -8.0, hauteur := 1.0) -> void:
 	if muet:
 		return
 	var v := _voix[_i]
 	_i = (_i + 1) % _voix.size()
+	v.bus = &"Echo" if echo and nom in PROPRES else &"Effets"
 	v.stream = _sons[nom]
 	v.volume_db = db
 	v.pitch_scale = hauteur * randf_range(0.95, 1.05)

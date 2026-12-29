@@ -82,8 +82,12 @@ func _montrees_changees() -> void:
 	$G6_Caverne/Harde.process_mode = Node.PROCESS_MODE_INHERIT if voit("g6") else Node.PROCESS_MODE_DISABLED
 
 
+func discret() -> bool:
+	return true
+
+
 func _fond() -> Array:
-	return ["grotte", -11.0]
+	return ["sol_fond", -18.0]
 
 
 func _entrer(s: Salle) -> void:

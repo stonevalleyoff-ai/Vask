@@ -65,6 +65,10 @@ func dire(t: String, duree := 3.5) -> void:
 func objectif(t: String, duree := 0.0) -> void:
 	_objectif = t
 	_reste = duree if duree > 0.0 else INF
+	var r := get_parent() as Region
+	if r and r.discret() and duree <= 0.0:
+		# la visière se tait : même une consigne ne reste que quelques secondes. Le scan la redonne.
+		_reste = 7.0 if t != "" else 0.0
 
 
 func _process(dt: float) -> void:
@@ -76,7 +80,9 @@ func _process(dt: float) -> void:
 	_reste -= dt
 	var efface := _reste <= 0.0
 	var r := get_parent() as Region
-	var t: String = r.conseil() if efface and joueur.scan and r else _objectif
+	var t := _objectif
+	if efface and joueur.scan and r:
+		t = _objectif if r.discret() and _objectif != "" else r.conseil()
 	if $Objectif.text != t:
 		$Objectif.text = t
 	$Objectif.modulate.a = 1.0 if not efface or joueur.scan else maxf(0.0, 1.0 + _reste * 1.5)

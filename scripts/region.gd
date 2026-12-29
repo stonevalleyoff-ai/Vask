@@ -108,6 +108,8 @@ func _ready() -> void:
 		joueur.orienter(normales[0].lacet)
 	add_child(Cassables.new())
 	Regard.poser(self)
+	if discret():
+		add_child(Solitude.new())
 	_butin = butin
 	butin = []
 	if venu.is_empty():
@@ -621,7 +623,16 @@ func _entrer(s: Salle) -> void:
 	_sauver()
 
 
+## Vrai : la zone joue la solitude. La visière ne dit rien d'elle-même (le conseil et les comptes ne viennent qu'au scan
+## ou sur la carte), et le lieu se tait pour laisser entendre Soren (voir Solitude). Pour l'instant, les grottes seulement.
+func discret() -> bool:
+	return false
+
+
 func _objectif() -> void:
+	if discret():
+		hud.objectif("")
+		return
 	# déjà vue : on rappelle seulement où l'on est, et ça s'efface. Le conseil revient en mode scan.
 	if _salle_neuve:
 		hud.objectif(conseil())

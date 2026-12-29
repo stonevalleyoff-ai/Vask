@@ -135,6 +135,18 @@ Bouton **Carte** en haut à gauche, touche M, ou bouton Select de la manette. C'
 
 **À refaire dès qu'une salle change de forme**, dans cet ordre : `godot --headless -s outils/plan.gd`, `python3 outils/plan.py` (il faut `pip install embreex scipy opencv-python triangle`, compter une minute), puis `godot --headless -s outils/plan_range.gd`. Une nouvelle zone s'ajoute dans `ZONES`, et ce qui la relie aux autres dans `LIAISONS` (avec la clé de la porte, s'il y en a une), en haut de `outils/plan.py`.
 
+## La solitude (essai, dans les grottes seulement)
+
+Un Metroidvania, c'est aussi être seul. Cet essai joue sur deux leviers, le son et la visière, dans les grottes uniquement (`discret()` dans `scripts/grottes.gd` ; les autres zones n'ont pas changé, pour comparer).
+
+- **Le lieu se tait.** Le fond sonore n'est plus qu'un air de grotte très bas, sans motif qui revient. Les gouttes tombent une à une, jamais au même endroit ni au même moment.
+- **On s'entend soi-même.** Le souffle de Soren dans son casque, plus net quand il s'arrête, plus court après une course, un coup ou un combat. Ses pas sur la pierre. Et l'écho de ses propres bruits (pas, saut, glissade, tirs) : les bêtes et les pirates, eux, gardent leur son tel quel.
+- **Le lointain.** Toutes les vingt à cinquante secondes, quelque part, un bruit qu'on n'identifie pas : une pierre qui tombe, la roche qui craque, un courant d'air. Jamais pendant un combat.
+- **Presque pas de musique.** Deux ou trois notes de piano, toutes les deux à quatre minutes, seulement quand tout est calme. En ré mineur, comme les cristaux chanteurs.
+- **La visière ne dit rien d'elle-même.** Le nom d'un lieu passe une fois quand on le découvre. Le conseil de la salle et les comptes de salles et de recoins n'apparaissent qu'en mode scan, ou sur la carte. Une consigne (un boss, une porte) s'efface au bout de sept secondes ; le scan la redonne.
+
+Réglages : `scripts/solitude.gd` (`GOUTTES`, `LOINTAIN`, `PIANO` : les silences entre deux sons ; `_respirer` : le souffle ; `_marcher` : les pas), `resonner` dans `scripts/sons.gd` (l'écho), `_fond` dans `scripts/grottes.gd` (le niveau du fond). Les sons sont montés par `outils/sons_solitude.py` à partir de vrais enregistrements.
+
 ## Ce qui se casse
 
 Les vases, jarres, caissettes, bidons, lampes du camp, piles de livres et coffres se brisent quand on tire dessus. Ils sont environ mille cinq cents.
