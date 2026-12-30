@@ -225,30 +225,6 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Zone d'essai"
 
-[node name="Chutes" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Les Chutes"
-
-[node name="Terrasses" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Les Terrasses"
-
-[node name="Bassins" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Les Bassins"
-
 [node name="Epreuves" type="Button" parent="Boite/Autres"]
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
@@ -256,6 +232,42 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Épreuves"
+
+[node name="LesChutes" type="HBoxContainer" parent="Boite"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Chutes" type="Button" parent="Boite/LesChutes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le Défilé"
+
+[node name="Terrasses" type="Button" parent="Boite/LesChutes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Les Terrasses"
+
+[node name="Bassins" type="Button" parent="Boite/LesChutes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Les Bassins"
+
+[node name="Sanctuaire" type="Button" parent="Boite/LesChutes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le sanctuaire"
 
 [node name="MiseAJour" type="Button" parent="Boite"]
 custom_minimum_size = Vector2(460, 58)

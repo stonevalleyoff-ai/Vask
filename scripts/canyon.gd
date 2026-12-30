@@ -9,6 +9,8 @@ extends Region
 @export var niveau_eau := -2.25
 ## Des bassins plus hauts que niveau_eau, en étages. Pour chacun, cinq nombres : x, z, rayon en x, rayon en z, niveau.
 @export var bassins := PackedFloat32Array()
+## Si ce n'est pas zéro : un bassin de la liste ne compte que jusqu'à cette profondeur sous son niveau (il y a des salles sèches en dessous).
+@export var bassins_fond := 0.0
 ## Combien de secondes Soren tient sans doublure étanche, de l'eau à la poitrine. 0 : l'eau n'est pas froide.
 ## Plus c'est profond, plus ça va vite : au fond d'un grand bassin, il tient trois fois moins.
 @export var froid := 0.0
@@ -104,7 +106,7 @@ func niveau(p: Vector3) -> float:
 	while i + 4 < bassins.size():
 		var dx := (p.x - bassins[i]) / bassins[i + 2]
 		var dz := (p.z - bassins[i + 1]) / bassins[i + 3]
-		if dx * dx + dz * dz < 1.0:
+		if dx * dx + dz * dz < 1.0 and (bassins_fond <= 0.0 or p.y > bassins[i + 4] - bassins_fond):
 			n = maxf(n, bassins[i + 4])
 		i += 5
 	return n

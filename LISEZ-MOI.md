@@ -616,7 +616,7 @@ Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé 
 
 La deuxième région, en cours : quatre salles pour l'instant, le Défilé de l'ouest, les Terrasses, les Bassins du bas et le sanctuaire de l'Ancre (sections suivantes). Son ambiance est validée.
 
-**Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Les Chutes** de l'écran de départ. La porte de l'ouest, au bout de la rivière, mène aux Terrasses (l'écran devient noir le temps de passer).
+**Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Le Défilé** de l'écran de départ. La porte de l'ouest, au bout de la rivière, mène aux Terrasses (l'écran devient noir le temps de passer).
 
 **L'idée.** L'inverse des dunes : un canyon vertical, humide, vivant et lumineux, mais muet. La grande cascade est arrêtée net, ses éclaboussures et ses gouttes restent en l'air. Ce qui est figé ne bouge plus du tout ; le peu qui vit encore (l'eau du bassin, les plantes, les toiles) se remarque.
 
@@ -751,28 +751,50 @@ Les bassins ont chacun leur niveau d'eau : `scripts/canyon.gd` en garde la liste
 
 La quatrième salle des Chutes, taillée dans la montagne derrière la grande chute. C'est là que Soren prend **l'Ancre**, son deuxième pouvoir oumé. Le gardien du sanctuaire n'est pas encore construit.
 
-**Comment on y va.** Par la porte qui bat, dans l'alcôve des Bassins (il faut le Frein). Pour l'essayer : le bouton **Les Bassins** de l'écran de départ donne déjà le Frein ; suivre le filet d'or jusque derrière la chute, charger le canon, tirer le Frein sur la porte.
+**C'est la salle d'essai du style « labyrinthe ».** Romain veut des niveaux pleins de passages, de galeries et de parcours, comme un terrain de jeu. Le sanctuaire a donc trois étages qui se recoupent partout, neuf salles et quatre recoins. Si l'essai est validé, la même idée s'appliquera aux Terrasses et aux Bassins.
 
-**Ce qu'on y trouve :**
+**Comment on y va.** Par la porte qui bat, dans l'alcôve des Bassins (il faut le Frein). Pour l'essayer tout de suite : le bouton **Le sanctuaire** de l'écran de départ.
 
-- **la nef** : deux rangs de colonnes, l'allée dallée, deux rigoles où l'eau s'est arrêtée, un puits de jour où des gouttes sont restées en l'air ;
-- **la chapelle du passeur** (recoin) : un passage sombre dans le mur nord de la nef, entre deux colonnes. Une statue au disque d'or, un éclat de mémoire ;
-- **la rotonde de l'Ancre** : une coupole, un grand puits de jour, une douve d'eau vive autour d'une estrade en étoile, et le **terminal de l'Ancre**. Rester devant : il envoie Soren dans la salle d'épreuve de l'Ancre (celle de la zone d'essai), et le ramène avec le pouvoir ;
-- **la paroi** : au fond de la rotonde, deux colonnes de pierres tombent sans fin du plafond. Avec l'Ancre, on les fige pour monter au balcon, comme dans l'épreuve ;
-- **le balcon du Seuil** : un Seuil endormi (un grand anneau de pierre, pour plus tard, avec le Passage), la porte du gardien (close), et une réserve d'énergie.
+**L'étage du milieu.**
+
+- **La nef** : deux rangs de colonnes, l'allée dallée, deux rigoles où l'eau s'est arrêtée, un puits de jour. Au bout de chaque rigole, un **avaloir** : on peut s'y laisser tomber dans les conduits.
+- **La rotonde de l'Ancre** : la coupole, le grand puits de jour, la douve d'eau vive, l'estrade en étoile et le **terminal de l'Ancre**. Rester devant : il envoie Soren dans la salle d'épreuve de l'Ancre, et le ramène avec le pouvoir. Cinq arches s'ouvrent dans son mur, six fenêtres au-dessus, et deux rampes descendent du bord de la douve vers les conduits.
+- **Le déambulatoire** : un couloir qui fait tout le tour de la rotonde, de la nef à la nef. Deux **loges** en hauteur, dans son mur : il faut sauter et grimper. Celle du nord est un recoin (un éclat).
+- **La chapelle du passeur** (recoin), derrière le mur nord de la nef : une statue au disque d'or, un éclat, et **l'escalier** qui monte à la tribune du nord.
+- **Le cellier**, derrière le mur sud : des jarres, et un **puits** qui tombe dans les conduits.
+
+**L'étage du bas.**
+
+- **Les conduits** : deux couloirs sous les rigoles de la nef, deux traverses, un bras vers le puits du cellier. L'eau y est figée partout, au sol et en filets au plafond.
+- **La citerne**, sous le seuil. Derrière sa porte basse, **la cheminée** : douze mètres, deux murs face à face. En rebondissant d'un mur à l'autre, on sort tout en haut, dans la tribune du sud.
+- **La crypte de l'Ancre** (recoin), sous l'estrade du terminal : un couloir étroit part de la traverse de l'ouest. Un éclat.
+
+**L'étage du haut.**
+
+- **Les deux tribunes**, de chaque côté de la nef, avec une fenêtre au-dessus de chaque colonne. Les **chapiteaux** sont larges : on passe de la fenêtre au chapiteau de plain-pied, puis on saute de l'un à l'autre.
+- **Le pont** entre les deux tribunes : son milieu est tombé, il faut sauter.
+- **La fosse**, dans la tribune du sud : le sol est tombé sur cinq mètres. On saute, on court sur le mur, ou on descend et on remonte.
+- **Les galeries** : chaque tribune continue autour de la rotonde, et ses fenêtres donnent sur le terminal.
+- **Le nid du veilleur** (recoin), au bout de la tribune du nord : une marche haute de deux mètres, puis une fenêtre juste au-dessus de la porte d'entrée. Un éclat.
+
+**Avec l'Ancre.** Au fond de la rotonde, deux colonnes de pierres tombent sans fin du plafond. On les fige pour monter au **balcon du Seuil** : un Seuil endormi (pour plus tard, avec le Passage), la porte du gardien (close), et une réserve d'énergie.
 
 **L'Ancre dans l'aventure.** Une fois prise, elle est gardée avec la partie (`ancre`, dans `scripts/region.gd`) : chaque zone pose alors le pouvoir à côté de Soren (`donner_ancre`), et son bouton apparaît à côté de celui du Frein. Elle ne fige que les pierres qui tombent (`scripts/bloc_chute.gd`) : il n'y en a pour l'instant qu'au sanctuaire.
 
-**La lumière.** Sous la montagne, la roche ne reçoit pas de vraie lumière : elle est peinte d'avance. La liste `LAMPES` de `outils/sanctuaire.py` dit où sont les lampes oumées (place, force, portée) ; la roche s'éclaire autour, la mousse n'y pousse que là, et une vraie lampe est posée au même endroit pour ce qui est construit et pour le bras de Soren. Les deux puits de jour sont de vrais trous dans la montagne, dans l'axe de l'étoile.
+**La lumière.** Sous la montagne, la roche ne reçoit pas de vraie lumière : elle est peinte d'avance. La liste `LAMPES` de `outils/sanctuaire.py` dit où sont les lampes oumées (place, force, portée, et s'il y a aussi une vraie lampe pour ce qui est construit). La roche s'éclaire autour, la mousse n'y pousse que là. Les deux puits de jour sont de vrais trous dans la montagne, dans l'axe de l'étoile.
+
+**L'eau.** Il n'y en a que dans la douve. `scripts/canyon.gd` la connaît par sa liste `bassins`, et `bassins_fond` l'empêche de noyer la crypte, qui est juste en dessous.
 
 **Les sons.** Presque plus de vent, et les mines des pirates sont plus fortes et plus fréquentes : ils creusent tout près (`vent`, `mines_plus`, `mines_attente`, à la fin de `outils/sanctuaire_scene.py`).
 
 | Pour changer | Où |
 |---|---|
-| Les salles creusées (nef, rotonde, douve, balcon, chapelle), les puits de jour, les lampes | `outils/sanctuaire.py` |
-| Les colonnes, l'estrade, le terminal, les pierres qui tombent, le Seuil, les portes, les objets cachés | `outils/sanctuaire_scene.py` |
+| Tout ce qui est creusé : salles, couloirs, étages, puits de jour, lampes. Les outils sont en haut du fichier : `boite`, `tunnel` (un couloir droit, qui peut monter), `secteur` (un morceau d'anneau autour de la rotonde), `rayon` (un passage qui part de son centre) | `outils/sanctuaire.py` |
+| Ce qui est construit : colonnes et chapiteaux, pont, estrade, terminal, pierres qui tombent, Seuil, cadres des passages, pilastres, dalles, objets cachés, salles et points de reprise | `outils/sanctuaire_scene.py` |
 | Le départ vers une salle d'épreuve et le retour | `_terminal`, dans `scripts/canyon.gd` : il marche pour tout terminal dont `epreuve` est rempli |
 | La porte qui bat | `scripts/porte_battante.gd` (`hauteur`, et la durée vient du Frein) |
+
+La grille de cette salle est deux fois plus fine que celle des autres (`PAS = .5`) : les couloirs sont étroits. Largeurs qui marchent : 2,2 m pour un couloir, 2,6 m pour une cheminée à rebonds, 2 m de haut au moins sous plafond.
 
 Pour refaire la salle (la deuxième commande sans `--headless`) :
 
