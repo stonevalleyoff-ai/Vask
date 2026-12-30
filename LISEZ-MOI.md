@@ -612,33 +612,58 @@ Sa vie est coupée en trois. À chaque tiers perdu, elle s'arrache au Frein et c
 
 Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé du Cœur, la voix de Maar, la porte de l'ouest et le terrier au sud.
 
-## La cité suspendue (essai ; direction choisie par Romain le 30 décembre)
+## La cité suspendue (l'ambiance est validée par Romain le 30 décembre)
 
-La nouvelle direction des Chutes. **Un seul gouffre immense, et le labyrinthe accroché à ses parois** au lieu d'être creusé dedans : on voit toujours le ciel, l'eau et le vide. Pour l'essayer : le bouton **La cité suspendue** de l'écran de départ. Soren y a le Frein et l'Ancre. C'est un essai à part : il n'est relié à rien, et les autres salles des Chutes n'ont pas changé. S'il plaît, les Terrasses, les Bassins et le sanctuaire seront refondus dedans, et le Défilé restera l'entrée.
+**Un seul gouffre immense, et le labyrinthe accroché à ses parois** au lieu d'être creusé dedans : on voit toujours le ciel, l'eau et le vide. Les Terrasses, les Bassins et le sanctuaire de l'Ancre ont été refondus dedans : tout tient dans une seule scène, sans écran noir. On y arrive par la porte ouest du Défilé. Sur l'écran de départ : **La cité suspendue**, et un départ direct dans **Les jardins**, **Les bassins** et **Le sanctuaire** (Soren y a le Frein et les Semelles de verre ; l'Ancre se gagne dans le sanctuaire).
 
-**Le repère, c'est la grande cascade figée**, au centre, visible de partout. Elle est creuse : trente-trois dalles en l'air y montent du bassin jusqu'aux toits, et quatre ponts y mènent (un est cassé).
+**Le repère, c'est la grande cascade figée**, au centre, visible de partout. Elle est creuse : trente-trois dalles en l'air y montent du bassin jusqu'aux toits, et quatre ponts y mènent (un est cassé). En bas, elle traverse la voûte du sanctuaire et s'arrête au-dessus du terminal.
 
 | Étage | Hauteur | Son air | Ses toiles | Ce qu'on y trouve |
 |---|---|---|---|---|
-| Les toits | 16 à 21 m | soleil, vent, bêtes qui volent | indigo | des maisons qu'on traverse ou qu'on escalade, des rochers en l'air, une passerelle cassée, les séchoirs |
-| La cité | 0 à 5 m | brume blanche | prune | deux rues l'une sur l'autre, la tour à grimper, le chemin des toits, la galerie derrière le rideau d'eau |
-| Les berges | -20 m | ombre froide, presque le silence | jade | le bassin glacé, le grand rideau figé, des galeries sous le surplomb |
+| Les toits et les jardins | 16 à 31 m | soleil, vent, bêtes qui volent | indigo | la fente (l'arrivée), les maisons des toits, les ateliers, les séchoirs, et les jardins : une grande brèche à l'ouest, en gradins, avec ses cultures et ses rigoles |
+| La cité | 0 à 5 m | brume blanche | prune | deux rues l'une sur l'autre, la tour à grimper, le chemin des toits, le quartier de l'est |
+| Les berges et les bassins | -20 à -11 m | ombre froide | jade | le grand rideau figé, la maison sans porte, et la grotte des bassins sous le quartier de l'est |
+| Le sanctuaire | -48 à -26 m | presque le silence | jade | un anneau au-dessus de l'eau, l'île et le terminal de l'Ancre |
 
-**Monter et descendre** : l'intérieur de la cascade ; l'escalier des tisserands (des séchoirs à la rue haute) ; l'escalier de l'eau (de la rue basse aux berges) ; la cheminée à rebonds (du quartier de l'est aux toits) ; la tour du sud ; et les **toiles roses**, tendues au-dessus du vide, où l'on rebondit (rose = rebond, comme les champignons des grottes).
+### Les passages sont des parcours
 
-**Trois recoins** : la loge du guetteur (à mi-hauteur de la cheminée), la réserve des tisserands (dans la galerie du rideau), la maison sans porte (sur les berges, on y entre par le toit). **La terrasse du ciel** ne s'atteint qu'avec l'Ancre, en figeant les pierres qui tombent.
+Demande de Romain : on passe d'un quartier à l'autre en sautant, en glissant et en courant sur les murs.
 
-**L'air change avec la hauteur**, sans porte ni écran noir : `ETAGES`, en haut de `scripts/cite.gd` (couleur et densité de la brume, lumière, vent). Deux nappes de brume cachent un étage à l'autre (`scripts/brume.gd`, `shaders/brume.gdshader`).
+| Parcours | De | À | Ce qu'on y fait |
+|---|---|---|---|
+| La fente | le Défilé | les toits | glisser sous une dalle basse, courir sur le mur au-dessus d'un trou |
+| La course du vent | les toits | les ateliers et les jardins | trois rochers en l'air et deux murs, au-dessus du vide |
+| La grande rigole | les jardins | les séchoirs | une glissade sur l'eau figée, avec un saut |
+| Le toboggan des tisserands | les séchoirs | la rue haute | une glissade dans la roche |
+| La galerie du rideau | le quartier de l'est | la rue basse | un trou à sauter, un mur à courir, une poutre basse |
+| Le déversoir | le quartier de l'est | les bassins | une poutre basse, un mur à courir, puis une glissade |
+| Le trop-plein | les bassins | les berges | une glissade le long des cuves |
+| La grande coulée | la rue basse | les berges | la plus raide, avec un saut |
+| La vis | les berges | le sanctuaire | la porte qui bat (il faut le Frein), puis la plus longue glissade |
+| L'anneau | l'entrée du sanctuaire | l'île du terminal | deux murs à courir, puis des piliers |
+| Le puits | le sanctuaire | la cascade | avec l'Ancre : figer une pierre, atteindre la toile rose, remonter d'un bond. La trappe s'ouvre dès qu'on a l'Ancre |
 
-**La carte** montre le gouffre de côté, comme une coupe, avec la couleur de chaque étage (`ETAGES` dans `scripts/carte_holo.gd`). Les quatre autres salles des Chutes n'ont pas de carte.
+Dans les galeries, tomber ne coûte rien : les trous ont des marches pour revenir au départ. Au-dessus du gouffre, on tombe un étage plus bas et on remonte par la cascade, la cheminée ou les **toiles roses** (rose = rebond). Les murs où l'on court sont droits, en pierre claire, avec un filet d'or à hauteur des pieds.
 
-**La palette** : pierre crème et gris bleu, mousse vert profond, eau turquoise. La roche des Chutes (`shaders/canyon.gdshader`) prend maintenant ses couleurs en réglages ; sans rien préciser, ce sont celles du Défilé. Celles de la cité sont dans `PALETTE`, à la fin de `outils/cite_scene.py`.
+**Glisser** : les coulées sont dans le groupe `verre`, comme les pistes de la grande descente. Avec les Semelles de verre, Soren y surfe tout seul (20 à 24 m/s en bas).
+
+**Cinq recoins** : la loge du guetteur (à mi-hauteur de la cheminée), la réserve des tisserands (au fond du deuxième trou de la galerie du rideau), la maison sans porte (on y entre par le toit), la remise des plongeurs (dans la grotte des bassins : la doublure étanche), la niche du sanctuaire. Une réserve d'énergie est au fond de la grande cuve : sans la doublure, le froid chasse Soren. **La terrasse du ciel** ne s'atteint qu'avec l'Ancre.
+
+**L'air change avec la hauteur** : `ETAGES`, en haut de `scripts/cite.gd` (couleur et densité de la brume, lumière, vent). Le même script ne dessine pas le gouffre quand on est dans le sanctuaire, et l'inverse (`PLAFOND`).
+
+**La carte** montre le gouffre de côté, comme une coupe, avec la couleur de chaque étage (`ETAGES` dans `scripts/carte_holo.gd`). Le Défilé n'a pas encore de carte.
+
+**La palette** : pierre crème et gris bleu, mousse vert profond, eau turquoise. La roche des Chutes (`shaders/canyon.gdshader`) prend ses couleurs en réglages ; sans rien préciser, ce sont celles du Défilé. Celles de la cité sont dans `PALETTE`, à la fin de `outils/cite_scene.py`.
 
 | Pour changer | Où |
 |---|---|
-| Tout ce qui est sculpté : rues (`corniche`), maisons (`maison`), escaliers dans la roche (`rampe`), passages (`boite`), cascade, rochers, lampes, fanions. Tout se place par un angle (0 = est, 90 = nord) et une distance à la paroi | `outils/cite.py` |
-| Les dalles de la cascade, les ponts, les toiles roses, les marches, les objets cachés, les salles, la décoration des maisons, la palette | `outils/cite_scene.py` |
-| Les toiles roses (hauteur du rebond : `rebond`) | `scripts/toile_tendue.gd` |
+| Tout ce qui est sculpté. Tout se place par un angle (0 = est, 90 = nord) et une distance à la paroi : rues (`corniche`), maisons (`maison`), passages (`boite`), trous (`fosse`), jardins (`jardins`, `RJ`), grotte et cuves (`grotte`, `CUVES`), sanctuaire (`sanctuaire`) | `outils/cite.py` |
+| Une glissade : ses points, puis `couloir` (creuse la roche) et `coulee` (pose l'eau figée ; `ruptures` = les endroits où il faut sauter) | `outils/cite.py` : `TISS`, `COUL_`, `DEV_`, `BASS_`, `VIS`, `RIG_` |
+| Un mur où courir : `pan`. Pas plus de 11 m de vide, sinon Soren retombe avant le bout | `outils/cite_scene.py` |
+| Les dalles, les ponts, les toiles roses, les objets cachés, les salles, la décoration, la palette, les parcours du robot (`ROUTES`) | `outils/cite_scene.py` |
+| La hauteur des rebonds : `rebond` | `scripts/toile_tendue.gd` |
+
+La roche est découpée en huit morceaux (`MORCEAUX`), pour que le téléphone ne dessine que ceux qu'il a devant lui.
 
 Pour refaire la salle (la deuxième commande sans `--headless`), puis la carte si les sols ont bougé (voir **La carte**) :
 
@@ -650,7 +675,7 @@ godot --headless -s outils/habits.gd -- cite
 
 ## Les Chutes suspendues : le Défilé de l'ouest
 
-La deuxième région, en cours : quatre salles pour l'instant, le Défilé de l'ouest, les Terrasses, les Bassins du bas et le sanctuaire de l'Ancre (sections suivantes). Son ambiance est validée.
+La deuxième région, en cours : le Défilé de l'ouest, qui mène à la cité suspendue (section d'avant).
 
 **Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Le Défilé** de l'écran de départ. La porte de l'ouest, au bout de la rivière, mène aux Terrasses (l'écran devient noir le temps de passer).
 
@@ -663,7 +688,7 @@ La deuxième région, en cours : quatre salles pour l'instant, le Défilé de l'
 - **les rochers suspendus** : le coup de mine des pirates a arraché un pan de paroi, et les blocs sont restés en l'air. Ils font un escalier jusqu'à la **corniche des séchoirs**, où les toiles des Oumé pendent encore (recoin) ;
 - **le chantier de la Main Noire**, au pied de la paroi sud, et le fil de mine qui court jusqu'à la plaie ;
 - **derrière la chute** : on passe de chaque côté des filets d'eau, jusqu'à une alcôve et une cache avec une réserve d'énergie (recoin) ;
-- **l'ancien chemin des Oumé** : des dalles dans le sable, puis des pas dans la rivière, jusqu'à la porte des Terrasses.
+- **l'ancien chemin des Oumé** : des dalles dans le sable, puis des pas dans la rivière, jusqu'à la porte de la cité.
 
 **Qui s'y trouve.** Quatre dynamiteurs de la Main Noire sur leur chantier, que les pirates ont nivelé : un fait sa ronde, un travaille au pied de la paroi, deux traînent près du conteneur, et un drone veille au-dessus de l'échafaudage. Ils se battent comme ceux des dunes (abris, contournement, grenades). Une volée de bêtes de falaise est arrêtée en plein virage au-dessus du bassin ; sept autres, bien vivantes, tournent haut dans le cirque et battent des ailes de temps en temps (`scripts/voliers.gd`).
 
@@ -694,7 +719,7 @@ godot --headless -s outils/habits.gd -- chutes
 
 La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai moteur d'image, les semis de plantes sont enregistrés vides. Si le chantier change de place ou de forme, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
 
-**Les outils communs aux salles des Chutes.** Chaque salle a son fichier (`outils/chutes.py`, `outils/terrasses.py`, `outils/bassins.py`, `outils/sanctuaire.py`) qui dessine son plan, puis appelle dans l'ordre :
+**Les outils communs aux salles des Chutes.** Chaque salle a son fichier (`outils/chutes.py`, `outils/cite.py`, et les trois anciennes) qui dessine son plan, puis appelle dans l'ordre :
 
 | Fichier | Ce qu'il fait |
 |---|---|
@@ -707,6 +732,8 @@ La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai mo
 Une salle de plus dans les Chutes, c'est donc un fichier de plan, un fichier de scène, et une ligne dans `SCENES` et `NOMS` de `scripts/region.gd`.
 
 ## Les Chutes suspendues : les Terrasses
+
+**Refondu dans la cité suspendue (plus haut).** Cette salle n'est plus sur le chemin ni sur l'écran de départ. Elle reste de côté dans le projet, et une partie sauvée ici reprend à l'entrée de la cité.
 
 La deuxième salle des Chutes : les cultures et les séchoirs des Oumé, en gradins. C'est un lieu sans ennemi, fait pour se promener et fouiller.
 
@@ -744,6 +771,8 @@ godot --headless -s outils/habits.gd -- terrasses
 Une chose à savoir : la peau qui porte ombre est faite ici à partir du volume entier. Une peau plus grossière coupait les angles des gradins et les mettait à l'ombre.
 
 ## Les Chutes suspendues : les Bassins du bas
+
+**Refondu dans la cité suspendue (plus haut).** Cette salle n'est plus sur le chemin ni sur l'écran de départ. Elle reste de côté dans le projet, et une partie sauvée ici reprend à l'entrée de la cité.
 
 La troisième salle des Chutes : le fond du gouffre, sous les Terrasses. Un lieu sans ennemi, avec une eau glacée et un nouvel équipement.
 
@@ -784,6 +813,8 @@ godot --headless -s outils/habits.gd -- bassins
 Les bassins ont chacun leur niveau d'eau : `scripts/canyon.gd` en garde la liste (`bassins`), et le grand bassin est au niveau de la zone (`niveau_eau`).
 
 ## Les Chutes suspendues : le sanctuaire de l'Ancre
+
+**Refondu dans la cité suspendue (plus haut).** Cette salle n'est plus sur le chemin ni sur l'écran de départ. Elle reste de côté dans le projet, et une partie sauvée ici reprend à l'entrée de la cité.
 
 La quatrième salle des Chutes, taillée dans la montagne derrière la grande chute. C'est là que Soren prend **l'Ancre**, son deuxième pouvoir oumé. Le gardien du sanctuaire n'est pas encore construit.
 
@@ -900,7 +931,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
-**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène.
+**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

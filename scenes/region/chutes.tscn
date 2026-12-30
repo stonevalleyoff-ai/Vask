@@ -1314,12 +1314,12 @@ taille = Vector3(2.2, 3.4, 14)
 matiere = 1
 nu = true
 
-[node name="VersLesTerrasses" type="Node3D" parent="CH5_PorteDesTerrasses"]
+[node name="VersLaCite" type="Node3D" parent="CH5_PorteDesTerrasses"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -148.200, 0.500, -0.832)
 script = ExtResource("passage")
 taille = Vector3(2.4, 9, 5.2)
-vers = "terrasses"
-code = "te1"
+vers = "cite"
+code = "ci0"
 entree = "defile"
 
 [node name="Arrivee_terrasses" type="Marker3D" parent="."]

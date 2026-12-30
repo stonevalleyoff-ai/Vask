@@ -52,9 +52,11 @@ func _physics_process(dt: float) -> void:
 	# tant qu'elle bat, elle ne se lève jamais de plus d'une main : on ne passe pas dessous
 	var but := _base + Vector3(0, hauteur * smoothstep(0.0, 1.0, k) + (0.0 if ralentie() else absf(sin(_t * 38.0)) * 0.42 * (1.0 - k)), 0)
 	_mat.albedo_color = Lisere.LENT if ralentie() else Lisere.DANGER
+	if ralentie():
+		but.y = maxf(but.y, position.y)      # retenue, elle ne fait que monter, même si Soren pousse déjà dessus
 	if j and but.y < position.y - 0.0001:
 		var g := global_position + (but - position)
-		if j.global_position.y < g.y - taille.y * 0.5 + 0.1 and Lisere.touche(j, g - Vector3(0, 0.06, 0), taille, -0.02):
+		if j.global_position.y < g.y - taille.y * 0.5 + 0.1 and Lisere.touche(j, j.global_position - global_basis.inverse() * (j.global_position - g + Vector3(0, 0.06, 0)), taille, -0.02):
 			return                # elle attend que Soren soit passé
 	_k = k
 	position = but

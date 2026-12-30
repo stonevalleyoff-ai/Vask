@@ -8,8 +8,9 @@ const OR := Color("ffd45a")
 const CLAIR := Color("fdf8dc")
 ## Une lumière par zone ; l'or reste pour Soren et pour les passages.
 const TEINTES := {"dunes": Color(0.40, 0.72, 1.0), "grottes": Color(0.20, 0.92, 0.70), "aqueduc": Color(0.26, 0.62, 1.0), "temple": Color(0.70, 0.64, 1.0), "arene": Color(0.62, 0.88, 0.48), "cite": Color(0.55, 0.90, 0.95)}
-## La cité suspendue est toute en hauteur : une lumière par étage, celle de ses toiles. Indigo en haut, prune au milieu, jade en bas.
-const ETAGES := {"ci1": Color(0.52, 0.62, 1.0), "ci2": Color(0.52, 0.62, 1.0), "ci3": Color(0.52, 0.62, 1.0), "ci9": Color(0.52, 0.62, 1.0), "ci4": Color(0.90, 0.50, 1.0), "ci5": Color(0.90, 0.50, 1.0), "ci6": Color(0.90, 0.50, 1.0), "ci8": Color(0.25, 0.95, 0.65), "ci8b": Color(0.25, 0.95, 0.65)}
+## La cité suspendue est toute en hauteur : une lumière par étage, celle de ses toiles. Indigo en haut, prune au milieu, jade en bas, bleu dans le sanctuaire.
+const ETAGES := {"ci1": Color(0.52, 0.62, 1.0), "ci2": Color(0.52, 0.62, 1.0), "ci3": Color(0.52, 0.62, 1.0), "ci9": Color(0.52, 0.62, 1.0), "ci4": Color(0.90, 0.50, 1.0), "ci5": Color(0.90, 0.50, 1.0), "ci6": Color(0.90, 0.50, 1.0), "ci8": Color(0.25, 0.95, 0.65), "ci8b": Color(0.25, 0.95, 0.65),
+	"ci0": Color(0.52, 0.62, 1.0), "ci10": Color(0.52, 0.62, 1.0), "ci16": Color(0.90, 0.50, 1.0), "ci11": Color(0.25, 0.95, 0.65), "ci11b": Color(0.25, 0.95, 0.65), "ci12": Color(0.35, 0.70, 1.0), "ci12b": Color(0.35, 0.70, 1.0)}
 const NOMS := {"dunes": "Les Dunes de verre", "grottes": "Les grottes", "aqueduc": "L'aqueduc", "temple": "Le temple", "arene": "L'arène", "cite": "La cité suspendue"}
 static var _plan: PlanMonde
 ## Les salles déjà montrées : les nouvelles se construisent sous les yeux du joueur.

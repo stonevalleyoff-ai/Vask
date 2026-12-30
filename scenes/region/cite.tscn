@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/bloc_chute.gd" id="chute"]
 [ext_resource type="Script" path="res://scripts/toile_tendue.gd" id="toile"]
 [ext_resource type="Script" path="res://scripts/brume.gd" id="brume"]
+[ext_resource type="Script" path="res://scripts/terminal.gd" id="terminal"]
+[ext_resource type="Script" path="res://scripts/porte_battante.gd" id="battante"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/region/cite_habits.scn" id="habits"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
@@ -23,11 +25,27 @@
 [ext_resource type="Shader" path="res://shaders/ciel_chutes.gdshader" id="sciel"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
 [ext_resource type="Texture2D" path="res://modeles/facettes.png" id="facettes"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite.res" id="x_roche_cite"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_0.res" id="x_roche_cite_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_1.res" id="x_roche_cite_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_2.res" id="x_roche_cite_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_3.res" id="x_roche_cite_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_4.res" id="x_roche_cite_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_5.res" id="x_roche_cite_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_6.res" id="x_roche_cite_6"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_7.res" id="x_roche_cite_7"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/glisse.res" id="x_glisse"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute.res" id="x_fige_chute"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute_1.res" id="x_fige_chute_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute_2.res" id="x_fige_chute_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute_3.res" id="x_fige_chute_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute_4.res" id="x_fige_chute_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute_5.res" id="x_fige_chute_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute_6.res" id="x_fige_chute_6"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/sechoirs.res" id="x_sechoirs"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_55_2.res" id="x_herbe_55_2"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_55_3.res" id="x_herbe_55_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_53_2.res" id="x_herbe_53_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_53_3.res" id="x_herbe_53_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_54_2.res" id="x_herbe_54_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_54_3.res" id="x_herbe_54_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_61_1.res" id="x_herbe_61_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_61_2.res" id="x_herbe_61_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_61_3.res" id="x_herbe_61_3"]
@@ -35,7 +53,6 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_62_3.res" id="x_herbe_62_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_63_2.res" id="x_herbe_63_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_63_3.res" id="x_herbe_63_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_64_3.res" id="x_herbe_64_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_65_1.res" id="x_herbe_65_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_65_2.res" id="x_herbe_65_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_65_3.res" id="x_herbe_65_3"]
@@ -47,139 +64,164 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_72_3.res" id="x_herbe_72_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_72_4.res" id="x_herbe_72_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_73_1.res" id="x_herbe_73_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_73_2.res" id="x_herbe_73_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_73_3.res" id="x_herbe_73_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_73_4.res" id="x_herbe_73_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_74_2.res" id="x_herbe_74_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_74_3.res" id="x_herbe_74_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_74_4.res" id="x_herbe_74_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_75_1.res" id="x_herbe_75_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_75_4.res" id="x_herbe_75_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_81_1.res" id="x_herbe_81_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_81_2.res" id="x_herbe_81_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_81_3.res" id="x_herbe_81_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_81_4.res" id="x_herbe_81_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_82_1.res" id="x_herbe_82_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_82_3.res" id="x_herbe_82_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_82_4.res" id="x_herbe_82_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_83_1.res" id="x_herbe_83_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_83_2.res" id="x_herbe_83_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_83_3.res" id="x_herbe_83_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_83_4.res" id="x_herbe_83_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_84_1.res" id="x_herbe_84_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_84_2.res" id="x_herbe_84_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_84_3.res" id="x_herbe_84_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_84_4.res" id="x_herbe_84_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_85_1.res" id="x_herbe_85_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_85_4.res" id="x_herbe_85_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_91_2.res" id="x_herbe_91_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_91_3.res" id="x_herbe_91_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_92_1.res" id="x_herbe_92_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_92_2.res" id="x_herbe_92_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_92_3.res" id="x_herbe_92_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_93_2.res" id="x_herbe_93_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_94_4.res" id="x_herbe_94_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_95_1.res" id="x_herbe_95_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_95_2.res" id="x_herbe_95_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_95_3.res" id="x_herbe_95_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_95_4.res" id="x_herbe_95_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_55_2.res" id="x_fougere_55_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_102_1.res" id="x_herbe_102_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_102_2.res" id="x_herbe_102_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/herbe_102_3.res" id="x_herbe_102_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_53_2.res" id="x_fougere_53_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_53_3.res" id="x_fougere_53_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_61_3.res" id="x_fougere_61_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_62_2.res" id="x_fougere_62_2"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_62_3.res" id="x_fougere_62_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_63_2.res" id="x_fougere_63_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_63_3.res" id="x_fougere_63_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_64_3.res" id="x_fougere_64_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_65_1.res" id="x_fougere_65_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_65_2.res" id="x_fougere_65_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_71_2.res" id="x_fougere_71_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_71_3.res" id="x_fougere_71_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_71_4.res" id="x_fougere_71_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_72_3.res" id="x_fougere_72_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_72_4.res" id="x_fougere_72_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_73_1.res" id="x_fougere_73_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_73_2.res" id="x_fougere_73_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_73_3.res" id="x_fougere_73_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_73_4.res" id="x_fougere_73_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_74_2.res" id="x_fougere_74_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_74_3.res" id="x_fougere_74_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_74_4.res" id="x_fougere_74_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_75_1.res" id="x_fougere_75_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_75_4.res" id="x_fougere_75_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_81_3.res" id="x_fougere_81_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_83_3.res" id="x_fougere_83_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_83_4.res" id="x_fougere_83_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_84_3.res" id="x_fougere_84_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_84_4.res" id="x_fougere_84_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_85_4.res" id="x_fougere_85_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_91_2.res" id="x_fougere_91_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_92_1.res" id="x_fougere_92_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_92_2.res" id="x_fougere_92_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_94_4.res" id="x_fougere_94_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_95_2.res" id="x_fougere_95_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_95_3.res" id="x_fougere_95_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_95_4.res" id="x_fougere_95_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_55_2.res" id="x_buisson_55_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_102_2.res" id="x_fougere_102_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fougere_102_3.res" id="x_fougere_102_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_53_2.res" id="x_buisson_53_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_61_1.res" id="x_buisson_61_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_61_2.res" id="x_buisson_61_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_61_3.res" id="x_buisson_61_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_63_2.res" id="x_buisson_63_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_63_3.res" id="x_buisson_63_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_64_3.res" id="x_buisson_64_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_64_2.res" id="x_buisson_64_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_65_1.res" id="x_buisson_65_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_65_2.res" id="x_buisson_65_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_65_3.res" id="x_buisson_65_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_65_4.res" id="x_buisson_65_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_71_1.res" id="x_buisson_71_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_71_2.res" id="x_buisson_71_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_71_3.res" id="x_buisson_71_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_72_3.res" id="x_buisson_72_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_72_4.res" id="x_buisson_72_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_74_2.res" id="x_buisson_74_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_74_3.res" id="x_buisson_74_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_75_1.res" id="x_buisson_75_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_75_4.res" id="x_buisson_75_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_81_2.res" id="x_buisson_81_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_81_3.res" id="x_buisson_81_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_81_4.res" id="x_buisson_81_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_83_3.res" id="x_buisson_83_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_83_4.res" id="x_buisson_83_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_82_3.res" id="x_buisson_82_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_84_3.res" id="x_buisson_84_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_85_1.res" id="x_buisson_85_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_85_4.res" id="x_buisson_85_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_91_2.res" id="x_buisson_91_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_92_1.res" id="x_buisson_92_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_92_2.res" id="x_buisson_92_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_92_3.res" id="x_buisson_92_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_94_4.res" id="x_buisson_94_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_95_1.res" id="x_buisson_95_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_95_2.res" id="x_buisson_95_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_95_3.res" id="x_buisson_95_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_95_4.res" id="x_buisson_95_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_55_2.res" id="x_coussin_55_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_102_1.res" id="x_buisson_102_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/buisson_102_2.res" id="x_buisson_102_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_53_2.res" id="x_coussin_53_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_53_3.res" id="x_coussin_53_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_54_3.res" id="x_coussin_54_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_61_1.res" id="x_coussin_61_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_61_2.res" id="x_coussin_61_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_61_3.res" id="x_coussin_61_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_62_2.res" id="x_coussin_62_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_63_2.res" id="x_coussin_63_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_63_3.res" id="x_coussin_63_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_64_3.res" id="x_coussin_64_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_65_1.res" id="x_coussin_65_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_65_2.res" id="x_coussin_65_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_65_3.res" id="x_coussin_65_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_65_4.res" id="x_coussin_65_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_71_1.res" id="x_coussin_71_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_71_2.res" id="x_coussin_71_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_71_3.res" id="x_coussin_71_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_72_3.res" id="x_coussin_72_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_72_4.res" id="x_coussin_72_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_73_1.res" id="x_coussin_73_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_73_3.res" id="x_coussin_73_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_73_4.res" id="x_coussin_73_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_74_2.res" id="x_coussin_74_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_74_3.res" id="x_coussin_74_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_75_1.res" id="x_coussin_75_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_74_4.res" id="x_coussin_74_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_75_4.res" id="x_coussin_75_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_81_2.res" id="x_coussin_81_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_81_3.res" id="x_coussin_81_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_83_1.res" id="x_coussin_83_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_81_4.res" id="x_coussin_81_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_83_3.res" id="x_coussin_83_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_83_4.res" id="x_coussin_83_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_84_3.res" id="x_coussin_84_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_84_4.res" id="x_coussin_84_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_85_1.res" id="x_coussin_85_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_85_4.res" id="x_coussin_85_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_91_2.res" id="x_coussin_91_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_92_1.res" id="x_coussin_92_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_92_2.res" id="x_coussin_92_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_92_3.res" id="x_coussin_92_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_94_4.res" id="x_coussin_94_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_95_1.res" id="x_coussin_95_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_95_2.res" id="x_coussin_95_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_95_3.res" id="x_coussin_95_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_95_4.res" id="x_coussin_95_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_55_2.res" id="x_fleur_55_2"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_55_3.res" id="x_fleur_55_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_102_1.res" id="x_coussin_102_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_102_2.res" id="x_coussin_102_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/coussin_102_3.res" id="x_coussin_102_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_53_2.res" id="x_fleur_53_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_53_3.res" id="x_fleur_53_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_54_3.res" id="x_fleur_54_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_63_2.res" id="x_fleur_63_2"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_64_3.res" id="x_fleur_64_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_63_3.res" id="x_fleur_63_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_65_1.res" id="x_fleur_65_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_65_2.res" id="x_fleur_65_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_65_3.res" id="x_fleur_65_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_65_4.res" id="x_fleur_65_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_72_3.res" id="x_fleur_72_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_72_4.res" id="x_fleur_72_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_73_4.res" id="x_fleur_73_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_74_2.res" id="x_fleur_74_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_74_3.res" id="x_fleur_74_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_74_4.res" id="x_fleur_74_4"]
@@ -195,62 +237,65 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_95_3.res" id="x_fleur_95_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/fleur_95_4.res" id="x_fleur_95_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_61_3.res" id="x_jonc_61_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_71_1.res" id="x_jonc_71_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_71_2.res" id="x_jonc_71_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_71_3.res" id="x_jonc_71_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_71_4.res" id="x_jonc_71_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_81_1.res" id="x_jonc_81_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_81_2.res" id="x_jonc_81_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_81_3.res" id="x_jonc_81_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/jonc_91_2.res" id="x_jonc_91_2"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_61_2.res" id="x_souche_61_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_71_1.res" id="x_souche_71_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_71_2.res" id="x_souche_71_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_71_3.res" id="x_souche_71_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_71_4.res" id="x_souche_71_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_81_2.res" id="x_souche_81_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_81_3.res" id="x_souche_81_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_81_4.res" id="x_souche_81_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/souche_102_3.res" id="x_souche_102_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_53_3.res" id="x_arbuste_53_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_54_3.res" id="x_arbuste_54_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_63_3.res" id="x_arbuste_63_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_65_1.res" id="x_arbuste_65_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_65_2.res" id="x_arbuste_65_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_65_3.res" id="x_arbuste_65_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_65_4.res" id="x_arbuste_65_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_73_3.res" id="x_arbuste_73_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_74_2.res" id="x_arbuste_74_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_74_3.res" id="x_arbuste_74_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_75_1.res" id="x_arbuste_75_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_75_4.res" id="x_arbuste_75_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_83_2.res" id="x_arbuste_83_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_84_1.res" id="x_arbuste_84_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_84_2.res" id="x_arbuste_84_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_85_1.res" id="x_arbuste_85_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_85_4.res" id="x_arbuste_85_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_94_4.res" id="x_arbuste_94_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_95_1.res" id="x_arbuste_95_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_95_2.res" id="x_arbuste_95_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_95_3.res" id="x_arbuste_95_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/arbuste_95_4.res" id="x_arbuste_95_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_65_1.res" id="x_nid_65_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_65_2.res" id="x_nid_65_2"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_74_3.res" id="x_nid_74_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_84_1.res" id="x_nid_84_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_84_2.res" id="x_nid_84_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_75_1.res" id="x_nid_75_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_75_4.res" id="x_nid_75_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_84_3.res" id="x_nid_84_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_85_1.res" id="x_nid_85_1"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_95_3.res" id="x_nid_95_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_64_3.res" id="x_caillou_64_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_85_4.res" id="x_nid_85_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/nid_94_4.res" id="x_nid_94_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_65_1.res" id="x_caillou_65_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_65_2.res" id="x_caillou_65_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_65_3.res" id="x_caillou_65_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_65_4.res" id="x_caillou_65_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_74_0.res" id="x_caillou_74_0"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_74_1.res" id="x_caillou_74_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_74_3.res" id="x_caillou_74_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_74_4.res" id="x_caillou_74_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_75_0.res" id="x_caillou_75_0"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_75_1.res" id="x_caillou_75_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_75_4.res" id="x_caillou_75_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_84_0.res" id="x_caillou_84_0"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_84_1.res" id="x_caillou_84_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_85_1.res" id="x_caillou_85_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_85_4.res" id="x_caillou_85_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_94_2.res" id="x_caillou_94_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_94_1.res" id="x_caillou_94_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_95_1.res" id="x_caillou_95_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_95_2.res" id="x_caillou_95_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_95_3.res" id="x_caillou_95_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillou_95_4.res" id="x_caillou_95_4"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_63_1.res" id="x_liane_63_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_54_3.res" id="x_liane_54_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_63_2.res" id="x_liane_63_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_63_3.res" id="x_liane_63_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_64_1.res" id="x_liane_64_1"]
@@ -274,17 +319,26 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_84_2.res" id="x_liane_84_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_84_3.res" id="x_liane_84_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_84_4.res" id="x_liane_84_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_85_1.res" id="x_liane_85_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_85_4.res" id="x_liane_85_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_93_2.res" id="x_liane_93_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_93_3.res" id="x_liane_93_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_94_2.res" id="x_liane_94_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_94_3.res" id="x_liane_94_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_95_2.res" id="x_liane_95_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_95_3.res" id="x_liane_95_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_103_2.res" id="x_liane_103_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/liane_104_2.res" id="x_liane_104_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_62_2.res" id="x_pendante_62_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_63_1.res" id="x_pendante_63_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_63_2.res" id="x_pendante_63_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_63_3.res" id="x_pendante_63_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_63_4.res" id="x_pendante_63_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_64_2.res" id="x_pendante_64_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_64_3.res" id="x_pendante_64_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_72_1.res" id="x_pendante_72_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_73_1.res" id="x_pendante_73_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_73_2.res" id="x_pendante_73_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_73_3.res" id="x_pendante_73_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_73_4.res" id="x_pendante_73_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_74_1.res" id="x_pendante_74_1"]
@@ -298,19 +352,32 @@
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_84_1.res" id="x_pendante_84_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_84_2.res" id="x_pendante_84_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_84_3.res" id="x_pendante_84_3"]
-[ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_84_4.res" id="x_pendante_84_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_92_3.res" id="x_pendante_92_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_93_1.res" id="x_pendante_93_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_93_2.res" id="x_pendante_93_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_93_3.res" id="x_pendante_93_3"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_94_2.res" id="x_pendante_94_2"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_94_3.res" id="x_pendante_94_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/pendante_103_1.res" id="x_pendante_103_1"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/caillous.res" id="x_caillous"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_coussin_1.res" id="x_rang_coussin_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_fougere_0.res" id="x_rang_fougere_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_fougere_1.res" id="x_rang_fougere_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_coussin_0.res" id="x_rang_coussin_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_herbe_0.res" id="x_rang_herbe_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_herbe_1.res" id="x_rang_herbe_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_fleur_0.res" id="x_rang_fleur_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_fleur_1.res" id="x_rang_fleur_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_arbuste_0.res" id="x_rang_arbuste_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_arbuste_1.res" id="x_rang_arbuste_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/cite/rang_jonc_9.res" id="x_rang_jonc_9"]
 [ext_resource type="MultiMesh" path="res://scenes/region/cite/perles.res" id="x_perles"]
 
 [sub_resource type="ShaderMaterial" id="mcanyon"]
 shader = ExtResource("scanyon")
 shader_parameter/grain = ExtResource("grain")
 shader_parameter/facettes = ExtResource("facettes")
-shader_parameter/eau = -20.6
+shader_parameter/eau = -100.0
 shader_parameter/strate_a = Vector3(0.7, 0.63, 0.5)
 shader_parameter/strate_b = Vector3(0.5, 0.55, 0.6)
 shader_parameter/strate_c = Vector3(0.42, 0.46, 0.5)
@@ -365,7 +432,9 @@ fog_sky_affect = 0.0
 [node name="Cite" type="Node3D"]
 script = ExtResource("region")
 nom_zone = "cite"
-niveau_eau = -20.6
+niveau_eau = -100.0
+bassins = PackedFloat32Array(0.00, 0.00, 11.40, 11.40, -20.60, 14.55, -27.37, 5.00, 5.00, -20.60, -6.21, -23.18, 3.60, 3.60, -20.60, -28.84, 8.27, 5.50, 5.50, -20.60, -14.98, 29.40, 4.00, 4.00, -20.60, 26.74, 3.76, 4.40, 4.40, -20.60, 45.80, 4.50, 3.00, 6.50, -17.35, 53.20, -3.50, 2.90, 6.50, -14.35, 61.20, 3.00, 3.40, 8.00, -11.35, 0.00, 0.00, 22.00, 22.00, -45.50)
+bassins_fond = 6.0
 froid = 5.0
 vent = -17.0
 mines_attente = 160.0
@@ -383,13 +452,77 @@ directional_shadow_mode = 1
 directional_shadow_pancake_size = 60.0
 directional_shadow_max_distance = 80.0
 
-[node name="Roche" type="StaticBody3D" parent="."]
+[node name="Roche_0" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
 
-[node name="Dessin" type="MeshInstance3D" parent="Roche"]
+[node name="Dessin" type="MeshInstance3D" parent="Roche_0"]
 cast_shadow = 0
-mesh = ExtResource("x_roche_cite")
+mesh = ExtResource("x_roche_cite_0")
 material_override = SubResource("mcanyon")
+
+[node name="Roche_1" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_1"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_cite_1")
+material_override = SubResource("mcanyon")
+
+[node name="Roche_2" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_2"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_cite_2")
+material_override = SubResource("mcanyon")
+
+[node name="Roche_3" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_3"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_cite_3")
+material_override = SubResource("mcanyon")
+
+[node name="Roche_4" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_4"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_cite_4")
+material_override = SubResource("mcanyon")
+
+[node name="Roche_5" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_5"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_cite_5")
+material_override = SubResource("mcanyon")
+
+[node name="Roche_6" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_6"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_cite_6")
+material_override = SubResource("mcanyon")
+
+[node name="Roche_7" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_7"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_cite_7")
+material_override = SubResource("mcanyon")
+
+[node name="Glisse" type="StaticBody3D" parent="." groups=["verre"]]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Glisse"]
+cast_shadow = 0
+mesh = ExtResource("x_glisse")
+material_override = SubResource("mfige")
 
 [node name="Chute" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
@@ -397,6 +530,54 @@ script = ExtResource("roche")
 [node name="Dessin" type="MeshInstance3D" parent="Chute"]
 cast_shadow = 0
 mesh = ExtResource("x_fige_chute")
+material_override = SubResource("mfige")
+
+[node name="Chute_1" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Chute_1"]
+cast_shadow = 0
+mesh = ExtResource("x_fige_chute_1")
+material_override = SubResource("mfige")
+
+[node name="Chute_2" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Chute_2"]
+cast_shadow = 0
+mesh = ExtResource("x_fige_chute_2")
+material_override = SubResource("mfige")
+
+[node name="Chute_3" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Chute_3"]
+cast_shadow = 0
+mesh = ExtResource("x_fige_chute_3")
+material_override = SubResource("mfige")
+
+[node name="Chute_4" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Chute_4"]
+cast_shadow = 0
+mesh = ExtResource("x_fige_chute_4")
+material_override = SubResource("mfige")
+
+[node name="Chute_5" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Chute_5"]
+cast_shadow = 0
+mesh = ExtResource("x_fige_chute_5")
+material_override = SubResource("mfige")
+
+[node name="Chute_6" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Chute_6"]
+cast_shadow = 0
+mesh = ExtResource("x_fige_chute_6")
 material_override = SubResource("mfige")
 
 [node name="Perles" type="MultiMeshInstance3D" parent="."]
@@ -410,23 +591,35 @@ material_override = SubResource("mtoiles")
 
 [node name="Flore" type="Node3D" parent="."]
 
-[node name="herbe_55_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="herbe_53_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_herbe_55_2")
+multimesh = ExtResource("x_herbe_53_2")
 material_override = SubResource("mflore")
-visibility_range_end = 32
+visibility_range_end = 33
 
-[node name="herbe_55_3" type="MultiMeshInstance3D" parent="Flore"]
+[node name="herbe_53_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_herbe_55_3")
+multimesh = ExtResource("x_herbe_53_3")
+material_override = SubResource("mflore")
+visibility_range_end = 29
+
+[node name="herbe_54_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_54_2")
 material_override = SubResource("mflore")
 visibility_range_end = 26
+
+[node name="herbe_54_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_54_3")
+material_override = SubResource("mflore")
+visibility_range_end = 35
 
 [node name="herbe_61_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_61_1")
 material_override = SubResource("mflore")
-visibility_range_end = 33
+visibility_range_end = 26
 
 [node name="herbe_61_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -456,49 +649,43 @@ visibility_range_end = 26
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_63_2")
 material_override = SubResource("mflore")
-visibility_range_end = 30
+visibility_range_end = 40
 
 [node name="herbe_63_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_63_3")
 material_override = SubResource("mflore")
-visibility_range_end = 32
-
-[node name="herbe_64_3" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_herbe_64_3")
-material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 40
 
 [node name="herbe_65_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_65_1")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 38
 
 [node name="herbe_65_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_65_2")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 32
 
 [node name="herbe_65_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_65_3")
 material_override = SubResource("mflore")
-visibility_range_end = 38
+visibility_range_end = 33
 
 [node name="herbe_65_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_65_4")
 material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 32
 
 [node name="herbe_71_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_71_1")
 material_override = SubResource("mflore")
-visibility_range_end = 36
+visibility_range_end = 33
 
 [node name="herbe_71_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -516,7 +703,7 @@ visibility_range_end = 42
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_71_4")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 34
 
 [node name="herbe_72_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -528,7 +715,7 @@ visibility_range_end = 31
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_72_4")
 material_override = SubResource("mflore")
-visibility_range_end = 38
+visibility_range_end = 37
 
 [node name="herbe_73_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -536,53 +723,47 @@ multimesh = ExtResource("x_herbe_73_1")
 material_override = SubResource("mflore")
 visibility_range_end = 28
 
-[node name="herbe_73_2" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_herbe_73_2")
-material_override = SubResource("mflore")
-visibility_range_end = 26
-
 [node name="herbe_73_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_73_3")
 material_override = SubResource("mflore")
-visibility_range_end = 28
+visibility_range_end = 35
 
 [node name="herbe_73_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_73_4")
 material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 30
 
 [node name="herbe_74_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_74_2")
 material_override = SubResource("mflore")
-visibility_range_end = 33
+visibility_range_end = 34
 
 [node name="herbe_74_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_74_3")
 material_override = SubResource("mflore")
-visibility_range_end = 36
-
-[node name="herbe_74_4" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_herbe_74_4")
-material_override = SubResource("mflore")
-visibility_range_end = 28
+visibility_range_end = 38
 
 [node name="herbe_75_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_75_1")
 material_override = SubResource("mflore")
-visibility_range_end = 35
+visibility_range_end = 31
 
 [node name="herbe_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_75_4")
 material_override = SubResource("mflore")
 visibility_range_end = 31
+
+[node name="herbe_81_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_81_1")
+material_override = SubResource("mflore")
+visibility_range_end = 26
 
 [node name="herbe_81_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -594,55 +775,37 @@ visibility_range_end = 39
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_81_3")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 40
 
 [node name="herbe_81_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_81_4")
 material_override = SubResource("mflore")
-visibility_range_end = 37
-
-[node name="herbe_82_1" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_herbe_82_1")
-material_override = SubResource("mflore")
-visibility_range_end = 26
+visibility_range_end = 32
 
 [node name="herbe_82_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_82_3")
 material_override = SubResource("mflore")
-visibility_range_end = 28
-
-[node name="herbe_82_4" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_herbe_82_4")
-material_override = SubResource("mflore")
-visibility_range_end = 26
+visibility_range_end = 32
 
 [node name="herbe_83_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_83_1")
 material_override = SubResource("mflore")
-visibility_range_end = 32
-
-[node name="herbe_83_2" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_herbe_83_2")
-material_override = SubResource("mflore")
-visibility_range_end = 30
+visibility_range_end = 29
 
 [node name="herbe_83_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_83_3")
 material_override = SubResource("mflore")
-visibility_range_end = 27
+visibility_range_end = 30
 
 [node name="herbe_83_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_83_4")
 material_override = SubResource("mflore")
-visibility_range_end = 28
+visibility_range_end = 29
 
 [node name="herbe_84_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -654,19 +817,13 @@ visibility_range_end = 26
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_84_2")
 material_override = SubResource("mflore")
-visibility_range_end = 29
+visibility_range_end = 30
 
 [node name="herbe_84_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_84_3")
 material_override = SubResource("mflore")
-visibility_range_end = 28
-
-[node name="herbe_84_4" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_herbe_84_4")
-material_override = SubResource("mflore")
-visibility_range_end = 26
+visibility_range_end = 29
 
 [node name="herbe_85_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -679,6 +836,36 @@ cast_shadow = 0
 multimesh = ExtResource("x_herbe_85_4")
 material_override = SubResource("mflore")
 visibility_range_end = 39
+
+[node name="herbe_91_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_91_2")
+material_override = SubResource("mflore")
+visibility_range_end = 33
+
+[node name="herbe_91_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_91_3")
+material_override = SubResource("mflore")
+visibility_range_end = 30
+
+[node name="herbe_92_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_92_1")
+material_override = SubResource("mflore")
+visibility_range_end = 32
+
+[node name="herbe_92_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_92_2")
+material_override = SubResource("mflore")
+visibility_range_end = 38
+
+[node name="herbe_92_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_92_3")
+material_override = SubResource("mflore")
+visibility_range_end = 37
 
 [node name="herbe_93_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -696,37 +883,61 @@ visibility_range_end = 31
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_95_1")
 material_override = SubResource("mflore")
-visibility_range_end = 35
+visibility_range_end = 30
 
 [node name="herbe_95_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_95_2")
 material_override = SubResource("mflore")
-visibility_range_end = 38
+visibility_range_end = 39
 
 [node name="herbe_95_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_95_3")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 40
 
 [node name="herbe_95_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_herbe_95_4")
 material_override = SubResource("mflore")
-visibility_range_end = 32
+visibility_range_end = 33
 
-[node name="fougere_55_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="herbe_102_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_fougere_55_2")
+multimesh = ExtResource("x_herbe_102_1")
 material_override = SubResource("mflore")
-visibility_range_end = 35
+visibility_range_end = 33
+
+[node name="herbe_102_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_102_2")
+material_override = SubResource("mflore")
+visibility_range_end = 40
+
+[node name="herbe_102_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_102_3")
+material_override = SubResource("mflore")
+visibility_range_end = 31
+
+[node name="fougere_53_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_53_2")
+material_override = SubResource("mflore")
+visibility_range_end = 39
+
+[node name="fougere_53_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_53_3")
+material_override = SubResource("mflore")
+visibility_range_end = 41
 
 [node name="fougere_61_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_61_3")
 material_override = SubResource("mflore")
-visibility_range_end = 40
+visibility_range_end = 41
 
 [node name="fougere_62_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -734,23 +945,23 @@ multimesh = ExtResource("x_fougere_62_2")
 material_override = SubResource("mflore")
 visibility_range_end = 34
 
-[node name="fougere_62_3" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_fougere_62_3")
-material_override = SubResource("mflore")
-visibility_range_end = 34
-
 [node name="fougere_63_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_63_2")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 45
 
 [node name="fougere_63_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_63_3")
 material_override = SubResource("mflore")
-visibility_range_end = 40
+visibility_range_end = 47
+
+[node name="fougere_64_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_64_3")
+material_override = SubResource("mflore")
+visibility_range_end = 34
 
 [node name="fougere_65_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -762,43 +973,61 @@ visibility_range_end = 45
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_65_2")
 material_override = SubResource("mflore")
-visibility_range_end = 46
+visibility_range_end = 38
 
 [node name="fougere_71_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_71_2")
 material_override = SubResource("mflore")
-visibility_range_end = 44
+visibility_range_end = 46
 
 [node name="fougere_71_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_71_3")
 material_override = SubResource("mflore")
-visibility_range_end = 47
+visibility_range_end = 50
+
+[node name="fougere_71_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_71_4")
+material_override = SubResource("mflore")
+visibility_range_end = 34
 
 [node name="fougere_72_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_72_3")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 38
 
 [node name="fougere_72_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_72_4")
 material_override = SubResource("mflore")
-visibility_range_end = 35
+visibility_range_end = 36
+
+[node name="fougere_73_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_73_1")
+material_override = SubResource("mflore")
+visibility_range_end = 34
+
+[node name="fougere_73_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_73_2")
+material_override = SubResource("mflore")
+visibility_range_end = 34
 
 [node name="fougere_73_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_73_3")
 material_override = SubResource("mflore")
-visibility_range_end = 41
+visibility_range_end = 34
 
 [node name="fougere_73_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_73_4")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 38
 
 [node name="fougere_74_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -812,11 +1041,17 @@ multimesh = ExtResource("x_fougere_74_3")
 material_override = SubResource("mflore")
 visibility_range_end = 40
 
+[node name="fougere_74_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_74_4")
+material_override = SubResource("mflore")
+visibility_range_end = 34
+
 [node name="fougere_75_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_75_1")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 38
 
 [node name="fougere_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -842,11 +1077,17 @@ multimesh = ExtResource("x_fougere_83_4")
 material_override = SubResource("mflore")
 visibility_range_end = 39
 
+[node name="fougere_84_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_84_3")
+material_override = SubResource("mflore")
+visibility_range_end = 36
+
 [node name="fougere_84_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_84_4")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 41
 
 [node name="fougere_85_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -854,33 +1095,63 @@ multimesh = ExtResource("x_fougere_85_4")
 material_override = SubResource("mflore")
 visibility_range_end = 47
 
+[node name="fougere_91_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_91_2")
+material_override = SubResource("mflore")
+visibility_range_end = 34
+
+[node name="fougere_92_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_92_1")
+material_override = SubResource("mflore")
+visibility_range_end = 38
+
+[node name="fougere_92_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_92_2")
+material_override = SubResource("mflore")
+visibility_range_end = 42
+
 [node name="fougere_94_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_94_4")
 material_override = SubResource("mflore")
-visibility_range_end = 38
+visibility_range_end = 39
 
 [node name="fougere_95_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_95_2")
 material_override = SubResource("mflore")
-visibility_range_end = 41
+visibility_range_end = 45
 
 [node name="fougere_95_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_95_3")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 35
 
 [node name="fougere_95_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fougere_95_4")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 40
 
-[node name="buisson_55_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="fougere_102_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_buisson_55_2")
+multimesh = ExtResource("x_fougere_102_2")
+material_override = SubResource("mflore")
+visibility_range_end = 34
+
+[node name="fougere_102_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_102_3")
+material_override = SubResource("mflore")
+visibility_range_end = 34
+
+[node name="buisson_53_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_53_2")
 material_override = SubResource("mflore")
 visibility_range_end = 52
 
@@ -890,27 +1161,27 @@ multimesh = ExtResource("x_buisson_61_1")
 material_override = SubResource("mflore")
 visibility_range_end = 52
 
-[node name="buisson_61_2" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_buisson_61_2")
-material_override = SubResource("mflore")
-visibility_range_end = 52
-
 [node name="buisson_61_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_61_3")
 material_override = SubResource("mflore")
-visibility_range_end = 58
+visibility_range_end = 52
+
+[node name="buisson_63_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_63_2")
+material_override = SubResource("mflore")
+visibility_range_end = 60
 
 [node name="buisson_63_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_63_3")
 material_override = SubResource("mflore")
-visibility_range_end = 57
+visibility_range_end = 60
 
-[node name="buisson_64_3" type="MultiMeshInstance3D" parent="Flore"]
+[node name="buisson_64_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_buisson_64_3")
+multimesh = ExtResource("x_buisson_64_2")
 material_override = SubResource("mflore")
 visibility_range_end = 52
 
@@ -918,25 +1189,19 @@ visibility_range_end = 52
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_65_1")
 material_override = SubResource("mflore")
-visibility_range_end = 64
+visibility_range_end = 55
 
 [node name="buisson_65_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_65_2")
 material_override = SubResource("mflore")
-visibility_range_end = 60
+visibility_range_end = 56
 
 [node name="buisson_65_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_65_3")
 material_override = SubResource("mflore")
-visibility_range_end = 54
-
-[node name="buisson_65_4" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_buisson_65_4")
-material_override = SubResource("mflore")
-visibility_range_end = 52
+visibility_range_end = 56
 
 [node name="buisson_71_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -948,17 +1213,23 @@ visibility_range_end = 52
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_71_2")
 material_override = SubResource("mflore")
-visibility_range_end = 64
+visibility_range_end = 65
 
 [node name="buisson_71_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_71_3")
 material_override = SubResource("mflore")
-visibility_range_end = 60
+visibility_range_end = 65
 
 [node name="buisson_72_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_72_3")
+material_override = SubResource("mflore")
+visibility_range_end = 54
+
+[node name="buisson_72_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_72_4")
 material_override = SubResource("mflore")
 visibility_range_end = 52
 
@@ -972,47 +1243,41 @@ visibility_range_end = 57
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_74_3")
 material_override = SubResource("mflore")
-visibility_range_end = 56
-
-[node name="buisson_75_1" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_buisson_75_1")
-material_override = SubResource("mflore")
-visibility_range_end = 53
+visibility_range_end = 58
 
 [node name="buisson_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_75_4")
 material_override = SubResource("mflore")
-visibility_range_end = 57
+visibility_range_end = 52
 
 [node name="buisson_81_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_81_2")
 material_override = SubResource("mflore")
-visibility_range_end = 52
+visibility_range_end = 60
 
 [node name="buisson_81_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_81_3")
 material_override = SubResource("mflore")
-visibility_range_end = 61
+visibility_range_end = 62
 
 [node name="buisson_81_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_81_4")
 material_override = SubResource("mflore")
-visibility_range_end = 54
+visibility_range_end = 52
 
-[node name="buisson_83_3" type="MultiMeshInstance3D" parent="Flore"]
+[node name="buisson_82_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_buisson_83_3")
+multimesh = ExtResource("x_buisson_82_3")
 material_override = SubResource("mflore")
-visibility_range_end = 54
+visibility_range_end = 52
 
-[node name="buisson_83_4" type="MultiMeshInstance3D" parent="Flore"]
+[node name="buisson_84_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_buisson_83_4")
+multimesh = ExtResource("x_buisson_84_3")
 material_override = SubResource("mflore")
 visibility_range_end = 52
 
@@ -1028,15 +1293,33 @@ multimesh = ExtResource("x_buisson_85_4")
 material_override = SubResource("mflore")
 visibility_range_end = 63
 
+[node name="buisson_91_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_91_2")
+material_override = SubResource("mflore")
+visibility_range_end = 56
+
+[node name="buisson_92_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_92_1")
+material_override = SubResource("mflore")
+visibility_range_end = 56
+
+[node name="buisson_92_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_92_2")
+material_override = SubResource("mflore")
+visibility_range_end = 58
+
+[node name="buisson_92_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_92_3")
+material_override = SubResource("mflore")
+visibility_range_end = 61
+
 [node name="buisson_94_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_94_4")
-material_override = SubResource("mflore")
-visibility_range_end = 52
-
-[node name="buisson_95_1" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_buisson_95_1")
 material_override = SubResource("mflore")
 visibility_range_end = 53
 
@@ -1044,25 +1327,43 @@ visibility_range_end = 53
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_95_2")
 material_override = SubResource("mflore")
-visibility_range_end = 60
+visibility_range_end = 61
 
 [node name="buisson_95_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_buisson_95_3")
 material_override = SubResource("mflore")
-visibility_range_end = 54
+visibility_range_end = 56
 
-[node name="buisson_95_4" type="MultiMeshInstance3D" parent="Flore"]
+[node name="buisson_102_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_buisson_95_4")
+multimesh = ExtResource("x_buisson_102_1")
 material_override = SubResource("mflore")
-visibility_range_end = 57
+visibility_range_end = 52
 
-[node name="coussin_55_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="buisson_102_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_coussin_55_2")
+multimesh = ExtResource("x_buisson_102_2")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="coussin_53_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_53_2")
 material_override = SubResource("mflore")
 visibility_range_end = 34
+
+[node name="coussin_53_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_53_3")
+material_override = SubResource("mflore")
+visibility_range_end = 39
+
+[node name="coussin_54_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_54_3")
+material_override = SubResource("mflore")
+visibility_range_end = 40
 
 [node name="coussin_61_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1074,31 +1375,31 @@ visibility_range_end = 34
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_61_2")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 37
 
 [node name="coussin_61_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_61_3")
 material_override = SubResource("mflore")
-visibility_range_end = 42
+visibility_range_end = 43
+
+[node name="coussin_62_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_62_2")
+material_override = SubResource("mflore")
+visibility_range_end = 34
 
 [node name="coussin_63_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_63_2")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 46
 
 [node name="coussin_63_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_63_3")
 material_override = SubResource("mflore")
-visibility_range_end = 41
-
-[node name="coussin_64_3" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_coussin_64_3")
-material_override = SubResource("mflore")
-visibility_range_end = 43
+visibility_range_end = 47
 
 [node name="coussin_65_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1110,19 +1411,13 @@ visibility_range_end = 45
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_65_2")
 material_override = SubResource("mflore")
-visibility_range_end = 46
+visibility_range_end = 39
 
 [node name="coussin_65_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_65_3")
 material_override = SubResource("mflore")
-visibility_range_end = 45
-
-[node name="coussin_65_4" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_coussin_65_4")
-material_override = SubResource("mflore")
-visibility_range_end = 36
+visibility_range_end = 40
 
 [node name="coussin_71_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1134,49 +1429,37 @@ visibility_range_end = 36
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_71_2")
 material_override = SubResource("mflore")
-visibility_range_end = 46
+visibility_range_end = 49
 
 [node name="coussin_71_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_71_3")
 material_override = SubResource("mflore")
-visibility_range_end = 46
+visibility_range_end = 50
 
 [node name="coussin_72_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_72_3")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 37
 
 [node name="coussin_72_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_72_4")
 material_override = SubResource("mflore")
-visibility_range_end = 34
-
-[node name="coussin_73_1" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_coussin_73_1")
-material_override = SubResource("mflore")
-visibility_range_end = 34
-
-[node name="coussin_73_3" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_coussin_73_3")
-material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 39
 
 [node name="coussin_73_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_73_4")
 material_override = SubResource("mflore")
-visibility_range_end = 36
+visibility_range_end = 37
 
 [node name="coussin_74_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_74_2")
 material_override = SubResource("mflore")
-visibility_range_end = 41
+visibility_range_end = 39
 
 [node name="coussin_74_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1184,17 +1467,17 @@ multimesh = ExtResource("x_coussin_74_3")
 material_override = SubResource("mflore")
 visibility_range_end = 41
 
-[node name="coussin_75_1" type="MultiMeshInstance3D" parent="Flore"]
+[node name="coussin_74_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_coussin_75_1")
+multimesh = ExtResource("x_coussin_74_4")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 35
 
 [node name="coussin_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_75_4")
 material_override = SubResource("mflore")
-visibility_range_end = 38
+visibility_range_end = 37
 
 [node name="coussin_81_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1206,19 +1489,19 @@ visibility_range_end = 34
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_81_3")
 material_override = SubResource("mflore")
-visibility_range_end = 44
+visibility_range_end = 45
 
-[node name="coussin_83_1" type="MultiMeshInstance3D" parent="Flore"]
+[node name="coussin_81_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_coussin_83_1")
+multimesh = ExtResource("x_coussin_81_4")
 material_override = SubResource("mflore")
-visibility_range_end = 35
+visibility_range_end = 34
 
 [node name="coussin_83_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_83_3")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 36
 
 [node name="coussin_83_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1230,13 +1513,19 @@ visibility_range_end = 36
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_84_3")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 36
 
 [node name="coussin_84_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_84_4")
 material_override = SubResource("mflore")
-visibility_range_end = 35
+visibility_range_end = 36
+
+[node name="coussin_85_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_85_1")
+material_override = SubResource("mflore")
+visibility_range_end = 37
 
 [node name="coussin_85_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1244,29 +1533,47 @@ multimesh = ExtResource("x_coussin_85_4")
 material_override = SubResource("mflore")
 visibility_range_end = 47
 
+[node name="coussin_91_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_91_2")
+material_override = SubResource("mflore")
+visibility_range_end = 35
+
+[node name="coussin_92_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_92_1")
+material_override = SubResource("mflore")
+visibility_range_end = 37
+
+[node name="coussin_92_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_92_2")
+material_override = SubResource("mflore")
+visibility_range_end = 42
+
+[node name="coussin_92_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_92_3")
+material_override = SubResource("mflore")
+visibility_range_end = 34
+
 [node name="coussin_94_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_94_4")
 material_override = SubResource("mflore")
-visibility_range_end = 39
-
-[node name="coussin_95_1" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_coussin_95_1")
-material_override = SubResource("mflore")
-visibility_range_end = 36
+visibility_range_end = 38
 
 [node name="coussin_95_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_95_2")
 material_override = SubResource("mflore")
-visibility_range_end = 41
+visibility_range_end = 43
 
 [node name="coussin_95_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_coussin_95_3")
 material_override = SubResource("mflore")
-visibility_range_end = 36
+visibility_range_end = 45
 
 [node name="coussin_95_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1274,17 +1581,41 @@ multimesh = ExtResource("x_coussin_95_4")
 material_override = SubResource("mflore")
 visibility_range_end = 41
 
-[node name="fleur_55_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="coussin_102_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_fleur_55_2")
+multimesh = ExtResource("x_coussin_102_1")
 material_override = SubResource("mflore")
-visibility_range_end = 29
+visibility_range_end = 40
 
-[node name="fleur_55_3" type="MultiMeshInstance3D" parent="Flore"]
+[node name="coussin_102_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_fleur_55_3")
+multimesh = ExtResource("x_coussin_102_2")
+material_override = SubResource("mflore")
+visibility_range_end = 46
+
+[node name="coussin_102_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_102_3")
+material_override = SubResource("mflore")
+visibility_range_end = 37
+
+[node name="fleur_53_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_53_2")
 material_override = SubResource("mflore")
 visibility_range_end = 26
+
+[node name="fleur_53_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_53_3")
+material_override = SubResource("mflore")
+visibility_range_end = 32
+
+[node name="fleur_54_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_54_3")
+material_override = SubResource("mflore")
+visibility_range_end = 33
 
 [node name="fleur_63_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1292,71 +1623,77 @@ multimesh = ExtResource("x_fleur_63_2")
 material_override = SubResource("mflore")
 visibility_range_end = 26
 
-[node name="fleur_64_3" type="MultiMeshInstance3D" parent="Flore"]
+[node name="fleur_63_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_fleur_64_3")
+multimesh = ExtResource("x_fleur_63_3")
 material_override = SubResource("mflore")
-visibility_range_end = 28
+visibility_range_end = 32
 
 [node name="fleur_65_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_65_1")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 37
 
 [node name="fleur_65_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_65_2")
 material_override = SubResource("mflore")
-visibility_range_end = 38
+visibility_range_end = 29
 
 [node name="fleur_65_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_65_3")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 32
 
 [node name="fleur_65_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_65_4")
 material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 30
 
 [node name="fleur_72_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_72_3")
 material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 28
 
 [node name="fleur_72_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_72_4")
 material_override = SubResource("mflore")
-visibility_range_end = 26
+visibility_range_end = 27
+
+[node name="fleur_73_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_73_4")
+material_override = SubResource("mflore")
+visibility_range_end = 30
 
 [node name="fleur_74_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_74_2")
 material_override = SubResource("mflore")
-visibility_range_end = 32
+visibility_range_end = 35
 
 [node name="fleur_74_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_74_3")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 39
 
 [node name="fleur_74_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_74_4")
 material_override = SubResource("mflore")
-visibility_range_end = 30
+visibility_range_end = 29
 
 [node name="fleur_75_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_75_1")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 35
 
 [node name="fleur_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1368,7 +1705,7 @@ visibility_range_end = 30
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_84_1")
 material_override = SubResource("mflore")
-visibility_range_end = 28
+visibility_range_end = 29
 
 [node name="fleur_84_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1380,7 +1717,7 @@ visibility_range_end = 32
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_85_1")
 material_override = SubResource("mflore")
-visibility_range_end = 36
+visibility_range_end = 35
 
 [node name="fleur_85_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1392,25 +1729,25 @@ visibility_range_end = 39
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_94_4")
 material_override = SubResource("mflore")
-visibility_range_end = 26
+visibility_range_end = 29
 
 [node name="fleur_95_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_95_1")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 31
 
 [node name="fleur_95_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_95_2")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 38
 
 [node name="fleur_95_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_fleur_95_3")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 38
 
 [node name="fleur_95_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1422,25 +1759,25 @@ visibility_range_end = 31
 cast_shadow = 0
 multimesh = ExtResource("x_jonc_61_3")
 material_override = SubResource("mflore")
-visibility_range_end = 40
+visibility_range_end = 44
+
+[node name="jonc_71_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_jonc_71_1")
+material_override = SubResource("mflore")
+visibility_range_end = 34
 
 [node name="jonc_71_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_jonc_71_2")
 material_override = SubResource("mflore")
-visibility_range_end = 37
+visibility_range_end = 43
 
 [node name="jonc_71_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_jonc_71_3")
 material_override = SubResource("mflore")
-visibility_range_end = 37
-
-[node name="jonc_71_4" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_jonc_71_4")
-material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 41
 
 [node name="jonc_81_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1452,13 +1789,13 @@ visibility_range_end = 40
 cast_shadow = 0
 multimesh = ExtResource("x_jonc_81_2")
 material_override = SubResource("mflore")
-visibility_range_end = 35
+visibility_range_end = 41
 
 [node name="jonc_81_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_jonc_81_3")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 38
 
 [node name="jonc_91_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1466,87 +1803,117 @@ multimesh = ExtResource("x_jonc_91_2")
 material_override = SubResource("mflore")
 visibility_range_end = 34
 
-[node name="souche_61_2" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_souche_61_2")
-material_override = SubResource("mflore")
-visibility_range_end = 49
-
 [node name="souche_71_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_souche_71_1")
 material_override = SubResource("mflore")
-visibility_range_end = 44
+visibility_range_end = 51
 
 [node name="souche_71_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_souche_71_2")
 material_override = SubResource("mflore")
-visibility_range_end = 52
+visibility_range_end = 44
+
+[node name="souche_71_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_71_3")
+material_override = SubResource("mflore")
+visibility_range_end = 56
+
+[node name="souche_71_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_71_4")
+material_override = SubResource("mflore")
+visibility_range_end = 44
 
 [node name="souche_81_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_souche_81_2")
 material_override = SubResource("mflore")
-visibility_range_end = 52
+visibility_range_end = 54
 
 [node name="souche_81_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_souche_81_3")
 material_override = SubResource("mflore")
-visibility_range_end = 52
+visibility_range_end = 50
 
 [node name="souche_81_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_souche_81_4")
 material_override = SubResource("mflore")
-visibility_range_end = 49
+visibility_range_end = 44
+
+[node name="souche_102_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_102_3")
+material_override = SubResource("mflore")
+visibility_range_end = 44
+
+[node name="arbuste_53_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_53_3")
+material_override = SubResource("mflore")
+visibility_range_end = 95
+
+[node name="arbuste_54_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_54_3")
+material_override = SubResource("mflore")
+visibility_range_end = 94
+
+[node name="arbuste_63_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_63_3")
+material_override = SubResource("mflore")
+visibility_range_end = 99
 
 [node name="arbuste_65_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_65_1")
 material_override = SubResource("mflore")
-visibility_range_end = 90
-
-[node name="arbuste_65_2" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_arbuste_65_2")
-material_override = SubResource("mflore")
-visibility_range_end = 102
+visibility_range_end = 98
 
 [node name="arbuste_65_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_65_3")
 material_override = SubResource("mflore")
-visibility_range_end = 90
+visibility_range_end = 92
 
-[node name="arbuste_65_4" type="MultiMeshInstance3D" parent="Flore"]
+[node name="arbuste_73_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_arbuste_65_4")
+multimesh = ExtResource("x_arbuste_73_3")
 material_override = SubResource("mflore")
-visibility_range_end = 94
+visibility_range_end = 90
 
 [node name="arbuste_74_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_74_2")
 material_override = SubResource("mflore")
-visibility_range_end = 91
+visibility_range_end = 93
 
 [node name="arbuste_74_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_74_3")
 material_override = SubResource("mflore")
-visibility_range_end = 99
+visibility_range_end = 93
+
+[node name="arbuste_75_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_75_1")
+material_override = SubResource("mflore")
+visibility_range_end = 94
 
 [node name="arbuste_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_75_4")
 material_override = SubResource("mflore")
-visibility_range_end = 93
+visibility_range_end = 90
 
-[node name="arbuste_83_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="arbuste_84_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_arbuste_83_2")
+multimesh = ExtResource("x_arbuste_84_1")
 material_override = SubResource("mflore")
 visibility_range_end = 90
 
@@ -1554,71 +1921,71 @@ visibility_range_end = 90
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_84_2")
 material_override = SubResource("mflore")
-visibility_range_end = 94
+visibility_range_end = 92
 
 [node name="arbuste_85_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_85_1")
 material_override = SubResource("mflore")
-visibility_range_end = 99
+visibility_range_end = 96
 
 [node name="arbuste_85_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_85_4")
 material_override = SubResource("mflore")
-visibility_range_end = 98
+visibility_range_end = 102
 
 [node name="arbuste_94_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_94_4")
 material_override = SubResource("mflore")
-visibility_range_end = 90
+visibility_range_end = 93
 
 [node name="arbuste_95_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_95_1")
 material_override = SubResource("mflore")
-visibility_range_end = 95
+visibility_range_end = 90
 
 [node name="arbuste_95_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_95_2")
 material_override = SubResource("mflore")
-visibility_range_end = 97
+visibility_range_end = 96
+
+[node name="arbuste_95_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_95_3")
+material_override = SubResource("mflore")
+visibility_range_end = 95
 
 [node name="arbuste_95_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_arbuste_95_4")
 material_override = SubResource("mflore")
-visibility_range_end = 90
+visibility_range_end = 91
 
 [node name="nid_65_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_nid_65_1")
 material_override = SubResource("mflore")
-visibility_range_end = 30
+visibility_range_end = 38
 
-[node name="nid_65_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="nid_75_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_nid_65_2")
-material_override = SubResource("mflore")
-visibility_range_end = 34
-
-[node name="nid_74_3" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_nid_74_3")
-material_override = SubResource("mflore")
-visibility_range_end = 32
-
-[node name="nid_84_1" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_nid_84_1")
+multimesh = ExtResource("x_nid_75_1")
 material_override = SubResource("mflore")
 visibility_range_end = 30
 
-[node name="nid_84_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="nid_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_nid_84_2")
+multimesh = ExtResource("x_nid_75_4")
+material_override = SubResource("mflore")
+visibility_range_end = 31
+
+[node name="nid_84_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_84_3")
 material_override = SubResource("mflore")
 visibility_range_end = 30
 
@@ -1626,53 +1993,53 @@ visibility_range_end = 30
 cast_shadow = 0
 multimesh = ExtResource("x_nid_85_1")
 material_override = SubResource("mflore")
-visibility_range_end = 30
-
-[node name="nid_95_3" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_nid_95_3")
-material_override = SubResource("mflore")
-visibility_range_end = 30
-
-[node name="caillou_64_3" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_caillou_64_3")
-material_override = SubResource("mflore")
 visibility_range_end = 31
+
+[node name="nid_85_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_85_4")
+material_override = SubResource("mflore")
+visibility_range_end = 33
+
+[node name="nid_94_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_94_4")
+material_override = SubResource("mflore")
+visibility_range_end = 30
 
 [node name="caillou_65_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_65_1")
 material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 33
 
 [node name="caillou_65_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_65_2")
 material_override = SubResource("mflore")
-visibility_range_end = 33
+visibility_range_end = 30
 
 [node name="caillou_65_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_65_3")
 material_override = SubResource("mflore")
-visibility_range_end = 32
+visibility_range_end = 37
 
 [node name="caillou_65_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_65_4")
 material_override = SubResource("mflore")
-visibility_range_end = 38
-
-[node name="caillou_74_0" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_caillou_74_0")
-material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 35
 
 [node name="caillou_74_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_74_1")
+material_override = SubResource("mflore")
+visibility_range_end = 38
+
+[node name="caillou_74_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_74_3")
 material_override = SubResource("mflore")
 visibility_range_end = 30
 
@@ -1680,67 +2047,55 @@ visibility_range_end = 30
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_74_4")
 material_override = SubResource("mflore")
-visibility_range_end = 33
-
-[node name="caillou_75_0" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_caillou_75_0")
-material_override = SubResource("mflore")
-visibility_range_end = 30
+visibility_range_end = 36
 
 [node name="caillou_75_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_75_1")
 material_override = SubResource("mflore")
-visibility_range_end = 41
+visibility_range_end = 35
 
 [node name="caillou_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_75_4")
 material_override = SubResource("mflore")
-visibility_range_end = 42
-
-[node name="caillou_84_0" type="MultiMeshInstance3D" parent="Flore"]
-cast_shadow = 0
-multimesh = ExtResource("x_caillou_84_0")
-material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 33
 
 [node name="caillou_84_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_84_1")
 material_override = SubResource("mflore")
-visibility_range_end = 32
+visibility_range_end = 37
 
 [node name="caillou_85_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_85_1")
 material_override = SubResource("mflore")
-visibility_range_end = 41
+visibility_range_end = 40
 
 [node name="caillou_85_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_85_4")
 material_override = SubResource("mflore")
-visibility_range_end = 39
+visibility_range_end = 38
 
-[node name="caillou_94_2" type="MultiMeshInstance3D" parent="Flore"]
+[node name="caillou_94_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_caillou_94_2")
+multimesh = ExtResource("x_caillou_94_1")
 material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 30
 
 [node name="caillou_95_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_95_1")
 material_override = SubResource("mflore")
-visibility_range_end = 34
+visibility_range_end = 38
 
 [node name="caillou_95_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_95_2")
 material_override = SubResource("mflore")
-visibility_range_end = 42
+visibility_range_end = 39
 
 [node name="caillou_95_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1752,11 +2107,11 @@ visibility_range_end = 42
 cast_shadow = 0
 multimesh = ExtResource("x_caillou_95_4")
 material_override = SubResource("mflore")
-visibility_range_end = 31
+visibility_range_end = 30
 
-[node name="liane_63_1" type="MultiMeshInstance3D" parent="Flore"]
+[node name="liane_54_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_liane_63_1")
+multimesh = ExtResource("x_liane_54_3")
 material_override = SubResource("mflore")
 visibility_range_end = 62
 
@@ -1764,31 +2119,31 @@ visibility_range_end = 62
 cast_shadow = 0
 multimesh = ExtResource("x_liane_63_2")
 material_override = SubResource("mflore")
-visibility_range_end = 74
+visibility_range_end = 65
 
 [node name="liane_63_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_63_3")
 material_override = SubResource("mflore")
-visibility_range_end = 73
+visibility_range_end = 72
 
 [node name="liane_64_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_64_1")
 material_override = SubResource("mflore")
-visibility_range_end = 66
+visibility_range_end = 62
 
 [node name="liane_64_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_64_2")
 material_override = SubResource("mflore")
-visibility_range_end = 76
+visibility_range_end = 74
 
 [node name="liane_64_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_64_3")
 material_override = SubResource("mflore")
-visibility_range_end = 73
+visibility_range_end = 76
 
 [node name="liane_65_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1800,7 +2155,7 @@ visibility_range_end = 62
 cast_shadow = 0
 multimesh = ExtResource("x_liane_73_1")
 material_override = SubResource("mflore")
-visibility_range_end = 72
+visibility_range_end = 71
 
 [node name="liane_73_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1812,115 +2167,151 @@ visibility_range_end = 62
 cast_shadow = 0
 multimesh = ExtResource("x_liane_73_4")
 material_override = SubResource("mflore")
-visibility_range_end = 67
+visibility_range_end = 73
 
 [node name="liane_74_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_74_1")
 material_override = SubResource("mflore")
-visibility_range_end = 76
+visibility_range_end = 78
 
 [node name="liane_74_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_74_2")
 material_override = SubResource("mflore")
-visibility_range_end = 72
+visibility_range_end = 70
 
 [node name="liane_74_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_74_3")
 material_override = SubResource("mflore")
-visibility_range_end = 77
+visibility_range_end = 76
 
 [node name="liane_74_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_74_4")
 material_override = SubResource("mflore")
-visibility_range_end = 71
+visibility_range_end = 74
 
 [node name="liane_75_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_75_1")
 material_override = SubResource("mflore")
-visibility_range_end = 62
+visibility_range_end = 63
 
 [node name="liane_75_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_75_4")
 material_override = SubResource("mflore")
-visibility_range_end = 70
+visibility_range_end = 67
 
 [node name="liane_83_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_83_1")
 material_override = SubResource("mflore")
-visibility_range_end = 72
+visibility_range_end = 74
 
 [node name="liane_83_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_83_2")
 material_override = SubResource("mflore")
-visibility_range_end = 62
+visibility_range_end = 72
 
 [node name="liane_83_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_83_3")
 material_override = SubResource("mflore")
-visibility_range_end = 66
+visibility_range_end = 69
 
 [node name="liane_83_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_83_4")
 material_override = SubResource("mflore")
-visibility_range_end = 70
+visibility_range_end = 71
 
 [node name="liane_84_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_84_1")
 material_override = SubResource("mflore")
-visibility_range_end = 73
+visibility_range_end = 74
 
 [node name="liane_84_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_84_2")
 material_override = SubResource("mflore")
-visibility_range_end = 75
+visibility_range_end = 69
 
 [node name="liane_84_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_84_3")
 material_override = SubResource("mflore")
-visibility_range_end = 76
+visibility_range_end = 79
 
 [node name="liane_84_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_84_4")
 material_override = SubResource("mflore")
-visibility_range_end = 74
+visibility_range_end = 71
+
+[node name="liane_85_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_85_1")
+material_override = SubResource("mflore")
+visibility_range_end = 66
+
+[node name="liane_85_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_85_4")
+material_override = SubResource("mflore")
+visibility_range_end = 68
 
 [node name="liane_93_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_93_2")
 material_override = SubResource("mflore")
-visibility_range_end = 65
+visibility_range_end = 74
 
 [node name="liane_93_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_93_3")
 material_override = SubResource("mflore")
-visibility_range_end = 68
+visibility_range_end = 66
 
 [node name="liane_94_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_94_2")
 material_override = SubResource("mflore")
-visibility_range_end = 74
+visibility_range_end = 78
 
 [node name="liane_94_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_liane_94_3")
 material_override = SubResource("mflore")
-visibility_range_end = 73
+visibility_range_end = 72
+
+[node name="liane_95_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_95_2")
+material_override = SubResource("mflore")
+visibility_range_end = 67
+
+[node name="liane_95_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_95_3")
+material_override = SubResource("mflore")
+visibility_range_end = 65
+
+[node name="liane_103_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_103_2")
+material_override = SubResource("mflore")
+visibility_range_end = 62
+
+[node name="liane_104_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_104_2")
+material_override = SubResource("mflore")
+visibility_range_end = 69
 
 [node name="pendante_62_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1932,19 +2323,25 @@ visibility_range_end = 42
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_63_1")
 material_override = SubResource("mflore")
-visibility_range_end = 51
+visibility_range_end = 44
 
 [node name="pendante_63_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_63_2")
 material_override = SubResource("mflore")
-visibility_range_end = 55
+visibility_range_end = 56
 
 [node name="pendante_63_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_63_3")
 material_override = SubResource("mflore")
 visibility_range_end = 56
+
+[node name="pendante_63_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_63_4")
+material_override = SubResource("mflore")
+visibility_range_end = 41
 
 [node name="pendante_64_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1956,31 +2353,43 @@ visibility_range_end = 40
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_64_3")
 material_override = SubResource("mflore")
+visibility_range_end = 45
+
+[node name="pendante_72_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_72_1")
+material_override = SubResource("mflore")
 visibility_range_end = 42
 
 [node name="pendante_73_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_73_1")
 material_override = SubResource("mflore")
-visibility_range_end = 56
+visibility_range_end = 54
+
+[node name="pendante_73_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_73_2")
+material_override = SubResource("mflore")
+visibility_range_end = 40
 
 [node name="pendante_73_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_73_3")
 material_override = SubResource("mflore")
-visibility_range_end = 43
+visibility_range_end = 44
 
 [node name="pendante_73_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_73_4")
 material_override = SubResource("mflore")
-visibility_range_end = 55
+visibility_range_end = 54
 
 [node name="pendante_74_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_74_1")
 material_override = SubResource("mflore")
-visibility_range_end = 52
+visibility_range_end = 51
 
 [node name="pendante_74_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -1992,73 +2401,79 @@ visibility_range_end = 51
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_74_3")
 material_override = SubResource("mflore")
-visibility_range_end = 53
+visibility_range_end = 52
 
 [node name="pendante_74_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_74_4")
 material_override = SubResource("mflore")
-visibility_range_end = 45
+visibility_range_end = 46
 
 [node name="pendante_83_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_83_1")
 material_override = SubResource("mflore")
-visibility_range_end = 54
+visibility_range_end = 53
 
 [node name="pendante_83_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_83_2")
 material_override = SubResource("mflore")
-visibility_range_end = 50
+visibility_range_end = 52
 
 [node name="pendante_83_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_83_3")
 material_override = SubResource("mflore")
-visibility_range_end = 51
+visibility_range_end = 50
 
 [node name="pendante_83_4" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_83_4")
 material_override = SubResource("mflore")
-visibility_range_end = 46
+visibility_range_end = 48
 
 [node name="pendante_84_1" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_84_1")
 material_override = SubResource("mflore")
-visibility_range_end = 48
+visibility_range_end = 53
 
 [node name="pendante_84_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_84_2")
 material_override = SubResource("mflore")
-visibility_range_end = 49
+visibility_range_end = 55
 
 [node name="pendante_84_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_84_3")
 material_override = SubResource("mflore")
-visibility_range_end = 40
+visibility_range_end = 55
 
-[node name="pendante_84_4" type="MultiMeshInstance3D" parent="Flore"]
+[node name="pendante_92_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
-multimesh = ExtResource("x_pendante_84_4")
+multimesh = ExtResource("x_pendante_92_3")
 material_override = SubResource("mflore")
-visibility_range_end = 40
+visibility_range_end = 42
+
+[node name="pendante_93_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_93_1")
+material_override = SubResource("mflore")
+visibility_range_end = 50
 
 [node name="pendante_93_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_93_2")
 material_override = SubResource("mflore")
-visibility_range_end = 49
+visibility_range_end = 46
 
 [node name="pendante_93_3" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_93_3")
 material_override = SubResource("mflore")
-visibility_range_end = 46
+visibility_range_end = 47
 
 [node name="pendante_94_2" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
@@ -2070,18 +2485,91 @@ visibility_range_end = 40
 cast_shadow = 0
 multimesh = ExtResource("x_pendante_94_3")
 material_override = SubResource("mflore")
-visibility_range_end = 48
+visibility_range_end = 46
+
+[node name="pendante_103_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_103_1")
+material_override = SubResource("mflore")
+visibility_range_end = 41
 
 [node name="caillous" type="MultiMeshInstance3D" parent="Flore"]
 cast_shadow = 0
 multimesh = ExtResource("x_caillous")
 material_override = SubResource("mflore")
-visibility_range_end = 69
+visibility_range_end = 71
+
+[node name="rang_coussin_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_coussin_1")
+material_override = SubResource("mflore")
+visibility_range_end = 47
+
+[node name="rang_fougere_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_fougere_0")
+material_override = SubResource("mflore")
+visibility_range_end = 44
+
+[node name="rang_fougere_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_fougere_1")
+material_override = SubResource("mflore")
+visibility_range_end = 43
+
+[node name="rang_coussin_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_coussin_0")
+material_override = SubResource("mflore")
+visibility_range_end = 47
+
+[node name="rang_herbe_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_herbe_0")
+material_override = SubResource("mflore")
+visibility_range_end = 37
+
+[node name="rang_herbe_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_herbe_1")
+material_override = SubResource("mflore")
+visibility_range_end = 37
+
+[node name="rang_fleur_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_fleur_0")
+material_override = SubResource("mflore")
+visibility_range_end = 40
+
+[node name="rang_fleur_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_fleur_1")
+material_override = SubResource("mflore")
+visibility_range_end = 40
+
+[node name="rang_arbuste_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_arbuste_0")
+material_override = SubResource("mflore")
+visibility_range_end = 101
+
+[node name="rang_arbuste_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_arbuste_1")
+material_override = SubResource("mflore")
+visibility_range_end = 101
+
+[node name="rang_jonc_9" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_jonc_9")
+material_override = SubResource("mflore")
+visibility_range_end = 50
 
 [node name="Eau" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -20.600, 0.000)
 script = ExtResource("eau")
-taille = Vector2(84, 84)
+taille = Vector2(24.6, 24.6)
+trou = 5.7
 fond = Vector3(0.02, 0.24, 0.33)
 reflet = Vector3(0.20, 0.72, 0.74)
 dessin = true
@@ -2148,47 +2636,189 @@ hauteur = 73.4
 force = 0.05
 teinte = Color(1, 0.95, 0.82, 1)
 
-[node name="Lampe39" type="OmniLight3D" parent="."]
+[node name="Lampe42" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -22.701, 2.400, -29.056)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.10
 omni_range = 7.5
 omni_attenuation = 1.4
 
-[node name="Lampe43" type="OmniLight3D" parent="."]
+[node name="Lampe46" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 38.000, 23.600, -0.000)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.10
 omni_range = 9.0
 omni_attenuation = 1.4
 
-[node name="Lampe45" type="OmniLight3D" parent="."]
+[node name="Lampe48" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 20.262, -16.800, -28.937)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.10
 omni_range = 10.5
 omni_attenuation = 1.4
 
-[node name="Lampe47" type="OmniLight3D" parent="."]
+[node name="Lampe50" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -18.398, -16.800, -29.443)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.10
 omni_range = 10.5
 omni_attenuation = 1.4
 
-[node name="Lampe49" type="OmniLight3D" parent="."]
+[node name="Lampe52" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -33.143, -16.800, 5.844)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.10
 omni_range = 10.5
 omni_attenuation = 1.4
 
-[node name="Lampe51" type="OmniLight3D" parent="."]
+[node name="Lampe54" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -9.561, -16.800, 35.684)
 light_color = Color(1, 0.8, 0.5, 1)
 light_energy = 1.10
 omni_range = 10.5
 omni_attenuation = 1.4
+
+[node name="Lampe71" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 16.249, -32.800, -10.960)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.21
+omni_range = 10.5
+omni_attenuation = 1.4
+
+[node name="Lampe73" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 11.102, -32.800, 16.153)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.21
+omni_range = 10.5
+omni_attenuation = 1.4
+
+[node name="Lampe75" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 19.474, -32.800, -2.219)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.21
+omni_range = 10.5
+omni_attenuation = 1.4
+
+[node name="Lampe76" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 3.253, -40.800, 3.253)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.21
+omni_range = 9.0
+omni_attenuation = 1.4
+
+[node name="Lampe78" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -0.900, -35.250, 25.784)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.32
+omni_range = 7.5
+omni_attenuation = 1.4
+
+[node name="Lampe94" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 44.000, 4.200, -23.200)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.10
+omni_range = 9.8
+omni_attenuation = 1.4
+
+[node name="Lampe95" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 62.600, -6.000, 3.000)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.76
+omni_range = 16.5
+omni_attenuation = 1.4
+
+[node name="Lampe98" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 44.000, -12.000, -6.000)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.54
+omni_range = 14.2
+omni_attenuation = 1.4
+
+[node name="Lampe101" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 52.716, -9.100, 31.675)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.21
+omni_range = 6.8
+omni_attenuation = 1.4
+
+[node name="Lampe103" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 55.000, 24.000, 1.300)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 1.43
+omni_range = 11.2
+omni_attenuation = 1.4
+
+[node name="Mare1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 14.554, -20.600, -27.371)
+script = ExtResource("eau")
+taille = Vector2(11.12, 11.12)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Mare2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.212, -20.600, -23.182)
+script = ExtResource("eau")
+taille = Vector2(8.01, 8.01)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Mare3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.838, -20.600, 8.269)
+script = ExtResource("eau")
+taille = Vector2(12.24, 12.24)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Mare4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -14.982, -20.600, 29.403)
+script = ExtResource("eau")
+taille = Vector2(8.90, 8.90)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Mare5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 26.737, -20.600, 3.758)
+script = ExtResource("eau")
+taille = Vector2(9.79, 9.79)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Cuve1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 45.800, -17.350, 4.500)
+script = ExtResource("eau")
+taille = Vector2(6.18, 13.39)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Cuve2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 53.200, -14.350, -3.500)
+script = ExtResource("eau")
+taille = Vector2(5.97, 13.39)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Cuve3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 61.200, -11.350, 3.000)
+script = ExtResource("eau")
+taille = Vector2(7.00, 16.48)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
+
+[node name="Gouffre" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -45.500, 0.000)
+script = ExtResource("eau")
+taille = Vector2(48.41, 48.41)
+fond = Vector3(0.02, 0.24, 0.33)
+reflet = Vector3(0.20, 0.72, 0.74)
+dessin = true
 
 [node name="CI1_Arrivee" type="Node3D" parent="."]
 
@@ -2733,20 +3363,6 @@ rayon = 6
 
 [node name="CI3_Toits" type="Node3D" parent="."]
 
-[node name="Passerelle" type="StaticBody3D" parent="CI3_Toits"]
-transform = Transform3D(0.5907, -0, -0.8069, 0, 1, -0, 0.8069, 0, 0.5907, -23.514, 18.300, 13.864)
-script = ExtResource("bloc")
-taille = Vector3(5.554, 0.4, 1.9)
-matiere = 1
-nu = true
-
-[node name="Passerelle2" type="StaticBody3D" parent="CI3_Toits"]
-transform = Transform3D(0.5907, -0, -0.8069, 0, 1, -0, 0.8069, 0, 0.5907, -18.183, 15.800, 21.146)
-script = ExtResource("bloc")
-taille = Vector3(4.166, 0.4, 1.9)
-matiere = 1
-nu = true
-
 [node name="Planche" type="StaticBody3D" parent="CI3_Toits"]
 transform = Transform3D(0.9966, -0, -0.08236, 0, 1, -0, 0.08236, 0, 0.9966, -9.915, 4.600, 27.615)
 script = ExtResource("bloc")
@@ -2788,6 +3404,617 @@ script = ExtResource("bloc")
 taille = Vector3(1.5, 2.25, 1.5)
 matiere = 1
 nu = true
+
+[node name="CI8_Fente" type="Node3D" parent="."]
+
+[node name="VersLeDefile" type="Node3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 66.600, 22.800, 0.000)
+script = ExtResource("passage")
+taille = Vector3(2.0, 5, 5)
+vers = "chutes"
+code = "ch1"
+entree = "terrasses"
+
+[node name="Arrivee_defile" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 63.400, 21.100, 0.000)
+metadata/lacet = 1.5708
+
+[node name="Linteau" type="StaticBody3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 58.100, 23.775, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 3.05, 5.8)
+matiere = 1
+nu = true
+
+[node name="Pan" type="StaticBody3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 47.500, 23.150, 2.025)
+script = ExtResource("bloc")
+taille = Vector3(10.6, 6.1, 0.95)
+matiere = 1
+nu = true
+
+[node name="LisereDore" type="StaticBody3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 47.500, 22.200, 1.535)
+script = ExtResource("bloc")
+taille = Vector3(10, 0.1, 0.07)
+matiere = 2
+nu = true
+
+[node name="Marche" type="StaticBody3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 50.550, 18.075, -0.650)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.35, 3.1)
+matiere = 1
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 52.050, 18.650, -0.650)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 2.5, 3.1)
+matiere = 1
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 54.600, 21.600, 0.000)
+script = ExtResource("panneau")
+texte = "Longe le mur et saute : Soren court dessus. Au bout, saute encore."
+rayon = 4
+
+[node name="Panneau2" type="Marker3D" parent="CI8_Fente"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 61.000, 21.600, 0.000)
+script = ExtResource("panneau")
+texte = "La dalle est basse. En courant, glisse dessous."
+rayon = 3
+
+[node name="CI9_Vent" type="Node3D" parent="."]
+
+[node name="Pan" type="StaticBody3D" parent="CI9_Vent"]
+transform = Transform3D(0.1977, 0, 0.9803, 0, 1, -0, -0.9803, 0, 0.1977, 6.331, 21.400, -31.398)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7.6, 8.6)
+matiere = 1
+nu = true
+
+[node name="LisereDore" type="StaticBody3D" parent="CI9_Vent"]
+transform = Transform3D(0.1977, 0, 0.9803, 0, 1, -0, -0.9803, 0, 0.1977, 6.249, 20.842, -30.991)
+script = ExtResource("bloc")
+taille = Vector3(0.07, 0.1, 8.1)
+matiere = 2
+nu = true
+
+[node name="Pan2" type="StaticBody3D" parent="CI9_Vent"]
+transform = Transform3D(-0.1115, 0, 0.9938, 0, 1, -0, -0.9938, -0, -0.1115, -3.573, 21.400, -31.856)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 7.6, 8.6)
+matiere = 1
+nu = true
+
+[node name="LisereDore2" type="StaticBody3D" parent="CI9_Vent"]
+transform = Transform3D(-0.1115, 0, 0.9938, 0, 1, -0, -0.9938, -0, -0.1115, -3.527, 20.842, -31.443)
+script = ExtResource("bloc")
+taille = Vector3(0.07, 0.1, 8.1)
+matiere = 2
+nu = true
+
+[node name="CI10_Jardins" type="Node3D" parent="."]
+
+[node name="Marche" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9703, 0, 0.2419, 0, 1, -0, -0.2419, -0, -0.9703, -35.925, 18.900, -8.957)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9833, -0, -0.1822, 0, 1, -0, 0.1822, -0, -0.9833, -36.405, 18.900, 6.747)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche3" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9588, 0, 0.284, 0, 1, -0, -0.284, -0, -0.9588, -40.870, 21.100, -12.106)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche4" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9981, 0, 0.06105, 0, 1, -0, -0.06105, -0, -0.9981, -42.545, 21.100, -2.602)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche5" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9936, -0, -0.1132, 0, 1, -0, 0.1132, -0, -0.9936, -42.351, 21.100, 4.825)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche6" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9426, -0, -0.3338, 0, 1, -0, 0.3338, -0, -0.9426, -40.180, 21.100, 14.229)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche7" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9703, 0, 0.2419, 0, 1, -0, -0.2419, -0, -0.9703, -46.793, 23.300, -11.667)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche8" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9833, -0, -0.1822, 0, 1, -0, 0.1822, -0, -0.9833, -47.417, 23.300, 8.788)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche9" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9588, 0, 0.284, 0, 1, -0, -0.284, -0, -0.9588, -51.608, 25.500, -15.287)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche10" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9981, 0, 0.06105, 0, 1, -0, -0.06105, -0, -0.9981, -53.725, 25.500, -3.286)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche11" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9936, -0, -0.1132, 0, 1, -0, 0.1132, -0, -0.9936, -53.479, 25.500, 6.093)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche12" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9426, -0, -0.3338, 0, 1, -0, 0.3338, -0, -0.9426, -50.738, 25.500, 17.967)
+script = ExtResource("bloc")
+taille = Vector3(1.55, 1.4, 1.9)
+matiere = 1
+nu = true
+
+[node name="Colonne" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9426, 0, 0.3338, 0, 1, -0, -0.3338, -0, -0.9426, -38.648, 22.650, -13.686)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.5, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9336, -0, -0.3584, 0, 1, -0, 0.3584, -0, -0.9336, -48.546, 27.050, 18.635)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.5, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne3" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(-0.9954, 0, 0.09585, 0, 1, -0, -0.09585, -0, -0.9954, -56.140, 29.250, -5.406)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.5, 0.9)
+matiere = 1
+nu = true
+
+[node name="Statue" type="StaticBody3D" parent="CI10_Jardins"]
+transform = Transform3D(0.9914, 0, 0.1305, 0, 1, -0, -0.1305, 0, 0.9914, -56.116, 28.850, 7.388)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 3.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="CI10_Jardins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.224, 23.600, 7.321)
+script = ExtResource("panneau")
+texte = "La rigole a gelé jusqu'aux séchoirs. Laisse-toi glisser."
+rayon = 4
+
+[node name="CI11_Rideau" type="Node3D" parent="."]
+
+[node name="Pan" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.5878, 0, 0.809, 0, 1, -0, -0.809, -0, -0.5878, -20.659, 3.050, -28.435)
+script = ExtResource("bloc")
+taille = Vector3(0.85, 5.9, 10.6)
+matiere = 1
+nu = true
+
+[node name="LisereDore" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.5878, 0, 0.809, 0, 1, -0, -0.809, -0, -0.5878, -20.401, 1.950, -28.079)
+script = ExtResource("bloc")
+taille = Vector3(0.07, 0.1, 10)
+matiere = 2
+nu = true
+
+[node name="Linteau" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.829, 0, 0.5592, 0, 1, -0, -0.5592, -0, -0.829, -26.289, 2.490, -17.732)
+script = ExtResource("bloc")
+taille = Vector3(4, 2.22, 1.5)
+matiere = 1
+nu = true
+
+[node name="Marche" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.2487, 0, 0.9686, 0, 1, -0, -0.9686, -0, -0.2487, -8.775, -1.850, -34.178)
+script = ExtResource("bloc")
+taille = Vector3(2.3, 1.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.2045, 0, 0.9789, 0, 1, -0, -0.9789, -0, -0.2045, -7.217, -1.325, -34.540)
+script = ExtResource("bloc")
+taille = Vector3(2.3, 2.35, 1.6)
+matiere = 1
+nu = true
+
+[node name="Marche3" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.521, 0, 0.8536, 0, 1, -0, -0.8536, -0, -0.521, -18.052, -2.550, -29.574)
+script = ExtResource("bloc")
+taille = Vector3(2.3, 1.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Marche4" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.481, 0, 0.8767, 0, 1, -0, -0.8767, -0, -0.481, -16.668, -1.900, -30.376)
+script = ExtResource("bloc")
+taille = Vector3(2.3, 2.6, 1.6)
+matiere = 1
+nu = true
+
+[node name="Marche5" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.6561, 0, 0.7547, 0, 1, -0, -0.7547, -0, -0.6561, -21.535, -2.550, -24.773)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 1.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Marche6" type="StaticBody3D" parent="CI11_Rideau"]
+transform = Transform3D(-0.6921, 0, 0.7218, 0, 1, -0, -0.7218, -0, -0.6921, -22.716, -2.000, -23.694)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 2.4, 1.6)
+matiere = 1
+nu = true
+
+[node name="CI12_Deversoir" type="Node3D" parent="."]
+
+[node name="Linteau" type="StaticBody3D" parent="CI12_Deversoir"]
+transform = Transform3D(0.809, 0, 0.5878, 0, 1, -0, -0.5878, 0, 0.809, 27.783, 3.525, -20.186)
+script = ExtResource("bloc")
+taille = Vector3(1.8, 2.55, 4.2)
+matiere = 1
+nu = true
+
+[node name="Pan" type="StaticBody3D" parent="CI12_Deversoir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 43.650, 3.000, -26.550)
+script = ExtResource("bloc")
+taille = Vector3(10.5, 6, 0.9)
+matiere = 1
+nu = true
+
+[node name="LisereDore" type="StaticBody3D" parent="CI12_Deversoir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 43.650, 2.200, -26.085)
+script = ExtResource("bloc")
+taille = Vector3(9.9, 0.1, 0.07)
+matiere = 2
+nu = true
+
+[node name="Marche" type="StaticBody3D" parent="CI12_Deversoir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 40.350, -1.200, -24.150)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.4, 2.5)
+matiere = 1
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="CI12_Deversoir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 38.850, -0.625, -24.150)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 2.55, 2.5)
+matiere = 1
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="CI12_Deversoir"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 25.518, 1.600, -18.540)
+script = ExtResource("panneau")
+texte = "Vers les bassins. Le chemin descend, et il ne remonte pas."
+rayon = 3.5
+
+[node name="CI13_Bassins" type="Node3D" parent="."]
+
+[node name="Colonne" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 55.200, -12.350, -13.000)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 3.9, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 47.600, -15.350, -10.500)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 3.9, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne3" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 63.000, -9.350, -6.600)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 3.9, 0.9)
+matiere = 1
+nu = true
+
+[node name="Marche" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 56.100, -13.350, 6.000)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.9, 2)
+matiere = 1
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 48.400, -16.350, 12.400)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.9, 2)
+matiere = 1
+nu = true
+
+[node name="Marche3" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 41.000, -19.350, -3.000)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.9, 2)
+matiere = 1
+nu = true
+
+[node name="Pas" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 52.400, -14.700, -6.200)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 1.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Pas2" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 53.900, -14.700, -3.200)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 1.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Pas3" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 52.600, -14.700, -0.200)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 1.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Marche4" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 61.200, -13.250, 8.900)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 2.4, 1.5)
+matiere = 1
+nu = true
+
+[node name="Marche5" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 61.200, -14.400, 7.500)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 2.4, 1.5)
+matiere = 1
+nu = true
+
+[node name="Marche6" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 61.200, -15.550, 6.100)
+script = ExtResource("bloc")
+taille = Vector3(2.4, 2.4, 1.5)
+matiere = 1
+nu = true
+
+[node name="Banc" type="StaticBody3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 64.000, -15.000, 1.800)
+script = ExtResource("bloc")
+taille = Vector3(1.2, 0.8, 2.4)
+matiere = 1
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="CI13_Bassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 60.200, -10.300, 12.600)
+script = ExtResource("panneau")
+texte = "Le trop-plein longe les bassins jusqu'aux berges."
+rayon = 4
+
+[node name="CI14_Vis" type="Node3D" parent="."]
+
+[node name="PorteQuiBat" type="AnimatableBody3D" parent="CI14_Vis"]
+transform = Transform3D(-0.848, -0, -0.5299, 0, 1, -0, 0.5299, -0, -0.848, -31.662, -17.950, 19.785)
+script = ExtResource("battante")
+taille = Vector3(0.7, 4.1, 4.4)
+hauteur = 3.95
+
+[node name="Jambage" type="StaticBody3D" parent="CI14_Vis"]
+transform = Transform3D(-0.848, -0, -0.5299, 0, 1, -0, 0.5299, -0, -0.848, -31.768, -17.950, 17.257)
+script = ExtResource("bloc")
+taille = Vector3(0.7, 4.7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Jambage2" type="StaticBody3D" parent="CI14_Vis"]
+transform = Transform3D(-0.848, -0, -0.5299, 0, 1, -0, 0.5299, -0, -0.848, -29.436, -17.950, 20.988)
+script = ExtResource("bloc")
+taille = Vector3(0.7, 4.7, 0.8)
+matiere = 1
+nu = true
+
+[node name="Linteau" type="StaticBody3D" parent="CI14_Vis"]
+transform = Transform3D(-0.848, -0, -0.5299, 0, 1, -0, 0.5299, -0, -0.848, -30.560, -15.550, 19.096)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 1.1, 5.4)
+matiere = 1
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="CI14_Vis"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.948, -19.400, 18.089)
+script = ExtResource("panneau")
+texte = "La porte bat trop vite. Le Frein la retiendrait."
+rayon = 4
+
+[node name="CI15_Sanctuaire" type="Node3D" parent="."]
+
+[node name="Pan" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.9936, 0, 0.1132, 0, 1, -0, -0.1132, 0, 0.9936, 21.014, -35.400, -2.394)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 8, 11)
+matiere = 1
+nu = true
+
+[node name="LisereDore" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.9936, 0, 0.1132, 0, 1, -0, -0.1132, 0, 0.9936, 20.602, -35.990, -2.347)
+script = ExtResource("bloc")
+taille = Vector3(0.07, 0.1, 10.5)
+matiere = 2
+nu = true
+
+[node name="Pan2" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.5664, -0, -0.8241, 0, 1, -0, 0.8241, 0, 0.5664, 11.979, -35.400, 17.430)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 8, 11)
+matiere = 1
+nu = true
+
+[node name="LisereDore2" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.5664, -0, -0.8241, 0, 1, -0, 0.8241, 0, 0.5664, 11.744, -35.990, 17.088)
+script = ExtResource("bloc")
+taille = Vector3(0.07, 0.1, 10.5)
+matiere = 2
+nu = true
+
+[node name="Colonne" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.309, 0, 0.9511, 0, 1, -0, -0.9511, 0, 0.309, 5.331, -35.000, -16.406)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.8, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.891, 0, 0.454, 0, 1, -0, -0.454, 0, 0.891, 15.370, -35.000, -7.831)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.8, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne3" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.9703, -0, -0.2419, 0, 1, -0, 0.2419, 0, 0.9703, 16.738, -35.000, 4.173)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.8, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne4" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.8192, -0, -0.5736, 0, 1, -0, 0.5736, 0, 0.8192, 14.130, -35.000, 9.894)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.8, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne5" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.2419, -0, -0.9703, 0, 1, -0, 0.9703, 0, 0.2419, 4.173, -35.000, 16.738)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 4.8, 0.9)
+matiere = 1
+nu = true
+
+[node name="Statue" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(-0.6691, -0, -0.7431, 0, 1, -0, 0.7431, -0, -0.6691, 13.583, -34.400, -15.086)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 3.4, 1.6)
+matiere = 1
+nu = true
+
+[node name="Statue2" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, -0, -0.4226, -0, -0.9063, 18.398, -35.000, 8.579)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 3.4, 1.6)
+matiere = 1
+nu = true
+
+[node name="Muret" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.5, 0, 0.866, 0, 1, -0, -0.866, 0, 0.5, 8.425, -35.600, -14.593)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 1.2, 1.9)
+matiere = 1
+nu = true
+
+[node name="Muret2" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.6157, 0, 0.788, 0, 1, -0, -0.788, 0, 0.6157, 10.374, -35.600, -13.278)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 1.2, 1.9)
+matiere = 1
+nu = true
+
+[node name="Muret3" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.7193, 0, 0.6947, 0, 1, -0, -0.6947, 0, 0.7193, 12.121, -35.600, -11.705)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 1.2, 1.9)
+matiere = 1
+nu = true
+
+[node name="Muret4" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(0.809, 0, 0.5878, 0, 1, -0, -0.5878, 0, 0.809, 13.632, -35.600, -9.904)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 1.2, 1.9)
+matiere = 1
+nu = true
+
+[node name="Linteau" type="StaticBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(-0.0349, -0, -0.9994, 0, 1, -0, 0.9994, -0, -0.0349, -0.771, -34.975, 22.087)
+script = ExtResource("bloc")
+taille = Vector3(1.4, 1.95, 5)
+matiere = 1
+nu = true
+
+[node name="TerminalAncre" type="Node3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.546, -43.200, 2.546)
+script = ExtResource("terminal")
+texte = "Un terminal oumé. Il ne parle pas : il fait essayer. Reste devant."
+epreuve = "ancre"
+balise = true
+delai = 1.6
+
+[node name="Arrivee_epreuve" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -1.231, -43.100, 3.383)
+metadata/lacet = 0.785
+
+[node name="Pierre1" type="AnimatableBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -5.091, 0.000, -5.091)
+script = ExtResource("chute")
+taille = Vector3(3, 0.9, 3)
+haut = -29.0
+bas = -47.0
+vitesse = 3.4
+decalage = 0.0
+
+[node name="Pierre2" type="AnimatableBody3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.288, 0.000, -1.285)
+script = ExtResource("chute")
+taille = Vector3(3, 0.9, 3)
+haut = -29.0
+bas = -47.0
+vitesse = 3.4
+decalage = 0.5
+
+[node name="CI16_Puits" type="Node3D" parent="."]
+
+[node name="Trappe" type="StaticBody3D" parent="CI16_Puits"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -21.200, 0.000)
+script = ExtResource("bloc")
+taille = Vector3(8.8, 0.6, 8.8)
+matiere = 7
+
+[node name="Panneau" type="Marker3D" parent="CI15_Sanctuaire"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.970, -42.600, -2.970)
+script = ExtResource("panneau")
+texte = "Une pierre figée, et la toile rose est à portée. Le puits remonte dans la cascade."
+rayon = 4
 
 [node name="CI4_Cite" type="Node3D" parent="."]
 
@@ -2887,6 +4114,18 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -11.330, -18.400, 19.624)
 script = ExtResource("toile")
 rayon = 2.4
 rebond = 21.0
+
+[node name="RosePuits" type="StaticBody3D" parent="CI5_ToilesRoses"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -40.600, -0.000)
+script = ExtResource("toile")
+rayon = 2.4
+rebond = 24.4
+
+[node name="RoseAnneau" type="StaticBody3D" parent="CI5_ToilesRoses"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 8.127, -45.100, -10.402)
+script = ExtResource("toile")
+rayon = 2.4
+rebond = 13.6
 
 [node name="Panneau" type="Marker3D" parent="CI5_ToilesRoses"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -13.330, -19.400, 23.088)
@@ -3012,7 +4251,7 @@ nom = "La loge du guetteur"
 taille = Vector3(5.2, 3.5, 5.2)
 depart = Vector3(16.42, 11.300, -26.28)
 lacet = 0.0
-fond = -40.0
+fond = -60.0
 conseil = ""
 secret = true
 
@@ -3022,9 +4261,9 @@ script = ExtResource("salle")
 code = "ci3b"
 nom = "La réserve des tisserands"
 taille = Vector3(6.8, 4.2, 6.8)
-depart = Vector3(-23.19, 0.450, -29.69)
+depart = Vector3(-23.19, -2.950, -29.69)
 lacet = 0.0
-fond = -40.0
+fond = -60.0
 conseil = ""
 secret = true
 
@@ -3036,7 +4275,7 @@ nom = "La maison sans porte"
 taille = Vector3(5.4, 3.7, 5.4)
 depart = Vector3(-3.34, -19.900, -17.18)
 lacet = 0.0
-fond = -40.0
+fond = -60.0
 conseil = ""
 secret = true
 
@@ -3048,8 +4287,87 @@ nom = "La terrasse du ciel"
 taille = Vector3(16, 6.6, 17.43)
 depart = Vector3(2.59, 30.100, -32.97)
 lacet = 3.14
-fond = -40.0
+fond = -60.0
 conseil = "Rien ne monte jusqu'ici"
+
+[node name="CI12B" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -0.893, -35.900, 25.584)
+script = ExtResource("salle")
+code = "ci12b"
+nom = "La niche du sanctuaire"
+taille = Vector3(5.4, 3.6, 5.4)
+depart = Vector3(-0.9, -37.100, 25.78)
+lacet = 0.0
+fond = -60.0
+conseil = ""
+secret = true
+
+[node name="CI11B" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 52.716, -9.750, 31.675)
+script = ExtResource("salle")
+code = "ci11b"
+nom = "La remise des plongeurs"
+taille = Vector3(6.8, 3.5, 6.8)
+depart = Vector3(52.72, -10.800, 31.67)
+lacet = 0.0
+fond = -60.0
+conseil = ""
+secret = true
+
+[node name="CI12" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, -37.000, 0.000)
+script = ExtResource("salle")
+code = "ci12"
+nom = "Le sanctuaire de l'Ancre"
+taille = Vector3(92, 30, 92)
+depart = Vector3(10.62, -35.900, -15.75)
+lacet = 1.2
+fond = -60.0
+conseil = "L'anneau est tombé par endroits"
+
+[node name="CI0" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 53.000, 36.500, 0.000)
+script = ExtResource("salle")
+code = "ci0"
+nom = "La fente"
+taille = Vector3(34, 43, 10)
+depart = Vector3(63.4, 21.100, 0.0)
+lacet = 1.5708
+fond = -60.0
+conseil = "La cité est au bout"
+
+[node name="CI10" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -53.000, 37.700, 0.000)
+script = ExtResource("salle")
+code = "ci10"
+nom = "Les jardins suspendus"
+taille = Vector3(34, 40.6, 92)
+depart = Vector3(-40.59, 20.800, 0.71)
+lacet = -1.57
+fond = -60.0
+conseil = "L'eau descendait jusqu'aux séchoirs"
+
+[node name="CI16" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 47.500, 2.700, -24.500)
+script = ExtResource("salle")
+code = "ci16"
+nom = "Le déversoir"
+taille = Vector3(41, 12.6, 19)
+depart = Vector3(37.2, 1.100, -24.0)
+lacet = -1.57
+fond = -60.0
+conseil = "Longe le mur"
+
+[node name="CI11" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 53.000, -12.400, 0.000)
+script = ExtResource("salle")
+code = "ci11"
+nom = "Les bassins"
+taille = Vector3(34, 18.8, 64)
+depart = Vector3(59.0, -10.900, -6.8)
+lacet = 1.5708
+fond = -60.0
+conseil = "Il fait trop froid pour plonger"
 
 [node name="CI7" type="Marker3D" parent="Salles"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 8.300, 0.000)
@@ -3059,7 +4377,7 @@ nom = "La cascade creuse"
 taille = Vector3(13.2, 55.4, 13.2)
 depart = Vector3(-1.98, -18.900, -2.12)
 lacet = 0.0
-fond = -40.0
+fond = -60.0
 conseil = "Saute de dalle en dalle"
 
 [node name="CI8" type="Marker3D" parent="Salles"]
@@ -3070,18 +4388,18 @@ nom = "Les berges"
 taille = Vector3(92, 22, 92)
 depart = Vector3(11.15, -19.800, 10.04)
 lacet = 2.3
-fond = -40.0
+fond = -60.0
 conseil = "L'eau est glacée"
 
 [node name="CI2" type="Marker3D" parent="Salles"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.500, 22.100, 29.500)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -4.500, 22.100, 29.500)
 script = ExtResource("salle")
 code = "ci2"
 nom = "Les séchoirs"
-taille = Vector3(37, 13.8, 33)
+taille = Vector3(31, 13.8, 33)
 depart = Vector3(-10.77, 16.100, 29.6)
 lacet = 0.0
-fond = -40.0
+fond = -60.0
 conseil = "Un escalier descend dans la roche"
 
 [node name="CI3" type="Marker3D" parent="Salles"]
@@ -3092,7 +4410,7 @@ nom = "Les ateliers"
 taille = Vector3(42, 11.6, 92)
 depart = Vector3(-21.14, 18.600, -17.74)
 lacet = -1.57
-fond = -40.0
+fond = -60.0
 conseil = "La passerelle est cassée"
 
 [node name="CI1" type="Marker3D" parent="Salles"]
@@ -3101,9 +4419,9 @@ script = ExtResource("salle")
 code = "ci1"
 nom = "Les toits"
 taille = Vector3(92, 43.3, 92)
-depart = Vector3(39.5, 21.100, -0.0)
+depart = Vector3(63.4, 21.100, 0.0)
 lacet = 1.5708
-fond = -40.0
+fond = -60.0
 conseil = "Fais le tour du gouffre"
 
 [node name="CI4" type="Marker3D" parent="Salles"]
@@ -3114,7 +4432,7 @@ nom = "La rue haute"
 taille = Vector3(36.6, 10.6, 92)
 depart = Vector3(-28.22, 4.850, 4.98)
 lacet = -1.57
-fond = -40.0
+fond = -60.0
 conseil = "Les toits aussi sont un chemin"
 
 [node name="CI6" type="Marker3D" parent="Salles"]
@@ -3125,7 +4443,7 @@ nom = "Le quartier de l'est"
 taille = Vector3(54, 22.7, 58.6)
 depart = Vector3(29.11, 1.100, -7.53)
 lacet = 1.57
-fond = -40.0
+fond = -60.0
 conseil = "Une galerie passe derrière l'eau"
 
 [node name="CI5" type="Marker3D" parent="Salles"]
@@ -3136,7 +4454,7 @@ nom = "La rue basse"
 taille = Vector3(92, 22.7, 92)
 depart = Vector3(-11.49, 0.100, 28.43)
 lacet = 0.0
-fond = -40.0
+fond = -60.0
 conseil = "Traverse les maisons"
 
 [node name="Objets" type="Node3D" parent="."]
@@ -3152,7 +4470,7 @@ genre = 6
 texte = "Éclat de mémoire oumé."
 
 [node name="EclatReserve" parent="Objets" instance=ExtResource("objet")]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -23.190, 0.450, -29.690)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -23.190, -2.950, -29.690)
 genre = 6
 texte = "Éclat de mémoire oumé."
 
@@ -3161,11 +4479,31 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -3.340, -19.900, -17.180)
 genre = 6
 texte = "Éclat de mémoire oumé."
 
+[node name="EclatNiche" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -0.900, -37.100, 25.780)
+genre = 6
+texte = "Éclat de mémoire oumé."
+
+[node name="ReserveCuve" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 63.200, -15.400, 5.400)
+genre = 0
+texte = "Réserve d'énergie : 20 points de plus, pour toujours."
+
+[node name="DoublureEtanche" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 52.720, -10.800, 31.670)
+genre = 16
+texte = "Doublure étanche des plongeurs : l'eau glacée ne te chasse plus. Tu peux rester au fond des bassins."
+
+[node name="EclatJardins" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -59.990, 27.400, 1.050)
+genre = 6
+texte = "Éclat de mémoire oumé."
+
 [node name="Pirates" type="Node3D" parent="."]
 
 [node name="Habits" parent="." instance=ExtResource("habits")]
 
 [node name="Joueur" parent="." instance=ExtResource("joueur")]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 39.500, 21.100, -0.000)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 63.400, 21.100, 0.000)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]

@@ -24,11 +24,11 @@ func _ready() -> void:
 	for b in ["Autres/Descente", "Autres/Camp", "Combats/Chef"]:
 		$Boite.get_node(b).pressed.connect(func(): Region.essai = b.get_file().to_lower(); _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Autres/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
-	$Boite/LesChutes/Cite.pressed.connect(func(): Region.essai = "cite"; _aller("res://scenes/region/cite.tscn"))
+	# la cité, et un départ direct dans chacun de ses quartiers (le code d'une salle)
+	var lieux := {"Cite": "", "Jardins": "ci10", "Bassins": "ci11", "Sanctuaire": "ci12"}
+	for b in lieux:
+		$Boite/LesChutes.get_node(b).pressed.connect(func(): Cite.lieu = lieux[b]; Region.essai = "cite"; _aller("res://scenes/region/cite.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))
-	$Boite/LesChutes/Terrasses.pressed.connect(func(): Region.essai = "terrasses"; _aller("res://scenes/region/terrasses.tscn"))
-	$Boite/LesChutes/Bassins.pressed.connect(func(): Region.essai = "bassins"; _aller("res://scenes/region/bassins.tscn"))
-	$Boite/LesChutes/Sanctuaire.pressed.connect(func(): Region.essai = "sanctuaire"; _aller("res://scenes/region/sanctuaire.tscn"))
 	# les salles d'épreuve prennent la place des combats, le temps de choisir
 	for p in Epreuve.POUVOIRS:
 		var b: Button = $Boite/Autres/Epreuves.duplicate(0)

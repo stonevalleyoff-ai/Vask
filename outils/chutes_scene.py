@@ -29,7 +29,7 @@ BL.panneau(g,-110,y0+1.,zw-6,'Un chantier de la Main Noire. Ils minent la paroi 
 g=BL.groupe('CH5_PorteDesTerrasses');zc=float(ZG(-146.))
 for s in(-1,1):B(g,'Jambage',(-147.3,-145.1),(-5,7.2),(min(zc+s*2.6,zc+s*7.),max(zc+s*2.6,zc+s*7.)),PALE)
 B(g,'Linteau',(-147.3,-145.1),(5.2,8.6),(zc-7.,zc+7.),PALE)
-O.append(f'[node name="VersLesTerrasses" type="Node3D" parent="{g}"]\ntransform = {tr(-148.2,.5,zc)}\nscript = ExtResource("passage")\ntaille = Vector3(2.4, 9, 5.2)\nvers = "terrasses"\ncode = "te1"\nentree = "defile"\n')
+O.append(f'[node name="VersLaCite" type="Node3D" parent="{g}"]\ntransform = {tr(-148.2,.5,zc)}\nscript = ExtResource("passage")\ntaille = Vector3(2.4, 9, 5.2)\nvers = "cite"\ncode = "ci0"\nentree = "defile"\n')
 O.append(f'[node name="Arrivee_terrasses" type="Marker3D" parent="."]\ntransform = {tr(-141.8,EAU-.75,zc)}\nmetadata/lacet = -1.5708\n')
 # --- l'ancien chemin des Oumé : des dalles claires dans le sable, puis des pas dans la rivière, jusqu'à la porte de l'ouest
 g=BL.groupe('CH2_CheminOume');rr=np.random.default_rng(12)

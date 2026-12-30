@@ -7,12 +7,14 @@ extends MeshInstance3D
 @export var reflet := Vector3(0.45, 1.0, 0.85)
 ## Style « réaliste cartoon » : une eau bleue et pleine, un bord net, quelques reflets larges.
 @export var dessin := false
+## Un trou rond au milieu, de ce rayon : l'eau fait alors un anneau.
+@export var trou := 0.0
 
 
 func _ready() -> void:
 	var p := PlaneMesh.new()
 	p.size = taille
-	mesh = p
+	mesh = p if trou <= 0.0 else _anneau()
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/eau.gdshader")
 	m.set_shader_parameter("grain", load("res://modeles/grain_grotte.png"))
@@ -21,6 +23,20 @@ func _ready() -> void:
 	m.set_shader_parameter("dessin", dessin)
 	material_override = m
 
+
+
+func _anneau() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 36:
+		var q: Array[Vector3] = []
+		for e in [[trou, i], [taille.x * 0.5, i], [trou, i + 1], [taille.x * 0.5, i + 1]]:
+			q.append(Vector3(cos(TAU * e[1] / 36.0), 0, sin(TAU * e[1] / 36.0)) * e[0])
+		for v in [q[0], q[1], q[2], q[1], q[3], q[2]]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(v.x, v.z) / taille.x + Vector2(0.5, 0.5))
+			st.add_vertex(v)
+	return st.commit()
 
 
 # --- le reflet de Soren (essai de solitude) -------------------------------------------------------------------

@@ -785,7 +785,9 @@ static func scene_reprise(n := "dunes") -> String:
 
 static func zone_reprise(n := "dunes") -> String:
 	var c := ConfigFile.new()
-	return c.get_value("partie", "zone", "dunes") if c.load(chemin(n)) == OK else "dunes"
+	var z: String = c.get_value("partie", "zone", "dunes") if c.load(chemin(n)) == OK else "dunes"
+	# ces trois salles ont été refondues dans la cité suspendue
+	return "cite" if z in ["terrasses", "bassins", "sanctuaire"] else z
 
 
 ## Soren a l'Ancre : son nœud vient à côté de lui, et le bouton du second pouvoir apparaît.

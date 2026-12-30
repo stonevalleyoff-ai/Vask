@@ -2,9 +2,11 @@
 # DEPART, et S_PLUS : ses nœuds à elle (eau, rais, bêtes).
 RES_=''.join(f'[ext_resource type="{"MultiMesh" if n in SE else "ArrayMesh"}" path="res://scenes/region/{ZONE}/{n}.res" id="x_{n}"]\n' for n in list(MA)+list(SE) if n not in MODELES and n!='perle')
 S=[]
-S.append('[node name="Roche" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Roche"]\ncast_shadow = 0\nmesh = ExtResource("x_roche_'+ZONE+'")\nmaterial_override = SubResource("mcanyon")\n')
+for n_ in [n for n in MA if n.startswith('roche_'+ZONE)]:
+    S.append('[node name="Roche'+n_[len('roche_'+ZONE):]+'" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Roche'+n_[len('roche_'+ZONE):]+'"]\ncast_shadow = 0\nmesh = ExtResource("x_'+n_+'")\nmaterial_override = SubResource("mcanyon")\n')
+if 'glisse' in MA:S.append('[node name="Glisse" type="StaticBody3D" parent="." groups=["verre"]]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Glisse"]\ncast_shadow = 0\nmesh = ExtResource("x_glisse")\nmaterial_override = SubResource("mfige")\n')
 if 'roche_loin' in MA:S.append('[node name="Lointain" type="MeshInstance3D" parent="."]\ncast_shadow = 0\nmesh = ExtResource("x_roche_loin")\nmaterial_override = SubResource("mloin")\n')
-if 'fige_chute' in MA:S.append('[node name="Chute" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Chute"]\ncast_shadow = 0\nmesh = ExtResource("x_fige_chute")\nmaterial_override = SubResource("mfige")\n')
+for n_ in [n for n in MA if n.startswith('fige_chute')]:S.append('[node name="Chute'+n_[10:]+'" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Chute'+n_[10:]+'"]\ncast_shadow = 0\nmesh = ExtResource("x_'+n_+'")\nmaterial_override = SubResource("mfige")\n')
 if 'fige_embruns' in MA:S.append('[node name="Embruns" type="MeshInstance3D" parent="."]\ncast_shadow = 0\nmesh = ExtResource("x_fige_embruns")\nmaterial_override = SubResource("mfige")\n')
 if 'perles' in SE:S.append('[node name="Perles" type="MultiMeshInstance3D" parent="."]\ncast_shadow = 0\nmultimesh = ExtResource("x_perles")\nmaterial_override = SubResource("mfige")\n')
 if 'sechoirs' in MA:S.append('[node name="Sechoirs" type="MeshInstance3D" parent="."]\nmesh = ExtResource("x_sechoirs")\nmaterial_override = SubResource("mtoiles")\n')

@@ -51,4 +51,8 @@ def range_(n,v,nr,c,u,f):
     MA[n]=e
 def semis(n,plante,T):
     SE[n]={'plante':plante,'n':len(T),'d':len(BIN)};BIN.extend(np.ascontiguousarray(T,'f4').tobytes())
-range_('roche_'+ZONE,V,N,COUL,np.stack([LUEUR,1.-en_bloc(V)],1),F)
+if 'MORCEAUX' in globals():                                             # une très grande zone se découpe : on ne dessine que les morceaux qu'on a devant les yeux
+    ou_=MORCEAUX(V[F].mean(1))
+    for q in np.unique(ou_):
+        f_=F[ou_==q];u_,inv=np.unique(f_,return_inverse=True);range_(f'roche_{ZONE}_{q}',V[u_],N[u_],COUL[u_],np.stack([LUEUR,1.-en_bloc(V)],1)[u_],inv.reshape(-1,3))
+else:range_('roche_'+ZONE,V,N,COUL,np.stack([LUEUR,1.-en_bloc(V)],1),F)
