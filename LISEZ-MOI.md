@@ -22,12 +22,13 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Frein (canon chargé) | Clic droit ou F | LT |
 | Pouvoir oumé des salles d'épreuve (portail, Ancre, Mémoire, Écho, Temps) | G, ou le bouton du Frein | Croix, gauche |
 | Changer d'arme (une fois le Tir en éclats ou le Percuteur trouvé) | R | Croix, haut |
+| Grappin (une fois trouvé) : accrocher l'anneau d'or, puis lâcher ; Sauter lâche aussi | V | Croix, droite |
 | Scanner | E | Y |
 | Lampe du casque (sous terre) | L | Croix, bas |
 | Cibler une créature, attraper un objet | Clic du milieu ou T | Clic du stick droit |
 | Libérer la souris | Échap | Start |
 
-Sur un écran tactile, les commandes s'affichent toutes seules. **Toucher une créature** la cible : la caméra reste sur elle. **Toucher un objet** proche l'attrape. Le bouton Retour du téléphone, touché deux fois, ramène au menu.
+Sur un écran tactile, les commandes s'affichent toutes seules. **Toucher une créature** la cible : la caméra reste sur elle. **Toucher un objet** proche l'attrape. **Toucher un anneau d'or** y lance le Grappin, comme son bouton, qui s'entoure d'or quand un anneau est à portée. Le bouton Retour du téléphone, touché deux fois, ramène au menu.
 
 ## Le canon-bras
 
@@ -210,7 +211,7 @@ La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à
 | Scan | derrière la fausse paroi (après la turbine) |
 | Deux esquives | balcon de la coque : **réserve** |
 | Percuteur (blindages à fissures rouges) | la porte blindée des Dunes : **plaques trempées** ; dans la cité, la cache des toits et la cache des berges : **réserve** ; au chantier, la réserve blindée : **réserve** |
-| Plus tard | anneau doré (grappin) |
+| Grappin (anneaux d'or) | dans la cité, le perchoir des tisserands ; aux Nids, l'aire oubliée |
 
 - **Rebond de mur en mur** : deux murs à 3 m l'un de l'autre se grimpent en sautant de l'un à l'autre, sans le joystick.
 - **Nacelle** (`scripts/nacelle.gd`) : elle éjecte Soren tant que le Frein ne l'a pas figée. Une esquive porte à 21 m depuis un mur, les vides en font 22,5 : garder cet écart si on déplace un appui.
@@ -650,7 +651,7 @@ Dans les galeries, tomber ne coûte rien : les trous ont des marches pour reveni
 
 **Glisser** : les coulées sont dans le groupe `verre`, comme les pistes de la grande descente. Avec les Semelles de verre, Soren y surfe tout seul (20 à 24 m/s en bas).
 
-**Cinq recoins** : la loge du guetteur (à mi-hauteur de la cheminée), la réserve des tisserands (au fond du deuxième trou de la galerie du rideau), la maison sans porte (on y entre par le toit), la remise des plongeurs (dans la grotte des bassins : la doublure étanche), la niche du sanctuaire. Une réserve d'énergie est au fond de la grande cuve : sans la doublure, le froid chasse Soren. **La terrasse du ciel** ne s'atteint qu'avec l'Ancre.
+**Cinq recoins** : la loge du guetteur (à mi-hauteur de la cheminée), la réserve des tisserands (au fond du deuxième trou de la galerie du rideau), la maison sans porte (on y entre par le toit), la remise des plongeurs (dans la grotte des bassins : la doublure étanche), la niche du sanctuaire. Une réserve d'énergie est au fond de la grande cuve : sans la doublure, le froid chasse Soren. **La terrasse du ciel** ne s'atteint qu'avec l'Ancre ; au fond, une porte de pierre claire mène aux **Nids**. Un sixième recoin, **le perchoir des tisserands**, attend le Grappin : un anneau d'or flotte au-dessus du vide, au sud des toits.
 
 ### L'Agrippe, la bête du sanctuaire
 
@@ -743,6 +744,57 @@ Les boucliers, la dynamite, le détonateur et les portes blindées sont dessiné
 
 **Pour le téléphone.** `scripts/chantier.gd` ne dessine ni le cratère quand on est dans la carrière, ni la carrière quand on est dans le cratère, ni l'intérieur des galeries de loin. Le pire des 72 points de vue mesurés fait 328 000 triangles.
 
+## Les Nids
+
+La grande falaise au-dessus de la cité, ses aiguilles de pierre et sa mer de nuages. On y entre par **la terrasse du ciel**, donc avec l'Ancre. C'est là qu'on trouve **le Grappin**. Le contraste est voulu avec le chantier : personne ici, pas un pirate, seulement le vent, la lumière du matin et des bêtes chez elles. Sur l'écran de départ : **Les Nids** (l'arrivée), et **Le Grappin** (la tour du fileur, le Grappin déjà en main).
+
+    python3 outils/nids_pieces.py
+    godot --headless -s outils/portes_range.gd -- nids_pieces nids_pieces      (les bêtes, la marche, le dévidoir)
+    python3 outils/nids.py
+    godot -s outils/vers_godot.gd -- /tmp/nids.json /tmp/nids.bin scenes/region/nids/
+    godot --headless -s outils/habits.gd -- nids
+
+**Le chemin.** La falaise est en fer à cheval, ouverte au nord. On monte d'abord sans le Grappin, puis tout s'ouvre.
+
+| Étape | Hauteur | Ce qu'on y fait |
+|---|---|---|
+| L'arrivée | 12 m | sauter sur le premier nid accroché au-dessus du vide, puis courir sur le vieux pan de mur |
+| La crèche | 14 à 21 m | traverser la grotte où grandissent les petits |
+| Les pierres qui tombent | 21 à 28 m | en figer deux avec l'Ancre, et monter dessus |
+| L'aire de l'ouest | 28 m | sauter l'arche cassée jusqu'à la tour |
+| **La tour du fileur** | 28 m | prendre le Grappin |
+| L'aiguille du nord | 29 m | le premier anneau ; ensuite, deux anneaux de suite |
+| Le grand nid | 34 m | la maison de la mère, avec une réserve d'énergie |
+| **L'escalier des nuées** | 39 m | voir plus bas |
+
+**Les raccourcis.** Du grand nid, le vieux torrent ramène au départ en glissant. Et l'anneau d'or qu'on voit dès l'arrivée, inutile sans le Grappin, mène en deux gestes à l'escalier : l'épaule de l'aiguille du milieu, puis sa toile rose.
+
+**Quand on tombe**, on ne revient pas au début de la salle : on reprend au dernier endroit sûr où Soren s'est tenu (les repères du groupe `Reprises`). La chute coûte 8 points d'énergie.
+
+**Trois recoins** : le terrier (au fond de la crèche, en se baissant), l'atelier sous la tour (on s'y laisse tomber par le balcon, une toile rose en fait remonter), l'aire oubliée (il faut le Grappin).
+
+### Le Grappin
+
+Le dévidoir d'un fileur oumé : un fil d'or qui s'accroche aux **anneaux d'or** (`scripts/grappin.gd`, `scripts/anneau.gd`). Aucune charge, aucune chaleur.
+
+- **Accrocher** : le bouton choisit tout seul l'anneau le plus près du regard, à moins de 27 m, plus haut que Soren, et sans rien devant. L'anneau grossit et le bouton s'entoure d'or. Un appui donné un peu trop tôt est gardé un tiers de seconde.
+- **Se balancer** : le fil ravale 40 % de sa longueur, ce qui donne l'élan. Le joystick en ajoute. En haut, l'élan s'épuise et Soren redescend : le fil ne lâche jamais tout seul, sauf si une paroi le coupe ou si Soren touche le sol.
+- **Lâcher** : Saut, ou le même bouton. Lâcher en remontant donne un coup de pouce vers le haut. On retrouve alors son esquive, son saut de mur et sa course murale.
+
+Réglages en haut de `scripts/grappin.gd` : `PORTEE`, `PART` (la longueur gardée), `VITE` (la vitesse la plus haute), `PESANTEUR`. Repère pour placer un anneau : 9 à 14 m au-dessus du départ, 8 à 13 m devant ; Soren retombe 20 à 28 m plus loin, jusqu'à 6 m plus haut.
+
+### L'escalier des nuées
+
+Le chemin de la ville, prévu au scénario : une volée de dalles qui part dans le ciel, vers une grande porte ronde. À la quatrième marche, Maar la fait sauter sous les yeux de Soren, du haut vers le bas : « Rien de personnel. » Il reste trois marches. Plus tard, la Mémoire rejouera l'escalier. Tout est dans `scripts/nids.gd`. La réplique est écrite, sans voix, tant que les voix sont en attente.
+
+### Les bêtes de la falaise
+
+`scripts/nichee.gd`. Treize bêtes, dont la mère du grand nid, presque trois fois plus grosse. Chacune a son petit cerveau : elle se repose, se lisse les plumes, suit Soren du regard quand il approche, se gonfle, puis s'envole. Un tir en fait partir plusieurs, les plus proches d'abord. En l'air, elles tournent au-dessus du vide, contournent les aiguilles, et reviennent se poser là où Soren n'est pas. De temps en temps, l'une repart faire un tour sans raison. Les petits réclament de loin, se taisent quand on vient, et plongent au fond du nid de trop près. Aucune n'attaque. Elles n'ont pas encore de cri à elles.
+
+**Le reste du décor.** La mer de nuages : `scripts/nuages.gd` et `shaders/nuages.gdshader`. Les nids, les niches, les paniers pendus, les cordes à linge et les fils d'or de la tour : `outils/nids_scene.py`. Les tissus ont été volés aux séchoirs de la cité, dans les mêmes couleurs.
+
+**Pour le téléphone.** Le pire des 80 points de vue mesurés fait 348 000 triangles. Au-delà de la dix-huitième, les marches de l'escalier sont un modèle tout simple.
+
 ## Les Chutes suspendues : le Défilé de l'ouest
 
 La deuxième région, en cours : le Défilé de l'ouest, qui mène à la cité suspendue (section d'avant).
@@ -795,7 +847,7 @@ La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai mo
 |---|---|
 | `outils/canyon_base.py` | la grille, les bruits, les mélanges doux, la direction de l'étoile |
 | `outils/canyon_parois.py` | les strates et leurs saillies, puis le volume de roche ; `CALME` (0 à 1) rend la roche plus droite là où elle est taillée |
-| `outils/canyon_rond.py` | pour les zones bâties autour d'un centre (la cité, le chantier) : boîtes, rampes, couloirs et coulées, dits en angle, distance et hauteur |
+| `outils/canyon_rond.py` | pour les zones bâties autour d'un centre (la cité, le chantier, les Nids) : boîtes, rampes, couloirs et coulées, dits en angle, distance et hauteur |
 | `outils/canyon_peau.py` | la peau de la roche, sa lumière calculée d'avance, où pousse la mousse ; `TRIANGLES` règle sa finesse, `VERT_HAUT`, `VERT_MAX` et `VERT_OMBRE` la verdure, `LUEUR_MIN` la pierre claire dans l'ombre |
 | `outils/canyon_flore.py` | les modèles de plantes et leur semis, les toiles, l'eau figée, les buttes du fond ; `DENSITE` et `LIANES` règlent leur nombre |
 | `outils/canyon_scene.py` | la scène : roche, plantes, ciel, brume, étoile ; `REMPLACE` change une ligne de son en-tête (palette, air, script) |
@@ -996,17 +1048,17 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin.
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
-**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe.
+**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe. De la cité partent le chantier du Boutefeu et les Nids. Restent le Grand Vide, le Trône du Géant et la prise d'eau.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** les deux autres zones (l'observatoire, en haut de la falaise du camp, puis les profondeurs, qui demandent l'Ancre), les événements et les énigmes, les autres améliorations et la faune.
+**Ensuite :** les deux autres zones des Dunes (l'observatoire, en haut de la falaise du camp, avec l'Ancre et le Grappin, puis les profondeurs, avec l'Ancre), les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 

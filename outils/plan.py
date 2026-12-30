@@ -8,11 +8,12 @@ from scipy.spatial import cKDTree
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 ZONES=[('dunes','dunes_region',(0,0,0)),('grottes','grottes',(0,0,0)),('aqueduc','aqueduc',(0,0,0)),('temple','temple',(0,0,0)),('arene','arene',(0,0,0)),('cite','cite',(0,0,0)),
-    ('chantier','chantier',(-7.2,9,91))]        # au bout de la brèche de la cité ; le même décalage est dans scripts/carte_holo.gd (DECALAGES)
+    ('chantier','chantier',(-7.2,9,91)),('nids','nids',(1.3,18,-99.9))]        # au bout de la brèche de la cité ; le même décalage est dans scripts/carte_holo.gd (DECALAGES)
 # ce qui relie deux zones : salle, salle, haut, bas (coordonnées de la région) ; pour une porte coulissante, sa clé (scripts/porte.gd)
 LIAISONS=[('k7','g1',(322.5,-1,-160),(322.5,-20,-160)),('e2','g10',(16.5,0,8.5),(16.5,-40,8.5)),('d1','q9',(-35.6,1.5,-55),(-35.6,-20,-55)),
     ('g10','q1',(-2.5,-63,5),(-2.5,-63,5),'aqueduc'),('q10','t5',(-117.2,-71,-104),(-117.2,-71,-104),'cellier'),('t1','d1',(-121,3,-112),(-121,3,-112),'grande'),('t1','t2',(-163,2,-112),(-163,2,-112),'terrasse'),
-    ('ci2','cb0',(-6.5,16.6,37),(-7.2,16.6,42))]
+    ('ci2','cb0',(-6.5,16.6,37),(-7.2,16.6,42)),('ci9','nd0',(3.1,31.2,-39.6),(3.3,31.2,-44.6)),
+    ('nd3','nd4',(-6.3,47.6,-114.),(13.4,48.6,-119.)),('nd4','nd5',(21.7,48.6,-114.6),(32.4,53.,-88.)),('nd5','nd6',(30.,53.,-84.8),(13.,58.,-90.6))]        # les trois derniers : au bout du fil du Grappin
 P=1.                                # pas des colonnes, en mètres
 def lire(z):
     d=json.load(open(f'/tmp/plan_{z}.json'));return d,np.fromfile(f'/tmp/plan_{z}.bin','f4').reshape(-1,3,3).astype(float)
@@ -40,6 +41,7 @@ def zone(nom,fichier,dec):
         e=np.linalg.norm((Q-s['depart'])*(1,.7,1),axis=1);k=e.argmin()
         if e[k]<4:front.append(k)
         else:print('   départ loin du sol',s['code'],round(e[k],1))
+    for q in d.get('reprises',[]):e=np.linalg.norm((Q-q)*(1,.7,1),axis=1);front.append(e.argmin())
     front=np.unique(front);vu[front]=True;A_,B_=[],[]
     portee=5.2
     while len(front):

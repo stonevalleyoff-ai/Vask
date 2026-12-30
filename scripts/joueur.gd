@@ -74,6 +74,7 @@ var esquives_max := 1             # deux avec le module d'esquive
 var elan := 0.0
 var a_frein := false
 var portails: Portails             # posé par la zone : Soren peut ouvrir des passages
+var grappin: Grappin               # le fil des fileurs, une fois trouvé (scripts/grappin.gd)
 var outil: Outil                   # posé par la zone : Ancre, Mémoire, Écho ou moteur du temps
 var recharge := 0.0
 var charge := 0.0                 # de 0 à 1 : la boule entre les pinces
@@ -234,6 +235,12 @@ func _physics_process(dt: float) -> void:
 		_grimper(dt)
 		return
 	var w := _souhait()
+	if grappin and grappin.tient():
+		_au_sol = false
+		elan = minf(1.0, elan + 0.3 * dt)
+		grappin.balancer(dt, w)
+		_libre = global_position
+		return
 	var plat := Vector2(velocity.x, velocity.z)
 	var vit := plat.length()
 	_elan(dt, w, vit)
@@ -583,6 +590,45 @@ func _surfer(dt: float, w: Vector3) -> void:
 
 func surfe() -> bool:
 	return _surf
+
+
+# --- grappin -----------------------------------------------------------------
+func donner_grappin() -> void:
+	if grappin == null:
+		grappin = Grappin.new()
+		grappin.name = "Grappin"
+		add_child(grappin)
+
+
+## Le fil vient de prendre : tout le reste s'arrête.
+func accrocher_fil() -> void:
+	_mur = Vector3.ZERO
+	_escalade = {}
+	_surf = false
+	_glisse = 0.0
+	_esquive = 0.0
+	_tampon = 0.0
+	bas = false
+	accroupi = false
+	_hauteur(DEBOUT)
+	liberer(false)
+
+
+## Le fil est lâché : Soren peut de nouveau courir sur les murs, rebondir, esquiver.
+func lacher_fil(pousse: bool) -> void:
+	_tampon = 0.0
+	_coyote = 0.0
+	_au_sol = false
+	_dernier_mur = Vector3.ZERO
+	_meme_mur = false
+	_accroches = 0
+	_rebonds = 0
+	_esquives = esquives_max
+	if pousse:
+		# comme sur une toile : l'élan n'est pas écourté si on ne garde pas Saut appuyé
+		_saut_tenu = true
+		lance = maxf(0.0, velocity.y / gravite)
+		_sourd = 0.10
 
 
 # --- course murale ---------------------------------------------------------
@@ -1144,6 +1190,8 @@ const PORTEE_PRISE := 9.0
 func toucher_ecran(p: Vector2, marge := 58.0) -> bool:
 	if not actif or calme or not is_inside_tree():
 		return false
+	if grappin and grappin.toucher(p):
+		return true
 	if tenu and camera.unproject_position(tenu.global_position).distance_to(p) < 150.0:
 		poser_objet()
 		return true

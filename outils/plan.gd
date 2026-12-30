@@ -1,7 +1,7 @@
 extends SceneTree
 ## Sort ce qu'il faut pour la carte holographique (outils/plan.py) : les solides de chaque zone, ses salles et ses passages.
 ## godot --headless -s outils/plan.gd     écrit /tmp/plan_<zone>.json et .bin
-const ZONES := ["dunes_region", "grottes", "aqueduc", "temple", "arene", "cite", "chantier"]
+const ZONES := ["dunes_region", "grottes", "aqueduc", "temple", "arene", "cite", "chantier", "nids"]
 ## Ce qui s'ouvre, tombe ou bouge n'est pas un mur : la carte passe au travers.
 const PASSANTS := ["Porte", "Barriere", "Raccourci", "Battants", "BlocChute", "PorteOumee", "Rideau", "Effondrement", "Illusion", "Descente", "Hangar"]
 var _i := 0
@@ -61,6 +61,11 @@ func _sortir(zone: String) -> void:
 	for s in _n.get_node("Salles").get_children():
 		if _genre(s) == "Salle":
 			d.salles.append({"code": s.code, "nom": s.nom, "o": _l(s.global_position), "t": _l(s.taille), "depart": _l(s.depart), "secret": s.secret})
+	# les endroits sûrs qu'on n'atteint qu'au bout d'un fil : la carte part aussi de là
+	d.reprises = []
+	if _n.has_node("Reprises"):
+		for m in _n.get_node("Reprises").get_children():
+			d.reprises.append(_l(m.global_position))
 	d.tri = tri.size() / 3
 	FileAccess.open("/tmp/plan_%s.bin" % zone, FileAccess.WRITE).store_buffer(tri.to_byte_array())
 	FileAccess.open("/tmp/plan_%s.json" % zone, FileAccess.WRITE).store_string(JSON.stringify(d))

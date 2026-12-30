@@ -135,6 +135,16 @@ for a,q,e in((254.6,-.6,1.1),(266.2,-.4,1.2)):Bp(g,'Caisse',a,qb+q-e/2,qb+q+e/2,
 c=pol(BRE_,qb+10.6,YC1+1.8);noeud(g,'VersLeChantier',P0_(c),'passage','taille = Vector3(4.5, 5, 2.2)\nvers = "chantier"\ncode = "cb0"\nentree = "cite"')
 c=pol(BRE_,qb-.6,YC1+.1);O.append(f'[node name="Arrivee_chantier" type="Marker3D" parent="."]\ntransform = {tr(*P0_(c))}\nmetadata/lacet = {math.pi+(BRE_-270)*RAD-math.pi:.3f}\n')
 BL.panneau(g,*P0_(pol(BRE_,qb-1.6,YC1+.6)),'La Main Noire a percé la paroi. Ça sent la poudre, et ça résonne.',4)
+# --- la terrasse du ciel s'ouvre sur les Nids : une porte de pierre claire, et du vent
+g=BL.groupe('CI19_Falaise');qn=RY(NID_,30.)
+for s in(-1,1):Bp(g,'Jambage',NID_,qn+2.6,qn+3.8,29.7,33.5,.9,PALE,s*2.1)
+Bp(g,'Linteau',NID_,qn+2.5,qn+3.9,33.4,34.4,5.2,PALE);Bp(g,'LisereDore',NID_,qn+2.1,qn+2.24,30.,30.04,3.2,DORE)
+noeud(g,'VersLesNids',P0_(pol(NID_,qn+9.6,31.8)),'passage','taille = Vector3(5, 5, 2.0)\nvers = "nids"\ncode = "nd0"\nentree = "cite"')
+c=pol(NID_,qn+1.2,30.1);O.append(f'[node name="Arrivee_nids" type="Marker3D" parent="."]\ntransform = {tr(*P0_(c))}\nmetadata/lacet = {math.pi+(NID_-90.)*RAD:.3f}\n')
+BL.panneau(g,*P0_(pol(NID_,qn-1.,30.6)),'De l\'air froid sort de la roche. On entend battre des ailes, très haut.',4)
+# un anneau d'or au-dessus des toits, et le perchoir où il mène
+PER_=267.;a0,a1=pol(305.,RY(305.,21.)-2.4),pol(PER_,RY(PER_,24.5)-1.6);ANN_C=a0+(a1-a0)*.46+np.array([0,35.,0]);noeud(g,'AnneauToits',P0_(ANN_C),'anneau','')
+BL.panneau(g,*P0_(pol(309.,RY(309.,21.)-1.6,YA_+.6)),'Un anneau d\'or, au-dessus du vide. Il attend un fil.',4)
 g=BL.groupe('CI18_Blindages')
 for i,(a,y) in enumerate((BLI1,BLI2)):
     q=RY(a,y) if y>0 else RW(a);c=pol(a,q+2.3,y+1.5);noeud(g,f'Blindage{i+1}',P0_(c),'barriere','taille = Vector3(0.5, 3.1, 2.8)\nbesoin = "percuteur"','StaticBody3D',a*RAD)
@@ -146,7 +156,8 @@ P_=lambda p:tuple(round(float(v),2) for v in p)
 BL.salle('ci2b','La loge du guetteur',*boite_salle(LOGE,2.6,10.7,14.2),P_(LOGE+(0,.1,0)),0.,-60.,secret=True)
 BL.salle('ci3b','La réserve des tisserands',*boite_salle(RESERVE_T,3.4,-.3,3.9),P_(RESERVE_T+(0,.1,0)),0.,-60.,secret=True)
 nq=pol(MAI['Noyee']['a'],MAI['Noyee']['r']);BL.salle('ci8b','La maison sans porte',*boite_salle(nq,2.7,-20.6,-16.9),P_(nq+(0,-19.9,0)),0.,-60.,secret=True)
-tc=au_mur(85.5,.2,30.);BL.salle('ci9','La terrasse du ciel',(float(tc[0]-8),float(tc[0]+8)),(29.4,36.),(-46.,float(tc[2]+4.4)),P_(tc+(0,.1,0)),3.14,-60.,'Rien ne monte jusqu\'ici')
+pc=au_mur(PER_,.2,24.5);BL.salle('ci20','Le perchoir des tisserands',*boite_salle(pc,4.6,23.9,29.4),P_(pc+(0,.1,0)),0.,-60.,secret=True)
+tc=au_mur(85.5,.2,30.);BL.salle('ci9','La terrasse du ciel',(float(tc[0]-8),float(tc[0]+8)),(29.4,36.),(-46.,float(tc[2]+4.4)),P_(tc+(0,.1,0)),3.14,-60.,'Derrière la porte de pierre, la falaise')
 nc=NICHE;BL.salle('ci12b','La niche du sanctuaire',*boite_salle(pol(268.,25.6),2.7,YS-1.7,YS+1.9),P_(nc+(0,.05,0)),0.,-60.,secret=True)
 BL.salle('ci11b','La remise des plongeurs',*boite_salle(pol(329.,61.5),3.4,-11.5,-8.),P_(REMISE+(0,.1,0)),0.,-60.,secret=True)
 for co_,nom_,q_ in(('ci17','La cache des toits',BLI1),('ci18','La cache des berges',BLI2)):BL.salle(co_,nom_,*boite_salle(dans_blinde(q_,5.3),2.9,q_[1]-.6,q_[1]+3.7),P_(dans_blinde(q_,4.6)+(0,.1,0)),0.,-60.,secret=True)
@@ -164,6 +175,7 @@ BL.salle('ci4','La rue haute',(-46.,-9.4),(4.1,14.7),(-46.,46.),P_(au_mur(190.,-
 BL.salle('ci6','Le quartier de l\'est',(-8.,46.),(-8.,14.7),(-46.,12.6),P_(au_mur(14.5,-.2,YE+.1)),1.57,-60.,'Une galerie passe derrière l\'eau')
 BL.salle('ci5','La rue basse',(-46,46),(-8.,14.7),(-46,46),P_(au_mur(248.,-1.,YM+.1)),0.,-60.,'Traverse les maisons')
 O.append('[node name="Objets" type="Node3D" parent="."]\n')
+BL.objet('EclatPerchoir',*P_(pc+(0,.05,0)),6,'Éclat de mémoire oumé. D\'ici, un tisserand surveillait tous les séchoirs à la fois.')
 BL.objet('ReserveCiel',*P_(tc+(0,.1,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 BL.objet('EclatLoge',*P_(LOGE+(0,.1,0)),6,'Éclat de mémoire oumé.')
 BL.objet('EclatReserve',*P_(RESERVE_T+(0,.1,0)),6,'Éclat de mémoire oumé.')
@@ -305,7 +317,7 @@ for i,(a,q_,y,q,fo) in enumerate(((262.,20.,0.,4.2,.07),(290.,17.,2.,3.4,.06),(2
     S_PLUS.append(f'[node name="Rai{i+1}" type="MeshInstance3D" parent="."]\ntransform = {tr3(base(SOLEIL),p)}\nscript = ExtResource("rai")\nrayon = {q}\nhauteur = {L:.1f}\nforce = {fo}\nteinte = Color(1, 0.95, 0.82, 1)\n')
 for i,(x,y_,z,f,q,v) in enumerate(LAMPES):
     if v:S_PLUS.append(f'[node name="Lampe{i+1}" type="OmniLight3D" parent="."]\ntransform = {tr(x,y_,z)}\nlight_color = Color(1, 0.8, 0.5, 1)\nlight_energy = {1.1*f:.2f}\nomni_range = {q*1.5:.1f}\nomni_attenuation = 1.4\n')
-EXT_PLUS=''.join(f'[ext_resource type="Script" path="res://scripts/{f}.gd" id="{i}"]\n' for i,f in(('chute','bloc_chute'),('toile','toile_tendue'),('brume','brume'),('terminal','terminal'),('battante','porte_battante'),('agrippe','agrippe'),('barriere','barriere')))
+EXT_PLUS=''.join(f'[ext_resource type="Script" path="res://scripts/{f}.gd" id="{i}"]\n' for i,f in(('chute','bloc_chute'),('toile','toile_tendue'),('brume','brume'),('terminal','terminal'),('battante','porte_battante'),('agrippe','agrippe'),('barriere','barriere'),('anneau','anneau')))
 def ovale(n,x,z,rx,rz,y):S_PLUS.append(f'[node name="{n}" type="MeshInstance3D" parent="."]\ntransform = {tr(x,y,z)}\nscript = ExtResource("eau")\ntaille = Vector2({2.06*rx:.2f}, {2.06*rz:.2f})\nfond = Vector3(0.02, 0.24, 0.33)\nreflet = Vector3(0.20, 0.72, 0.74)\ndessin = true\n')
 BAS_=[(0.,0.,11.4,11.4,EAU)]
 for i,(a,r_,q) in enumerate(MARES):c=pol(a,r_);BAS_.append((c[0],c[2],q,q,EAU));ovale(f'Mare{i+1}',c[0],c[2],q*1.08,q*1.08,EAU)
@@ -331,7 +343,7 @@ def pied_(n,c):q=MAI[n];p=pol(q['a'],q['r']-q['p']/2+.9,q['y']+1.95)+T_(q['a'])*
 fl=lambda q:[float(q[0]),float(q[1]+q[3]*.5),float(q[2]),'s'];mu=lambda a,m_,y:marcher(a,m_,y)+['m'];rid=lambda a,m_=4.3:Pr(a,RW(a)+m_,YE-(a-96.)/61.)[:3];mu_=lambda a,m_,y:Pr(a,RW(a)+m_,y)[:3]+['m']
 ln=lambda a,t,y,d=19.75:[float(v) for v in pol(a,d,y)+T_(a)*t]
 def gl(P):Q=trace_(P,5.);return [[float(v) for v in q]+['x'] for q in Q[1:]]
-ROUTES={'toits_est':[W(0.,-1.6,YA_+.1),[W(4.,-1.6,YA_),cote('Toit3',-1),dans('Toit3'),cote('Toit3',1),cote('Toit4',-1),dans('Toit4'),cote('Toit4',1,3.),W(54.,-1.4,YA_)]],
+ROUTES={'perchoir_grappin':[W(309.,-1.8,YA_+.1),[P0_(pc)+('h',)+P0_(ANN_C)]],'passage_nids':[Pr(85.5,RY(85.5,30.)-1.,30.1)[:3],[Pr(85.5,RY(85.5,30.)+7.6,30.)]],'toits_est':[W(0.,-1.6,YA_+.1),[W(4.,-1.6,YA_),cote('Toit3',-1),dans('Toit3'),cote('Toit3',1),cote('Toit4',-1),dans('Toit4'),cote('Toit4',1,3.),W(54.,-1.4,YA_)]],
  'toits_sud':[W(0.,-1.6,YA_+.1),[cote('Toit2',1),dans('Toit2'),cote('Toit2',-1,1.6),cote('Toit1',1),dans('Toit1'),cote('Toit1',-1,1.6),W(306.,-1.4,YA_)]],
  'sur_toit':[cote('Toit2',-1,3.2),[pied_('Toit2','d'),toit('Toit2')]],
  'course_vent':[W(56.,-1.4,YA_+.1),[W(62.,-2.4,YA_)]+[fl(SUSPENDUS[0])[:3]+['d'],mu(83.,-1.2,20.4),fl(SUSPENDUS[1]),mu(100.5,-1.2,19.),fl(SUSPENDUS[2]),W(111.,-1.2,YB_)]],

@@ -293,6 +293,22 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le chantier"
 
+[node name="Nids" type="Button" parent="Boite/LesChutes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Les Nids"
+
+[node name="Grappin" type="Button" parent="Boite/LesChutes"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le Grappin"
+
 [node name="Chutes" type="Button" parent="Boite/LesChutes"]
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2

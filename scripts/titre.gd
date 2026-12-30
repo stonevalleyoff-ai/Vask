@@ -30,6 +30,8 @@ func _ready() -> void:
 	for b in lieux:
 		$Boite/LesChutes.get_node(b).pressed.connect(func(): Cite.lieu = lieux[b]; Region.essai = "cite"; _aller("res://scenes/region/cite.tscn"))
 	$Boite/LesChutes/Chantier.pressed.connect(func(): Chantier.lieu = ""; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
+	$Boite/LesChutes/Nids.pressed.connect(func(): Nids.lieu = ""; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
+	$Boite/LesChutes/Grappin.pressed.connect(func(): Nids.lieu = "grappin"; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))
 	# les salles d'épreuve prennent la place des combats, le temps de choisir

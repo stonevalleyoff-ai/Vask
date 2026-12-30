@@ -27,6 +27,8 @@ func _placer() -> Dictionary:
 		d[joueur.outil.nom] = [Vector2(s.x - 165, s.y - 292) if not joueur.a_frein else Vector2(s.x - 282, s.y - 290), 46.0]
 	if joueur and (joueur.a_eclats or joueur.a_percuteur):
 		d["Arme"] = [Vector2(s.x - 282, s.y - 196), 40.0]
+	if joueur and joueur.grappin:
+		d["Grappin"] = [Vector2(s.x - 286, s.y - 88), 46.0]
 	if _carte() and joueur.actif:
 		d["Carte"] = [Vector2(62, 128), 36.0]
 	if joueur and joueur.lampe:
@@ -115,6 +117,7 @@ func _appui(b: String, on: bool) -> void:
 		"Frein": if on: joueur.tirer_frein()
 		"Portail": if on: joueur.tirer_portail()
 		"Arme": if on: joueur.changer_arme()
+		"Grappin": if on: joueur.grappin.appuyer()
 		"Lampe": if on: joueur.lampe.basculer()
 		"Carte": if on: get_parent().ouvrir_carte.call_deferred()
 		"Scan": if on: joueur.scan_tactile = not joueur.scan_tactile
@@ -126,6 +129,8 @@ func _process(_dt: float) -> void:
 
 ## À l'arrêt, le bouton Glisse sert à se baisser et à se relever.
 func _nom(n: String) -> String:
+	if n == "Grappin" and joueur.grappin.tient():
+		return "Lâcher"
 	if n != "Glisse":
 		return n
 	if joueur.accroupi:
@@ -156,6 +161,12 @@ func _draw() -> void:
 			# éteint tant que le canon n'est pas chargé
 			if joueur.armee and joueur.recharge <= 0.0:
 				draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Color("8fe9ff"), 5.0, true)
+			else:
+				draw_circle(l[n][0], l[n][1], Color(0.02, 0.05, 0.07, 0.45))
+		if n == "Grappin":
+			# doré quand un anneau est à portée du fil
+			if joueur.grappin.vise or joueur.grappin.tient():
+				draw_arc(l[n][0], l[n][1] - 5.0, 0, TAU, 40, Color("ffd45a"), 5.0, true)
 			else:
 				draw_circle(l[n][0], l[n][1], Color(0.02, 0.05, 0.07, 0.45))
 		if n == "Portail":
