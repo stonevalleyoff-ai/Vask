@@ -85,7 +85,7 @@ fog_sky_affect = 0.0
 [node name="{NOM}" type="Node3D"]
 script = ExtResource("region")
 nom_zone = "{ZONE}"
-niveau_eau = {EAU}
+niveau_eau = {EAU}{globals().get("RACINE","")}
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("env")

@@ -97,6 +97,7 @@ var a_eclats := false             # tir en éclats trouvé
 var ecoute := false               # scan audio : la visière entend la langue des Oumé
 var secours := false              # réserve de secours : relève Soren une fois
 var gourde := false               # gourde oumée : la réserve de secours se remplit à chaque point d'eau
+var doublure := false             # doublure étanche des plongeurs pirates : l'eau glacée des Bassins ne chasse plus Soren
 var lampe: Lampe                  # lampe frontale, dans les sous-sols seulement
 var immersion := 0.0              # mètres d'eau au-dessus des pieds, posé par la zone
 const BASCULE := 0.75             # au-dessus, la chaleur monte toute seule jusqu'à la surchauffe

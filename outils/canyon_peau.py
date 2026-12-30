@@ -37,7 +37,8 @@ def en_bloc(P):
     return m
 CREUX=np.clip(-dens(V+N*2.5)/2.5,0,1)*np.clip(-dens(V+N*6.)/6.,0,1)**.5
 LUEUR=lueur(V,N)
-VERT=np.clip(lis(.30,.75,N[:,1])*(.14+.56*humide(V)+globals().get('VERT_HAUT',.30)*lis(6,16,V[:,1]))+(bruit2(V[:,0],V[:,2],13,31)-.5)*.5,0,1)*(1-frais(V))*np.clip(JOUR+LUEUR*1.6+.12,0,1)   # pas de mousse dans le noir
+VERT=np.clip(lis(.30,.75,N[:,1])*(.14+.56*humide(V)+globals().get('VERT_HAUT',.30)*lis(6,16,V[:,1]))+(bruit2(V[:,0],V[:,2],13,31)-.5)*.5,0,1)*(1-frais(V))*np.clip(JOUR+LUEUR*1.6+.12,globals().get('VERT_OMBRE',0.),1)   # pas de mousse dans le noir
+if 'LUEUR_MIN' in globals():LUEUR=np.maximum(LUEUR,LUEUR_MIN(V))       # une zone peut faire ressortir une pierre claire dans l'ombre
 if 'VERT_MAX' in globals():VERT=np.minimum(VERT,VERT_MAX(V))          # une zone peut plafonner sa verdure par endroits
 COUL=np.stack([JOUR,VERT,CREUX,frais(V)],1)
 # ------------------------------------------------------------------ rangement : même format que les grottes (outils/vers_godot.gd)

@@ -12,8 +12,8 @@ var FERRAILLEUR: PackedScene = load("res://scenes/ferrailleur.tscn")
 @export var sauvegarde := "dunes"
 ## Les zones chargées à part. Une seule partie les relie : même fichier, même équipement.
 const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn", "aqueduc": "res://scenes/region/aqueduc.tscn",
-	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses"}
+	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn", "bassins": "res://scenes/region/bassins.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -772,7 +772,7 @@ func _etat() -> Dictionary:
 		"vues": salles_vues(),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
 	}
 
 
@@ -857,6 +857,7 @@ func _appliquer(d: Dictionary) -> void:
 	puits = d.get("puits", false)
 	faits = d.get("faits", [])
 	joueur.gourde = d.get("gourde", false)
+	joueur.doublure = d.get("doublure", false)
 	# le scan audio se gagne sur la Tympane : une partie d'avant elle le rend. Quittée avant de l'avoir ramassé, il est donné
 	tympane_battue = d.get("tympane", false)
 	joueur.ecoute = tympane_battue

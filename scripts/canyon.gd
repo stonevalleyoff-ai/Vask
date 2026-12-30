@@ -1,13 +1,22 @@
 class_name Canyon
 extends Region
-## Une zone du canyon des Chutes suspendues : le Défilé de l'ouest, les Terrasses... Le décor vient de outils/<zone>.py.
-## Ici : le vent, l'écho du canyon, les mines des pirates qu'on entend de très loin, l'eau où l'on patauge, et l'arrivée par une porte.
+## Une zone du canyon des Chutes suspendues : le Défilé de l'ouest, les Terrasses, les Bassins du bas... Le décor vient de outils/<zone>.py.
+## Ici : le vent, l'écho du canyon, les mines des pirates qu'on entend de très loin, l'eau où l'on patauge (et son froid), et l'arrivée par une porte.
 
 ## Le nom de la zone, comme dans Region.SCENES.
 @export var nom_zone := "chutes"
 ## Niveau de l'eau : plus bas, Soren a les pieds dedans.
 @export var niveau_eau := -2.25
+## Des bassins plus hauts que niveau_eau, en étages. Pour chacun, cinq nombres : x, z, rayon en x, rayon en z, niveau.
+@export var bassins := PackedFloat32Array()
+## Combien de secondes Soren tient sans doublure étanche, de l'eau à la poitrine. 0 : l'eau n'est pas froide.
+## Plus c'est profond, plus ça va vite : au fond d'un grand bassin, il tient trois fois moins.
+@export var froid := 0.0
+## À partir de cette hauteur d'eau au-dessus des pieds, le froid compte.
+const FROID_DEPUIS := 1.0
 var _mine := 0.0
+var _gel := 0.0
+var _gel_dit := false
 
 
 func _ready() -> void:
@@ -44,12 +53,46 @@ func _fond() -> Array:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	# on patauge dans les bassins et la rivière ; là où c'est profond, la tête passe dessous
-	joueur.immersion = clampf(niveau_eau - joueur.global_position.y, 0.0, 3.0)
+	var p := joueur.global_position
+	joueur.immersion = clampf(niveau(p) - p.y, 0.0, 3.0)
+	if froid > 0.0:
+		_refroidir(dt)
 	_mine -= dt
 	if _mine < 0.0:
 		# un coup de mine, très loin dans le canyon : sourd, grave, et le lieu le renvoie
 		_mine = randf_range(50.0, 120.0)
 		Sons.jouer("explose", randf_range(-33.0, -27.0), randf_range(0.5, 0.65))
+
+
+## Le niveau de l'eau à cet endroit : celui du bassin où l'on est, sinon celui de la zone.
+func niveau(p: Vector3) -> float:
+	var n := niveau_eau
+	var i := 0
+	while i + 4 < bassins.size():
+		var dx := (p.x - bassins[i]) / bassins[i + 2]
+		var dz := (p.z - bassins[i + 1]) / bassins[i + 3]
+		if dx * dx + dz * dz < 1.0:
+			n = maxf(n, bassins[i + 4])
+		i += 5
+	return n
+
+
+## L'eau glacée : sans la doublure étanche, Soren ne tient que quelques secondes là où c'est profond, puis il ressort.
+func _refroidir(dt: float) -> void:
+	if joueur.doublure or joueur.immersion < FROID_DEPUIS:
+		_gel = maxf(0.0, _gel - dt * 2.0)
+		if _gel <= 0.0:
+			_gel_dit = false
+		return
+	_gel += dt * (1.0 + 1.2 * (joueur.immersion - FROID_DEPUIS))
+	if not _gel_dit and _gel > froid * 0.4:
+		_gel_dit = true
+		hud.dire("L'eau est glacée. Soren n'y tiendra pas longtemps.", 3.0)
+	if _gel >= froid:
+		_gel = 0.0
+		_gel_dit = false
+		joueur.energie = maxf(1.0, joueur.energie - 8.0)
+		joueur.reapparaitre("Trop froid. Il faudrait une protection pour rester dans cette eau.")
 
 
 func _exit_tree() -> void:

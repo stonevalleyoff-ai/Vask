@@ -26,6 +26,7 @@ func _ready() -> void:
 	$Boite/Autres/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
 	$Boite/Autres/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))
 	$Boite/Autres/Terrasses.pressed.connect(func(): Region.essai = "terrasses"; _aller("res://scenes/region/terrasses.tscn"))
+	$Boite/Autres/Bassins.pressed.connect(func(): Region.essai = "bassins"; _aller("res://scenes/region/bassins.tscn"))
 	# les salles d'épreuve prennent la place des combats, le temps de choisir
 	for p in Epreuve.POUVOIRS:
 		var b: Button = $Boite/Autres/Epreuves.duplicate(0)

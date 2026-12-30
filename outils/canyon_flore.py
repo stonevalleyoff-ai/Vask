@@ -103,7 +103,7 @@ for plante,i,kw in(('herbe',choix(sec&(ny>.75)&(vert>.38),.75,1500),dict(ech=(.7
                    ('jonc',choix((ny>.8)&(y>EAU-.55)&(y<EAU+.2)&M_JONC(P),.9,230),dict(ech=(.7,1.3),penche=.0,enfonce=0.)),
                    ('souche',choix(sec&(ny>.8)&(y<4)&M_SOUCHE(P)&((hum>.5)|(lit(mur0,P)>-8)),.02,24),dict(ech=(.7,1.5),penche=.6,enfonce=.02)),
                    ('arbuste',choix(sec&(ny>.82)&(vert>.34)&((y>5)|(lit(mur0,P)>-7))&M_ARBRE(P),.25,60),dict(ech=(.75,1.5),penche=.0,enfonce=.2)),
-                   ('nid',choix(sec&(ny>.86)&(y>11)&(y<50),.02,16),dict(ech=(.9,1.4),penche=.6,enfonce=.0))):
+                   ('nid',choix(sec&(ny>.86)&(y>11)&(y<50)&globals().get('M_NID',lambda P:np.ones(len(P),bool))(P),.02,16),dict(ech=(.9,1.4),penche=.6,enfonce=.0))):
     poser(plante,poses(P[i],Nn[i],jour[i],**kw))
 # les cailloux : par tas, au pied des parois et des gros blocs, jamais semés partout
 c_=np.flatnonzero(sec&(ny>.7)&(vert<.40)&(lit(mur0,P)>-7));c_=R.choice(c_,min(46,len(c_)),False);tas=[]

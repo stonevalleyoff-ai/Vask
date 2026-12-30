@@ -614,7 +614,7 @@ Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé 
 
 ## Les Chutes suspendues : le Défilé de l'ouest
 
-La deuxième région, à peine commencée : deux salles pour l'instant, le Défilé de l'ouest et les Terrasses (section suivante). Son ambiance est validée.
+La deuxième région, en cours : trois salles pour l'instant, le Défilé de l'ouest, les Terrasses et les Bassins du bas (sections suivantes). Son ambiance est validée.
 
 **Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Les Chutes** de l'écran de départ. La porte de l'ouest, au bout de la rivière, mène aux Terrasses (l'écran devient noir le temps de passer).
 
@@ -658,13 +658,13 @@ godot --headless -s outils/habits.gd -- chutes
 
 La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai moteur d'image, les semis de plantes sont enregistrés vides. Si le chantier change de place ou de forme, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
 
-**Les outils communs aux salles des Chutes.** Chaque salle a son fichier (`outils/chutes.py`, `outils/terrasses.py`) qui dessine son plan, puis appelle dans l'ordre :
+**Les outils communs aux salles des Chutes.** Chaque salle a son fichier (`outils/chutes.py`, `outils/terrasses.py`, `outils/bassins.py`) qui dessine son plan, puis appelle dans l'ordre :
 
 | Fichier | Ce qu'il fait |
 |---|---|
 | `outils/canyon_base.py` | la grille, les bruits, les mélanges doux, la direction de l'étoile |
 | `outils/canyon_parois.py` | les strates et leurs saillies, puis le volume de roche ; `CALME` (0 à 1) rend la roche plus droite là où elle est taillée |
-| `outils/canyon_peau.py` | la peau de la roche, sa lumière calculée d'avance, où pousse la mousse ; `TRIANGLES` règle sa finesse, `VERT_HAUT` et `VERT_MAX` la verdure |
+| `outils/canyon_peau.py` | la peau de la roche, sa lumière calculée d'avance, où pousse la mousse ; `TRIANGLES` règle sa finesse, `VERT_HAUT`, `VERT_MAX` et `VERT_OMBRE` la verdure, `LUEUR_MIN` la pierre claire dans l'ombre |
 | `outils/canyon_flore.py` | les modèles de plantes et leur semis, les toiles, l'eau figée, les buttes du fond ; `DENSITE` et `LIANES` règlent leur nombre |
 | `outils/canyon_scene.py` | la scène : roche, plantes, ciel, brume, étoile |
 
@@ -685,7 +685,8 @@ La deuxième salle des Chutes : les cultures et les séchoirs des Oumé, en grad
 - **les maisons**, au nord, à l'ombre : huit pièces creusées dans la paroi, sur deux corniches reliées par des escaliers taillés dans la roche. La corniche du haut est cassée : il faut sauter pour atteindre la dernière maison, où attend une réserve d'énergie (recoin). De grands cercles gravés luisent sur la paroi ;
 - **le pont** et le **trou d'eau** (on y perd pied), au milieu ;
 - **le gouffre**, à l'ouest : le sol s'arrête, la rivière aussi. Qui tombe reprend au bord, avec un peu d'énergie en moins ;
-- **trois portes fermées**, pour la suite : le Grand Vide (tout en haut des gradins, à l'ouest), l'escalier des Bassins du bas (au bord du gouffre), et la porte blindée du chantier du Boutefeu (sur la berge nord, sous l'étendard).
+- **l'escalier des Bassins du bas**, au bord du gouffre : il descend au fond (section suivante) ;
+- **deux portes fermées**, pour la suite : le Grand Vide (tout en haut des gradins, à l'ouest) et la porte blindée du chantier du Boutefeu (sur la berge nord, sous l'étendard).
 
 **Les couleurs et la lumière.** Les mêmes que le Défilé. Les gradins sont au soleil, les maisons dans l'ombre bleue. Sur les gradins, la mousse reste en plaques sombres le long des rigoles : tout verts, ils faisaient une pelouse.
 
@@ -705,6 +706,46 @@ godot --headless -s outils/habits.gd -- terrasses
 ```
 
 Une chose à savoir : la peau qui porte ombre est faite ici à partir du volume entier. Une peau plus grossière coupait les angles des gradins et les mettait à l'ombre.
+
+## Les Chutes suspendues : les Bassins du bas
+
+La troisième salle des Chutes : le fond du gouffre, sous les Terrasses. Un lieu sans ennemi, avec une eau glacée et un nouvel équipement.
+
+**Comment on y va.** Par l'escalier des Bassins, au bord du gouffre des Terrasses (l'écran devient noir le temps de descendre). Pour l'essayer tout de suite : le bouton **Les Bassins** de l'écran de départ.
+
+**L'idée.** La rivière des Terrasses tombait ici. Elle s'est arrêtée en l'air : dix filets figés pendent de l'entaille jusqu'au premier bassin, et des rochers tombés avec elle sont restés suspendus. Du premier bassin, l'eau passait de bassin en bassin, en six étages, jusqu'au grand bassin. Chaque trop-plein s'est figé en rideau. L'eau des bassins, elle, vit encore : turquoise, et glacée.
+
+**Ce qu'on y trouve, d'est en ouest :**
+
+- **l'escalier** : on sort d'un tunnel, en haut de la paroi sud, à côté de la grande chute ; une seule volée descend jusqu'au premier bassin ;
+- **le bassin de la chute** et, derrière les filets figés, **l'alcôve du sanctuaire** : deux gardiens de pierre, un grand cercle d'or dans le sol, et la porte du sanctuaire de l'Ancre (fermée pour l'instant). Un filet d'or y mène depuis le pied de l'escalier ;
+- **les bassins en étages** : quatre bassins plus petits, trois mètres plus bas à chaque fois. Sur la berge nord, à l'ombre, l'allée dallée des Oumé et ses volées de six marches ; sur la berge sud, au soleil, les arbres, de gros blocs et le squelette d'une grande bête ;
+- **la remise des teinturiers** (recoin) : une pièce dans la paroi sud, à hauteur du quatrième bassin, à moitié cachée par un bloc. Un éclat de mémoire ;
+- **le grand bassin**, large et profond. Dessus, **le ponton des plongeurs de la Main Noire** : c'est là qu'on trouve la **doublure étanche**. Leur cloche est restée au fond ;
+- **le kiosque englouti** (recoin), au fond du grand bassin : une réserve d'énergie. À côté, l'anneau du siphon, qui descendra vers les Forges ;
+- **la prise d'eau**, dans la paroi sud : sa vanne est fermée (la suite, avec l'Ancre).
+
+**L'eau glacée.** On peut patauger partout. Dès que l'eau arrive à la poitrine, le froid compte : un message prévient, puis Soren ressort au dernier point de reprise, avec 8 points d'énergie en moins. Plus c'est profond, plus c'est rapide : environ deux secondes au milieu d'un petit bassin, une et demie au fond du grand. **La doublure étanche** supprime tout ça : on peut alors marcher au fond des bassins, la tête sous l'eau. Elle est gardée avec la partie, comme le reste de l'équipement.
+
+**Les couleurs et la lumière.** Celles du Défilé. La berge sud est au soleil, le fond et la berge nord dans l'ombre bleue ; les margelles des bassins sont d'une pierre pâle, qui ressort dans l'ombre.
+
+| Pour changer | Où |
+|---|---|
+| Les bassins (place, taille, niveau, profondeur : liste `BASSINS`), les étages (`RX`), la largeur du gouffre, l'escalier, l'alcôve, la remise | `outils/bassins.py` |
+| La grande chute, les rideaux figés, les perles | `outils/bassins.py`, après l'appel de `canyon_flore.py` |
+| Les portes, l'allée et ses marches, le ponton, le kiosque, les objets cachés, les cercles gravés, les rais, les points de reprise | `outils/bassins_scene.py` |
+| Combien de temps on tient dans l'eau froide | `froid`, à la fin de `outils/bassins_scene.py` (5 secondes à la poitrine) ; la règle est dans `scripts/canyon.gd` |
+| L'effet de la doublure | `scripts/objet.gd` (genre `DOUBLURE`) et `scripts/canyon.gd` |
+
+Pour refaire la salle (la deuxième commande sans `--headless`) :
+
+```
+python3 outils/bassins.py
+godot -s outils/vers_godot.gd -- /tmp/bassins.json /tmp/bassins.bin scenes/region/bassins/
+godot --headless -s outils/habits.gd -- bassins
+```
+
+Les bassins ont chacun leur niveau d'eau : `scripts/canyon.gd` en garde la liste (`bassins`), et le grand bassin est au niveau de la zone (`niveau_eau`).
 
 ## Les salles d'épreuve oumées
 

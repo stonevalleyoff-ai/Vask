@@ -241,6 +241,14 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Les Terrasses"
 
+[node name="Bassins" type="Button" parent="Boite/Autres"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Les Bassins"
+
 [node name="Epreuves" type="Button" parent="Boite/Autres"]
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2

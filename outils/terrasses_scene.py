@@ -30,7 +30,7 @@ for k,(x,z,a_) in enumerate(le_long([(-30.,6.)]+[(x,6.+1.1*math.sin(x/9.)) for x
 for x,z in((-21.,6.6),(-27.6,6.6)):B(g,'Statue',(x-.8,x+.8),(0,3.3),(z-.8,z+.8),PALE)
 for x,z,h in((-6.,9.6,4.6),(-58.,-1.,2.2),(-96.,1.5,5.2),(-126.,9.,3.4)):B(g,'Colonne',(x-.45,x+.45),(-.4,h),(z-.45,z+.45),PALE)
 for x in(-44.,-88.,-116.):B(g,'Banc',(x-1.3,x+1.3),(0,.46),(10.4,11.1),PALE)
-B(g,'Muret',(GOUFFRE+1.2,GOUFFRE+1.8),(-.3,.9),(float(ZC(GOUFFRE))+6.,11.),PALE)
+for z0,z1 in((float(ZC(GOUFFRE))+6.,2.2),(7.8,11.)):B(g,'Muret',(GOUFFRE+1.2,GOUFFRE+1.8),(-.3,.9),(z0,z1),PALE)     # le parapet s'ouvre devant l'escalier des Bassins
 BL.panneau(g,-64,.6,5.,'Les cuves des teinturiers. La couleur a séché au fond.',5);BL.panneau(g,GOUFFRE+5,.6,4.,'La rivière tombait ici vers les Bassins du bas. Elle s\'est arrêtée en route.',6)
 # --- le pont
 g=BL.groupe('TE5_Pont');zc=float(ZC(-50.));B(g,'Tablier',(-51.6,-48.4),(-.1,.5),(zc-7.6,zc+7.6),PALE)
@@ -56,8 +56,12 @@ B(g,'Linteau',(x-2.7,x+2.7),(yp+4.6,yp+6.),(zp-.8,zp+1.4),PALE);B(g,'PorteDuGran
 BL.panneau(g,x,yp+.6,zp-4.,'La porte du Grand Vide. Cette zone reste à construire.',5)
 g=BL.groupe('TE7_EscalierDesBassins');xb=GOUFFRE+3.2
 for z in(2.6,7.4):B(g,'Colonne',(xb-.4,xb+.4),(-.4,3.6),(z-.4,z+.4),PALE)
-B(g,'Linteau',(xb-.5,xb+.5),(3.6,4.4),(2.,8.),PALE);B(g,'PorteDesBassins',(xb-.25,xb+.25),(0,3.6),(3.,7.),FERME)
-BL.panneau(g,xb+3.5,.6,5.,'L\'escalier des Bassins du bas. Cette zone reste à construire.',5)
+B(g,'Linteau',(xb-.5,xb+.5),(3.6,4.4),(2.,8.),PALE)
+for i in range(4):B(g,'Marche',(xb-1.-i,xb-i),(-3.,-.5*i),(3.,7.),PALE)
+for z in(2.6,7.4):B(g,'Rampe',(xb-4.,xb-.4),(-3.,.9-.0),(z-.3,z+.3),PALE)
+noeud(g,'VersLesBassins',xb-3.2,-.2,5.,'passage','taille = Vector3(1.6, 4.4, 3.6)\nvers = "bassins"\ncode = "ba1"\nentree = "terrasses"')
+O.append(f'[node name="Arrivee_bassins" type="Marker3D" parent="."]\ntransform = {tr(xb+2.4,.1,5.)}\nmetadata/lacet = -1.5708\n')
+BL.panneau(g,xb+3.5,.6,5.,'L\'escalier des Bassins du bas. Il descend au fond du gouffre.',5)
 g=BL.groupe('TE8_PorteDuChantier');xc=-124.;zw=paroi(xc,1.6,-1);yc=terre(xc,zw+3.)
 B(g,'Cadre',(xc-3.,xc+3.),(yc-.4,yc+5.4),(zw-1.,zw+.9),COQUE);B(g,'PorteDuChantier',(xc-2.,xc+2.),(yc-.2,yc+4.2),(zw+.9,zw+1.25),FERME)
 BL.panneau(g,xc,yc+.8,zw+5.,'Une porte blindée de la Main Noire. Derrière, le chantier du Boutefeu. Cette zone reste à construire.',6)
