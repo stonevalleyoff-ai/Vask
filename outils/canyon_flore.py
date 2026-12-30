@@ -88,6 +88,7 @@ SEMES={}
 def poser(plante,T,pave=True):
     if not len(T):return
     pas=34. if PORTEE.get(plante,99)<90 else 66.;k=np.stack([(T[:,9]+162)//pas,(T[:,11]+66)//pas],1).astype(int) if pave else np.zeros((len(T),2),int)
+    if pave and 'CASE' in globals():k=np.stack([((T[:,9]+180)//CASE[0]).astype(int)*10+((T[:,10]+60)//CASE[1]).astype(int),((T[:,11]+66)//CASE[0]).astype(int)],1)      # une zone haute se découpe aussi par étages
     for a,b in sorted(set(map(tuple,k))):
         q=T[(k[:,0]==a)&(k[:,1]==b)];n=f'{plante}_{a}_{b}' if pave else plante+'s';semis(n,plante,q);SEMES[n]=(plante,len(q))
 P,Nn,C=points(int(90000*DENSITE));ny=Nn[:,1];y=P[:,1];jour=C[:,0];vert=C[:,1]+(R.random(len(P))-.5)*.25;hum=humide(P)
@@ -114,7 +115,7 @@ poser('caillou',poses(tas,nt,soleil(tas,nt),ech=(.14,.75),penche=.8,enfonce=.02)
 # les lianes pendent du bord des corniches, là où il y a du vide dessous ; les touffes, sous les surplombs
 i=np.flatnonzero((ny>-.5)&(ny<.3)&(y>6)&(frais(P)<.2)&(dens(P+Nn*.9+np.array([0,-1.5,0]))<-.4)&(dens(P+Nn*.9+np.array([0,-3.2,0]))<-.5)&(R.random(len(P))<.20))
 nl=int(260*globals().get('LIANES',1.));i=i if len(i)<=nl else R.choice(i,nl,False);T=poses(P[i]+Nn[i]*.3,Nn[i],jour[i],ech=(.6,1.35),penche=0.,enfonce=0.);poser('liane',T)
-i=choix((ny<-.4)&(y>1.5)&(frais(P)<.2),.30,340);poser('pendante',poses(P[i]+Nn[i]*.08,Nn[i],jour[i],ech=(.7,1.6),penche=0.,enfonce=0.))
+i=choix((ny<-.4)&(y>1.5)&(frais(P)<.2)&globals().get('M_PEND',lambda P:np.ones(len(P),bool))(P),.30,340);poser('pendante',poses(P[i]+Nn[i]*.08,Nn[i],jour[i],ech=(.7,1.6),penche=0.,enfonce=0.))
 # les miettes du coup de mine, restées en l'air entre les gros rochers
 q=[]
 for x,y_,z,r in SUSPENDUS+[(a,b-1.,c,2.) for a,b,c in PAS_]:

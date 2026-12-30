@@ -102,6 +102,7 @@ directional_shadow_max_distance = 80.0
 
 '''
 noms=re.findall(r'\[node name="([^"]+)".*? parent="([^"]+)"','\n'.join(S+O));double={n for n in noms if noms.count(n)>1};assert not double,double
+for a_,b_ in globals().get('REMPLACE',[]):assert ENT.count(a_)==1,a_;ENT=ENT.replace(a_,b_)          # une zone peut changer une ligne de l'en-tête : palette, air, script
 open(f'scenes/region/{ZONE}.tscn','w').write(ENT+'\n'.join(S)+'\n'+'\n'.join(O)+f'''
 [node name="Joueur" parent="." instance=ExtResource("joueur")]
 transform = {tr(*DEPART)}

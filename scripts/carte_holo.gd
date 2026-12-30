@@ -7,8 +7,10 @@ const FOV := 30.0
 const OR := Color("ffd45a")
 const CLAIR := Color("fdf8dc")
 ## Une lumière par zone ; l'or reste pour Soren et pour les passages.
-const TEINTES := {"dunes": Color(0.40, 0.72, 1.0), "grottes": Color(0.20, 0.92, 0.70), "aqueduc": Color(0.26, 0.62, 1.0), "temple": Color(0.70, 0.64, 1.0), "arene": Color(0.62, 0.88, 0.48)}
-const NOMS := {"dunes": "Les Dunes de verre", "grottes": "Les grottes", "aqueduc": "L'aqueduc", "temple": "Le temple", "arene": "L'arène"}
+const TEINTES := {"dunes": Color(0.40, 0.72, 1.0), "grottes": Color(0.20, 0.92, 0.70), "aqueduc": Color(0.26, 0.62, 1.0), "temple": Color(0.70, 0.64, 1.0), "arene": Color(0.62, 0.88, 0.48), "cite": Color(0.55, 0.90, 0.95)}
+## La cité suspendue est toute en hauteur : une lumière par étage, celle de ses toiles. Indigo en haut, prune au milieu, jade en bas.
+const ETAGES := {"ci1": Color(0.52, 0.62, 1.0), "ci2": Color(0.52, 0.62, 1.0), "ci3": Color(0.52, 0.62, 1.0), "ci9": Color(0.52, 0.62, 1.0), "ci4": Color(0.90, 0.50, 1.0), "ci5": Color(0.90, 0.50, 1.0), "ci6": Color(0.90, 0.50, 1.0), "ci8": Color(0.25, 0.95, 0.65), "ci8b": Color(0.25, 0.95, 0.65)}
+const NOMS := {"dunes": "Les Dunes de verre", "grottes": "Les grottes", "aqueduc": "L'aqueduc", "temple": "Le temple", "arene": "L'arène", "cite": "La cité suspendue"}
 static var _plan: PlanMonde
 ## Les salles déjà montrées : les nouvelles se construisent sous les yeux du joueur.
 static var _connues := {}
@@ -224,6 +226,10 @@ func _zone_vue(d: Dictionary) -> bool:
 	return tout or d.zone == region.zone
 
 
+static func _teinte(d: Dictionary) -> Color:
+	return ETAGES.get(d.code, TEINTES[d.zone])
+
+
 ## Soren au milieu, et ce qu'on connaît de la zone autour.
 func _recentrer(tout_de_suite := false) -> void:
 	var lo := Vector3.INF
@@ -247,7 +253,8 @@ func _recentrer(tout_de_suite := false) -> void:
 	_veut.cible = c if _veut.dist < 200.0 or tout else p.lerp(c, 0.25)
 	_veut.lacet = region.joueur._lacet if not tout else (0.0 if cos(_lacet) >= 0.0 else PI)      # la région est toute en longueur
 	_veut.lacet = _lacet + wrapf(_veut.lacet - _lacet, -PI, PI)
-	_veut.tang = 0.86 if not tout else 0.72
+	# la cité se lit de côté, comme une coupe : ses trois étages l'un au-dessus de l'autre
+	_veut.tang = 0.36 if region.zone == "cite" and not tout else 0.86 if not tout else 0.72
 	if tout_de_suite:
 		_lacet = _veut.lacet - 0.5
 		_tang = 1.25
@@ -283,7 +290,7 @@ func _process(dt: float) -> void:
 		e.n.visible = e.force > 0.02 and e.monte > 0.0
 		if f > 0.0:
 			bas = minf(bas, e.d.bas)
-		var t: Color = OR if ici else TEINTES[e.d.zone]
+		var t: Color = OR if ici else _teinte(e.d)
 		if e.d.secret and not ici:
 			t = t.lerp(Color.WHITE, 0.45)
 		var h: float = e.monte * e.monte * (3.0 - 2.0 * e.monte)
@@ -488,7 +495,7 @@ func _dessiner() -> void:
 		q = (q + Vector2(0, 6)).clamp(Vector2(160, 130), size - Vector2(160, 110))
 		var nom: String = d.nom + ("  (tu es ici)" if _choix == _ici else "")
 		var l := f.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
-		_plaque(Rect2(q - Vector2(l * 0.5 + 14, 44), Vector2(l + 28, 36)), Color(0.02, 0.09, 0.12, 0.72 * a), OR if _choix == _ici else TEINTES[d.zone])
+		_plaque(Rect2(q - Vector2(l * 0.5 + 14, 44), Vector2(l + 28, 36)), Color(0.02, 0.09, 0.12, 0.72 * a), OR if _choix == _ici else _teinte(d))
 		_texte(f, q - Vector2(0, 19), nom, 21, Color(CLAIR, a), HORIZONTAL_ALIGNMENT_CENTER)
 	# la légende
 	var y := size.y - 58.0

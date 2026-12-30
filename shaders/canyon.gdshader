@@ -6,6 +6,19 @@ render_mode specular_disabled;
 #include "res://shaders/surface.gdshaderinc"
 uniform float eau = -2.25;
 uniform float loin = 0.0;           // 1 : les buttes du fond, sans mousse ni rivage
+// la palette : ocre par défaut (le Défilé). La cité suspendue pose la sienne, crème et gris bleu.
+uniform vec3 strate_a = vec3(0.74, 0.47, 0.27);
+uniform vec3 strate_b = vec3(0.63, 0.37, 0.21);
+uniform vec3 strate_c = vec3(0.52, 0.28, 0.18);
+uniform vec3 strate_d = vec3(0.84, 0.64, 0.42);
+uniform vec3 terre_a = vec3(0.60, 0.43, 0.27);
+uniform vec3 terre_b = vec3(0.71, 0.53, 0.34);
+uniform vec3 neuf_a = vec3(0.88, 0.72, 0.52);
+uniform vec3 neuf_b = vec3(0.78, 0.58, 0.40);
+uniform vec3 mousse_a = vec3(0.25, 0.39, 0.15);
+uniform vec3 mousse_b = vec3(0.36, 0.50, 0.19);
+uniform vec3 ombre_froide = vec3(0.07, 0.12, 0.25);
+uniform vec3 ombre_chaude = vec3(0.58, 0.32, 0.12);
 varying vec3 pm;
 varying vec3 nm;
 varying float jour;
@@ -15,7 +28,7 @@ float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 
 vec3 strate(float i) {
 	float t = h1(i);
-	vec3 c = t < 0.34 ? vec3(0.74, 0.47, 0.27) : (t < 0.66 ? vec3(0.63, 0.37, 0.21) : (t < 0.88 ? vec3(0.52, 0.28, 0.18) : vec3(0.84, 0.64, 0.42)));
+	vec3 c = t < 0.34 ? strate_a : (t < 0.66 ? strate_b : (t < 0.88 ? strate_c : strate_d));
 	return c;
 }
 
@@ -39,14 +52,14 @@ void fragment() {
 	c *= 1.0 + 0.13 * smoothstep(0.84, 0.88, f) * (1.0 - smoothstep(0.3, 0.7, n.y));
 	// le dessus : terre claire, en deux tons
 	float plat = smoothstep(0.60, 0.66, n.y + (g3 - 0.5) * 0.25) * mix(smoothstep(0.4, 0.6, UV.y), 1.0, loin);
-	vec3 terre = mix(vec3(0.60, 0.43, 0.27), vec3(0.71, 0.53, 0.34), smoothstep(0.49, 0.52, g1 * 0.6 + g3 * 0.4));
+	vec3 terre = mix(terre_a, terre_b, smoothstep(0.49, 0.52, g1 * 0.6 + g3 * 0.4));
 	c = mix(c, terre, plat);
 	// la roche fraîche, là où la mine a mordu : pâle, à facettes
-	c = mix(c, mix(vec3(0.88, 0.72, 0.52), vec3(0.78, 0.58, 0.40), smoothstep(0.48, 0.52, g2)), smoothstep(0.30, 0.38, COLOR.a + (g3 - 0.5) * 0.2) * (1.0 - loin));
+	c = mix(c, mix(neuf_a, neuf_b, smoothstep(0.48, 0.52, g2)), smoothstep(0.30, 0.38, COLOR.a + (g3 - 0.5) * 0.2) * (1.0 - loin));
 	// la mousse : deux verts, bord net, surtout à plat
 	float v = COLOR.g + (g3 - 0.5) * 0.45 - (1.0 - smoothstep(0.15, 0.55, n.y)) * 0.6;
-	c = mix(c, vec3(0.25, 0.39, 0.15), smoothstep(0.42, 0.45, v) * (1.0 - loin));
-	c = mix(c, vec3(0.36, 0.50, 0.19), smoothstep(0.60, 0.63, v) * (1.0 - loin));
+	c = mix(c, mousse_a, smoothstep(0.42, 0.45, v) * (1.0 - loin));
+	c = mix(c, mousse_b, smoothstep(0.60, 0.63, v) * (1.0 - loin));
 	// le rivage : sable mouillé, puis le fond vu à travers l'eau
 	float rive = (1.0 - smoothstep(eau + 0.30, eau + 0.38, pm.y + (g3 - 0.5) * 0.5)) * (1.0 - loin);
 	// près de l'eau, le sable garde les rides du courant : de fins traits clairs
@@ -62,7 +75,7 @@ void fragment() {
 	jour = smoothstep(0.42, 0.50, COLOR.r + tremble * 0.6);
 	ALBEDO = c;
 	// l'ombre garde la couleur de la roche et tire vers le bleu ; la paroi d'en face lui renvoie un peu de chaud
-	EMISSION = c * (1.0 - jour) * (vec3(0.07, 0.12, 0.25) + vec3(0.58, 0.32, 0.12) * mix(max(UV.x, 0.10), 0.4, loin));
+	EMISSION = c * (1.0 - jour) * (ombre_froide + ombre_chaude * mix(max(UV.x, 0.10), 0.4, loin));
 	ROUGHNESS = 1.0;
 }
 

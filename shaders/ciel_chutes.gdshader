@@ -1,7 +1,7 @@
 shader_type sky;
 // Ciel des Chutes suspendues, peint : plus clair que celui des dunes, l'étoile géante haute au nord, de longs nuages crème.
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
-const vec3 ETOILE = vec3(0.1223, 0.8225, -0.5557);
+uniform vec3 ETOILE = vec3(0.1223, 0.8225, -0.5557);
 
 float palier(float x, float n, float doux) {
 	x *= n;

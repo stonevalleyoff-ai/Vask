@@ -7,7 +7,7 @@ from scipy.ndimage import gaussian_filter,label
 from scipy.spatial import cKDTree
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
-ZONES=[('dunes','dunes_region',(0,0,0)),('grottes','grottes',(0,0,0)),('aqueduc','aqueduc',(0,0,0)),('temple','temple',(0,0,0)),('arene','arene',(0,0,0))]
+ZONES=[('dunes','dunes_region',(0,0,0)),('grottes','grottes',(0,0,0)),('aqueduc','aqueduc',(0,0,0)),('temple','temple',(0,0,0)),('arene','arene',(0,0,0)),('cite','cite',(0,0,0))]
 # ce qui relie deux zones : salle, salle, haut, bas (coordonnées de la région) ; pour une porte coulissante, sa clé (scripts/porte.gd)
 LIAISONS=[('k7','g1',(322.5,-1,-160),(322.5,-20,-160)),('e2','g10',(16.5,0,8.5),(16.5,-40,8.5)),('d1','q9',(-35.6,1.5,-55),(-35.6,-20,-55)),
     ('g10','q1',(-2.5,-63,5),(-2.5,-63,5),'aqueduc'),('q10','t5',(-117.2,-71,-104),(-117.2,-71,-104),'cellier'),('t1','d1',(-121,3,-112),(-121,3,-112),'grande'),('t1','t2',(-163,2,-112),(-163,2,-112),'terrasse')]

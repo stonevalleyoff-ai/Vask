@@ -1,6 +1,7 @@
 # suite de canyon_parois.py : la peau du volume, sa lumière calculée d'avance, et le rangement. La zone a déjà posé ZONE (son nom),
 # humide(P) (où tout verdit) et frais(P) (la roche fraîchement cassée).
 D[[0,-1]]=3;D[:,0]=3;D[:,:,[0,-1]]=3
+if 'CIEL' in globals():D[:,int((CIEL-LO[1])/PAS):]=np.minimum(D[:,int((CIEL-LO[1])/PAS):],-2)      # au-dessus de cette hauteur, rien n'arrête la lumière, même au bord du volume
 print('volume',D.shape,round(time.time()-t0,1))
 # ------------------------------------------------------------------ la peau
 GR=np.gradient(D,PAS)

@@ -612,6 +612,42 @@ Sa vie est coupée en trois. À chaque tiers perdu, elle s'arrache au Frein et c
 
 Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé du Cœur, la voix de Maar, la porte de l'ouest et le terrier au sud.
 
+## La cité suspendue (essai ; direction choisie par Romain le 30 décembre)
+
+La nouvelle direction des Chutes. **Un seul gouffre immense, et le labyrinthe accroché à ses parois** au lieu d'être creusé dedans : on voit toujours le ciel, l'eau et le vide. Pour l'essayer : le bouton **La cité suspendue** de l'écran de départ. Soren y a le Frein et l'Ancre. C'est un essai à part : il n'est relié à rien, et les autres salles des Chutes n'ont pas changé. S'il plaît, les Terrasses, les Bassins et le sanctuaire seront refondus dedans, et le Défilé restera l'entrée.
+
+**Le repère, c'est la grande cascade figée**, au centre, visible de partout. Elle est creuse : trente-trois dalles en l'air y montent du bassin jusqu'aux toits, et quatre ponts y mènent (un est cassé).
+
+| Étage | Hauteur | Son air | Ses toiles | Ce qu'on y trouve |
+|---|---|---|---|---|
+| Les toits | 16 à 21 m | soleil, vent, bêtes qui volent | indigo | des maisons qu'on traverse ou qu'on escalade, des rochers en l'air, une passerelle cassée, les séchoirs |
+| La cité | 0 à 5 m | brume blanche | prune | deux rues l'une sur l'autre, la tour à grimper, le chemin des toits, la galerie derrière le rideau d'eau |
+| Les berges | -20 m | ombre froide, presque le silence | jade | le bassin glacé, le grand rideau figé, des galeries sous le surplomb |
+
+**Monter et descendre** : l'intérieur de la cascade ; l'escalier des tisserands (des séchoirs à la rue haute) ; l'escalier de l'eau (de la rue basse aux berges) ; la cheminée à rebonds (du quartier de l'est aux toits) ; la tour du sud ; et les **toiles roses**, tendues au-dessus du vide, où l'on rebondit (rose = rebond, comme les champignons des grottes).
+
+**Trois recoins** : la loge du guetteur (à mi-hauteur de la cheminée), la réserve des tisserands (dans la galerie du rideau), la maison sans porte (sur les berges, on y entre par le toit). **La terrasse du ciel** ne s'atteint qu'avec l'Ancre, en figeant les pierres qui tombent.
+
+**L'air change avec la hauteur**, sans porte ni écran noir : `ETAGES`, en haut de `scripts/cite.gd` (couleur et densité de la brume, lumière, vent). Deux nappes de brume cachent un étage à l'autre (`scripts/brume.gd`, `shaders/brume.gdshader`).
+
+**La carte** montre le gouffre de côté, comme une coupe, avec la couleur de chaque étage (`ETAGES` dans `scripts/carte_holo.gd`). Les quatre autres salles des Chutes n'ont pas de carte.
+
+**La palette** : pierre crème et gris bleu, mousse vert profond, eau turquoise. La roche des Chutes (`shaders/canyon.gdshader`) prend maintenant ses couleurs en réglages ; sans rien préciser, ce sont celles du Défilé. Celles de la cité sont dans `PALETTE`, à la fin de `outils/cite_scene.py`.
+
+| Pour changer | Où |
+|---|---|
+| Tout ce qui est sculpté : rues (`corniche`), maisons (`maison`), escaliers dans la roche (`rampe`), passages (`boite`), cascade, rochers, lampes, fanions. Tout se place par un angle (0 = est, 90 = nord) et une distance à la paroi | `outils/cite.py` |
+| Les dalles de la cascade, les ponts, les toiles roses, les marches, les objets cachés, les salles, la décoration des maisons, la palette | `outils/cite_scene.py` |
+| Les toiles roses (hauteur du rebond : `rebond`) | `scripts/toile_tendue.gd` |
+
+Pour refaire la salle (la deuxième commande sans `--headless`), puis la carte si les sols ont bougé (voir **La carte**) :
+
+```
+python3 outils/cite.py
+godot -s outils/vers_godot.gd -- /tmp/cite.json /tmp/cite.bin scenes/region/cite/
+godot --headless -s outils/habits.gd -- cite
+```
+
 ## Les Chutes suspendues : le Défilé de l'ouest
 
 La deuxième région, en cours : quatre salles pour l'instant, le Défilé de l'ouest, les Terrasses, les Bassins du bas et le sanctuaire de l'Ancre (sections suivantes). Son ambiance est validée.
@@ -666,7 +702,7 @@ La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai mo
 | `outils/canyon_parois.py` | les strates et leurs saillies, puis le volume de roche ; `CALME` (0 à 1) rend la roche plus droite là où elle est taillée |
 | `outils/canyon_peau.py` | la peau de la roche, sa lumière calculée d'avance, où pousse la mousse ; `TRIANGLES` règle sa finesse, `VERT_HAUT`, `VERT_MAX` et `VERT_OMBRE` la verdure, `LUEUR_MIN` la pierre claire dans l'ombre |
 | `outils/canyon_flore.py` | les modèles de plantes et leur semis, les toiles, l'eau figée, les buttes du fond ; `DENSITE` et `LIANES` règlent leur nombre |
-| `outils/canyon_scene.py` | la scène : roche, plantes, ciel, brume, étoile |
+| `outils/canyon_scene.py` | la scène : roche, plantes, ciel, brume, étoile ; `REMPLACE` change une ligne de son en-tête (palette, air, script) |
 
 Une salle de plus dans les Chutes, c'est donc un fichier de plan, un fichier de scène, et une ligne dans `SCENES` et `NOMS` de `scripts/region.gd`.
 
