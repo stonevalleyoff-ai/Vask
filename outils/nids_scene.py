@@ -19,6 +19,11 @@ Bp(g,'Linteau',ANG_E,q-.7,q+.7,YA+3.4,YA+4.4,5.2,PALE);Bp(g,'LisereDore',ANG_E,q
 noeud(g,'VersLaCite',pol(ANG_E,57.6,YA+1.8),'passage','taille = Vector3(5, 5, 2.0)\nvers = "cite"\ncode = "ci9"\nentree = "nids"')
 O.append(f'[node name="Arrivee_cite" type="Marker3D" parent="."]\ntransform = {tr(*DEPART)}\nmetadata/lacet = {vers(DEPART,(0,0,0)):.3f}\n')
 BL.panneau(g,*P_(pol(ANG_E-2.,RY(ANG_E,YA)-1.6,YA+.6)),'Les nuages sont en dessous. Au-dessus, des nids grands comme des barques.',5)
+# --- la galerie du Grand Vide
+for s in(-1,1):Bp(g,'Jambage',VID_,RY(VID_,YA)+1.6,RY(VID_,YA)+2.6,YA-.3,YA+3.2,.8,PALE,s*2.)
+noeud(g,'VersLeGrandVide',VIDE_[2]+pol(VID_,-1.)+(0,1.6,0),'passage','taille = Vector3(4.6, 5, 4.6)\nvers = "vide"\ncode = "gv3"\nentree = "nids"')
+c=pol(VID_,RY(VID_,YA)-.4,YA+.1);O.append(f'[node name="Arrivee_vide" type="Marker3D" parent="."]\ntransform = {tr(*P_(c))}\nmetadata/lacet = {vers(c,(0,0,0)):.3f}\n')
+BL.panneau(g,*P_(au_mur(287.,-1.4,YA+.6)),'Une galerie descend. Du fond monte un grondement d\'eau.',4)
 # --- la course du vent : un pan de pierre claire où courir
 g=BL.groupe('NI2_Vent');AV,LV=235.3,9.2;FV=min(float(RY(a,16.)) for a in np.arange(229.,242.,1.))-1.25
 Bp(g,'Pan',AV,FV,FV+.8,12.4,19.6,LV,PALE);Bp(g,'LisereDore',AV,FV-.05,FV+.02,15.3,15.4,LV-.5,DORE)
@@ -273,7 +278,7 @@ X_=lambda p,s='s':[float(v) for v in p]+([s] if s else [])
 H_=lambda p,n:[float(v) for v in p]+['h']+[float(v) for v in ANN[n]]
 def gl(P):Q=trace_(P,5.);return [[float(v) for v in q]+['x'] for q in Q[1:]]
 nd=lambda i:NIDS[i]['c'];ln=lambda a,d,t,y,f='s':[float(v) for v in pol(a,d,y)+T_(a)*t]+[f]
-ROUTES={'arrivee':[list(DEPART),[X_(pol(ANG_E,46.,YA)),W(ANG_E,-1.6,YA)]],
+ROUTES={'vers_vide':[P_(au_mur(287.,-2.,YA+.1)),[X_(VIDE_[0]),X_(VIDE_[1])]],'arrivee':[list(DEPART),[X_(pol(ANG_E,46.,YA)),W(ANG_E,-1.6,YA)]],
  'corniche':[W(ANG_E,-1.6,YA+.1),[W(280.,-1.4,YA),W(289.,-2.,YA)]],
  'vent':[W(262.,-2.2,YA+.1),[W(251.,-2.2,YA),X_(nd(0)),ln(AV,FV-.85,LV/2-1.1,14.,'m'),W(226.4,-2.2,YB_),W(221.,-1.8,YB_)]],
  'creche':[W(221.,-1.8,YB_+.1),[X_(pol(218.6,RW(218.)+4.,YB_)),X_(CR_+pol(20.,1.)),X_(MONT[0])]+[X_(q) for q in MONT[1:]]+[W(192.,-1.5,YC_)]],

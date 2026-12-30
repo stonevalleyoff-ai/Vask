@@ -8,6 +8,8 @@ var _mat: StandardMaterial3D
 var _t := randf() * 9.0
 var _k := 0.0                     # 1 : le Grappin peut le prendre tout de suite
 var rayon_cible := 0.8
+## Faux : il est pris à une pierre qui tombe. Le fil n'y tient pas.
+var libre := true
 
 
 func _ready() -> void:
@@ -56,6 +58,8 @@ func centre() -> Vector3:
 
 func fiche() -> Array:
 	var j: Joueur = get_tree().get_first_node_in_group("joueur")
+	if not libre:
+		return ["anneau", "Anneau des fileurs", "Il tombe avec sa pierre. Il faudrait l'arrêter avant d'y lancer un fil."]
 	return ["anneau", "Anneau des fileurs", "Il ne tient à rien, et il ne tombe pas. " + ("Ton Grappin s'y accroche." if j and j.grappin else "On dirait qu'il attend un fil.")]
 
 
@@ -71,4 +75,4 @@ func _process(dt: float) -> void:
 		lacet = atan2(d.x, d.z)
 	_tore.transform = Transform3D(Basis(Vector3.UP, lacet) * Basis(Vector3.RIGHT, PI / 2.0 + 0.12 * sin(_t * 1.1)), Vector3(0, 0.10 * sin(_t * 0.9), 0)).scaled_local(Vector3.ONE * (1.0 + 0.10 * _k))
 	_fil.transform = Transform3D(Basis(Vector3.UP, _t * 0.5) * Basis(Vector3.RIGHT, 1.2 + 0.3 * sin(_t * 0.7)), _tore.position).scaled_local(Vector3.ONE * lerpf(1.0, 1.0 + 0.16 * absf(sin(_t * 5.0)), _k))
-	_mat.emission_energy_multiplier = lerpf(0.42 + 0.08 * sin(_t * 1.7), 1.5, _k)
+	_mat.emission_energy_multiplier = lerpf(0.42 + 0.08 * sin(_t * 1.7), 1.5, _k) if libre else 0.10

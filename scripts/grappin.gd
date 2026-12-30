@@ -53,7 +53,7 @@ func tient() -> bool:
 func _physics_process(dt: float) -> void:
 	_repos -= dt
 	_t_vise -= dt
-	if anneau and not j.actif:
+	if anneau and (not j.actif or not anneau.libre):
 		lacher(false)
 	if _t_vise <= 0.0:
 		_t_vise = 0.08
@@ -77,7 +77,7 @@ func _chercher() -> Anneau:
 	for a: Anneau in get_tree().get_nodes_in_group("anneaux"):
 		var d := a.centre() - o
 		var l := d.length()
-		if l > PORTEE or l < MINI or a.centre().y < j.global_position.y + 2.2 or not a.is_visible_in_tree():
+		if not a.libre or l > PORTEE or l < MINI or a.centre().y < j.global_position.y + 2.2 or not a.is_visible_in_tree():
 			continue
 		# on regarde surtout de quel côté il est : trop haut dans l'écran, il compte quand même
 		var h := Vector3(d.x, 0, d.z)

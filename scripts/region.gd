@@ -14,8 +14,9 @@ var FERRAILLEUR: PackedScene = load("res://scenes/ferrailleur.tscn")
 const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn", "aqueduc": "res://scenes/region/aqueduc.tscn",
 	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn", "bassins": "res://scenes/region/bassins.tscn", "sanctuaire": "res://scenes/region/sanctuaire.tscn", "cite": "res://scenes/region/cite.tscn",
 	"chantier": "res://scenes/region/chantier.tscn",
-	"nids": "res://scenes/region/nids.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids"}
+	"nids": "res://scenes/region/nids.tscn",
+	"vide": "res://scenes/region/vide.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}

@@ -22,7 +22,6 @@ var _chute: Array[Dictionary] = []
 var _tombe := -1.0
 var _corps: Array[StaticBody3D] = []
 var _charges: MultiMeshInstance3D
-var _ici: Marker3D
 var _premier := true
 
 
@@ -71,16 +70,6 @@ func _conseiller() -> void:
 
 func _physics_process(dt: float) -> void:
 	super(dt)
-	# après une chute, on reprend au dernier endroit sûr où Soren s'est tenu, et pas au début de la salle
-	if joueur.au_sol():
-		for m: Marker3D in $Reprises.get_children():
-			var d := m.global_position - joueur.global_position
-			if m != _ici and absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < float(m.get_meta("rayon", 5.0)):
-				_ici = m
-				break
-	if _ici:
-		joueur.reprise = _ici.global_position
-		joueur.reprise_lacet = _ici.get_meta("lacet", 0.0)
 	if _premier and joueur.grappin and joueur.grappin.tient():
 		_premier = false
 		joueur.message.emit("Le joystick donne de l'élan. Saute pour lâcher, quand tu remontes.", 4.0)

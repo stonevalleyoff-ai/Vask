@@ -24,6 +24,7 @@ const FROID_DEPUIS := 1.0
 var _mine := 0.0
 var _gel := 0.0
 var _gel_dit := false
+var _ici: Marker3D                    # le dernier endroit sûr où Soren s'est tenu (groupe Reprises, s'il y en a un)
 
 
 func _ready() -> void:
@@ -87,6 +88,8 @@ func _terminal(t: Terminal) -> void:
 
 func _physics_process(dt: float) -> void:
 	super(dt)
+	if has_node("Reprises"):
+		_reprendre()
 	# on patauge dans les bassins et la rivière ; là où c'est profond, la tête passe dessous
 	var p := joueur.global_position
 	joueur.immersion = clampf(niveau(p) - p.y, 0.0, 3.0)
@@ -97,6 +100,19 @@ func _physics_process(dt: float) -> void:
 		# un coup de mine, très loin dans le canyon : sourd, grave, et le lieu le renvoie
 		_mine = randf_range(mines_attente * 0.42, mines_attente)
 		Sons.jouer("explose", randf_range(-33.0, -27.0) + mines_plus, randf_range(0.5, 0.65))
+
+
+## Après une chute, on reprend au dernier endroit sûr où Soren s'est tenu, et pas au début de la salle.
+func _reprendre() -> void:
+	if joueur.au_sol():
+		for m: Marker3D in $Reprises.get_children():
+			var d := m.global_position - joueur.global_position
+			if m != _ici and absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < float(m.get_meta("rayon", 5.0)):
+				_ici = m
+				break
+	if _ici:
+		joueur.reprise = _ici.global_position
+		joueur.reprise_lacet = _ici.get_meta("lacet", 0.0)
 
 
 ## Le niveau de l'eau à cet endroit : celui du bassin où l'on est, sinon celui de la zone.

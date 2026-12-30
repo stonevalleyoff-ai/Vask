@@ -211,7 +211,8 @@ La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à
 | Scan | derrière la fausse paroi (après la turbine) |
 | Deux esquives | balcon de la coque : **réserve** |
 | Percuteur (blindages à fissures rouges) | la porte blindée des Dunes : **plaques trempées** ; dans la cité, la cache des toits et la cache des berges : **réserve** ; au chantier, la réserve blindée : **réserve** |
-| Grappin (anneaux d'or) | dans la cité, le perchoir des tisserands ; aux Nids, l'aire oubliée |
+| Regarder derrière l'eau | au Grand Vide, la grotte de l'eau |
+| Grappin (anneaux d'or) | dans la cité, le perchoir des tisserands ; aux Nids, l'aire oubliée ; au Grand Vide, la niche aux draps |
 
 - **Rebond de mur en mur** : deux murs à 3 m l'un de l'autre se grimpent en sautant de l'un à l'autre, sans le joystick.
 - **Nacelle** (`scripts/nacelle.gd`) : elle éjecte Soren tant que le Frein ne l'a pas figée. Une esquive porte à 21 m depuis un mur, les vides en font 22,5 : garder cet écart si on déplace un appui.
@@ -795,6 +796,37 @@ Le chemin de la ville, prévu au scénario : une volée de dalles qui part dans 
 
 **Pour le téléphone.** Le pire des 80 points de vue mesurés fait 348 000 triangles. Au-delà de la dix-huitième, les marches de l'escalier sont un modèle tout simple.
 
+## Le Grand Vide
+
+La fissure par où la région s'est vidée quand le Cœur s'est tu. **Tout y tombe sans fin** : des rochers, des poutres, des jarres, une maison entière, et la dernière chute d'eau qui coule encore. On traverse sur ce qu'on fige. On y entre par la rue haute de la cité, ou par une galerie au départ des Nids. Il faut **l'Ancre** pour le bas, **l'Ancre et le Grappin** pour le haut. Sur l'écran de départ : **Le Grand Vide**, avec les deux.
+
+    python3 outils/vide_pieces.py
+    godot --headless -s outils/portes_range.gd -- vide_pieces vide_pieces      (ce qui tombe : maison, rochers, poutre, jarre, porte, dôme, banc)
+    python3 outils/vide.py
+    godot -s outils/vers_godot.gd -- /tmp/vide.json /tmp/vide.bin scenes/region/vide/
+    godot --headless -s outils/habits.gd -- vide
+
+| Étape | Hauteur | Ce qu'on y fait |
+|---|---|---|
+| La descente | 0 m | la terrasse des exilés, leur charrette ; les pierres qui tombent se figent et se traversent |
+| Les pans | 1,5 à 3 m | figer un pan de mur dans sa chute, et courir dessus |
+| Le pont | 3 m | les travées tombent l'une après l'autre : en figer trois, puis courir avant qu'elles repartent |
+| Le camp du treuil | 3 m | cinq pirates descendent une charge au bout d'un câble |
+| **La grande chute** | 10 à 9 m | figer l'eau : elle devient un mur de verre, sur lequel on court |
+| Les porteuses | 16 à 29 m | des pierres à anneau d'or : l'anneau ne tient que si la pierre est figée. L'Ancre, puis le Grappin |
+| Le chemin du haut | 17 à 23 m | figer une maison qui passe, y entrer par une porte, en ressortir par l'autre |
+| **La porte du Trône** | 29 m | elle mène au Trône du Géant |
+
+**Quand on tombe**, on reprend au dernier replat sûr, pour 8 points d'énergie.
+
+**Deux recoins** : la grotte de l'eau (derrière la grande chute, en longeant la paroi), et la niche aux draps (un anneau caché, tout en haut).
+
+**Ce qui tombe.** `scripts/pierre_anneau.gd` (la porteuse et son anneau), `scripts/maison_chute.gd` (la maison creuse), `scripts/debris.gd` (la foule de petits débris, sans collision), et `BlocChute` pour le reste. Une chose qui tombe finit en bas de la fissure et repart d'en haut : rien ne s'épuise.
+
+**L'eau vive** : `scripts/cascade_vive.gd` et `shaders/cascade_vive.gdshader`. En rideau, elle entraîne Soren vers le bas ; en torrent (`couche`), elle l'emporte dans son sens (`courant`, en mètres par seconde). Figée par l'Ancre, elle devient un mur ou un sol, où l'on glisse avec les Semelles si `glissante` est vrai.
+
+**Pour le téléphone.** Le pire des points de vue mesurés fait 306 000 triangles.
+
 ## Les Chutes suspendues : le Défilé de l'ouest
 
 La deuxième région, en cours : le Défilé de l'ouest, qui mène à la cité suspendue (section d'avant).
@@ -847,7 +879,7 @@ La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai mo
 |---|---|
 | `outils/canyon_base.py` | la grille, les bruits, les mélanges doux, la direction de l'étoile |
 | `outils/canyon_parois.py` | les strates et leurs saillies, puis le volume de roche ; `CALME` (0 à 1) rend la roche plus droite là où elle est taillée |
-| `outils/canyon_rond.py` | pour les zones bâties autour d'un centre (la cité, le chantier, les Nids) : boîtes, rampes, couloirs et coulées, dits en angle, distance et hauteur |
+| `outils/canyon_rond.py` | pour les zones bâties autour d'un centre (la cité, le chantier, les Nids, le Trône) : boîtes, rampes, couloirs et coulées, dits en angle, distance et hauteur |
 | `outils/canyon_peau.py` | la peau de la roche, sa lumière calculée d'avance, où pousse la mousse ; `TRIANGLES` règle sa finesse, `VERT_HAUT`, `VERT_MAX` et `VERT_OMBRE` la verdure, `LUEUR_MIN` la pierre claire dans l'ombre |
 | `outils/canyon_flore.py` | les modèles de plantes et leur semis, les toiles, l'eau figée, les buttes du fond ; `DENSITE` et `LIANES` règlent leur nombre |
 | `outils/canyon_scene.py` | la scène : roche, plantes, ciel, brume, étoile ; `REMPLACE` change une ligne de son en-tête (palette, air, script) |
@@ -1048,13 +1080,13 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide.
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
-**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe. De la cité partent le chantier du Boutefeu et les Nids. Restent le Grand Vide, le Trône du Géant et la prise d'eau.
+**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe. De la cité partent le chantier du Boutefeu, les Nids et le Grand Vide. Restent le Trône du Géant et la prise d'eau.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

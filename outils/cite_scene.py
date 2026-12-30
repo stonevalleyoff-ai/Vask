@@ -66,7 +66,7 @@ p=pol(187.5,56.6);B(g,'Statue',(p[0]-.8,p[0]+.8),(sol_jardin(56.6)-.1,sol_jardin
 BL.panneau(g,*[float(v) for v in pol(189.,46.8,23.6)],'La rigole a gelé jusqu\'aux séchoirs. Laisse-toi glisser.',4)
 # --- la galerie du rideau : deux trous, un mur où courir, une poutre basse
 g=BL.groupe('CI11_Rideau')
-Bp(g,'Pan',126.,RW(126.)+5.15,RW(126.)+6.,.1,6.,10.6,PALE);Bp(g,'LisereDore',126.,RW(126.)+5.1,RW(126.)+5.17,1.9,2.,10.,DORE)
+Bp(g,'Pan',126.,RW(126.)+5.15,RW(126.)+6.,.1,4.1,10.6,PALE);Bp(g,'LisereDore',126.,RW(126.)+5.1,RW(126.)+5.17,1.9,2.,10.,DORE)
 Bp(g,'Linteau',146.,RW(146.)+2.2,RW(146.)+6.2,1.38,3.6,1.5,PALE)
 marches_(g,104.4,RW(104.)+4.3,((-2.5,-1.2),(-2.5,-.15)),-1);marches_(g,121.4,RW(120.)+4.3,((-3.2,-1.9),(-3.2,-.6)),-1);marches_(g,131.,RW(133.)+4.3,((-3.2,-1.9),(-3.2,-.8)),1,1.6)
 # --- le déversoir : une poutre, un mur, puis la glissade
@@ -145,6 +145,12 @@ BL.panneau(g,*P0_(pol(NID_,qn-1.,30.6)),'De l\'air froid sort de la roche. On en
 # un anneau d'or au-dessus des toits, et le perchoir où il mène
 PER_=267.;a0,a1=pol(305.,RY(305.,21.)-2.4),pol(PER_,RY(PER_,24.5)-1.6);ANN_C=a0+(a1-a0)*.46+np.array([0,35.,0]);noeud(g,'AnneauToits',P0_(ANN_C),'anneau','')
 BL.panneau(g,*P0_(pol(309.,RY(309.,21.)-1.6,YA_+.6)),'Un anneau d\'or, au-dessus du vide. Il attend un fil.',4)
+# --- au bout de la rue haute, la galerie du Grand Vide : pas de porte, elle a été arrachée
+g=BL.groupe('CI20_GrandVide');qv=RY(VID_,YN)
+for s in(-1,1):Bp(g,'Jambage',VID_,qv+2.4,qv+3.5,YN-.3,YN+(3.3 if s>0 else 1.7),.8,PALE,s*2.)
+Bp(g,'LisereDore',VID_,qv+1.6,qv+1.74,YN,YN+.04,3.,DORE);noeud(g,'VersLeGrandVide',P0_(pol(VID_+1.8,qv+10.2,YN+1.4)),'passage','taille = Vector3(4.6, 5, 4.6)\nvers = "vide"\ncode = "gv0"\nentree = "cite"')
+c=pol(VID_,qv+.6,YN+.1);O.append(f'[node name="Arrivee_vide" type="Marker3D" parent="."]\ntransform = {tr(*P0_(c))}\nmetadata/lacet = {math.pi+(VID_-90.)*RAD:.3f}\n')
+BL.panneau(g,*P0_(pol(VID_+3.,qv-.6,YN+.6)),'Un grondement monte de là. De l\'eau qui tombe. Ici, plus rien ne tombe depuis mille ans.',4)
 g=BL.groupe('CI18_Blindages')
 for i,(a,y) in enumerate((BLI1,BLI2)):
     q=RY(a,y) if y>0 else RW(a);c=pol(a,q+2.3,y+1.5);noeud(g,f'Blindage{i+1}',P0_(c),'barriere','taille = Vector3(0.5, 3.1, 2.8)\nbesoin = "percuteur"','StaticBody3D',a*RAD)
@@ -343,7 +349,7 @@ def pied_(n,c):q=MAI[n];p=pol(q['a'],q['r']-q['p']/2+.9,q['y']+1.95)+T_(q['a'])*
 fl=lambda q:[float(q[0]),float(q[1]+q[3]*.5),float(q[2]),'s'];mu=lambda a,m_,y:marcher(a,m_,y)+['m'];rid=lambda a,m_=4.3:Pr(a,RW(a)+m_,YE-(a-96.)/61.)[:3];mu_=lambda a,m_,y:Pr(a,RW(a)+m_,y)[:3]+['m']
 ln=lambda a,t,y,d=19.75:[float(v) for v in pol(a,d,y)+T_(a)*t]
 def gl(P):Q=trace_(P,5.);return [[float(v) for v in q]+['x'] for q in Q[1:]]
-ROUTES={'perchoir_grappin':[W(309.,-1.8,YA_+.1),[P0_(pc)+('h',)+P0_(ANN_C)]],'passage_nids':[Pr(85.5,RY(85.5,30.)-1.,30.1)[:3],[Pr(85.5,RY(85.5,30.)+7.6,30.)]],'toits_est':[W(0.,-1.6,YA_+.1),[W(4.,-1.6,YA_),cote('Toit3',-1),dans('Toit3'),cote('Toit3',1),cote('Toit4',-1),dans('Toit4'),cote('Toit4',1,3.),W(54.,-1.4,YA_)]],
+ROUTES={'passage_vide':[P0_(au_mur(128.,-.4,YN+.1)),[P0_(pol(VID_,qv+1.,YN))+('s',),P0_(pol(VID_,qv+5.,YN-.1))+('s',)]],'perchoir_grappin':[W(309.,-1.8,YA_+.1),[P0_(pc)+('h',)+P0_(ANN_C)]],'passage_nids':[Pr(85.5,RY(85.5,30.)-1.,30.1)[:3],[Pr(85.5,RY(85.5,30.)+7.6,30.)]],'toits_est':[W(0.,-1.6,YA_+.1),[W(4.,-1.6,YA_),cote('Toit3',-1),dans('Toit3'),cote('Toit3',1),cote('Toit4',-1),dans('Toit4'),cote('Toit4',1,3.),W(54.,-1.4,YA_)]],
  'toits_sud':[W(0.,-1.6,YA_+.1),[cote('Toit2',1),dans('Toit2'),cote('Toit2',-1,1.6),cote('Toit1',1),dans('Toit1'),cote('Toit1',-1,1.6),W(306.,-1.4,YA_)]],
  'sur_toit':[cote('Toit2',-1,3.2),[pied_('Toit2','d'),toit('Toit2')]],
  'course_vent':[W(56.,-1.4,YA_+.1),[W(62.,-2.4,YA_)]+[fl(SUSPENDUS[0])[:3]+['d'],mu(83.,-1.2,20.4),fl(SUSPENDUS[1]),mu(100.5,-1.2,19.),fl(SUSPENDUS[2]),W(111.,-1.2,YB_)]],

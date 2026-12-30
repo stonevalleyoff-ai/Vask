@@ -180,6 +180,8 @@ for a in(70.,108.,146.):boite(-1,a,RW(a)+5.,RW(a)+11.,-20.,-17.2,2.4)
 BRE_=260.;couloir([pol(BRE_,RY(BRE_,YC1)-1.2,YC1),pol(BRE_,RY(BRE_,YC1)+11.,YC1)],3.5,3.9)
 # le passage des fileurs, au fond de la terrasse du ciel : il mène aux Nids
 NID_=85.5;couloir([pol(NID_,RY(NID_,30.)+.6,30.),pol(NID_,RY(NID_,30.)+10.4,30.)],3.4,3.9)
+# au bout de la rue haute, une galerie qui gronde : elle mène au Grand Vide
+VID_=125.;couloir([pol(VID_,RY(VID_,YN)-1.,YN),pol(VID_,RY(VID_,YN)+5.,YN-.1),pol(VID_+2.,RY(VID_,YN)+11.,YN-.4)],3.2,3.6)
 # deux réserves que la Main Noire a fermées d'un blindage : il faut le Percuteur
 BLI1,BLI2=(312.,YA_),(306.,-20.)
 for a,y in(BLI1,BLI2):q=RY(a,y) if y>0 else RW(a);boite(-1,a,q-1.,q+3.6,y,y+3.1,2.7,k=.1);boite(-1,a,q+3.4,q+7.4,y,y+3.4,4.8,k=.4)
@@ -200,7 +202,7 @@ LAMPES+=[(*pol(128.,RW(128.)+7.6,2.4),1.,5.,1),(*pol(CHEM,RC_,4.),.8,4.5,0),(*po
 LAMPES+=[(*pol(a,RW(a)+4.6,-16.8),1.,7.,1 if k%2 else 0) for k,a in enumerate((20.,55.,92.,122.,160.,190.,228.,255.,345.))]+[(*pol(a,RW(a)+10.3,-17.6),.9,5.,0) for a in(76.,96.,120.,140.)]
 LAMPES+=[(*pol(a,RY(a,YM)-1.,2.7),.8,5.,0) for a in(166.,188.,210.,236.,283.,312.)]+[(*pol(a,RY(a,YE)+.6,3.8),.8,5.,0) for a in(357.,14.,45.,80.)]
 LAMPES+=[(*pol(a,19.6,YS+3.2),1.1,7.,k%2) for k,a in enumerate((60.,34.,336.,304.5,270.,6.5))]+[(*pol(a,q,YI+2.4),1.1,6.,k==0) for k,(a,q) in enumerate(((315.,4.6),(135.,4.6)))]+[(*NICHE+np.array([0,1.9,0]),1.2,5.,1)]
-LAMPES+=[(*(dans_blinde(q_,5.4)+(0,2.6,0)),1.1,5.5,1) for q_ in(BLI1,BLI2)]+[(*pol(BRE_,RY(BRE_,YC1)+4.,YC1+3.2),1.1,6.5,1),(*pol(BRE_,RY(BRE_,YC1)+9.,YC1+3.2),1.1,6.5,0),(*pol(NID_,RY(NID_,30.)+5.,33.),1.1,6.5,1)]
+LAMPES+=[(*(dans_blinde(q_,5.4)+(0,2.6,0)),1.1,5.5,1) for q_ in(BLI1,BLI2)]+[(*pol(BRE_,RY(BRE_,YC1)+4.,YC1+3.2),1.1,6.5,1),(*pol(BRE_,RY(BRE_,YC1)+9.,YC1+3.2),1.1,6.5,0),(*pol(NID_,RY(NID_,30.)+5.,33.),1.1,6.5,1),(*pol(VID_,RY(VID_,YN)+5.,YN+2.7),1.1,6.5,1)]
 LAMPES+=[(*(VIS[i]+(0,2.3,0)),1.,5.5,0) for i in range(0,len(VIS)-1)]+[(*(np.array(DEV_[i])+(0,2.3,0)),.9,5.,0) for i in(1,2,3)]+[(*(_p+(0,2.7,0)),1.,5.5,0),(44.,YE+3.2,-23.2,1.,6.5,1)]
 LAMPES+=[(62.6,-6.,3.,1.6,11.,1),(54.,-8.4,-14.,1.4,9.,0),(47.,-11.,12.,1.4,9.5,0),(44.,-12.,-6.,1.4,9.5,1),(55.,-8.6,9.,1.3,9.,0),(38.,-14.,2.,1.2,9.,0),(*REMISE+np.array([0,1.8,0]),1.1,4.5,1)]+[(x,YA_+3.,1.3,1.3,7.5,x==55.) for x in(63.,55.,47.5,40.)]
 LAMPES+=[(*(COUL_[i]+(0,2.4,0)),1.1,5.5,0) for i in range(1,len(COUL_)-1)]+[(*(TISS[i]+(0,2.4,0)),1.1,5.5,0) for i in range(1,len(TISS)-1,2)]

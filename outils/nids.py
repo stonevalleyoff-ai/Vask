@@ -90,7 +90,7 @@ GN=au_mur(334.,-3.4,YG);nid(GN,4.7,.95,n=300,ouvert=155.,oeufs=3,petits=3,drapes
 nid(L_C+(0,13.,0),2.3,.45,n=110,ouvert=160.,drapes=5)                      # l'aire oubliée
 for c,y,a_,b_,e_ in GUETS[:4]:nid(c+(0,y,0),a_*.72,n=70,oeufs=2,drapes=2)
 nid(N_C+DN*6.+(0,41.5,0),1.9,n=80,oeufs=1,drapes=3)
-nid(au_mur(262.,.3,YA),1.3,n=46,oeufs=0,drapes=2);nid(au_mur(199.5,.2,YC_),1.5,n=56,oeufs=2,drapes=2);nid(au_mur(291.,.2,YA),1.4,n=50,petits=2,drapes=2)
+nid(au_mur(262.,.3,YA),1.3,n=46,oeufs=0,drapes=2);nid(au_mur(199.5,.2,YC_),1.5,n=56,oeufs=2,drapes=2);nid(au_mur(280.5,.3,YA),1.3,n=50,petits=2,drapes=2)
 # ------------------------------------------------------------------ des niches partout dans la falaise : de près ou de loin, chacune a son nid
 NICHES=[]
 def niches():
@@ -105,6 +105,8 @@ def lit0(p):return float(map_coordinates(D,((np.asarray(p,float)-LO)/PAS)[:,None
 niches()
 # ------------------------------------------------------------------ l'arrivée : un couloir dans la roche
 ANG_E=272.;ARR=[pol(ANG_E,59.,YA),pol(ANG_E,RY(ANG_E,YA)+1.,YA)];couloir(ARR,3.4,4.)
+# ------------------------------------------------------------------ au bout de la corniche de l'arrivée, une galerie qui descend vers le Grand Vide
+VID_=289.5;VIDE_=[pol(VID_,RY(VID_,YA)-.6,YA),pol(VID_,RY(VID_,YA)+3.,YA),pol(VID_-1.,RY(VID_,YA)+10.5,YA-.6)];couloir(VIDE_,3.2,3.6)
 # ------------------------------------------------------------------ la crèche : une grotte où grandissent les petits. On la traverse pour monter
 CR_=pol(214.,RW(214.)+12.5,YB_)
 def creche():
@@ -143,7 +145,7 @@ for a,y in((328.,26.2),(312.,19.4)):boite(-1,a,RW(a)-3.,RW(a)+5.,y,y+1.7,2.,k=.3
 # ------------------------------------------------------------------ la grande arche de l'escalier, au sommet de l'aiguille du milieu : voir nids_scene.py
 SUSPENDUS=[];BLOCS=[];PAS_=[]
 # ------------------------------------------------------------------ les lampes : la roche à l'ombre est peinte autour d'elles. x, y, z, force, portée, et 1 s'il y a une vraie lampe
-LAMPES=[(*(CR_+(0,2.6,0)),1.45,9.,1),(*(MONT[1]+(0,2.3,0)),1.,5.5,0),(*(MONT[2]+(0,2.3,0)),1.,5.5,1),(*(TER+pol(228.6,1.2)+(0,1.5,0)),1.1,4.5,1),(*(ATE+(0,2.2,0)),1.3,5.5,1),(*(TC+(0,YT+3.6,0)),1.5,6.5,1),(*pol(ANG_E,52.,YA+2.8),1.,6.5,1)]
+LAMPES=[(*(CR_+(0,2.6,0)),1.45,9.,1),(*(MONT[1]+(0,2.3,0)),1.,5.5,0),(*(MONT[2]+(0,2.3,0)),1.,5.5,1),(*(TER+pol(228.6,1.2)+(0,1.5,0)),1.1,4.5,1),(*(ATE+(0,2.2,0)),1.3,5.5,1),(*(TC+(0,YT+3.6,0)),1.5,6.5,1),(*pol(ANG_E,52.,YA+2.8),1.,6.5,1),(*(VIDE_[1]+(0,2.6,0)),1.,6.,1)]
 LAMPES+=[(*(TOR[i]+(0,2.4,0)),1.1,6.,0) for i in range(1,8)]
 def humide(P):
     """le bord des corniches et le dessus des aiguilles sont verts : c'est là que les nuages se posent"""
