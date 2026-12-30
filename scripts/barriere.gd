@@ -7,6 +7,8 @@ extends StaticBody3D
 @export var taille := Vector3(1.6, 3.4, 0.8)
 @export_enum("charge", "eclats", "percuteur") var besoin := "charge"
 @export var transparent := false
+## Vrai : la pierre claire des carrières, au lieu de la roche sombre.
+@export var claire := false
 var _refus := 0
 const TEINTES := {"charge": Color("f4e26a"), "eclats": Color("c9b6ff"), "percuteur": Color("ff5a3c")}
 const REFUS := {
@@ -32,7 +34,13 @@ func _ready() -> void:
 		v.roughness = 0.15
 		m.material_override = v
 	else:
-		m.material_override = Bloc.materiau(Bloc.Matiere.ROUILLE if besoin == "percuteur" else Bloc.Matiere.ROCHE)
+		m.material_override = Bloc.materiau(Bloc.Matiere.PALE if claire else Bloc.Matiere.ROCHE)
+	if besoin == "percuteur":
+		# une vraie porte de tôles, étirée à la taille demandée
+		m.mesh = load("res://scenes/region/pirates/blindage.res")
+		m.material_override = Bloc.peint()
+		m.scale = Vector3(taille.x / 0.5, taille.y / 3.1, taille.z / 2.8) if taille.x <= taille.z else Vector3(taille.z / 0.5, taille.y / 3.1, taille.x / 2.8)
+		m.rotation.y = 0.0 if taille.x <= taille.z else PI / 2.0
 	add_child(m)
 	var c := StandardMaterial3D.new()
 	c.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -47,7 +55,7 @@ func _ready() -> void:
 		var n := minf(l, taille.y) * r.randf_range(0.28, 0.46)
 		var t := MeshInstance3D.new()
 		t.mesh = BoxMesh.new()
-		t.mesh.size = Vector3(n, 0.045, taille[fine] + 0.03)
+		t.mesh.size = Vector3(n, 0.06 if besoin == "percuteur" else 0.045, taille[fine] * (1.68 if besoin == "percuteur" else 1.0) + 0.03)
 		t.material_override = c
 		t.rotation = Vector3(0, PI / 2.0 if fine == 0 else 0.0, 0)
 		t.rotate_object_local(Vector3.BACK, a)
@@ -57,7 +65,7 @@ func _ready() -> void:
 
 ## Appelé par les tirs. Renvoie vrai si l'arme est la bonne.
 func frapper(genre: String, p: Vector3) -> void:
-	if genre == besoin:
+	if genre == besoin or genre == "percuteur" and besoin == "charge":
 		for i in 5:
 			Etincelles.creer(get_parent(), global_position + Vector3(randf_range(-0.5, 0.5) * taille.x, randf_range(-0.5, 0.5) * taille.y, randf_range(-0.5, 0.5) * taille.z), TEINTES[besoin] if i % 2 else Color("6f8f8c"), 14, 8.0, 0.24)
 		Sons.jouer("explose", -6.0, 1.5)

@@ -263,13 +263,13 @@ func _feux() -> void:
 	var l := []
 	if _joueur.charge > 0.05:
 		var n := _joueur.noyau.global_position
-		l.append([-1.0, n - _joueur.camera.global_basis.z * 0.5, _joueur.charge * (0.95 + 0.18 * sin(Time.get_ticks_msec() * 0.047)), Projectile.TEINTES["eclats" if _joueur.arme == "eclats" else "charge"]])
+		l.append([-1.0, n - _joueur.camera.global_basis.z * 0.5, _joueur.charge * (0.95 + 0.18 * sin(Time.get_ticks_msec() * 0.047)), Projectile.TEINTES["charge" if _joueur.arme == "normal" else _joueur.arme]])
 	var c := _joueur.camera.global_position
 	for q in get_tree().get_nodes_in_group("tirs"):
 		var p: Vector3 = q.lieu() if q.has_method("lieu") else q.global_position
 		var d := p.distance_to(c)
 		if d < 45.0:
-			l.append([d, p, {"charge": 2.3, "frein": 1.8}.get(q.genre, 1.15), Projectile.TEINTES.get(q.genre, Color.WHITE)])
+			l.append([d, p, {"charge": 2.3, "frein": 1.8, "percuteur": 2.0, "percuteur_fort": 2.8}.get(q.genre, 1.15), Projectile.TEINTES.get(q.genre, Color.WHITE)])
 	l.sort_custom(func(x, y): return x[0] < y[0])
 	for i in 2:
 		var n: String = ["feu_a", "feu_b"][i]

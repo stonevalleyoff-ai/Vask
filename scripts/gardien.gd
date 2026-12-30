@@ -75,7 +75,7 @@ class Zone:
 	## Une plaque lancée à pleine vitesse renvoie le tir. Rend la direction où il repart, ou zéro.
 	func toucher_tir(tir: String, p: Vector3, _dir: Vector3) -> Vector3:
 		if genre != "plaque" or corps._ouvert > 0.45 or not corps.en_combat():
-			corps.touche(self, {"charge": 5.0, "eclats": 0.75, "eclats_forts": 1.1}.get(tir, 1.0), p)
+			corps.touche(self, {"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.75, "eclats_forts": 1.1}.get(tir, 1.0), p)
 			return Vector3.ZERO
 		corps.touche(self, 0.0, p)
 		var n := p - corps.centre()

@@ -4,7 +4,8 @@ O=BL.O;B=BL.B;tr=BL.tr;PALE,DORE,SOMBRE,COQUE,ROUILLE,FERME=BL.PALE,BL.DORE,BL.S
 def sol_(x,z):return np.asarray(x,float)*0-20.
 BL.sol=sol_;rr=np.random.default_rng(12)
 def terre(x,z):return -20.
-def noeud(g,n,p,script,plus,genre='Node3D'):O.append(f'[node name="{n}" type="{genre}" parent="{g}"]\ntransform = {tr(*p)}\nscript = ExtResource("{script}")\n{plus}\n')
+P0_=lambda p:tuple(round(float(v),3) for v in p)
+def noeud(g,n,p,script,plus,genre='Node3D',lacet=0.):O.append(f'[node name="{n}" type="{genre}" parent="{g}"]\ntransform = {tr(*p,lacet)}\nscript = ExtResource("{script}")\n{plus}\n')
 def Bp(g,n,a,r0,r1,y0,y1,l,m,t=0.):
     """un bloc tourné vers le centre : de r0 à r1, large de l, décalé de t le long de la paroi"""
     c=pol(a,(r0+r1)/2)+T_(a)*t;B(g,n,(c[0]-(r1-r0)/2,c[0]+(r1-r0)/2),(y0,y1),(c[2]-l/2,c[2]+l/2),m,a*RAD)
@@ -125,6 +126,19 @@ for a in(24.,176.,284.):p=pol(a,17.5,-20.);B(g,'Statue',(p[0]-.8,p[0]+.8),(-20.1
 for a,q in((40.,15.),(118.,15.5),(214.,16.)):Bp(g,'Colonne',a,q-.45,q+.45,-20.4,-20.+rr.uniform(1.4,5.),.9,PALE)
 q=MAI['Noyee'];Bp(g,'Marchepied',q['a'],q['r']-.7,q['r']+.7,-20.3,-18.05,1.4,PALE,q['l']/2+.75);Bp(g,'Banc',q['a'],q['r']+.2,q['r']+1.5,-20.2,-19.1,1.6,PALE,-1.)
 BL.panneau(g,*[float(v) for v in pol(q['a']-14,q['r'],-19.4)],'Une maison sans porte. Il doit bien y avoir une entrée.',4)
+# --- la brèche : du bois, des câbles et l'étendard de la Main Noire, au milieu de la terre claire
+g=BL.groupe('CI17_Breche');qb=RY(BRE_,YC1)
+for q in(.6,4.4,8.2):
+    for s in(-1,1):Bp(g,'Etai',BRE_,qb+q-.18,qb+q+.18,YC1-.2,YC1+3.3,.32,SOMBRE,s*1.62)
+    Bp(g,'Etai',BRE_,qb+q-.2,qb+q+.2,YC1+3.3,YC1+3.65,3.9,SOMBRE)
+for a,q,e in((254.6,-.6,1.1),(266.2,-.4,1.2)):Bp(g,'Caisse',a,qb+q-e/2,qb+q+e/2,YC1-.1,YC1+e,e,COQUE)
+c=pol(BRE_,qb+10.6,YC1+1.8);noeud(g,'VersLeChantier',P0_(c),'passage','taille = Vector3(4.5, 5, 2.2)\nvers = "chantier"\ncode = "cb0"\nentree = "cite"')
+c=pol(BRE_,qb-.6,YC1+.1);O.append(f'[node name="Arrivee_chantier" type="Marker3D" parent="."]\ntransform = {tr(*P0_(c))}\nmetadata/lacet = {math.pi+(BRE_-270)*RAD-math.pi:.3f}\n')
+BL.panneau(g,*P0_(pol(BRE_,qb-1.6,YC1+.6)),'La Main Noire a percé la paroi. Ça sent la poudre, et ça résonne.',4)
+g=BL.groupe('CI18_Blindages')
+for i,(a,y) in enumerate((BLI1,BLI2)):
+    q=RY(a,y) if y>0 else RW(a);c=pol(a,q+2.3,y+1.5);noeud(g,f'Blindage{i+1}',P0_(c),'barriere','taille = Vector3(0.5, 3.1, 2.8)\nbesoin = "percuteur"','StaticBody3D',a*RAD)
+    BL.panneau(g,*P0_(pol(a,q-1.2,y+.6)),'Un blindage de la Main Noire, à fissures rouges. Il faudra une arme plus lourde.',3)
 # --- salles, objets
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
 def boite_salle(c,d,y0,y1):return (float(c[0]-d),float(c[0]+d)),(y0,y1),(float(c[2]-d),float(c[2]+d))
@@ -135,6 +149,7 @@ nq=pol(MAI['Noyee']['a'],MAI['Noyee']['r']);BL.salle('ci8b','La maison sans port
 tc=au_mur(85.5,.2,30.);BL.salle('ci9','La terrasse du ciel',(float(tc[0]-8),float(tc[0]+8)),(29.4,36.),(-46.,float(tc[2]+4.4)),P_(tc+(0,.1,0)),3.14,-60.,'Rien ne monte jusqu\'ici')
 nc=NICHE;BL.salle('ci12b','La niche du sanctuaire',*boite_salle(pol(268.,25.6),2.7,YS-1.7,YS+1.9),P_(nc+(0,.05,0)),0.,-60.,secret=True)
 BL.salle('ci11b','La remise des plongeurs',*boite_salle(pol(329.,61.5),3.4,-11.5,-8.),P_(REMISE+(0,.1,0)),0.,-60.,secret=True)
+for co_,nom_,q_ in(('ci17','La cache des toits',BLI1),('ci18','La cache des berges',BLI2)):BL.salle(co_,nom_,*boite_salle(dans_blinde(q_,5.3),2.9,q_[1]-.6,q_[1]+3.7),P_(dans_blinde(q_,4.6)+(0,.1,0)),0.,-60.,secret=True)
 BL.salle('ci12','Le sanctuaire de l\'Ancre',(-46.,46.),(-52.,-22.),(-46.,46.),P_(pol(56.,19.,YS+.1)),1.2,-60.,'L\'anneau est tombé par endroits')
 BL.salle('ci0','La fente',(36.,70.),(15.,58.),(-5.,5.),DEPART,1.5708,-60.,'La cité est au bout')
 BL.salle('ci10','Les jardins suspendus',(-70.,-36.),(17.4,58.),(-46.,46.),P_(pol(181.,40.6,sol_jardin(40.6)+.1)),-1.57,-60.,'L\'eau descendait jusqu\'aux séchoirs')
@@ -142,7 +157,7 @@ BL.salle('ci16','Le déversoir',(27.,68.),(-3.6,9.),(-34.,-15.),P_((37.2,YE+.1,-
 BL.salle('ci11','Les bassins',(36.,70.),(-21.8,-3.),(-32.,32.),P_((59.,-10.9,-6.8)),1.5708,-60.,'Il fait trop froid pour plonger')
 BL.salle('ci7','La cascade creuse',(-6.6,6.6),(-19.4,36.),(-6.6,6.6),P_(pol(K_A(0),2.9,K_Y(0)+.1)),0.,-60.,'Saute de dalle en dalle')
 BL.salle('ci8','Les berges',(-46,46),(-30.,-8.),(-46,46),P_(pol(318.,15.,-19.8)),2.3,-60.,'L\'eau est glacée')
-BL.salle('ci2','Les séchoirs',(-20.,11.),(15.2,29.),(13.,46.),P_(au_mur(250.,-1.,YC1+.1)),0.,-60.,'Un escalier descend dans la roche')
+BL.salle('ci2','Les séchoirs',(-20.,11.),(15.2,29.),(13.,46.),P_(au_mur(250.,-1.,YC1+.1)),0.,-60.,'Au bout de la rue, une brèche sent la poudre')
 BL.salle('ci3','Les ateliers',(-46.,-4.),(17.4,29.),(-46.,46.),P_(au_mur(140.,-1.,YB_+.1)),-1.57,-60.,'La passerelle est cassée')
 BL.salle('ci1','Les toits',(-46,46),(14.7,58.),(-46,46),DEPART,1.5708,-60.,'Fais le tour du gouffre')
 BL.salle('ci4','La rue haute',(-46.,-9.4),(4.1,14.7),(-46.,46.),P_(au_mur(190.,-.4,YN+.1)),-1.57,-60.,'Les toits aussi sont un chemin')
@@ -153,6 +168,7 @@ BL.objet('ReserveCiel',*P_(tc+(0,.1,0)),0,'Réserve d\'énergie : 20 points de p
 BL.objet('EclatLoge',*P_(LOGE+(0,.1,0)),6,'Éclat de mémoire oumé.')
 BL.objet('EclatReserve',*P_(RESERVE_T+(0,.1,0)),6,'Éclat de mémoire oumé.')
 BL.objet('EclatMaison',*P_(nq+(0,-19.9,0)),6,'Éclat de mémoire oumé.')
+BL.objet('EclatBlindage',*P_(dans_blinde(BLI1,5.8)+(0,.05,0)),6,'Éclat de mémoire oumé.');BL.objet('ReserveBerges',*P_(dans_blinde(BLI2,5.8)+(0,.05,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 BL.objet('EclatNiche',*P_(nc+(0,.05,0)),6,'Éclat de mémoire oumé.')
 BL.objet('ReserveCuve',63.2,-15.4,5.4,0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 BL.objet('DoublureEtanche',*P_(REMISE+(0,.1,0)),16,'Doublure étanche des plongeurs : l\'eau glacée ne te chasse plus. Tu peux rester au fond des bassins.')
@@ -250,6 +266,10 @@ def extra(ch):
         for k,a in enumerate(np.arange(a0+3,a1-2,6.6)):
             t=a*RAD;U=np.array([math.cos(t),0,-math.sin(t)]);T=T_(a);c=pol(a,18.9,y+.015);FO.bloc(mp,c,(U,up,T),(1.35,.045,.95),['#3a4a68','#cdc4b0'][k%2],FO.PIERRE,.04);FO.bloc(mp,c+up*.05,(U,up,T),(1.05,.012,.05),OR_,FO.LUEUR,.005)
     s_=mi.SOL(0.,YI+.02,0.);FO.anneau(mp,s_,0,0,4.5,5.2,.05,CREME_,FO.PIERRE,22);FO.anneau(mp,s_,0,0,4.2,4.32,.06,OR_,FO.LUEUR,22);FO.anneau(mp,s_,0,0,1.5,2.3,.05,'#3a4a68',FO.PIERRE,16)
+    # la brèche : l'étendard, les câbles, la dynamite oubliée
+    m=M_('breche',pol(BRE_,30.,YC1));mi.banniere(m,pol(BRE_-9.5,RY(BRE_-9.5,YC1+4)-.5,YC1+6.4),T_(BRE_-9.5),1.9,3.4,ha.BLEUN,r);mi.banniere(m,pol(BRE_+8.6,RY(BRE_+8.6,YC1+4)-.5,YC1+6.4),T_(BRE_+8.6),1.9,3.4,ha.ORANGE,r)
+    for s in(-1,1):FO.tube(m,[pol(BRE_,RY(BRE_,YC1)+q_,YC1+3.1+.12*math.sin(q_*2.))+T_(BRE_)*s*1.5 for q_ in np.arange(-.4,10.6,.8)],.045,ha.NOIR,FO.MAT,5)
+    mi.touret(m,*[float(v) for v in pol(253.,RY(253.,YC1)-1.6,YC1)],1.1,.5,.7,r)
     # les séchoirs du sud
     m=ha.MAILLES.setdefault('grand_divers',FO.M())
     for a,m_ in SECHOIRS:
@@ -273,7 +293,7 @@ def extra(ch):
     # l'ombre du gouffre : une peau simplifiée, rentrée dans la roche, qui ne sert qu'à porter ombre sur ce qui bouge
     v,f,_,_=marching_cubes(D[::2,::2,::2],2.2,spacing=(PAS*2,)*3);v=v+LO;u_,inv=np.unique(f,return_inverse=True);v=v[u_];f=inv.reshape(-1,3)
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-9000/len(f)));v=v.astype(float);ha.MAILLES['ombre_canyon']=mo=FO.M();mo.add(v,normale(v),'#000000',FO.MAT,f)
-STY={'CI2':dict(genre='oume',propre=1,dens=0.),'':dict(genre='oume',propre=1,dens=0.)}
+STY={'CI17':dict(genre='camp',dens=.6),'CI2':dict(genre='oume',propre=1,dens=0.),'':dict(genre='oume',propre=1,dens=0.)}
 ha.habiller('cite',terre,STY,extra)
 # ------------------------------------------------------------------ la scène
 S_PLUS=[f'[node name="Eau" type="MeshInstance3D" parent="."]\ntransform = {tr(0,EAU,0)}\nscript = ExtResource("eau")\ntaille = Vector2(24.6, 24.6)\ntrou = 5.7\nfond = Vector3(0.02, 0.24, 0.33)\nreflet = Vector3(0.20, 0.72, 0.74)\ndessin = true\n',
@@ -285,7 +305,7 @@ for i,(a,q_,y,q,fo) in enumerate(((262.,20.,0.,4.2,.07),(290.,17.,2.,3.4,.06),(2
     S_PLUS.append(f'[node name="Rai{i+1}" type="MeshInstance3D" parent="."]\ntransform = {tr3(base(SOLEIL),p)}\nscript = ExtResource("rai")\nrayon = {q}\nhauteur = {L:.1f}\nforce = {fo}\nteinte = Color(1, 0.95, 0.82, 1)\n')
 for i,(x,y_,z,f,q,v) in enumerate(LAMPES):
     if v:S_PLUS.append(f'[node name="Lampe{i+1}" type="OmniLight3D" parent="."]\ntransform = {tr(x,y_,z)}\nlight_color = Color(1, 0.8, 0.5, 1)\nlight_energy = {1.1*f:.2f}\nomni_range = {q*1.5:.1f}\nomni_attenuation = 1.4\n')
-EXT_PLUS=''.join(f'[ext_resource type="Script" path="res://scripts/{f}.gd" id="{i}"]\n' for i,f in(('chute','bloc_chute'),('toile','toile_tendue'),('brume','brume'),('terminal','terminal'),('battante','porte_battante'),('agrippe','agrippe')))
+EXT_PLUS=''.join(f'[ext_resource type="Script" path="res://scripts/{f}.gd" id="{i}"]\n' for i,f in(('chute','bloc_chute'),('toile','toile_tendue'),('brume','brume'),('terminal','terminal'),('battante','porte_battante'),('agrippe','agrippe'),('barriere','barriere')))
 def ovale(n,x,z,rx,rz,y):S_PLUS.append(f'[node name="{n}" type="MeshInstance3D" parent="."]\ntransform = {tr(x,y,z)}\nscript = ExtResource("eau")\ntaille = Vector2({2.06*rx:.2f}, {2.06*rz:.2f})\nfond = Vector3(0.02, 0.24, 0.33)\nreflet = Vector3(0.20, 0.72, 0.74)\ndessin = true\n')
 BAS_=[(0.,0.,11.4,11.4,EAU)]
 for i,(a,r_,q) in enumerate(MARES):c=pol(a,r_);BAS_.append((c[0],c[2],q,q,EAU));ovale(f'Mare{i+1}',c[0],c[2],q*1.08,q*1.08,EAU)

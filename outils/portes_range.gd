@@ -1,12 +1,16 @@
 extends SceneTree
 ## Range les portes fabriquées par outils/portes.py dans scenes/region/portes/.
 ## godot --headless -s outils/portes_range.gd
+## Avec deux mots en plus (la source et le dossier), il range autre chose : « -- explosifs pirates » lit /tmp/explosifs.* et écrit dans scenes/region/pirates/.
 
 
 func _initialize() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/portes.json"))
-	var b := FileAccess.get_file_as_bytes("/tmp/portes.bin")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://scenes/region/portes"))
+	var mots := OS.get_cmdline_user_args()
+	var quoi: String = mots[0] if mots.size() > 1 else "portes"
+	var ou: String = mots[1] if mots.size() > 1 else "portes"
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/%s.json" % quoi))
+	var b := FileAccess.get_file_as_bytes("/tmp/%s.bin" % quoi)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://scenes/region/%s" % ou))
 	for n in d:
 		var m: Dictionary = d[n]
 		var k := int(m.n)
@@ -21,6 +25,6 @@ func _initialize() -> void:
 		t[Mesh.ARRAY_INDEX] = b.slice(int(m.f), int(m.f) + int(m.nf) * 12).to_int32_array()
 		var r := ArrayMesh.new()
 		r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
-		ResourceSaver.save(r, "res://scenes/region/portes/%s.res" % n, ResourceSaver.FLAG_COMPRESS)
-	print("portes : ", d.size(), " pièces")
+		ResourceSaver.save(r, "res://scenes/region/%s/%s.res" % [ou, n], ResourceSaver.FLAG_COMPRESS)
+	print(quoi, " : ", d.size(), " pièces")
 	quit()

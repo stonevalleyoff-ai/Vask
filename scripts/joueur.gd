@@ -44,6 +44,7 @@ signal touche(part: float, ou: Vector2)
 ## Ce que chauffe un tir : simple, puis en éclats. À 1, le canon surchauffe.
 @export var chauffe_tir := 0.045
 @export var chauffe_eclats := 0.15
+@export var chauffe_percuteur := 0.30
 ## Sous la bascule, le canon refroidit tout seul (par seconde) ; au-dessus, il s'emballe tout seul.
 @export var refroidit := 0.30
 @export var emballe := 0.06
@@ -94,6 +95,7 @@ var aimant := 3.5                 # distance à laquelle les gouttes d'énergie 
 var paralysie := 0.0
 var bruit := 0.0                  # un tir vient de partir : les pirates l'entendent
 var a_eclats := false             # tir en éclats trouvé
+var a_percuteur := false          # le Percuteur, pris au Boutefeu
 var ecoute := false               # scan audio : la visière entend la langue des Oumé
 var secours := false              # réserve de secours : relève Soren une fois
 var gourde := false               # gourde oumée : la réserve de secours se remplit à chaque point d'eau
@@ -968,6 +970,9 @@ func presser() -> void:
 		if arme == "eclats":
 			_cadence = 0.55
 			_gerbe(true)
+		elif arme == "percuteur":
+			_cadence = 0.8
+			_tirer("percuteur_fort")
 		else:
 			_cadence = 0.2
 			_tirer("charge")
@@ -977,6 +982,10 @@ func presser() -> void:
 			_cadence = 0.55
 			chaleur += chauffe_eclats
 			_gerbe(false)
+		elif arme == "percuteur":
+			_cadence = 0.7
+			chaleur += chauffe_percuteur
+			_tirer("percuteur")
 		else:
 			_cadence = 0.13
 			chaleur += chauffe_tir
@@ -1066,12 +1075,17 @@ func _ligne_de_tir(aide: float) -> Array:
 
 ## Passe d'une forme de tir à l'autre.
 func changer_arme() -> void:
-	if not a_eclats:
+	var l := ["normal"]
+	if a_eclats:
+		l.append("eclats")
+	if a_percuteur:
+		l.append("percuteur")
+	if l.size() < 2:
 		return
-	arme = "eclats" if arme == "normal" else "normal"
+	arme = l[(l.find(arme) + 1) % l.size()]
 	_tenu = false
 	Sons.jouer("pince", -10.0, 1.4)
-	message.emit("Tir en éclats" if arme == "eclats" else "Tir précis", 1.2)
+	message.emit({"eclats": "Tir en éclats", "percuteur": "Percuteur"}.get(arme, "Tir précis"), 1.2)
 
 
 ## Tir en éclats : une gerbe large et courte.
@@ -1097,7 +1111,7 @@ func _gerbe(forte: bool) -> void:
 
 func _tirer(genre: String) -> void:
 	bruit = 0.4
-	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4}[genre])
+	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4, "percuteur": 0.8, "percuteur_fort": 0.9}[genre])
 	var l := _ligne_de_tir(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
 	var o: Vector3 = l[0]
 	var but: Vector3 = l[1]
@@ -1107,7 +1121,15 @@ func _tirer(genre: String) -> void:
 	tire.emit(genre, o, (but - o).normalized())
 	p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
 	canon.tir(genre)
-	Sons.jouer({"normal": "tir", "charge": "tir_charge", "frein": "frein"}[genre], -12.0 if genre == "normal" else -5.0)
+	if genre.begins_with("percuteur"):
+		# un coup de piston : sourd, avec le claquement du métal, et Soren recule d'un demi-pas
+		Sons.jouer("tir_charge", -5.0, 0.62)
+		Sons.jouer("claque", -9.0, 0.7)
+		_secousse = maxf(_secousse, 0.2)
+		if au_sol():
+			velocity += camera.global_basis.z * Vector3(1, 0, 1) * (3.0 if genre == "percuteur" else 4.5)
+	else:
+		Sons.jouer({"normal": "tir", "charge": "tir_charge", "frein": "frein"}[genre], -12.0 if genre == "normal" else -5.0)
 	if genre == "charge":
 		_secousse = 0.12
 

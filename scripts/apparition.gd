@@ -12,5 +12,7 @@ extends Marker3D
 @export_enum("gars", "bleu", "dur", "fou", "meneur") var caractere := "gars"
 ## Ce qu'il fait tant que tout est calme : garde, parle, ecoute, radio, bras_croises, appuye, repare, assis, dort, essouffle.
 @export var activite := "garde"
+## Il se cache derrière un bouclier de tôle, que seul le Percuteur casse.
+@export var bouclier := false
 ## Surpris, il court d'abord prévenir les autres à cet endroit. Zéro : personne à prévenir.
 @export var prevenir := Vector3.ZERO

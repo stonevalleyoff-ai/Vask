@@ -93,7 +93,7 @@ func _physics_process(dt: float) -> void:
 	if froid > 0.0:
 		_refroidir(dt)
 	_mine -= dt
-	if _mine < 0.0:
+	if _mine < 0.0 and not fait("boutefeu"):
 		# un coup de mine, très loin dans le canyon : sourd, grave, et le lieu le renvoie
 		_mine = randf_range(mines_attente * 0.42, mines_attente)
 		Sons.jouer("explose", randf_range(-33.0, -27.0) + mines_plus, randf_range(0.5, 0.65))

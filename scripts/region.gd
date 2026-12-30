@@ -12,8 +12,9 @@ var FERRAILLEUR: PackedScene = load("res://scenes/ferrailleur.tscn")
 @export var sauvegarde := "dunes"
 ## Les zones chargées à part. Une seule partie les relie : même fichier, même équipement.
 const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn", "aqueduc": "res://scenes/region/aqueduc.tscn",
-	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn", "bassins": "res://scenes/region/bassins.tscn", "sanctuaire": "res://scenes/region/sanctuaire.tscn", "cite": "res://scenes/region/cite.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue"}
+	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn", "bassins": "res://scenes/region/bassins.tscn", "sanctuaire": "res://scenes/region/sanctuaire.tscn", "cite": "res://scenes/region/cite.tscn",
+	"chantier": "res://scenes/region/chantier.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -679,6 +680,7 @@ func _creer(a: Apparition) -> Node3D:
 		e.caractere = a.caractere
 		e.activite = a.activite
 		e.prevenir = a.prevenir
+		e.bouclier = a.bouclier
 		e.palier = Pirate.PALIERS.get(a.salle.left(1), 1.0)
 		Escouade.de(self, a.salle).ajouter(e)
 	add_child(e)
@@ -773,7 +775,7 @@ func _etat() -> Dictionary:
 		"zone": zone, "salle": salle.code if salle else "", "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": salles_vues(),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
-		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
+		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "percuteur": joueur.a_percuteur, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
 		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "ancre": ancre, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
 	}
 
@@ -850,6 +852,7 @@ func _appliquer(d: Dictionary) -> void:
 	joueur.plaques = d.get("plaques", false)
 	joueur.bottes = d.get("bottes", false)
 	joueur.a_eclats = d.get("eclats_arme", false)
+	joueur.a_percuteur = d.get("percuteur", false)
 	joueur.aimant = d.get("aimant", joueur.aimant)
 	radio = d.get("radio", false)
 	_butin = d.get("butin", [])

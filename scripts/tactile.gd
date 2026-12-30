@@ -25,7 +25,7 @@ func _placer() -> Dictionary:
 		d["Portail"] = [Vector2(s.x - 165, s.y - 292) if not joueur.a_frein else Vector2(s.x - 282, s.y - 290), 46.0]
 	elif joueur and joueur.outil:
 		d[joueur.outil.nom] = [Vector2(s.x - 165, s.y - 292) if not joueur.a_frein else Vector2(s.x - 282, s.y - 290), 46.0]
-	if joueur and joueur.a_eclats:
+	if joueur and (joueur.a_eclats or joueur.a_percuteur):
 		d["Arme"] = [Vector2(s.x - 282, s.y - 196), 40.0]
 	if _carte() and joueur.actif:
 		d["Carte"] = [Vector2(62, 128), 36.0]

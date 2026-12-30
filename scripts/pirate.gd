@@ -54,6 +54,8 @@ var fixe := false
 var caractere := "gars"
 var activite := "garde"
 var prevenir := Vector3.ZERO
+var bouclier := false             # il porte un bouclier de tôle
+var tole: Bouclier
 var prenom := ""
 var escouade: Escouade
 ## Ce que la bande attend de lui : appui, flanc, avance, assaut, repli, grenade, cherche.
@@ -158,6 +160,11 @@ func _ready() -> void:
 		corps.pose = "dort"
 	if escouade == null:
 		Escouade.de(get_parent(), "").ajouter(self)
+	if bouclier:
+		tole = Bouclier.new()
+		tole.porteur = self
+		add_child(tole)
+		vitesse *= 0.82
 	_signe = Label3D.new()
 	_signe.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_signe.font_size = 96
@@ -724,6 +731,9 @@ func _mourir(p: Vector3, f: Vector3, n: float) -> void:
 	# il part avec l'élan de ce qui l'a tué
 	var force := clampf(3.5 + n * 1.5, 4.0, 12.0) * (0.6 if ferrailleur else 1.0)
 	corps.tomber(Vector3(velocity.x, maxf(velocity.y, 0.0), velocity.z) * 0.9 + f * force * 0.16, p, f * force + Vector3(0, 1.0 + force * 0.14, 0))
+	if tole:
+		tole.tomber()
+		tole = null
 	add_to_group("corps")
 	Sons.jouer("mort", -6.0)
 	Etincelles.creer(get_parent(), centre(), Color("ff7a59"), 22, 8.0, 0.12)

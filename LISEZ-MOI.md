@@ -21,7 +21,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Tirer ; maintenir pour charger, puis un nouvel appui pour tirer la charge | Clic gauche | RT |
 | Frein (canon chargé) | Clic droit ou F | LT |
 | Pouvoir oumé des salles d'épreuve (portail, Ancre, Mémoire, Écho, Temps) | G, ou le bouton du Frein | Croix, gauche |
-| Changer d'arme (une fois le Tir en éclats trouvé) | R | Croix, haut |
+| Changer d'arme (une fois le Tir en éclats ou le Percuteur trouvé) | R | Croix, haut |
 | Scanner | E | Y |
 | Lampe du casque (sous terre) | L | Croix, bas |
 | Cibler une créature, attraper un objet | Clic du milieu ou T | Clic du stick droit |
@@ -209,7 +209,8 @@ La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à
 | Frein | les grandes lames, par les marches aux dessus dorés ou la cheminée de derrière : **réserve**, conduit de la turbine, chantier suspendu et son atelier : **module d'esquive** |
 | Scan | derrière la fausse paroi (après la turbine) |
 | Deux esquives | balcon de la coque : **réserve** |
-| Plus tard | blindage rouge (Percuteur), anneau doré (grappin) |
+| Percuteur (blindages à fissures rouges) | la porte blindée des Dunes : **plaques trempées** ; dans la cité, la cache des toits et la cache des berges : **réserve** ; au chantier, la réserve blindée : **réserve** |
+| Plus tard | anneau doré (grappin) |
 
 - **Rebond de mur en mur** : deux murs à 3 m l'un de l'autre se grimpent en sautant de l'un à l'autre, sans le joystick.
 - **Nacelle** (`scripts/nacelle.gd`) : elle éjecte Soren tant que le Frein ne l'a pas figée. Une esquive porte à 21 m depuis un mur, les vides en font 22,5 : garder cet écart si on déplace un appui.
@@ -625,6 +626,8 @@ Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé 
 | Les berges et les bassins | -20 à -11 m | ombre froide | jade | le grand rideau figé, la maison sans porte, et la grotte des bassins sous le quartier de l'est |
 | Le sanctuaire | -48 à -26 m | presque le silence | jade | un anneau au-dessus de l'eau, l'île et le terminal de l'Ancre |
 
+**La brèche et les blindages.** Au bout de la rue des séchoirs, la Main Noire a percé la paroi : c'est l'entrée du chantier du Boutefeu. Elle a aussi fermé deux caches d'un blindage à fissures rouges, l'une sur les toits, l'autre sur les berges : il faut le Percuteur.
+
 ### Les passages sont des parcours
 
 Demande de Romain : on passe d'un quartier à l'autre en sautant, en glissant et en courant sur les murs.
@@ -691,6 +694,55 @@ godot -s outils/vers_godot.gd -- /tmp/cite.json /tmp/cite.bin scenes/region/cite
 godot --headless -s outils/habits.gd -- cite
 ```
 
+## Le chantier du Boutefeu
+
+La carrière à ciel ouvert où la Main Noire dynamite la paroi. On y entre par **la brèche**, au bout de la rue des séchoirs, dans la cité suspendue. Le contraste est voulu : la cité est claire, vide et silencieuse ; le chantier est ocre, encombré, plein de monde et de bruit. Fabriqué par `outils/chantier.py` (la roche) et `outils/chantier_scene.py` (ce qui est construit) ; le comportement est dans `scripts/chantier.gd`.
+
+    python3 outils/chantier.py
+    godot -s outils/vers_godot.gd -- /tmp/chantier.json /tmp/chantier.bin scenes/region/chantier/
+    godot --headless -s outils/habits.gd -- chantier
+    godot --headless -s outils/carte.gd -- chantier          (la carte des pirates)
+
+**Le plan.** Des gradins autour d'un trou : la banquette du nord (y = 7), le camp à l'ouest et la mise à feu à l'est (y = 0), les banquettes basses (y = -7), le fond (y = -14). Au milieu, **la tour de forage** : des planchers y tournent jusqu'en haut, et des passerelles cassées en partent sur trois hauteurs. Au sud, derrière un éboulis, **le cratère**.
+
+**Aller à la mise à feu**, au choix :
+
+- par l'ouest : la rampe des wagonnets, le camp, puis **la course du vide** (deux grandes tôles où courir, une benne pendue entre les deux) ;
+- par l'ouest encore, mais dans la roche : **les galeries**, la poudrière, et on ressort au fond du camp ;
+- par l'est : **les bennes** de la grue, puis une tôle où courir ;
+- par le bas : la tour, une passerelle, et un échafaudage.
+
+Tomber ne tue pas. Au fond, une **toile rose** volée aux Oumé renvoie jusqu'à l'entrée ; la **goulotte** (un filon de glace) redescend de la mise à feu.
+
+**La mise à feu** (`scripts/detonateur.gd`). Soren s'approche de la poignée, il appuie. Le fil brûle à travers toute la carrière, trois charges sautent, puis l'éboulis du sud. Le passage reste ouvert pour toute la partie (`faits` : `bouchon`).
+
+**Les recoins :** la veine (éboulis à fissures jaunes, dans les galeries), la réserve blindée (au fond, au nord), et deux carnets.
+
+### Le Boutefeu
+
+`scripts/boutefeu.gd`. Chef des dynamiteurs : tête nue, noir de suie sauf là où étaient ses lunettes, une hotte de dynamite au dos, un marteau-piston à la place du bras droit. Son modèle part de celui du Ferrailleur en chef : `python3 outils/blender/boutefeu.py <dossier> boutefeu '{"tris":21000,"tex":2048}'`.
+
+- **Son bouclier renvoie les tirs.** Sa tête dépasse, mais elle encaisse presque tout. Sa hotte, dans le dos, n'est pas protégée.
+- **Il lance de la dynamite** (`scripts/dynamite.gd`). Les pinces l'attrapent, et renvoyée dans ses jambes, elle fait sauter sa garde : c'est la clé du combat.
+- **La ruée** : une bande rouge au sol montre où il va passer. S'il finit dans la paroi, son marteau y reste planté. Quand le marteau frappe le sol, l'onde se saute.
+- **Phase 2**, il siffle : la carrière saute par cercles (`scripts/mine_feu.gd`), le premier sous Soren. Des pierres tombent, bonnes à lancer.
+- **Phase 3**, son bouclier éclate. Il lance trois paquets de suite et se rue deux fois.
+- **La fin** : sa hotte prend feu.
+
+À régler sur le nœud **Boutefeu** : `vie_max`, `degats_renvoi`, `duree_sonne`, `vitesse_ruee`, `degats_onde`. Des joueurs simulés, qui visent sans trembler, le battent en 60 à 90 secondes en renvoyant cinq ou six paquets ; à la main, compter plus.
+
+Une fois battu, plus aucun coup de mine ne résonne dans le canyon (`_mine` dans `scripts/canyon.gd`).
+
+### Le Percuteur
+
+L'arme du Boutefeu. Un coup de piston, lourd et court (24 m), qui chauffe beaucoup et bouscule tout autour. Il casse les **boucliers** et les **blindages à fissures rouges** ; il vient aussi à bout des fissures jaunes. Chargé, il frappe plus large. Il n'ouvre que des réserves et des cachettes, jamais la route principale. Réglages : `chauffe_percuteur` dans `scripts/joueur.gd`, et les lignes « percuteur » de `scripts/projectile.gd`.
+
+**Les pirates à bouclier** (`scripts/bouclier.gd`, case `bouclier` d'une `Apparition`). La tôle renvoie les tirs, mais s'écarte quand le porteur tire. Un tir chargé l'écarte un instant, le Percuteur la casse et met l'homme à terre. Il y en a un à la mise à feu ; deux autres arrivent quand Soren ramasse le Percuteur, pour l'essayer tout de suite.
+
+Les boucliers, la dynamite, le détonateur et les portes blindées sont dessinés par `outils/explosifs.py`, puis `godot --headless -s outils/portes_range.gd -- explosifs pirates`.
+
+**Pour le téléphone.** `scripts/chantier.gd` ne dessine ni le cratère quand on est dans la carrière, ni la carrière quand on est dans le cratère, ni l'intérieur des galeries de loin. Le pire des 72 points de vue mesurés fait 328 000 triangles.
+
 ## Les Chutes suspendues : le Défilé de l'ouest
 
 La deuxième région, en cours : le Défilé de l'ouest, qui mène à la cité suspendue (section d'avant).
@@ -743,6 +795,7 @@ La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai mo
 |---|---|
 | `outils/canyon_base.py` | la grille, les bruits, les mélanges doux, la direction de l'étoile |
 | `outils/canyon_parois.py` | les strates et leurs saillies, puis le volume de roche ; `CALME` (0 à 1) rend la roche plus droite là où elle est taillée |
+| `outils/canyon_rond.py` | pour les zones bâties autour d'un centre (la cité, le chantier) : boîtes, rampes, couloirs et coulées, dits en angle, distance et hauteur |
 | `outils/canyon_peau.py` | la peau de la roche, sa lumière calculée d'avance, où pousse la mousse ; `TRIANGLES` règle sa finesse, `VERT_HAUT`, `VERT_MAX` et `VERT_OMBRE` la verdure, `LUEUR_MIN` la pierre claire dans l'ombre |
 | `outils/canyon_flore.py` | les modèles de plantes et leur semis, les toiles, l'eau figée, les buttes du fond ; `DENSITE` et `LIANES` règlent leur nombre |
 | `outils/canyon_scene.py` | la scène : roche, plantes, ciel, brume, étoile ; `REMPLACE` change une ligne de son en-tête (palette, air, script) |
@@ -943,7 +996,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, huit zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur.
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 

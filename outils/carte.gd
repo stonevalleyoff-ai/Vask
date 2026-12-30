@@ -1,12 +1,13 @@
 extends SceneTree
 ## Dresse la carte des pirates : cases libres et abris. À refaire quand la scène d'une région change.
-## Usage : godot --headless -s outils/carte.gd
+## Usage : godot --headless -s outils/carte.gd            (toutes les zones), ou  -- chantier  (une seule)
 const ZONES := {"dunes_region": [["epaves", 185, -42, 67, 53, 0.05], ["passerelle", 184, -88, 32, 18, 41.4], ["camp", 206, -190, 136, 62, 0.05]],
-	"aqueduc": [["station", -118, -15, 25, 44, -49.98]], "chutes": [["chantier", -122, 14, 26, 15, -0.5]], "temple": [["cellier", -163, -122, 37, 36, -72.95]]}
+	"aqueduc": [["station", -118, -15, 25, 44, -49.98]], "chutes": [["chantier", -122, 14, 26, 15, -0.5]], "temple": [["cellier", -163, -122, 37, 36, -72.95]],
+	"chantier": [["camp", -39, -4, 34, 40, 0.05], ["feu", 8, -9, 31, 43, 0.05], ["fond", -30, -36, 68, 62, -13.95]]}
 var _n: Node3D
 var _f := 0
 var _nom := ""
-var _reste: Array = ZONES.keys()
+var _reste: Array = ZONES.keys().filter(func(z): return OS.get_cmdline_user_args().is_empty() or z in OS.get_cmdline_user_args())
 
 
 func _physics_process(_d: float) -> bool:

@@ -450,7 +450,7 @@ func recevoir(genre: String, p: Vector3, dir: Vector3, z: Zone) -> Vector3:
 		if z.genre == "corps" and etat != Etat.CHARGE:
 			_dire("dure", "Debout, tout ricoche sur elle. Il faut la sonner : fais du bruit ailleurs, près d'un cristal.", 4.5, 16.0)
 		return n if n.dot(dir) < -0.05 else -dir
-	var d: float = {"charge": 5.0, "eclats": 0.55, "eclats_forts": 0.8}.get(genre, 1.0)
+	var d: float = {"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.55, "eclats_forts": 0.8}.get(genre, 1.0)
 	var i := z.i if z.genre == "grappe" else -1
 	if i < 0 or _grappes[i].vie <= 0.0:
 		# à côté : la grappe la plus proche en prend une part

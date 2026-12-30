@@ -315,7 +315,7 @@ func recevoir(genre: String, p: Vector3, dir: Vector3) -> Vector3:
 			_t_conseil = 9.0
 			j.message.emit("Ses plaques te renvoient tout. La chair rougeoie dans les fentes.", 3.0)
 		return n_touche
-	var degats: float = {"charge": 5.0, "eclats": 0.4, "eclats_forts": 0.6}.get(genre, 1.0)
+	var degats: float = {"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.4, "eclats_forts": 0.6}.get(genre, 1.0)
 	if etat == Etat.SONNE:
 		degats *= bonus_sonne
 	if proche > 0.24 * echelle:

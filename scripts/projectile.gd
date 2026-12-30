@@ -30,7 +30,7 @@ var _copie: MeshInstance3D
 static var _fuseau: ArrayMesh
 static var _plasmas := {}
 static var _halos := {}
-const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0), "pirate": Color(1.0, 0.30, 0.12)}
+const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0), "percuteur": Color(1.0, 0.44, 0.16), "percuteur_fort": Color(1.0, 0.36, 0.12), "pirate": Color(1.0, 0.30, 0.12)}
 
 
 ## Un fuseau d'un mètre, dressé sur Y : fin à l'arrière, renflé vers la tête. Rayon 1.
@@ -82,26 +82,28 @@ static func _materiau_halo(g: String) -> ShaderMaterial:
 func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	genre = g
 	add_to_group("tirs")
-	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0, "eclats": 70.0, "eclats_forts": 74.0}[g]
+	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0, "eclats": 70.0, "eclats_forts": 74.0, "percuteur": 54.0, "percuteur_fort": 54.0}[g]
 	global_position = o
 	_depart = o
 	look_at(o + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
 	reset_physics_interpolation()
-	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6, "eclats": 0.7, "eclats_forts": 0.9}[g]
+	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6, "eclats": 0.7, "eclats_forts": 0.9, "percuteur": 2.4, "percuteur_fort": 3.6}[g]
 	if g.begins_with("eclats"):
 		_vie = 0.2 if g == "eclats" else 0.26
+	elif g.begins_with("percuteur"):
+		_vie = 0.42                     # lourd : il ne va pas loin
 	$Dessin.mesh = fuseau()
 	$Dessin.material_override = plasma(g)
 	_halo = MeshInstance3D.new()
 	_halo.mesh = QuadMesh.new()
 	_halo.material_override = _materiau_halo(g)
-	_halo.scale = Vector3.ONE * {"normal": 0.42, "charge": 1.5, "frein": 1.2, "eclats": 0.26, "eclats_forts": 0.34}[g]
+	_halo.scale = Vector3.ONE * {"normal": 0.42, "charge": 1.5, "frein": 1.2, "eclats": 0.26, "eclats_forts": 0.34, "percuteur": 1.1, "percuteur_fort": 1.8}[g]
 	_halo.top_level = true
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_halo.visible = false
 	add_child(_halo)
-	if g in ["charge", "frein"]:
+	if g in ["charge", "frein"] or g.begins_with("percuteur"):
 		_grosse_boule(g)
 
 
@@ -110,7 +112,7 @@ func _grosse_boule(g: String) -> void:
 	var c: Color = TEINTES[g]
 	_boule = MeshInstance3D.new()
 	_boule.mesh = SphereMesh.new()
-	_boule.mesh.radius = 0.17 if g == "charge" else 0.13
+	_boule.mesh.radius = {"charge": 0.17, "percuteur": 0.15, "percuteur_fort": 0.23}.get(g, 0.13)
 	_boule.mesh.height = _boule.mesh.radius * 2.0
 	_boule.mesh.radial_segments = 24
 	_boule.mesh.rings = 12
@@ -188,7 +190,7 @@ func _dessiner(dt: float) -> void:
 		_bouche = _camera.get_global_transform_interpolated() * _bouche_locale
 	# la traîne reste accrochée au canon sur les trois premiers mètres, puis suit la tête
 	var court := genre.begins_with("eclats")
-	var l := lerpf(3.0, {"normal": 1.5, "charge": 2.6, "frein": 2.0}.get(genre, 0.55), clampf((d - 3.0) / 9.0, 0.0, 1.0))
+	var l := lerpf(3.0, {"normal": 1.5, "charge": 2.6, "frein": 2.0, "percuteur": 1.7, "percuteur_fort": 2.4}.get(genre, 0.55), clampf((d - 3.0) / 9.0, 0.0, 1.0))
 	var tete := _point(dir, d)
 	_spirale += dt
 	if _boule:
@@ -200,7 +202,7 @@ func _dessiner(dt: float) -> void:
 	axe = axe.normalized() if axe.length() > 0.001 else dir
 	var x := axe.cross(Vector3.UP if absf(axe.y) < 0.99 else Vector3.RIGHT).normalized()
 	# le fuseau est dressé sur Y : fin côté canon, épais côté tête
-	var e: float = {"normal": 0.062, "charge": 0.17, "frein": 0.13}.get(genre, 0.036) * clampf(0.35 + d / 9.0, 0.35, 1.0)
+	var e: float = {"normal": 0.062, "charge": 0.17, "frein": 0.13, "percuteur": 0.16, "percuteur_fort": 0.22}.get(genre, 0.036) * clampf(0.35 + d / 9.0, 0.35, 1.0)
 	var trait_ := Transform3D(Basis(x * e, axe * long, x.cross(axe) * e), tete - axe * long * 0.5)
 	var bout := tete - axe * long * 0.14
 	$Dessin.global_transform = trait_
@@ -254,7 +256,7 @@ func _physics_process(dt: float) -> void:
 		if _sortie and _parcouru < _seuil + 0.4:
 			q.exclude = [_sortie.get_rid()]
 		r = get_world_3d().direct_space_state.intersect_ray(q)
-		if genre == "charge" and not r.is_empty() and r.collider is Cassables:
+		if (genre == "charge" or genre.begins_with("percuteur")) and not r.is_empty() and r.collider is Cassables:
 			# la grosse boule traverse les vases sans ralentir
 			r.collider.frapper(r.rid, 5.0, r.position, _v.normalized())
 			r = {}
@@ -286,15 +288,15 @@ func _physics_process(dt: float) -> void:
 	elif not r.is_empty() and r.collider is Cassables:
 		r.collider.frapper(r.rid, {"eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p, _v.normalized())
 	elif not r.is_empty() and r.collider is Barriere and genre != "frein":
-		r.collider.frapper("eclats" if genre.begins_with("eclats") else genre, p)
+		r.collider.frapper("eclats" if genre.begins_with("eclats") else "percuteur" if genre.begins_with("percuteur") else genre, p)
 	elif not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
-		r.collider.toucher({"charge": 5.0, "eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p)
+		r.collider.toucher({"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p)
 	if genre == "frein":
 		var c := CHAMP.instantiate()
 		get_parent().add_child(c)
 		c.ouvrir(p)
 	var e := Effets.ici(self)
-	var gros: float = {"charge": 1.35, "frein": 0.8, "eclats": 0.22, "eclats_forts": 0.32}.get(genre, 0.42)
+	var gros: float = {"charge": 1.35, "frein": 0.8, "eclats": 0.22, "eclats_forts": 0.32, "percuteur": 1.2, "percuteur_fort": 1.9}.get(genre, 0.42)
 	if r.is_empty():
 		# bout de course : le tir s'effiloche en l'air
 		if genre != "eclats" and genre != "eclats_forts":
@@ -308,12 +310,25 @@ func _physics_process(dt: float) -> void:
 		var dur: bool = r.collider is Terrain or r.collider is Roche or r.collider is Bloc or r.collider is StaticBody3D and not r.collider.has_method("toucher")
 		e.impact(p, r.normal, TEINTES[genre], gros, _matiere(r.collider) if dur else Color(0, 0, 0, 0), dur and genre != "frein")
 		if r.collider is RigidBody3D:
-			r.collider.apply_impulse(_v.normalized() * (9.0 if genre == "charge" else 2.6) * minf(1.0, r.collider.mass), p - r.collider.global_position)
+			r.collider.apply_impulse(_v.normalized() * (9.0 if genre == "charge" else 13.0 if genre.begins_with("percuteur") else 2.6) * minf(1.0, r.collider.mass), p - r.collider.global_position)
 	if not r.is_empty() and not _ricoche:
-		Ouie.faire(self, p, {"charge": 0.85, "frein": 0.5}.get(genre, 0.3))
+		Ouie.faire(self, p, {"charge": 0.85, "frein": 0.5, "percuteur": 0.9, "percuteur_fort": 1.0}.get(genre, 0.3))
+	if genre.begins_with("percuteur"):
+		_onde_de_choc(p, r.collider if not r.is_empty() else null)
 	if _traine:
 		_lacher_traine()
 	queue_free()
+
+
+## Le Percuteur ne s'arrête pas à ce qu'il touche : la secousse bouscule tout ce qui est autour.
+func _onde_de_choc(p: Vector3, touche: Object) -> void:
+	var fort := genre == "percuteur_fort"
+	var q := 3.6 if fort else 2.2
+	Sons.jouer_ici("explose", p, 1.0 if fort else -4.0, 1.25 if fort else 1.6)
+	Effets.ici(self).souffler(p, q, 9.0 if fort else 5.0)
+	for c in get_tree().get_nodes_in_group("cibles"):
+		if c != touche and is_instance_valid(c) and c.has_method("toucher") and c.centre().distance_to(p) < q:
+			c.toucher(3.0 if fort else 1.0, p)
 
 
 ## Ce que le tir vient de toucher est-il une ouverture ?

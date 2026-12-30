@@ -373,7 +373,7 @@ func recevoir(genre: String, tir: String, p: Vector3, dir: Vector3) -> Vector3:
 			_conseil = 11.0
 			_joueur().message.emit("Son dos est en pierre. Son ventre, non.", 2.8)
 		return (Vector3.UP * 0.5 - dir).normalized()
-	vie -= {"charge": 5.0, "eclats": 0.6, "eclats_forts": 0.9}.get(tir, 1.0) * k
+	vie -= {"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.6, "eclats_forts": 0.9}.get(tir, 1.0) * k
 	_flash = 0.08
 	Etincelles.creer(get_parent(), p, LUEUR if genre == "ventre" else Color("ff9a5a"), 14 if tir == "charge" else 7, 7.0, 0.11)
 	Sons.jouer("impact", -7.0, 0.75)

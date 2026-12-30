@@ -38,8 +38,7 @@ mur0=(r2-RW2)[:,None,:]-evase(Y);CALME=.55
 exec(open('outils/canyon_parois.py').read())
 del CALME;D=D.astype('f4')
 # ------------------------------------------------------------------ les outils : tout se dit en angle, distance et hauteur
-def ecart(a):return ((a2-a+180)%360)-180
-def etage_(y0,y1):return slice(max(0,int((y0-LO[1])/PAS)),int((y1-LO[1])/PAS)+2)
+exec(open('outils/canyon_rond.py').read())
 CREUX_=[]
 def corniche(yl,a0,a1,avance,dedans,haut):
     """une rue : un replat le long de la paroi, qui avance au-dessus du vide et entre un peu dans la roche"""
@@ -51,50 +50,6 @@ def creuser_corniches():
     global D
     for yl,m,b,dedans,haut in CREUX_:
         s=etage_(yl-1,yl+haut+1);v=np.minimum(np.minimum(np.minimum(dedans-m,Y[:,s]-yl),yl+haut-Y[:,s]),b[:,None,:]-.6);D[:,s]=smin(D[:,s],-v,.5)
-def boite(signe,a,r0,r1,y0,y1,l,t=0.,arr=0.,k=.3):
-    """une boîte tournée vers le centre : de r0 à r1, de y0 à y1, large de l, décalée de t le long de la paroi. signe : +1 on bâtit, -1 on creuse"""
-    rm=(r0+r1)/2;h=np.array([(r1-r0)/2,(y1-y0)/2,l/2]);c,s=math.cos(a*RAD),-math.sin(a*RAD);T=(-math.sin(a*RAD),-math.cos(a*RAD));o=np.array([rm*c+t*T[0],(y0+y1)/2,rm*s+t*T[1]])
-    e=math.hypot(h[0],h[2]);sl=coin(o,(e,h[1],e),1.5);dx,dz=X[sl]-o[0],Z[sl]-o[2]
-    q=[np.abs(dx*c+dz*s)-(h[0]-arr),np.abs(Y[sl]-o[1])-(h[1]-arr),np.abs(dx*T[0]+dz*T[1])-(h[2]-arr)];m=np.maximum(np.maximum(q[0],q[1]),q[2])
-    v=-m if not arr else arr-(np.sqrt(sum(np.maximum(x,0)**2 for x in q))+np.minimum(m,0))
-    D[sl]=(smax(D[sl],v,k) if k else np.maximum(D[sl],v)) if signe>0 else (smin(D[sl],-v,k) if k else np.minimum(D[sl],-v))
-def rampe(a0,y0,a1,y1,m0,m1,haut):
-    """une montée qui tourne avec la paroi, de l'angle a0 à l'angle a1, entre m0 et m1 mètres de profondeur. La roche est remplie dessous"""
-    global D
-    n=abs(a1-a0);t=np.clip((ecart((a0+a1)/2)*(1 if a1>a0 else -1)+n/2)/n,0,1);b=(n/2-np.abs(ecart((a0+a1)/2)))*RAD*r2;sy=(y0+(y1-y0)*t)[:,None,:];s=etage_(min(y0,y1)-5,max(y0,y1)+haut+1)
-    c=np.minimum(MN-m0,m1-MN);D[:,s]=np.maximum(D[:,s],np.minimum(np.minimum(np.minimum(c+.7,b[:,None,:]+.5),sy-Y[:,s]),Y[:,s]-sy+4.))
-    v=np.minimum(np.minimum(c,b[:,None,:]),np.minimum(Y[:,s]-sy,sy+haut-Y[:,s]));D[:,s]=smin(D[:,s],-v,.3)
-def trace_(P,pas=1.):
-    """une ligne souple qui passe par les points P, un point tous les « pas » mètres"""
-    P=np.array(P,float);Q=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]]);o=[]
-    for i in range(1,len(Q)-2):
-        n=max(1,int(np.linalg.norm(Q[i+1]-Q[i])/pas))
-        for t in np.arange(n)/n:o.append(.5*(2*Q[i]+(Q[i+1]-Q[i-1])*t+(2*Q[i-1]-5*Q[i]+4*Q[i+1]-Q[i+2])*t**2+(3*Q[i]-Q[i-1]-3*Q[i+1]+Q[i+2])*t**3))
-    return np.array(o+[P[-1]])
-def couloir(P,larg,haut,dessous=0.):
-    """creuse un passage le long de P (le milieu de son sol). dessous : l'épaisseur de roche remise sous le sol, s'il passe dans le vide"""
-    P=trace_(P)
-    for bati in((True,False) if dessous else (False,)):
-        for a,b in zip(P[:-1],P[1:]):
-            c=(a+b)/2;h=np.abs(b-a)/2+larg/2+1.4;sl=coin((c[0],c[1]+(-dessous/2 if bati else haut/2),c[2]),(h[0],abs(b[1]-a[1])/2+(dessous if bati else haut)/2+.6,h[2]),.6);dx,dz=b[0]-a[0],b[2]-a[2]
-            t=np.clip(((X[sl]-a[0])*dx+(Z[sl]-a[2])*dz)/(dx*dx+dz*dz+1e-9),0,1);d=np.hypot(X[sl]-a[0]-dx*t,Z[sl]-a[2]-dz*t);yf=a[1]+(b[1]-a[1])*t
-            if bati:D[sl]=np.maximum(D[sl],np.minimum(np.minimum(larg/2+.9-d,yf-Y[sl]),Y[sl]-yf+dessous))
-            else:D[sl]=np.minimum(D[sl],-np.minimum(np.minimum(larg/2-d,Y[sl]-yf),yf+haut-Y[sl]))
-COULEES=[]
-def coulee(P,larg,ruptures=()):
-    """un torrent figé posé au fond d'un passage : un creux en U, où l'on glisse. ruptures : (de, à) en mètres, là où il manque un morceau"""
-    COULEES.append((trace_(P,1.1),larg,ruptures))
-def morceaux_(P,ruptures):
-    """les bouts d'une coulée, entre ses ruptures : pour chacun, ses points et la hauteur du tremplin"""
-    L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];d=0.;o=[]
-    for a,b in list(ruptures)+[(L[-1]+1,0)]:
-        i=(L>=d)&(L<=a);q=P[i].copy()
-        if b:q[:,1]+=.55*lis(a-3.,a,L[i])
-        o.append(q);d=b
-    return o
-def cuve(x,z,rx,rz,y,prof):
-    """un bassin en ovale, dans un sol à la hauteur y"""
-    sl=coin((x,y,z),(rx,prof,rz),1.);e=np.hypot((X[sl]-x)/rx,(Z[sl]-z)/rz);D[sl]=np.minimum(D[sl],-np.minimum(np.minimum((1.06-e)*min(rx,rz),Y[sl]-(y-prof*lis(1.05,.62,e))),y+1.-Y[sl]))
 MAISONS=[]
 def maison(nom,a,m,y,p,l,h,portes,haut=None,dome=False,trou=False,oeil=True,base=2.2):
     """une maison de terre claire : a = son angle, m = où est son milieu par rapport à la paroi, p et l = profondeur et largeur, h = hauteur sous plafond.
@@ -220,6 +175,12 @@ def secteur(y0,y1,a0,a1,m0,m1):
     s=etage_(y0-1,y1+1);b=((a1-a0)/2-np.abs(ecart((a0+a1)/2)))*RAD*r2;D[:,s]=smin(D[:,s],-np.minimum(np.minimum(np.minimum(MN-m0,m1-MN),b[:,None,:]),np.minimum(Y[:,s]-y0,y1-Y[:,s])),.3)
 secteur(-20.,-16.8,68.,148.,9.,11.6)
 for a in(70.,108.,146.):boite(-1,a,RW(a)+5.,RW(a)+11.,-20.,-17.2,2.4)
+# la brèche des dynamiteurs, au fond de la rue des séchoirs : elle mène au chantier du Boutefeu
+BRE_=260.;couloir([pol(BRE_,RY(BRE_,YC1)-1.2,YC1),pol(BRE_,RY(BRE_,YC1)+11.,YC1)],3.5,3.9)
+# deux réserves que la Main Noire a fermées d'un blindage : il faut le Percuteur
+BLI1,BLI2=(312.,YA_),(306.,-20.)
+for a,y in(BLI1,BLI2):q=RY(a,y) if y>0 else RW(a);boite(-1,a,q-1.,q+3.6,y,y+3.1,2.7,k=.1);boite(-1,a,q+3.4,q+7.4,y,y+3.4,4.8,k=.4)
+def dans_blinde(q_,m):a,y=q_;return pol(a,(RY(a,y) if y>0 else RW(a))+m,y)
 # des piliers portent le surplomb ; de l'autre côté, des rochers sont restés en l'air
 PILIERS=[(28.,1.8),(84.,2.3),(133.,1.9),(171.,2.4),(222.,2.),(293.,2.2),(336.,1.8)]
 for a,q in PILIERS:
@@ -236,6 +197,7 @@ LAMPES+=[(*pol(128.,RW(128.)+7.6,2.4),1.,5.,1),(*pol(CHEM,RC_,4.),.8,4.5,0),(*po
 LAMPES+=[(*pol(a,RW(a)+4.6,-16.8),1.,7.,1 if k%2 else 0) for k,a in enumerate((20.,55.,92.,122.,160.,190.,228.,255.,345.))]+[(*pol(a,RW(a)+10.3,-17.6),.9,5.,0) for a in(76.,96.,120.,140.)]
 LAMPES+=[(*pol(a,RY(a,YM)-1.,2.7),.8,5.,0) for a in(166.,188.,210.,236.,283.,312.)]+[(*pol(a,RY(a,YE)+.6,3.8),.8,5.,0) for a in(357.,14.,45.,80.)]
 LAMPES+=[(*pol(a,19.6,YS+3.2),1.1,7.,k%2) for k,a in enumerate((60.,34.,336.,304.5,270.,6.5))]+[(*pol(a,q,YI+2.4),1.1,6.,k==0) for k,(a,q) in enumerate(((315.,4.6),(135.,4.6)))]+[(*NICHE+np.array([0,1.9,0]),1.2,5.,1)]
+LAMPES+=[(*(dans_blinde(q_,5.4)+(0,2.6,0)),1.1,5.5,1) for q_ in(BLI1,BLI2)]+[(*pol(BRE_,RY(BRE_,YC1)+4.,YC1+3.2),1.1,6.5,1),(*pol(BRE_,RY(BRE_,YC1)+9.,YC1+3.2),1.1,6.5,0)]
 LAMPES+=[(*(VIS[i]+(0,2.3,0)),1.,5.5,0) for i in range(0,len(VIS)-1)]+[(*(np.array(DEV_[i])+(0,2.3,0)),.9,5.,0) for i in(1,2,3)]+[(*(_p+(0,2.7,0)),1.,5.5,0),(44.,YE+3.2,-23.2,1.,6.5,1)]
 LAMPES+=[(62.6,-6.,3.,1.6,11.,1),(54.,-8.4,-14.,1.4,9.,0),(47.,-11.,12.,1.4,9.5,0),(44.,-12.,-6.,1.4,9.5,1),(55.,-8.6,9.,1.3,9.,0),(38.,-14.,2.,1.2,9.,0),(*REMISE+np.array([0,1.8,0]),1.1,4.5,1)]+[(x,YA_+3.,1.3,1.3,7.5,x==55.) for x in(63.,55.,47.5,40.)]
 LAMPES+=[(*(COUL_[i]+(0,2.4,0)),1.1,5.5,0) for i in range(1,len(COUL_)-1)]+[(*(TISS[i]+(0,2.4,0)),1.1,5.5,0) for i in range(1,len(TISS)-1,2)]
@@ -337,16 +299,7 @@ for j,a in enumerate(np.arange(0.,360.,2.15)):
     if min(abs(((a-b+180)%360)-180) for b in PASSAGES)<5. or r.random()<.16 or any(abs(((a-b+180)%360)-180)<5 for b,_ in PILIERS):continue
     filet(fc,a,RW(a)+1.1+r.uniform(-.5,.5),-9.6,-20.1 if r.random()<.72 else r.uniform(-17,-12.5),r.uniform(.3,.55),j)
 # les coulées où l'on glisse : un creux en U, plus clair au bord
-gv,gn,gu,gf=[],[],[],[]
-for P_,larg,rup in COULEES:
-    for q in morceaux_(P_,rup):
-        t=np.gradient(q,axis=0);t[:,1]=0;t/=np.linalg.norm(t,axis=1,keepdims=True);c_=np.stack([-t[:,2],0*t[:,0],t[:,0]],1);u=np.linspace(-1,1,9);o=len(gv);k_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
-        G=q[:,None,:]+c_[:,None,:]*(u*larg/2)[None,:,None]+np.array([0,1.,0])*(.08+(lis(0.,4.,k_)*lis(0.,3.,k_[-1]-k_))[:,None]*(.02+.62*np.abs(u)**2.6)[None,:])[:,:,None];n_=np.cross(np.gradient(G,axis=1),np.gradient(G,axis=0));n_/=np.linalg.norm(n_,axis=2,keepdims=True);n_*=np.sign(n_[...,1:2]+1e-9)
-        for i in range(len(q)):
-            for j in range(9):gv.append(G[i,j]);gn.append(n_[i,j]);gu.append((j/4.,k_[i]/6.))
-        for i in range(len(q)-1):
-            for j in range(8):a=o+i*9+j;gf+=[(a,a+9,a+1),(a+1,a+9,a+10)]
-GV=np.array(gv);GN=np.array(gn);jf=soleil(GV,np.tile(SOLEIL,(len(GV),1)));range_('glisse',GV,GN,np.stack([jf,jf*0+1,jf*0+1,jf*0+1],1),np.array(gu),sens(GV,GN,gf))
+ranger_coulees()
 FV=np.array(fc.v);FN=np.array(fc.n);FU=np.array(fc.u);jf=soleil(FV,np.tile(SOLEIL,(len(FV),1)));FF=np.array(sens(FV,FN,fc.f));c_=FV[FF].mean(1);ou_=np.where(np.hypot(c_[:,0],c_[:,2])<8,0,1+MORCEAUX(c_))
 for q in np.unique(ou_):f_=FF[ou_==q];u_,inv=np.unique(f_,return_inverse=True);range_('fige_chute'+(f'_{q}' if q else ''),FV[u_],FN[u_],np.stack([jf,jf*0+1,jf*0+1,jf*0+1],1)[u_],FU[u_],inv.reshape(-1,3))
 o=np.array([(0,1,0),(1,0,0),(0,0,1),(-1,0,0),(0,0,-1),(0,-1,0)],float);range_('perle',o,o,np.ones((6,4)),np.zeros((6,2)),np.array([(0,1,2),(0,2,3),(0,3,4),(0,4,1),(5,2,1),(5,3,2),(5,4,3),(5,1,4)]))
@@ -385,7 +338,7 @@ for q in MAISONS:
     for s in(-1,1):
         if r.random()<.62:
             c=pol(q['a'],q['r']-q['p']/2-.10,q['haut']-.55);T=np.array([-math.sin(q['a']*RAD),0,-math.cos(q['a']*RAD)]);drap(c+T*s*(q['l']/2-1.15),T,1.15,r.uniform(1.8,3.),TEINTE_[etage(q['y'])][int(r.integers(2))],r.uniform(0,6))
-SECHOIRS=[(a,m_) for a in np.arange(243.,265.,4.4) for m_ in(-2.3,.2)]
+SECHOIRS=[(a,m_) for a in np.arange(243.,265.,4.4) for m_ in(-2.3,.2) if abs(a-BRE_)>4.5]
 for k,(a,m_) in enumerate(SECHOIRS):
     c=au_mur(a,m_,YC1+3.05);T=np.array([-math.sin(a*RAD),0,-math.cos(a*RAD)])
     for t_ in(-.75,.75):

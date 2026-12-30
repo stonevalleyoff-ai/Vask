@@ -180,7 +180,7 @@ func freiner(t: float) -> void:
 func recevoir(genre: String, p: Vector3, dir: Vector3, zone: String) -> Vector3:
 	if etat == Etat.MORT or etat == Etat.ATTEND:
 		return Vector3.ZERO
-	var n: float = {"charge": 5.0, "eclats": 0.4, "eclats_forts": 0.6}.get(genre, 1.0)
+	var n: float = {"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.4, "eclats_forts": 0.6}.get(genre, 1.0)
 	if zone == "fer":
 		Etincelles.creer(get_parent(), p, Color("fdf8dc"), 6, 8.0, 0.07)
 		Sons.jouer("ricoche", -11.0, randf_range(0.7, 0.9))
