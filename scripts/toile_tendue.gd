@@ -6,6 +6,8 @@ extends StaticBody3D
 @export var rayon := 2.4
 ## Hauteur gagnée au rebond, en mètres.
 @export var rebond := 9.0
+## Vrai : elle ramène vers son milieu, pour passer par un trou étroit au-dessus.
+@export var guide := false
 const ROSE := Color(1.0, 0.45, 0.78)
 var _toile: MeshInstance3D
 var _creux := 0.0
@@ -69,6 +71,10 @@ func _physics_process(dt: float) -> void:
 		_repos = 0.25
 		_elan = -8.0
 		j.rebondir(rebond)
+		if guide:
+			j.velocity.x = -d.x / 1.1
+			j.velocity.z = -d.z / 1.1
+			j.elan = 0.0
 		Sons.jouer("boing", -4.0, clampf(1.35 - rebond * 0.035, 0.65, 1.3))
 		Etincelles.creer(get_parent(), global_position + Vector3(d.x, 0.1, d.z), ROSE, 14, 4.0, 0.09)
 

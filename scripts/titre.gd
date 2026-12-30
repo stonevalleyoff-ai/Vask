@@ -25,6 +25,7 @@ func _ready() -> void:
 		$Boite.get_node(b).pressed.connect(func(): Region.essai = b.get_file().to_lower(); _aller("res://scenes/region/dunes_region.tscn"))
 	$Boite/Autres/Essai.pressed.connect(_aller.bind("res://scenes/dunes.tscn"))
 	# la cité, et un départ direct dans chacun de ses quartiers (le code d'une salle)
+	$Boite/Combats/Agrippe.pressed.connect(func(): Cite.lieu = "agrippe"; Region.essai = "cite"; _aller("res://scenes/region/cite.tscn"))
 	var lieux := {"Cite": "", "Jardins": "ci10", "Bassins": "ci11", "Sanctuaire": "ci12"}
 	for b in lieux:
 		$Boite/LesChutes.get_node(b).pressed.connect(func(): Cite.lieu = lieux[b]; Region.essai = "cite"; _aller("res://scenes/region/cite.tscn"))
@@ -121,7 +122,7 @@ func _toucher() -> void:
 
 
 func _aller(scene: String) -> void:
-	for b in [$Boite/Betes/Temple, $Boite/Betes/Hall, $Boite/Combats/Gardien, $Boite/Region, $Boite/Recommencer, $Boite/Combats/Arene, $Boite/Combats/Colosse, $Boite/Combats/Chef, $Boite/Combats/Tympane, $Boite/Autres/Camp, $Boite/Betes/Raie, $Boite/Betes/Meute, $Boite/Betes/Grottes, $Boite/Betes/Aqueduc, $Boite/Betes/Citerne, $Boite/Autres/Intro, $Boite/Autres/Descente, $Boite/Autres/Essai, $Boite/Autres/Epreuves]:
+	for b in $Boite.find_children("*", "Button", true, false):
 		b.disabled = true
 	etat.text = "Chargement..."
 	await get_tree().process_frame

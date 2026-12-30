@@ -145,13 +145,13 @@ def grotte():
 grotte()
 for q in CUVES:cuve(*q)
 # ------------------------------------------------------------------ le sanctuaire : sous le bassin, une salle ronde où pend le bout de la grande cascade
-YS,YI,YP=-36.,-43.2,-45.5                                                 # l'anneau, l'île du terminal, l'eau
+YS,YI,YP=-36.,-44.6,-45.5                                                 # l'anneau, l'île du terminal, l'eau
 def sanctuaire():
     global D
     s=etage_(-50,-25);v=np.minimum(np.minimum((22.-r2+(bruit2(x2,z2,7,31)-.5)*1.6)[:,None,:],(-26.8-6.*(r2/22.)**2)[:,None,:]-Y[:,s]),Y[:,s]+48.);D[:,s]=smin(D[:,s],-v,.6)
     for a0,a1,y,r0 in((22.,76.,YS,16.5),(320.,351.,YS-.6,16.5),(250.,289.,YS-1.2,16.)):   # ce qui reste de l'anneau : trois morceaux, et deux trous
         b=((a1-a0)/2-np.abs(ecart((a0+a1)/2)))*RAD*r2;D[:,s]=np.maximum(D[:,s],np.minimum(np.minimum(b[:,None,:],y-Y[:,s]),np.minimum((r2-r0)[:,None,:],Y[:,s]-y+1.2+.9*(r2-r0)[:,None,:])))
-    for a,q,y,e in((0.,0.,YI,5.6),(240.,14.3,YS-2.4,1.5),(221.,12.,YS-3.8,1.4),(199.,10.,YS-5.3,1.4)):
+    for a,q,y,e in((0.,0.,YI,5.6),(0.,0.,YP-.35,12.5),(240.,14.3,YS-2.4,1.5),(221.,12.,YS-3.8,1.4),(199.,10.,YS-5.3,1.4),(170.,8.7,YS-7.,1.3)):
         c=pol(a,q);d=np.hypot(x2-c[0],z2-c[2])[:,None,:];D[:,s]=np.maximum(D[:,s],np.minimum(e+.04*np.maximum(y-Y[:,s],0)-d,y-Y[:,s]))
     s=etage_(-30,-19);D[:,s]=np.minimum(D[:,s],-np.minimum((4.4-r2)[:,None,:],np.minimum(Y[:,s]+29,-18.5-Y[:,s])))        # le puits, au milieu de la cascade
 sanctuaire()

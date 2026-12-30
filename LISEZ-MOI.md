@@ -614,7 +614,7 @@ Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé 
 
 ## La cité suspendue (l'ambiance est validée par Romain le 30 décembre)
 
-**Un seul gouffre immense, et le labyrinthe accroché à ses parois** au lieu d'être creusé dedans : on voit toujours le ciel, l'eau et le vide. Les Terrasses, les Bassins et le sanctuaire de l'Ancre ont été refondus dedans : tout tient dans une seule scène, sans écran noir. On y arrive par la porte ouest du Défilé. Sur l'écran de départ : **La cité suspendue**, et un départ direct dans **Les jardins**, **Les bassins** et **Le sanctuaire** (Soren y a le Frein et les Semelles de verre ; l'Ancre se gagne dans le sanctuaire).
+**Un seul gouffre immense, et le labyrinthe accroché à ses parois** au lieu d'être creusé dedans : on voit toujours le ciel, l'eau et le vide. Les Terrasses, les Bassins et le sanctuaire de l'Ancre ont été refondus dedans : tout tient dans une seule scène, sans écran noir. On y arrive par la porte ouest du Défilé. Sur l'écran de départ : **La cité suspendue**, et un départ direct dans **Les jardins**, **Les bassins** et **Le sanctuaire** (Soren y a le Frein et les Semelles de verre ; l'Ancre se gagne dans le sanctuaire). **L'Agrippe**, sur la ligne des combats, commence sur l'île avec l'Ancre.
 
 **Le repère, c'est la grande cascade figée**, au centre, visible de partout. Elle est creuse : trente-trois dalles en l'air y montent du bassin jusqu'aux toits, et quatre ponts y mènent (un est cassé). En bas, elle traverse la voûte du sanctuaire et s'arrête au-dessus du terminal.
 
@@ -641,13 +641,31 @@ Demande de Romain : on passe d'un quartier à l'autre en sautant, en glissant et
 | La grande coulée | la rue basse | les berges | la plus raide, avec un saut |
 | La vis | les berges | le sanctuaire | la porte qui bat (il faut le Frein), puis la plus longue glissade |
 | L'anneau | l'entrée du sanctuaire | l'île du terminal | deux murs à courir, puis des piliers |
-| Le puits | le sanctuaire | la cascade | avec l'Ancre : figer une pierre, atteindre la toile rose, remonter d'un bond. La trappe s'ouvre dès qu'on a l'Ancre |
+| Le puits | le sanctuaire | la cascade | une fois l'Agrippe endormie : figer une pierre, atteindre la toile rose, remonter d'un bond |
 
 Dans les galeries, tomber ne coûte rien : les trous ont des marches pour revenir au départ. Au-dessus du gouffre, on tombe un étage plus bas et on remonte par la cascade, la cheminée ou les **toiles roses** (rose = rebond). Les murs où l'on court sont droits, en pierre claire, avec un filet d'or à hauteur des pieds.
 
 **Glisser** : les coulées sont dans le groupe `verre`, comme les pistes de la grande descente. Avec les Semelles de verre, Soren y surfe tout seul (20 à 24 m/s en bas).
 
 **Cinq recoins** : la loge du guetteur (à mi-hauteur de la cheminée), la réserve des tisserands (au fond du deuxième trou de la galerie du rideau), la maison sans porte (on y entre par le toit), la remise des plongeurs (dans la grotte des bassins : la doublure étanche), la niche du sanctuaire. Une réserve d'énergie est au fond de la grande cuve : sans la doublure, le froid chasse Soren. **La terrasse du ciel** ne s'atteint qu'avec l'Ancre.
+
+### L'Agrippe, la bête du sanctuaire
+
+Le boss des Chutes (essai ; Romain n'a pas encore donné son avis). Une grande grimpeuse que les Oumé ont laissée garder le lieu : corps de paresseux, gueule de chauve-souris, une peau tendue entre les pattes pour planer. Mille ans de gouttes ont couvert son dos de calcaire. Elle dort contre la voûte, on la prend pour un rocher. **Elle se réveille quand Soren revient sur l'île avec l'Ancre.**
+
+**L'idée du combat : elle se laisse tomber, donc l'Ancre peut la figer en plein vol.** Son dos renvoie les tirs, son ventre qui luit prend tout.
+
+| Attaque | Parade | Phase |
+|---|---|---|
+| Elle s'arrête, regarde Soren, et plane jusqu'à lui (rond au sol) | l'Ancre pendant le vol, ou s'écarter | 1, puis deux vols de suite en phase 3 |
+| Retombée, elle balaie d'un coup de griffes | reculer | 1 |
+| Elle secoue la cascade : des glaçons tombent (ronds bleus) | s'écarter, ou en figer un et se mettre dessous : si elle plane dedans, elle s'assomme | 2 |
+| Elle descend au ras de l'eau et charge en ligne droite | faire un pas de côté | 2 |
+| Elle éteint la salle | suivre la lueur de son ventre et le bruit de ses pas | 3 |
+
+Si Soren tombe, elle reprend les forces de la phase en cours, pas plus. Vaincue, elle ne meurt pas : elle se rendort au bord de l'île, et on peut la scanner. La trappe du puits et la toile rose s'ouvrent, et une réserve d'énergie apparaît. La sauvegarde le retient (`faits` : `agrippe`).
+
+Réglages en haut de `scripts/agrippe.gd` : `vie_max` (96), `duree_prise`, `annonce`, `vol`, `repos`, les dégâts. `PROFIL` décrit la paroi où elle grimpe : à changer si la forme de la salle change. Son corps : `outils/blender/agrippe_body.py`, puis `python3 outils/blender/atelier.py agrippe`. Un joueur simulé habile la bat en deux minutes environ, un joueur moyen en deux à quatre minutes. Ses cris sont, pour l'instant, ceux d'autres bêtes en plus grave.
 
 **L'air change avec la hauteur** : `ETAGES`, en haut de `scripts/cite.gd` (couleur et densité de la brume, lumière, vent). Le même script ne dessine pas le gouffre quand on est dans le sanctuaire, et l'inverse (`PLAFOND`).
 
@@ -931,7 +949,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
-**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre.
+**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

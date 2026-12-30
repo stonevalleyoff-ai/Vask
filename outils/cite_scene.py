@@ -98,10 +98,11 @@ for a in(60.,52.,44.,36.):Bp(g,'Muret',a,16.6,17.1,YS-.2,YS+1.0,1.9,PALE)
 Bp(g,'Linteau',268.,21.4,22.8,YS-1.2+1.25,YS+2.,5.,PALE)
 noeud(g,'TerminalAncre',ps(315.,3.6,YI),'terminal','texte = "Un terminal oumé. Il ne parle pas : il fait essayer. Reste devant."\nepreuve = "ancre"\nbalise = true\ndelai = 1.6')
 O.append(f'[node name="Arrivee_epreuve" type="Marker3D" parent="."]\ntransform = {tr(*ps(250.,3.6,YI+.1))}\nmetadata/lacet = {135*RAD-1.5708:.3f}\n')
-PIERRES=[(135.,7.2),(170.,7.4)]
+PIERRES=[(120.,7.2),(30.,7.4)]
 for i,(a,q) in enumerate(PIERRES):noeud(g,f'Pierre{i+1}',ps(a,q,0.),'chute',f'taille = Vector3(3, 0.9, 3)\nhaut = -29.0\nbas = -47.0\nvitesse = 3.4\ndecalage = {.5*i}','AnimatableBody3D')
 g=BL.groupe('CI16_Puits');B(g,'Trappe',(-4.4,4.4),(-21.5,-20.9),(-4.4,4.4),FERME)
-BL.panneau('CI15_Sanctuaire',*ps(135.,4.2,YI+.6),'Une pierre figée, et la toile rose est à portée. Le puits remonte dans la cascade.',4)
+BL.panneau('CI15_Sanctuaire',*ps(120.,4.2,YI+.6),'Une pierre figée, et la toile rose est à portée. Le puits remonte dans la cascade.',4)
+noeud('CI15_Sanctuaire','Agrippe',(0.,YI,0.),'agrippe','')
 # --- la cité : les marchepieds, la tour à grimper
 g=BL.groupe('CI4_Cite')
 for n,c in(('Est1','g'),('Est3','d'),('Est4','d'),('Sud1','g'),('Sud3','g')):marchepied(g,MAI[n],c,1.95 if n[0]=='E' else 1.9)
@@ -110,8 +111,8 @@ for n,L_ in(('Tour2',(1.55,3.1)),('Tour3',(1.4,2.9)),('Est4h',(1.5,2.9))):
 for a,y,av in((240.,YM,5.),):pass
 # --- les toiles roses : on y rebondit
 g=BL.groupe('CI5_ToilesRoses');TR=[]
-for n,a,m_,y,h in(('Rose1',146.,-4.5,6.1,8.6),('Rose2',155.,-4.9,12.1,9.6),('Rose3',240.,-8.,-18.4,21.),('RosePuits',0.,0.,-40.6,24.4),('RoseAnneau',52.,0.,YP+.4,13.6)):
-    p=pol(a,13.2 if n=='RoseAnneau' else 0.,y) if y<-30 else au_mur(a,m_,y) if y>-10 else pol(a,RW(240.)-8.,y);TR.append((a,p));noeud(g,n,[float(v) for v in p],'toile',f'rayon = 2.4\nrebond = {h}','StaticBody3D')
+for n,a,m_,y,h in(('Rose1',146.,-4.5,6.1,8.6),('Rose2',155.,-4.9,12.1,9.6),('Rose3',240.,-8.,-18.4,21.),('RosePuits',0.,0.,YI+2.6,25.8),('RoseAnneau',52.,0.,YP+.4,13.6)):
+    p=pol(a,13.2 if n=='RoseAnneau' else 0.,y) if y<-30 else au_mur(a,m_,y) if y>-10 else pol(a,RW(240.)-8.,y);TR.append((a,p));noeud(g,n,[float(v) for v in p],'toile',f'rayon = 2.4\nrebond = {h}'+('\nguide = true' if n=='RosePuits' else ''),'StaticBody3D')
 BL.panneau(g,*[float(v) for v in pol(240.,RW(240.)-4.,-19.4)],'Une toile rose, tendue. Assez pour remonter jusqu\'à la rue basse.',4)
 # --- la terrasse du ciel : deux colonnes de pierres qui tombent
 g=BL.groupe('CI6_Ciel')
@@ -284,7 +285,7 @@ for i,(a,q_,y,q,fo) in enumerate(((262.,20.,0.,4.2,.07),(290.,17.,2.,3.4,.06),(2
     S_PLUS.append(f'[node name="Rai{i+1}" type="MeshInstance3D" parent="."]\ntransform = {tr3(base(SOLEIL),p)}\nscript = ExtResource("rai")\nrayon = {q}\nhauteur = {L:.1f}\nforce = {fo}\nteinte = Color(1, 0.95, 0.82, 1)\n')
 for i,(x,y_,z,f,q,v) in enumerate(LAMPES):
     if v:S_PLUS.append(f'[node name="Lampe{i+1}" type="OmniLight3D" parent="."]\ntransform = {tr(x,y_,z)}\nlight_color = Color(1, 0.8, 0.5, 1)\nlight_energy = {1.1*f:.2f}\nomni_range = {q*1.5:.1f}\nomni_attenuation = 1.4\n')
-EXT_PLUS=''.join(f'[ext_resource type="Script" path="res://scripts/{f}.gd" id="{i}"]\n' for i,f in(('chute','bloc_chute'),('toile','toile_tendue'),('brume','brume'),('terminal','terminal'),('battante','porte_battante')))
+EXT_PLUS=''.join(f'[ext_resource type="Script" path="res://scripts/{f}.gd" id="{i}"]\n' for i,f in(('chute','bloc_chute'),('toile','toile_tendue'),('brume','brume'),('terminal','terminal'),('battante','porte_battante'),('agrippe','agrippe')))
 def ovale(n,x,z,rx,rz,y):S_PLUS.append(f'[node name="{n}" type="MeshInstance3D" parent="."]\ntransform = {tr(x,y,z)}\nscript = ExtResource("eau")\ntaille = Vector2({2.06*rx:.2f}, {2.06*rz:.2f})\nfond = Vector3(0.02, 0.24, 0.33)\nreflet = Vector3(0.20, 0.72, 0.74)\ndessin = true\n')
 BAS_=[(0.,0.,11.4,11.4,EAU)]
 for i,(a,r_,q) in enumerate(MARES):c=pol(a,r_);BAS_.append((c[0],c[2],q,q,EAU));ovale(f'Mare{i+1}',c[0],c[2],q*1.08,q*1.08,EAU)
@@ -337,7 +338,7 @@ ROUTES={'toits_est':[W(0.,-1.6,YA_+.1),[W(4.,-1.6,YA_),cote('Toit3',-1),dans('To
  'grande_coulee':[W(321.,.4,YM+.1),[W(325.,1.4,YM)]+gl(COUL_)+[Pr(234.,RW(234.)+2.,-20.)]],
  'vis':[Pr(208.,RW(208.)+11.2,-20.)[:3],gl(VIS[2:])+[Pr(62.,19.4,YS)]],
  'anneau':[Pr(40.,19.2,YS+.1)[:3],[ln(6.5,7.2,YS),ln(6.5,-4.6,YS+1.)+['m'],Pr(343.,19.,YS-.6),ln(304.5,7.2,YS-.6),ln(304.5,-4.4,YS+.4)+['m'],Pr(281.,18.6,YS-1.2),Pr(268.,19.3,YS-1.2)[:3],[*[float(v) for v in NICHE],'g']]],
- 'ile':[Pr(258.,18.6,YS-1.1)[:3],[Pr(251.,17.6,YS-1.2),Pr(240.,14.3,YS-2.4)[:3]+['d'],Pr(221.,12.,YS-3.8)[:3]+['d'],Pr(199.,10.,YS-5.3)[:3]+['d'],Pr(190.,3.6,YI)]],
+ 'ile':[Pr(258.,18.6,YS-1.1)[:3],[Pr(251.,17.6,YS-1.2),Pr(240.,14.3,YS-2.4)[:3]+['d'],Pr(221.,12.,YS-3.8)[:3]+['d'],Pr(199.,10.,YS-5.3)[:3]+['d'],Pr(170.,8.7,YS-7.)[:3]+['d'],Pr(180.,3.6,YI)]],
  'berges':[Pr(264.,24.,-19.8)[:3],[Pr(264.,RW(264.)+3.,-20.)]+[Pr(a,RW(a)-1.6,-20.) for a in(252.,238.)]+[Pr(a,RW(a)+3.2,-20.) for a in(228.,214.)]+[Pr(203.,21.5,-20.),Pr(180.,20.5,-20.)]],
  'galerie_berges':[Pr(66.,24.,-19.8)[:3],[Pr(70.,RW(70.)+3.,-20.),Pr(70.,RW(70.)+10.3,-20.)]+[Pr(a,RW(a)+10.3,-20.) for a in(82.,94.,108.)]+[Pr(108.,RW(108.)+3.,-20.)]],
  'maison_sans_porte':[cote('Noyee',1,3.),[[float(v) for v in pol(MAI['Noyee']['a'],MAI['Noyee']['r'],-18.05)+T_(MAI['Noyee']['a'])*(MAI['Noyee']['l']/2+.75)]+['s'],[float(v) for v in nq+(0,-16.1,0)+T_(MAI['Noyee']['a'])*(MAI['Noyee']['l']/2-1.)]+['s'],[float(v) for v in nq+(0,-19.4,0)]+['d']]],

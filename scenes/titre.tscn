@@ -124,6 +124,14 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le gardien"
 
+[node name="Agrippe" type="Button" parent="Boite/Combats"]
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "L'Agrippe"
+
 [node name="Betes" type="HBoxContainer" parent="Boite"]
 layout_mode = 2
 theme_override_constants/separation = 12

@@ -1,11 +1,12 @@
 """Fabrique une bête dans le style dessiné : sculpture, peau, squelette, texture et .glb.
-Usage : python3 outils/blender/atelier.py nom [dossier]      (nom : coyote, raie, colosse, tympane, ouramble, filambule, drefenain)
+Usage : python3 outils/blender/atelier.py nom [dossier]      (nom : coyote, raie, colosse, tympane, ouramble, filambule, drefenain, agrippe)
 Le résultat va dans dossier/glb/ ; copier ensuite nom.glb (et colosse_plaques.json) dans modeles/."""
 import sys,os,json
 ICI=os.path.dirname(os.path.abspath(__file__));n=sys.argv[1];D=os.path.abspath(sys.argv[2] if len(sys.argv)>2 else 'atelier');os.makedirs(D+'/glb',exist_ok=True);os.chdir(D)
-CFGS=dict(coyote=dict(tris=7600,tex=1024,min=.006,glow=1.6),raie=dict(tris=8200,tex=1024,min=.01,glow=2.),colosse=dict(budget=dict(peau=9500,cristal=18000,poil=12500,corne=1600),tex=2048,min=.01),
+CFGS=dict(agrippe=dict(tris=17000,tex=1024,min=.012,glow=1.5,fondu=.07),coyote=dict(tris=7600,tex=1024,min=.006,glow=1.6),raie=dict(tris=8200,tex=1024,min=.01,glow=2.),colosse=dict(budget=dict(peau=9500,cristal=18000,poil=12500,corne=1600),tex=2048,min=.01),
  tympane=dict(tris=24000,tex=1024,min=.01,glow=1.),ouramble=dict(tris=9500,tex=1024,min=.01,glow=1.),filambule=dict(tris=14500,tex=1024,min=.006,glow=1.),drefenain=dict(tris=5600,tex=1024,min=.004,glow=1.))
-g=open(f'{ICI}/g_{n}.py').read();c=open(f'{ICI}/{n}_body.py').read().strip();vieux=g.find('# ======== export jeu');avant=g[:g.find('\n# ======== ',g.find('def touche('))]
+g=open(f'{ICI}/g_{n}.py' if os.path.exists(f'{ICI}/g_{n}.py') else f'{ICI}/g_tympane.py').read()      # une bête sans fichier à elle prend l'établi de la Tympane
+c=open(f'{ICI}/{n}_body.py').read().strip();vieux=g.find('# ======== export jeu');avant=g[:g.find('\n# ======== ',g.find('def touche('))]
 suite=g[vieux:]
 # la texture : l'ombre des creux devient un ton franc, et un filtre qui respecte les bords efface tout ce qui ressemble à du grain
 a="sv(col*(.62+.38*ao),f'{DIR}/glb/{OUT}_c.jpg',90)";assert a in suite,'export inattendu'
