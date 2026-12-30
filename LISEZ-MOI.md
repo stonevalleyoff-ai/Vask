@@ -614,7 +614,7 @@ Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé 
 
 ## Les Chutes suspendues : le Défilé de l'ouest
 
-La deuxième région, en cours : trois salles pour l'instant, le Défilé de l'ouest, les Terrasses et les Bassins du bas (sections suivantes). Son ambiance est validée.
+La deuxième région, en cours : quatre salles pour l'instant, le Défilé de l'ouest, les Terrasses, les Bassins du bas et le sanctuaire de l'Ancre (sections suivantes). Son ambiance est validée.
 
 **Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Les Chutes** de l'écran de départ. La porte de l'ouest, au bout de la rivière, mène aux Terrasses (l'écran devient noir le temps de passer).
 
@@ -658,7 +658,7 @@ godot --headless -s outils/habits.gd -- chutes
 
 La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai moteur d'image, les semis de plantes sont enregistrés vides. Si le chantier change de place ou de forme, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
 
-**Les outils communs aux salles des Chutes.** Chaque salle a son fichier (`outils/chutes.py`, `outils/terrasses.py`, `outils/bassins.py`) qui dessine son plan, puis appelle dans l'ordre :
+**Les outils communs aux salles des Chutes.** Chaque salle a son fichier (`outils/chutes.py`, `outils/terrasses.py`, `outils/bassins.py`, `outils/sanctuaire.py`) qui dessine son plan, puis appelle dans l'ordre :
 
 | Fichier | Ce qu'il fait |
 |---|---|
@@ -718,12 +718,12 @@ La troisième salle des Chutes : le fond du gouffre, sous les Terrasses. Un lieu
 **Ce qu'on y trouve, d'est en ouest :**
 
 - **l'escalier** : on sort d'un tunnel, en haut de la paroi sud, à côté de la grande chute ; une seule volée descend jusqu'au premier bassin ;
-- **le bassin de la chute** et, derrière les filets figés, **l'alcôve du sanctuaire** : deux gardiens de pierre, un grand cercle d'or dans le sol, et la porte du sanctuaire de l'Ancre (fermée pour l'instant). Un filet d'or y mène depuis le pied de l'escalier ;
+- **le bassin de la chute** et, derrière les filets figés, **l'alcôve du sanctuaire** : deux gardiens de pierre, un grand cercle d'or dans le sol, et la porte du sanctuaire de l'Ancre. **Elle bat trop vite pour qu'on passe : il faut tirer le Frein dessus.** Elle monte alors pour de bon, reste ouverte quelques secondes, et ne retombe jamais sur Soren (`scripts/porte_battante.gd`). Un filet d'or y mène depuis le pied de l'escalier ;
 - **les bassins en étages** : quatre bassins plus petits, trois mètres plus bas à chaque fois. Sur la berge nord, à l'ombre, l'allée dallée des Oumé et ses volées de six marches ; sur la berge sud, au soleil, les arbres, de gros blocs et le squelette d'une grande bête ;
 - **la remise des teinturiers** (recoin) : une pièce dans la paroi sud, à hauteur du quatrième bassin, à moitié cachée par un bloc. Un éclat de mémoire ;
 - **le grand bassin**, large et profond. Dessus, **le ponton des plongeurs de la Main Noire** : c'est là qu'on trouve la **doublure étanche**. Leur cloche est restée au fond ;
 - **le kiosque englouti** (recoin), au fond du grand bassin : une réserve d'énergie. À côté, l'anneau du siphon, qui descendra vers les Forges ;
-- **la prise d'eau**, dans la paroi sud : sa vanne est fermée (la suite, avec l'Ancre).
+- **la prise d'eau**, dans la paroi sud : sa vanne est fermée (la suite : il faudra l'Ancre).
 
 **L'eau glacée.** On peut patauger partout. Dès que l'eau arrive à la poitrine, le froid compte : un message prévient, puis Soren ressort au dernier point de reprise, avec 8 points d'énergie en moins. Plus c'est profond, plus c'est rapide : environ deux secondes au milieu d'un petit bassin, une et demie au fond du grand. **La doublure étanche** supprime tout ça : on peut alors marcher au fond des bassins, la tête sous l'eau. Elle est gardée avec la partie, comme le reste de l'équipement.
 
@@ -746,6 +746,41 @@ godot --headless -s outils/habits.gd -- bassins
 ```
 
 Les bassins ont chacun leur niveau d'eau : `scripts/canyon.gd` en garde la liste (`bassins`), et le grand bassin est au niveau de la zone (`niveau_eau`).
+
+## Les Chutes suspendues : le sanctuaire de l'Ancre
+
+La quatrième salle des Chutes, taillée dans la montagne derrière la grande chute. C'est là que Soren prend **l'Ancre**, son deuxième pouvoir oumé. Le gardien du sanctuaire n'est pas encore construit.
+
+**Comment on y va.** Par la porte qui bat, dans l'alcôve des Bassins (il faut le Frein). Pour l'essayer : le bouton **Les Bassins** de l'écran de départ donne déjà le Frein ; suivre le filet d'or jusque derrière la chute, charger le canon, tirer le Frein sur la porte.
+
+**Ce qu'on y trouve :**
+
+- **la nef** : deux rangs de colonnes, l'allée dallée, deux rigoles où l'eau s'est arrêtée, un puits de jour où des gouttes sont restées en l'air ;
+- **la chapelle du passeur** (recoin) : un passage sombre dans le mur nord de la nef, entre deux colonnes. Une statue au disque d'or, un éclat de mémoire ;
+- **la rotonde de l'Ancre** : une coupole, un grand puits de jour, une douve d'eau vive autour d'une estrade en étoile, et le **terminal de l'Ancre**. Rester devant : il envoie Soren dans la salle d'épreuve de l'Ancre (celle de la zone d'essai), et le ramène avec le pouvoir ;
+- **la paroi** : au fond de la rotonde, deux colonnes de pierres tombent sans fin du plafond. Avec l'Ancre, on les fige pour monter au balcon, comme dans l'épreuve ;
+- **le balcon du Seuil** : un Seuil endormi (un grand anneau de pierre, pour plus tard, avec le Passage), la porte du gardien (close), et une réserve d'énergie.
+
+**L'Ancre dans l'aventure.** Une fois prise, elle est gardée avec la partie (`ancre`, dans `scripts/region.gd`) : chaque zone pose alors le pouvoir à côté de Soren (`donner_ancre`), et son bouton apparaît à côté de celui du Frein. Elle ne fige que les pierres qui tombent (`scripts/bloc_chute.gd`) : il n'y en a pour l'instant qu'au sanctuaire.
+
+**La lumière.** Sous la montagne, la roche ne reçoit pas de vraie lumière : elle est peinte d'avance. La liste `LAMPES` de `outils/sanctuaire.py` dit où sont les lampes oumées (place, force, portée) ; la roche s'éclaire autour, la mousse n'y pousse que là, et une vraie lampe est posée au même endroit pour ce qui est construit et pour le bras de Soren. Les deux puits de jour sont de vrais trous dans la montagne, dans l'axe de l'étoile.
+
+**Les sons.** Presque plus de vent, et les mines des pirates sont plus fortes et plus fréquentes : ils creusent tout près (`vent`, `mines_plus`, `mines_attente`, à la fin de `outils/sanctuaire_scene.py`).
+
+| Pour changer | Où |
+|---|---|
+| Les salles creusées (nef, rotonde, douve, balcon, chapelle), les puits de jour, les lampes | `outils/sanctuaire.py` |
+| Les colonnes, l'estrade, le terminal, les pierres qui tombent, le Seuil, les portes, les objets cachés | `outils/sanctuaire_scene.py` |
+| Le départ vers une salle d'épreuve et le retour | `_terminal`, dans `scripts/canyon.gd` : il marche pour tout terminal dont `epreuve` est rempli |
+| La porte qui bat | `scripts/porte_battante.gd` (`hauteur`, et la durée vient du Frein) |
+
+Pour refaire la salle (la deuxième commande sans `--headless`) :
+
+```
+python3 outils/sanctuaire.py
+godot -s outils/vers_godot.gd -- /tmp/sanctuaire.json /tmp/sanctuaire.bin scenes/region/sanctuaire/
+godot --headless -s outils/habits.gd -- sanctuaire
+```
 
 ## Les salles d'épreuve oumées
 

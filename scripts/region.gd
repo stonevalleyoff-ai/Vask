@@ -12,8 +12,8 @@ var FERRAILLEUR: PackedScene = load("res://scenes/ferrailleur.tscn")
 @export var sauvegarde := "dunes"
 ## Les zones chargées à part. Une seule partie les relie : même fichier, même équipement.
 const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "res://scenes/region/grottes.tscn", "aqueduc": "res://scenes/region/aqueduc.tscn",
-	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn", "bassins": "res://scenes/region/bassins.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas"}
+	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn", "bassins": "res://scenes/region/bassins.tscn", "sanctuaire": "res://scenes/region/sanctuaire.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -28,6 +28,8 @@ var salle: Salle
 var vues := 0
 var secrets := 0
 var eclats := 0
+## L'Ancre, prise au sanctuaire des Chutes : la zone pose alors son nœud à côté de Soren.
+var ancre := false
 var mots := 0
 var _pris_noms: Array = []
 var colosse_battu := false
@@ -772,7 +774,7 @@ func _etat() -> Dictionary:
 		"vues": salles_vues(),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "ancre": ancre, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
 	}
 
 
@@ -784,6 +786,15 @@ static func scene_reprise(n := "dunes") -> String:
 static func zone_reprise(n := "dunes") -> String:
 	var c := ConfigFile.new()
 	return c.get_value("partie", "zone", "dunes") if c.load(chemin(n)) == OK else "dunes"
+
+
+## Soren a l'Ancre : son nœud vient à côté de lui, et le bouton du second pouvoir apparaît.
+func donner_ancre() -> void:
+	ancre = true
+	if joueur.outil == null and not has_node("Ancre"):
+		var a := Ancre.new()
+		a.name = "Ancre"
+		add_child(a)
 
 
 func _charger() -> void:
@@ -858,6 +869,9 @@ func _appliquer(d: Dictionary) -> void:
 	faits = d.get("faits", [])
 	joueur.gourde = d.get("gourde", false)
 	joueur.doublure = d.get("doublure", false)
+	ancre = d.get("ancre", false)
+	if ancre:
+		donner_ancre()
 	# le scan audio se gagne sur la Tympane : une partie d'avant elle le rend. Quittée avant de l'avoir ramassé, il est donné
 	tympane_battue = d.get("tympane", false)
 	joueur.ecoute = tympane_battue

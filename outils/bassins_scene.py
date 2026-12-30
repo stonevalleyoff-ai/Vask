@@ -26,9 +26,13 @@ for k,(x,z,a) in enumerate(le_long([(PIED[0],PIED[2]),(xb-2.2,14.4),(0.,14.2),(1
     if k%5==2:B(g,'Voyant',(x-.2,x+.2),(y-.2,y+.045),(z-.2,z+.2),DORE,.785)
 XS=28.
 for s in(-1,1):B(g,'Jambage',(XS-.9,XS+.9),(15.3,21.2),(min(s*2.3,s*3.9),max(s*2.3,s*3.9)),PALE);B(g,'Statue',(23.2,24.8),(15.6,18.9),(s*5.6-.8,s*5.6+.8),PALE)
-B(g,'Linteau',(XS-.9,XS+.9),(20.6,22.2),(-3.9,3.9),PALE);B(g,'PorteDuSanctuaire',(XS-.3,XS+.2),(15.5,20.6),(-2.3,2.3),FERME)
+B(g,'Linteau',(XS-.9,XS+.9),(20.6,22.2),(-3.9,3.9),PALE)
+# la porte bat trop vite : il faut le Frein pour la ralentir (scripts/porte_battante.gd). Derrière, le couloir du sanctuaire
+O.append(f'[node name="PorteQuiBat" type="AnimatableBody3D" parent="{g}"]\ntransform = {tr(XS,15.55+2.55,0.)}\nscript = ExtResource("battante")\ntaille = Vector3(0.7, 5.1, 4.6)\nhauteur = 5.0\n')
+noeud(g,'VersLeSanctuaire',33.6,18.,0.,'passage','taille = Vector3(2.4, 4.6, 4.8)\nvers = "sanctuaire"\ncode = "sa1"\nentree = "bassins"')
+O.append(f'[node name="Arrivee_sanctuaire" type="Marker3D" parent="."]\ntransform = {tr(XS-4.5,15.7,0.)}\nmetadata/lacet = 1.5708\n')
 for x,z,h in((18.6,7.4,4.6),(18.6,-7.4,3.),(22.6,7.,5.2),(22.6,-7.,5.2)):B(g,'Colonne',(x-.45,x+.45),(15.2,15.6+h),(z-.45,z+.45),PALE)
-BL.panneau(g,XS-4.,16.2,0.,'La porte du sanctuaire. Les pirates creusent la montagne pour l\'atteindre : elle était là, derrière la chute. Cette zone reste à construire.',6)
+BL.panneau(g,XS-4.,16.2,0.,'La porte du sanctuaire. Les pirates creusent la montagne pour l\'atteindre : elle était là, derrière la chute. Elle bat si vite qu\'on ne voit qu\'un tremblement.',6)
 # --- l'allée des Oumé, sur la berge nord : une volée de six marches à chaque étage, des dalles entre deux
 g=BL.groupe('BA3_Allee')
 for k,a in enumerate(RX):
@@ -118,6 +122,7 @@ for i,(x,z,q,fo) in enumerate(((1.5,-2.,5.,.07),(-24.,3.,3.6,.06),(-45.,-3.,3.6,
     L=(80-terre(x,z))/SOLEIL[1];p=np.array([x,terre(x,z),z])+SOLEIL*L/2
     S_PLUS.append(f'[node name="Rai{i+1}" type="MeshInstance3D" parent="."]\ntransform = {tr3(base(SOLEIL),p)}\nscript = ExtResource("rai")\nrayon = {q}\nhauteur = {L:.1f}\nforce = {fo}\nteinte = Color(1, 0.9, 0.66, 1)\n')
 # les bassins du haut ont chacun leur niveau ; le grand bassin est au niveau de la zone. Et l'eau est froide : cinq secondes sans doublure
+EXT_PLUS='[ext_resource type="Script" path="res://scripts/porte_battante.gd" id="battante"]\n'
 RACINE='\nbassins = PackedFloat32Array('+', '.join(f'{v:.3f}' for cx,cz,rx,rz,L,d in BASSINS[:5] for v in(cx,cz,rx*.985,rz*.985,L))+')\nfroid = 5.0'
 NOM='Bassins'
 exec(open('outils/canyon_scene.py').read())

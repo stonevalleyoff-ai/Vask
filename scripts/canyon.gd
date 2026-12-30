@@ -14,6 +14,11 @@ extends Region
 @export var froid := 0.0
 ## À partir de cette hauteur d'eau au-dessus des pieds, le froid compte.
 const FROID_DEPUIS := 1.0
+## Le vent, en décibels : plus bas sous terre.
+@export var vent := -21.0
+## Les mines des pirates : de combien elles sont plus fortes qu'au Défilé, et l'attente la plus longue entre deux.
+@export var mines_plus := 0.0
+@export var mines_attente := 120.0
 var _mine := 0.0
 var _gel := 0.0
 var _gel_dit := false
@@ -33,7 +38,12 @@ func _ready() -> void:
 	if has_node("Eau"):
 		($Eau as MeshInstance3D).material_override.set_shader_parameter("rond", false)
 	if direct:
-		hud.dire("Accès direct, pour l'essai : %s." % NOMS.get(nom_zone, nom_zone), 4.0)
+		# dans l'aventure, Soren n'arrive ici qu'avec le Frein
+		joueur.a_frein = true
+		hud.dire("Accès direct, pour l'essai : %s. Soren a déjà le Frein." % NOMS.get(nom_zone, nom_zone), 4.0)
+	for t in find_children("*", "Node3D", true, false):
+		if t is Terminal and t.epreuve != "":
+			t.active.connect(_terminal.bind(t))
 
 
 ## On arrive par une porte : un repère « Arrivee_<d'où l'on vient> » dit où poser Soren, et vers où il regarde.
@@ -44,10 +54,33 @@ func _arriver(entree: String) -> void:
 		joueur.reprise = joueur.global_position
 		joueur.orienter(float(m.get_meta("lacet", 0.0)))
 		joueur.reset_physics_interpolation()
+	if entree == "epreuve" and ancre:
+		Sons.jouer("energie", -3.0, 0.8)
+		(func(): hud.dire("L'Ancre est à toi. Elle fige ce qui tombe, et elle vide ton canon.", 6.0)).call_deferred()
 
 
 func _fond() -> Array:
-	return ["vent", -21.0]
+	return ["vent", vent]
+
+
+## Un terminal oumé qui fait essayer un pouvoir : on part dans sa salle d'épreuve, et on en revient avec.
+func _terminal(t: Terminal) -> void:
+	if t.epreuve == "ancre" and ancre:
+		hud.dire("L'Ancre est déjà à toi. Le terminal reste tiède, sans plus.", 4.0)
+		return
+	if en_route:
+		return
+	en_route = true
+	var d := _etat()
+	if sauvegarde != "":
+		_ecrire(d)
+	Epreuve.retour = {"zone": nom_zone, "etat": d, "sauvegarde": sauvegarde, "entree": "epreuve", "energie": joueur.energie_max, "don": t.epreuve}
+	Sons.jouer("scan", -4.0, 0.7)
+	joueur.secouer(0.3)
+	hud.dire("Le sol s'efface. Le reste aussi.", 2.0)
+	hud.noir = true
+	await get_tree().create_timer(1.0).timeout
+	get_tree().change_scene_to_file(Epreuve.scene(t.epreuve))
 
 
 func _physics_process(dt: float) -> void:
@@ -60,8 +93,8 @@ func _physics_process(dt: float) -> void:
 	_mine -= dt
 	if _mine < 0.0:
 		# un coup de mine, très loin dans le canyon : sourd, grave, et le lieu le renvoie
-		_mine = randf_range(50.0, 120.0)
-		Sons.jouer("explose", randf_range(-33.0, -27.0), randf_range(0.5, 0.65))
+		_mine = randf_range(mines_attente * 0.42, mines_attente)
+		Sons.jouer("explose", randf_range(-33.0, -27.0) + mines_plus, randf_range(0.5, 0.65))
 
 
 ## Le niveau de l'eau à cet endroit : celui du bassin où l'on est, sinon celui de la zone.

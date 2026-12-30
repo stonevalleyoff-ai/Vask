@@ -56,6 +56,8 @@ ESCALIER=[(XH-i,XH-i-1,YA-.5*i) for i in range(NM)];del b,bc,yr,yc
 for y in np.arange(19.,52.,4.):vide((15.2+.08*y,y,0.),(3.,3.6,7.),1.)
 vide((27.,52.2,0.),(13.,2.4,6.2),1.)
 vide((22.,19.4,0.),(9.,4.2,9.),1.2);sl=coin((22.,16.,0.),(10,2,10));D[sl]=np.where(X[sl]>13.2,np.maximum(D[sl],15.6-Y[sl]),D[sl])
+# derrière la porte du sanctuaire, un couloir droit s'enfonce dans la montagne
+D=np.minimum(D,-np.minimum(np.minimum(X-27.,37.-X),np.minimum(np.minimum(Y-15.6,20.6-Y),2.5-np.abs(Z))))
 # la remise des teinturiers : une pièce dans la paroi sud, à hauteur du quatrième bassin, derrière un bloc
 XR=-66.;ZR=float(ZS(XR))+.08*7.*float(fruit(XR));YR=6.6
 vide((XR,YR+1.9,ZR+3.),(3.2,2.3,4.2),1.);sl=coin((XR,YR,ZR+3.),(4,3,5));D[sl]=np.where(Z[sl]>ZR-.6,np.maximum(D[sl],YR-Y[sl]),D[sl])
