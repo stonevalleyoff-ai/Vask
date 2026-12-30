@@ -11,23 +11,9 @@ from skimage.measure import marching_cubes
 import fast_simplification as fs
 t0=time.time();R=np.random.default_rng(21)
 PAS=1.;LO=np.array([-162.,-9.,-66.]);HI=np.array([32.,72.,64.])
-SOLEIL=np.array([.22,1.48,-1.]);SOLEIL/=np.linalg.norm(SOLEIL)        # vers l'étoile
 EAU=-2.25                                                              # niveau du bassin et de la rivière
-xs,ys,zs=[np.arange(LO[i],HI[i]+.01,PAS) for i in range(3)]
-X,Y,Z=np.meshgrid(xs,ys,zs,indexing='ij');x2=X[:,0,:];z2=Z[:,0,:]
-def lis(a,b,x):t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
-def smin(a,b,k):h=np.clip(.5+.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h)
-def smax(a,b,k):return -smin(-a,-b,k)
-def bruit2(x,z,e,g):
-    a=np.random.default_rng(g).random((48,48));x,z=np.broadcast_arrays(np.asarray(x,float),np.asarray(z,float));s=x.shape
-    return map_coordinates(a,[(x.ravel()+400)/e%44+2,(z.ravel()+400)/e%44+2],order=3,mode='wrap').reshape(s)
-def bruit3(e,g):
-    a=np.random.default_rng(g).random([int((HI[i]-LO[i])/e)+4 for i in range(3)]);return map_coordinates(a,[(X-LO[0])/e+1,(Y-LO[1])/e+1,(Z-LO[2])/e+1],order=3,mode='nearest')
-def capsule2(x,z,pts):
-    d=np.full(np.shape(x),1e9)
-    for (ax,az),(bx,bz) in zip(pts,pts[1:]):
-        ux,uz=bx-ax,bz-az;t=np.clip(((x-ax)*ux+(z-az)*uz)/(ux*ux+uz*uz),0,1);d=np.minimum(d,np.hypot(x-ax-t*ux,z-az-t*uz))
-    return d
+ZONE='chutes'
+exec(open('outils/canyon_base.py').read())
 # ------------------------------------------------------------------ le plan : où l'air passe (négatif)
 ZC=lambda x:5.5*np.sin(x/11.)                                           # le défilé serpente
 ZG=lambda x:5+6*np.sin((x+134)/9.)                                      # la gorge de l'ouest aussi
@@ -52,34 +38,8 @@ plan,poids=plan_(x2,z2);bord=bord_(x2,z2);sol=sol_(x2,z2)
 evase=.14*(1-poids)+.035*poids
 droit=np.exp(-((x2+92)/11.)**2)*(z2<0)                                   # derrière la grande chute, la paroi reste droite
 mur0=plan[:,None,:]-(evase*(1-droit))[:,None,:]*np.maximum(Y,0)
-# des strates inégales : épaisses ou minces, certaines débordent en vraie corniche, d'autres à peine
-_r=np.random.default_rng(7);EP=_r.uniform(4.5,10.5,40);BORDS=np.r_[-40,-40+np.cumsum(EP)];SAIL=_r.choice([.4,.9,1.5,2.5,3.4],40,p=[.25,.25,.2,.2,.1])
-def strate_y(x,y,z):return y+(bruit2(x,z,60,7)-.5)*8+x*.03
-k=np.clip(np.searchsorted(BORDS,strate_y(X,Y,Z))-1,0,39);f=(strate_y(X,Y,Z)-BORDS[k])/EP[k]
-saillie=SAIL[k]*(1-.65*poids)[:,None,:]*lis(.50,.64,f)*(1-lis(.90,1.,f))
-mur=mur0+saillie+(bruit3(14,1)-.5)*5+(bruit3(5,2)-.5)*1.4+((bruit2(x2,z2,9,21)-.5)*3.6*(1-.6*poids))[:,None,:]     # et des contreforts
-del k
-D=smax(sol[:,None,:]-Y,np.minimum(mur,bord[:,None,:]-Y),2.2)
-del f,saillie
-# ------------------------------------------------------------------ ce qu'on ajoute et ce qu'on creuse
-def coin(c,r,m=3.):
-    lo=np.maximum(((np.array(c)-np.array(r)-m-LO)/PAS).astype(int),0);hi=np.minimum(((np.array(c)+np.array(r)+m-LO)/PAS).astype(int)+2,D.shape)
-    return tuple(slice(a,b) for a,b in zip(lo,hi))
-def ell(sl,c,r,tourne=0.):
-    dx,dy,dz=X[sl]-c[0],Y[sl]-c[1],Z[sl]-c[2];co,si=math.cos(tourne),math.sin(tourne);dx,dz=dx*co+dz*si,dz*co-dx*si
-    return (1-np.sqrt((dx/r[0])**2+(dy/r[1])**2+(dz/r[2])**2))*min(r)
-ROCS=[]
-def roc(c,r,k=1.,tourne=0.,plat=None):
-    ROCS.append((np.array(c,float),np.array(r,float)));sl=coin(c,r);e=ell(sl,c,r,tourne)
-    if plat is not None:e=np.minimum(e,plat-Y[sl])
-    D[sl]=smax(D[sl],e,k)
-def vide(c,r,k=1.5,tourne=0.):
-    sl=coin(c,r);D[sl]=smin(D[sl],-ell(sl,c,r,tourne),k)
-def paroi(x,y,cote=1):
-    """z de la paroi (sud : cote = 1, nord : -1), en partant du milieu du canyon"""
-    for z in np.arange(0,62,.25)*cote+(-2 if x<-47 else ZC(x)):
-        if map_coordinates(D,[[(x-LO[0])/PAS],[(y-LO[1])/PAS],[(z-LO[2])/PAS]],order=1)[0]>0:return float(z)
-    return 62.*cote
+MILIEU=lambda x:-2 if x<-47 else ZC(x)
+exec(open('outils/canyon_parois.py').read())
 # deux blocs coincés dans le défilé, et une arche à sa sortie
 roc((-20,22,ZC(-20)),(4.6,3.6,6.8),1.2,.3);roc((-31,31,ZC(-31)),(3.2,2.6,6.),1.,-.2);roc((-44,29,ZC(-44)),(6.5,6.,11.),2.)
 # derrière la porte de l'est, l'escalier oumé qui remonte vers l'arène
@@ -116,58 +76,11 @@ while len(BLOCS)<17:
     x,z=R.uniform(-134,-50),R.uniform(-34,32);pl=float(plan_(np.array(x),np.array(z))[0])
     if pl>-5 or (CHANTIER[0]-3<x<CHANTIER[1]+3 and z>CHANTIER[2]-3) or math.hypot(x-BASSIN[0],z-BASSIN[1])<19 or capsule2(np.array(x),np.array(z),RIVIERE)<8 or abs(z-ZC(-47))<5 and x>-62 or any(math.hypot(x-a,z-b)<4 for a,_,b in PAS_):continue
     r=R.uniform(1.5,3.3)*(1.25 if pl>-12 else 1.);BLOCS.append((x,z,r));roc((x,float(sol_(np.array(x),np.array(z)))+r*.2,z),(r,r*.72,r*R.uniform(.9,1.3)),.9,R.random()*3)
-D[[0,-1]]=3;D[:,0]=3;D[:,:,[0,-1]]=3
-print('volume',D.shape,round(time.time()-t0,1))
-# ------------------------------------------------------------------ la peau
-GR=np.gradient(D,PAS)
-def lit(a,P,o=1):return map_coordinates(a,((P-LO)/PAS).T,order=o,mode='nearest')
-def dens(P):return lit(D,P)
-def normale(P):
-    n=-np.stack([lit(g,P) for g in GR],1);return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-9)
-def soleil(P,N,loin=110.):
-    """part de soleil reçue : 1 en plein jour, 0 dans l'ombre des parois ; le bord de l'ombre est doux"""
-    o=P+N*.9;v=np.ones(len(P))
-    for t in np.arange(1.5,loin,1.25):v=np.minimum(v,np.clip(-dens(o+SOLEIL*t)/(.07*t)+.5,0,1))
-    return v*(N@SOLEIL>-.05)
-def sens(v,n,f):
-    """Godot veut ses faces dans le sens des aiguilles d'une montre, vues de dehors"""
-    f=np.array(f);a,b,c=v[f[:,0]],v[f[:,1]],v[f[:,2]];k=np.einsum('ij,ij->i',np.cross(b-a,c-a),n[f].sum(1))>0;f[k]=f[k][:,[0,2,1]];return f
-def peau():
-    v,f,_,_=marching_cubes(D,0,spacing=(PAS,)*3);v=v+LO
-    # du plateau, on ne garde que le bord : le reste ne se voit jamais d'en bas
-    loin=(lit(mur0,v)>11)&(v[:,1]>30);f=f[~loin[f].all(1)]
-    u,inv=np.unique(f,return_inverse=True);v=v[u];f=inv.reshape(-1,3)
-    v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-float(os.environ.get('TRI',46000))/len(f)));v=v.astype(float)
-    n=normale(v);return v,n,sens(v,n,f)
-V,N,F=peau();print('peau',len(V),'points',len(F),'triangles',round(time.time()-t0,1))
-JOUR=soleil(V,N)
-def lueur(P,Nn):
-    """ce que la roche au soleil renvoie vers l'ombre : on regarde si l'air, au-dessus, est éclairé"""
-    o=P+Nn*1.5;s=0.
-    for h,w in((5,.3),(11,.3),(19,.25),(30,.15)):q=o+np.array([0,h,0.]);s=s+w*soleil(q,np.tile(SOLEIL,(len(q),1)),70.)*(dens(q)<0)
-    return s
-def en_bloc(P):
-    """sur un rocher posé, coincé ou suspendu : là, pas de terre"""
-    m=np.zeros(len(P),bool)
-    for c,r_ in ROCS:m|=(((P-c)/(r_+1.2))**2).sum(1)<1
-    return m
-CREUX=np.clip(-dens(V+N*2.5)/2.5,0,1)*np.clip(-dens(V+N*6.)/6.,0,1)**.5
 def humide(P):
     """près de l'eau et de la chute, tout verdit"""
     return np.clip(np.maximum(np.exp(-np.hypot(P[:,0]-BASSIN[0],P[:,2]-BASSIN[1])/26.),np.exp(-capsule2(P[:,0],P[:,2],RIVIERE)/12.))*np.exp(-np.maximum(P[:,1]-4,0)/30.)+.25*np.exp(-np.hypot(P[:,0]-CH[0],P[:,2]-CH[1])/16.),0,1)
 def frais(P):return np.clip(1.25-np.linalg.norm((P-MINE)/np.array([9.5,8.,7.]),axis=1),0,1)
-LUEUR=lueur(V,N)
-VERT=np.clip(lis(.30,.75,N[:,1])*(.14+.56*humide(V)+.30*lis(6,16,V[:,1]))+(bruit2(V[:,0],V[:,2],13,31)-.5)*.5,0,1)*(1-frais(V))*np.clip(JOUR+LUEUR*1.6+.12,0,1)   # pas de mousse dans le noir
-COUL=np.stack([JOUR,VERT,CREUX,frais(V)],1)
-# ------------------------------------------------------------------ rangement : même format que les grottes (outils/vers_godot.gd)
-BIN=bytearray();MA={};SE={}
-def range_(n,v,nr,c,u,f):
-    e={'n':len(v),'nf':len(f)}
-    for q,a,t in(('v',v,'f4'),('nr',nr,'f4'),('c',c,'f4'),('u',u,'f4'),('f',f,'i4')):e[q]=len(BIN);BIN.extend(np.ascontiguousarray(a,t).tobytes())
-    MA[n]=e
-def semis(n,plante,T):
-    SE[n]={'plante':plante,'n':len(T),'d':len(BIN)};BIN.extend(np.ascontiguousarray(T,'f4').tobytes())
-range_('roche_chutes',V,N,COUL,np.stack([LUEUR,1.-en_bloc(V)],1),F)
+exec(open('outils/canyon_peau.py').read())
 exec(open('outils/chutes_decor.py').read())
 json.dump({'maillages':MA,'semis':SE},open('/tmp/chutes.json','w'));open('/tmp/chutes.bin','wb').write(BIN)
 print('rangé',len(MA),'maillages',len(SE),'semis',round(time.time()-t0,1))

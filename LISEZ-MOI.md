@@ -614,9 +614,9 @@ Sa vie ne remonte pas quand Soren tombe. Après la victoire : la première clé 
 
 ## Les Chutes suspendues : le Défilé de l'ouest
 
-La deuxième région, à peine commencée : une seule salle pour l'instant. Son ambiance est validée.
+La deuxième région, à peine commencée : deux salles pour l'instant, le Défilé de l'ouest et les Terrasses (section suivante). Son ambiance est validée.
 
-**Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Les Chutes** de l'écran de départ. La porte de l'ouest, vers les Terrasses, reste fermée.
+**Comment on y va.** Dans l'aventure : après la Fouisseuse, on monte l'escalier de l'ouest de l'arène, on passe sous l'arche, et l'escalier des Oumé s'enfonce sous la dune (l'écran devient noir le temps de descendre). On arrive derrière la porte de l'est du défilé ; le même escalier ramène à l'arène. Pour l'essayer tout de suite : le bouton **Les Chutes** de l'écran de départ. La porte de l'ouest, au bout de la rivière, mène aux Terrasses (l'écran devient noir le temps de passer).
 
 **L'idée.** L'inverse des dunes : un canyon vertical, humide, vivant et lumineux, mais muet. La grande cascade est arrêtée net, ses éclaboussures et ses gouttes restent en l'air. Ce qui est figé ne bouge plus du tout ; le peu qui vit encore (l'eau du bassin, les plantes, les toiles) se remarque.
 
@@ -627,7 +627,7 @@ La deuxième région, à peine commencée : une seule salle pour l'instant. Son 
 - **les rochers suspendus** : le coup de mine des pirates a arraché un pan de paroi, et les blocs sont restés en l'air. Ils font un escalier jusqu'à la **corniche des séchoirs**, où les toiles des Oumé pendent encore (recoin) ;
 - **le chantier de la Main Noire**, au pied de la paroi sud, et le fil de mine qui court jusqu'à la plaie ;
 - **derrière la chute** : on passe de chaque côté des filets d'eau, jusqu'à une alcôve et une cache avec une réserve d'énergie (recoin) ;
-- **l'ancien chemin des Oumé** : des dalles dans le sable, puis des pas dans la rivière, jusqu'à la porte des Terrasses (fermée).
+- **l'ancien chemin des Oumé** : des dalles dans le sable, puis des pas dans la rivière, jusqu'à la porte des Terrasses.
 
 **Qui s'y trouve.** Quatre dynamiteurs de la Main Noire sur leur chantier, que les pirates ont nivelé : un fait sa ronde, un travaille au pied de la paroi, deux traînent près du conteneur, et un drone veille au-dessus de l'échafaudage. Ils se battent comme ceux des dunes (abris, contournement, grenades). Une volée de bêtes de falaise est arrêtée en plein virage au-dessus du bassin ; sept autres, bien vivantes, tournent haut dans le cirque et battent des ailes de temps en temps (`scripts/voliers.gd`).
 
@@ -640,12 +640,13 @@ La deuxième région, à peine commencée : une seule salle pour l'instant. Son 
 | Pour changer | Où |
 |---|---|
 | La forme du canyon, la chute, les rochers, la corniche | `outils/chutes.py` (un volume qu'on creuse et qu'on remplit, comme les grottes) |
-| Les plantes et leur nombre, la volée, l'eau figée, les séchoirs, les buttes du fond | `outils/chutes_decor.py` |
-| Les portes, le chemin, le chantier et ses pirates, les jarres, les rais, le ciel, la brume | `outils/chutes_scene.py` |
+| La volée figée, l'eau figée, les séchoirs, les buttes du fond | `outils/chutes_decor.py` |
+| Les portes, le chemin, le chantier et ses pirates, les jarres, les rais | `outils/chutes_scene.py` |
+| Ce qui sert à toutes les salles des Chutes : strates, lumière calculée, plantes, ciel, brume | `outils/canyon_*.py` (voir plus bas) |
 | Les couleurs de la roche, la mousse, l'ombre | `shaders/canyon.gdshader` |
 | L'eau arrêtée | `shaders/eau_figee.gdshader` |
 | Le ciel | `shaders/ciel_chutes.gdshader` |
-| Le vent, les mines au loin, l'eau où l'on patauge | `scripts/chutes.gd` |
+| Le vent, les mines au loin, l'eau où l'on patauge, l'arrivée par une porte | `scripts/canyon.gd` (le même pour toutes les salles des Chutes) |
 
 Pour refaire la salle :
 
@@ -656,6 +657,54 @@ godot --headless -s outils/habits.gd -- chutes
 ```
 
 La deuxième commande ne doit pas être lancée avec `--headless` : sans vrai moteur d'image, les semis de plantes sont enregistrés vides. Si le chantier change de place ou de forme, refaire aussi la carte des pirates : `godot --headless -s outils/carte.gd`.
+
+**Les outils communs aux salles des Chutes.** Chaque salle a son fichier (`outils/chutes.py`, `outils/terrasses.py`) qui dessine son plan, puis appelle dans l'ordre :
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `outils/canyon_base.py` | la grille, les bruits, les mélanges doux, la direction de l'étoile |
+| `outils/canyon_parois.py` | les strates et leurs saillies, puis le volume de roche ; `CALME` (0 à 1) rend la roche plus droite là où elle est taillée |
+| `outils/canyon_peau.py` | la peau de la roche, sa lumière calculée d'avance, où pousse la mousse ; `TRIANGLES` règle sa finesse, `VERT_HAUT` et `VERT_MAX` la verdure |
+| `outils/canyon_flore.py` | les modèles de plantes et leur semis, les toiles, l'eau figée, les buttes du fond ; `DENSITE` et `LIANES` règlent leur nombre |
+| `outils/canyon_scene.py` | la scène : roche, plantes, ciel, brume, étoile |
+
+Une salle de plus dans les Chutes, c'est donc un fichier de plan, un fichier de scène, et une ligne dans `SCENES` et `NOMS` de `scripts/region.gd`.
+
+## Les Chutes suspendues : les Terrasses
+
+La deuxième salle des Chutes : les cultures et les séchoirs des Oumé, en gradins. C'est un lieu sans ennemi, fait pour se promener et fouiller.
+
+**Comment on y va.** Par la porte de l'ouest du Défilé, en suivant la rivière. Pour l'essayer tout de suite : le bouton **Les Terrasses** de l'écran de départ.
+
+**L'idée.** Tout est resté en place, et il n'y a plus personne : les toiles sur leurs cadres, les cuves de teinture avec la couleur séchée au fond, les lits dans les maisons, les rangs de cultures que personne n'entretient. L'eau des rigoles s'est arrêtée entre deux gradins.
+
+**Ce qu'on y trouve :**
+
+- **la promenade**, au bord de la rivière : l'ancienne allée dallée, les cuves des teinturiers, deux rangs de séchoirs, deux gardiens de pierre ; un filet d'or part de la porte et mène au premier escalier ;
+- **les cinq gradins**, au sud, en plein soleil : sur chacun, des séchoirs, des rangs de cultures à moitié disparus, un muret au bord. On monte de l'un à l'autre par un escalier, tantôt à l'est, tantôt à l'ouest. Trois rigoles descendent d'un gradin à l'autre ; derrière la petite cascade arrêtée du deuxième gradin, une niche avec un éclat de mémoire (recoin) ;
+- **les maisons**, au nord, à l'ombre : huit pièces creusées dans la paroi, sur deux corniches reliées par des escaliers taillés dans la roche. La corniche du haut est cassée : il faut sauter pour atteindre la dernière maison, où attend une réserve d'énergie (recoin). De grands cercles gravés luisent sur la paroi ;
+- **le pont** et le **trou d'eau** (on y perd pied), au milieu ;
+- **le gouffre**, à l'ouest : le sol s'arrête, la rivière aussi. Qui tombe reprend au bord, avec un peu d'énergie en moins ;
+- **trois portes fermées**, pour la suite : le Grand Vide (tout en haut des gradins, à l'ouest), l'escalier des Bassins du bas (au bord du gouffre), et la porte blindée du chantier du Boutefeu (sur la berge nord, sous l'étendard).
+
+**Les couleurs et la lumière.** Les mêmes que le Défilé. Les gradins sont au soleil, les maisons dans l'ombre bleue. Sur les gradins, la mousse reste en plaques sombres le long des rigoles : tout verts, ils faisaient une pelouse.
+
+| Pour changer | Où |
+|---|---|
+| Le plan : rivière, gradins (hauteur `H_T`, profondeur `L_T`, nombre `N_T`), corniches, maisons, gouffre, rigoles, escaliers | `outils/terrasses.py` |
+| Les rangs de cultures, les cascades arrêtées, les séchoirs (et combien portent une toile) | `outils/terrasses.py`, après l'appel de `canyon_flore.py` |
+| Les portes, l'allée, les cuves, les murets, les lits, les objets cachés, les cercles gravés, les rais | `outils/terrasses_scene.py` |
+| Où l'on reprend après une chute | les deux salles `te1` et `te2`, dans `outils/terrasses_scene.py` |
+
+Pour refaire la salle (la deuxième commande sans `--headless`, comme pour le Défilé) :
+
+```
+python3 outils/terrasses.py
+godot -s outils/vers_godot.gd -- /tmp/terrasses.json /tmp/terrasses.bin scenes/region/terrasses/
+godot --headless -s outils/habits.gd -- terrasses
+```
+
+Une chose à savoir : la peau qui porte ombre est faite ici à partir du volume entier. Une peau plus grossière coupait les angles des gradins et les mettait à l'ombre.
 
 ## Les salles d'épreuve oumées
 

@@ -11,7 +11,7 @@ B(g,'Linteau',(19.5,21.7),(y0+4.6,y0+7.6),(zc-5.6,zc+5.6),PALE)
 for i in range(8):B(g,'Marche',(21.6+i*1.15,22.75+i*1.15),(y0-1.2,y0+.5*(i+1)),(zc-2.3,zc+2.3),PALE)
 B(g,'LisereDore',(21.6,21.75),(y0+.5,y0+.54),(zc-2.3,zc+2.3),DORE)
 O.append(f'[node name="VersLArene" type="Node3D" parent="{g}"]\ntransform = {tr(27.2,y0+4.2,zc)}\nscript = ExtResource("passage")\ntaille = Vector3(2.4, 9, 6)\nvers = "arene"\ncode = "ar1"\nentree = "chutes"\n')
-O.append(f'[node name="Arrivee" type="Marker3D" parent="."]\ntransform = {tr(16.5,terre(16.5,float(ZC(16.5)))+.15,float(ZC(16.5)))}\n')
+O.append(f'[node name="Arrivee_arene" type="Marker3D" parent="."]\ntransform = {tr(16.5,terre(16.5,float(ZC(16.5)))+.15,float(ZC(16.5)))}\nmetadata/lacet = 1.5708\n')
 # --- la corniche des séchoirs
 g=BL.groupe('CH3_Sechoirs');B(g,'Dalle',(-95.2,-72.8),(13.6,14.06),(ZF+.3,max(ZD-.3,ZF+3.4)),PALE);B(g,'LisereDore',(-78.4,-74.6),(14.06,14.1),(ZF+.5,ZF+.78),DORE)
 for x in(-89.6,-79.):B(g,'Banc',(x-1.3,x+1.3),(14.06,14.52),(ZD-1.5,ZD-.75),PALE)
@@ -28,8 +28,9 @@ BL.panneau(g,-110,y0+1.,zw-6,'Un chantier de la Main Noire. Ils minent la paroi 
 # --- la porte de l'ouest, vers les terrasses
 g=BL.groupe('CH5_PorteDesTerrasses');zc=float(ZG(-146.))
 for s in(-1,1):B(g,'Jambage',(-147.3,-145.1),(-5,7.2),(min(zc+s*2.6,zc+s*7.),max(zc+s*2.6,zc+s*7.)),PALE)
-B(g,'Linteau',(-147.3,-145.1),(5.2,8.6),(zc-7.,zc+7.),PALE);B(g,'PorteDesTerrasses',(-146.6,-145.8),(-4,5.2),(zc-2.6,zc+2.6),FERME)
-BL.panneau(g,-141,-1.,zc,'La porte des Terrasses est fermée. La suite des Chutes reste à construire.',5)
+B(g,'Linteau',(-147.3,-145.1),(5.2,8.6),(zc-7.,zc+7.),PALE)
+O.append(f'[node name="VersLesTerrasses" type="Node3D" parent="{g}"]\ntransform = {tr(-148.2,.5,zc)}\nscript = ExtResource("passage")\ntaille = Vector3(2.4, 9, 5.2)\nvers = "terrasses"\ncode = "te1"\nentree = "defile"\n')
+O.append(f'[node name="Arrivee_terrasses" type="Marker3D" parent="."]\ntransform = {tr(-141.8,EAU-.75,zc)}\nmetadata/lacet = -1.5708\n')
 # --- l'ancien chemin des Oumé : des dalles claires dans le sable, puis des pas dans la rivière, jusqu'à la porte de l'ouest
 g=BL.groupe('CH2_CheminOume');rr=np.random.default_rng(12)
 def le_long(pts,pas):
@@ -102,119 +103,13 @@ def extra(ch):
 def paroi_y(x):return YC+3.4+1.2*math.sin(x*.4)+(MINE[1]-6-YC-3.4)*lis(-80,-61,x)
 STY={'CH1':dict(genre='oume',propre=1),'CH2':dict(genre='oume',propre=1,dens=.4),'CH3':dict(genre='oume',propre=1,dens=1.3),'CH4':dict(genre='camp',dens=1.4),'CH5':dict(genre='oume',propre=1),'':dict(genre='oume',propre=1)}
 ha.habiller('chutes',terre,STY,extra)
-# ------------------------------------------------------------------ la scène
-def base(axe_y):
-    """repère dont l'axe y suit une direction donnée"""
-    y=np.array(axe_y,float);y/=np.linalg.norm(y);x=np.cross(y,[0,0,1.]);x/=np.linalg.norm(x);z=np.cross(x,y);return x,y,z
-def tr3(b,o):x,y,z=b;return 'Transform3D(%s, %.3f, %.3f, %.3f)'%(', '.join('%.4f'%v for v in(x[0],y[0],z[0],x[1],y[1],z[1],x[2],y[2],z[2])),*o)
-RES_=''.join(f'[ext_resource type="{"MultiMesh" if n in SE else "ArrayMesh"}" path="res://scenes/region/chutes/{n}.res" id="x_{n}"]\n' for n in list(MA)+list(SE) if n not in MODELES and n!='perle')
-S=[]
-S.append('[node name="Roche" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Roche"]\ncast_shadow = 0\nmesh = ExtResource("x_roche_chutes")\nmaterial_override = SubResource("mcanyon")\n')
-S.append('[node name="Lointain" type="MeshInstance3D" parent="."]\ncast_shadow = 0\nmesh = ExtResource("x_roche_loin")\nmaterial_override = SubResource("mloin")\n')
-S.append('[node name="Chute" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Chute"]\ncast_shadow = 0\nmesh = ExtResource("x_fige_chute")\nmaterial_override = SubResource("mfige")\n')
-S.append('[node name="Embruns" type="MeshInstance3D" parent="."]\ncast_shadow = 0\nmesh = ExtResource("x_fige_embruns")\nmaterial_override = SubResource("mfige")\n')
-S.append('[node name="Perles" type="MultiMeshInstance3D" parent="."]\ncast_shadow = 0\nmultimesh = ExtResource("x_perles")\nmaterial_override = SubResource("mfige")\n')
-S.append('[node name="Sechoirs" type="MeshInstance3D" parent="."]\nmesh = ExtResource("x_sechoirs")\nmaterial_override = SubResource("mtoiles")\n')
-S.append('[node name="Flore" type="Node3D" parent="."]\n')
-for n,(plante,nb) in SEMES.items():
-    c=np.frombuffer(bytes(BIN[SE[n]['d']:SE[n]['d']+nb*64]),'f4').reshape(-1,16)[:,9:12];demi=float(np.linalg.norm(c.max(0)-c.min(0))/2)
-    S.append(f'[node name="{n}" type="MultiMeshInstance3D" parent="Flore"]\ncast_shadow = 0\nmultimesh = ExtResource("x_{n}")\nmaterial_override = SubResource("mflore")\nvisibility_range_end = {PORTEE[plante]+demi:.0f}\n')
-for n in VOLEE:S.append(f'[node name="{n}" type="MultiMeshInstance3D" parent="Flore"]\ncast_shadow = 0\nmultimesh = ExtResource("x_{n}")\nmaterial_override = SubResource("mflore")\n')
-S.append(f'[node name="Voliers" type="Node3D" parent="."]\ntransform = {tr(-96,31,4)}\nscript = ExtResource("voliers")\n')
-S.append(f'[node name="Eau" type="MeshInstance3D" parent="."]\ntransform = {tr(-116,EAU,-15)}\nscript = ExtResource("eau")\ntaille = Vector2(100, 70)\nfond = Vector3(0.03, 0.36, 0.44)\nreflet = Vector3(0.30, 0.78, 0.76)\ndessin = true\n')
+S_PLUS=[]
+S_PLUS.append(f'[node name="Voliers" type="Node3D" parent="."]\ntransform = {tr(-96,31,4)}\nscript = ExtResource("voliers")\n')
+S_PLUS.append(f'[node name="Eau" type="MeshInstance3D" parent="."]\ntransform = {tr(-116,EAU,-15)}\nscript = ExtResource("eau")\ntaille = Vector2(100, 70)\nfond = Vector3(0.03, 0.36, 0.44)\nreflet = Vector3(0.30, 0.78, 0.76)\ndessin = true\n')
 # les rais : ils passent par-dessus le bord nord et traversent le cirque, devant la paroi à l'ombre
 for i,(x,z,q,fo) in enumerate(((-66,6,4.2,.075),(-84,12,5.5,.07),(-100,3,3.6,.08),(-112,14,4.6,.065),(-56,16,3.,.07),(-124,6,3.4,.06),(-76,-2,2.6,.065))):
     L=(64-terre(x,z))/SOLEIL[1];p=np.array([x,terre(x,z),z])+SOLEIL*L/2
-    S.append(f'[node name="Rai{i+1}" type="MeshInstance3D" parent="."]\ntransform = {tr3(base(SOLEIL),p)}\nscript = ExtResource("rai")\nrayon = {q}\nhauteur = {L:.1f}\nforce = {fo}\nteinte = Color(1, 0.9, 0.66, 1)\n')
-# la lumière part le long de -z : son axe z regarde l'étoile
-lx=np.cross([0,1.,0],SOLEIL);lx/=np.linalg.norm(lx);ly=np.cross(SOLEIL,lx)
-ENT=f'''[gd_scene format=3]
-
-[ext_resource type="Script" path="res://scripts/chutes.gd" id="region"]
-[ext_resource type="Script" path="res://scripts/bloc.gd" id="bloc"]
-[ext_resource type="Script" path="res://scripts/panneau.gd" id="panneau"]
-[ext_resource type="Script" path="res://scripts/salle.gd" id="salle"]
-[ext_resource type="Script" path="res://scripts/roche.gd" id="roche"]
-[ext_resource type="Script" path="res://scripts/eau.gd" id="eau"]
-[ext_resource type="Script" path="res://scripts/rai.gd" id="rai"]
-[ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
-[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
-[ext_resource type="Script" path="res://scripts/voliers.gd" id="voliers"]
-[ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
-[ext_resource type="PackedScene" path="res://scenes/region/chutes_habits.scn" id="habits"]
-[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
-[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
-[ext_resource type="Shader" path="res://shaders/canyon.gdshader" id="scanyon"]
-[ext_resource type="Shader" path="res://shaders/eau_figee.gdshader" id="sfige"]
-[ext_resource type="Shader" path="res://shaders/flore.gdshader" id="sflore"]
-[ext_resource type="Shader" path="res://shaders/ciel_chutes.gdshader" id="sciel"]
-[ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
-[ext_resource type="Texture2D" path="res://modeles/facettes.png" id="facettes"]
-{RES_}
-[sub_resource type="ShaderMaterial" id="mcanyon"]
-shader = ExtResource("scanyon")
-shader_parameter/grain = ExtResource("grain")
-shader_parameter/facettes = ExtResource("facettes")
-shader_parameter/eau = {EAU}
-
-[sub_resource type="ShaderMaterial" id="mloin"]
-shader = ExtResource("scanyon")
-shader_parameter/grain = ExtResource("grain")
-shader_parameter/facettes = ExtResource("facettes")
-shader_parameter/loin = 1.0
-
-[sub_resource type="ShaderMaterial" id="mfige"]
-shader = ExtResource("sfige")
-
-[sub_resource type="ShaderMaterial" id="mflore"]
-shader = ExtResource("sflore")
-
-[sub_resource type="ShaderMaterial" id="mtoiles"]
-shader = ExtResource("sflore")
-shader_parameter/seme = false
-shader_parameter/lumiere = Vector3(1.0, 0.93, 0.8)
-
-[sub_resource type="ShaderMaterial" id="mciel"]
-shader = ExtResource("sciel")
-shader_parameter/grain = ExtResource("grain")
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("mciel")
-radiance_size = 2
-
-[sub_resource type="Environment" id="env"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.56, 0.64, 0.86, 1)
-ambient_light_energy = 0.56
-tonemap_mode = 0
-fog_enabled = true
-fog_light_color = Color(0.66, 0.76, 0.8, 1)
-fog_density = 0.0032
-fog_sky_affect = 0.0
-
-[node name="Chutes" type="Node3D"]
-script = ExtResource("region")
-
-[node name="Environnement" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
-
-[node name="Etoile" type="DirectionalLight3D" parent="."]
-transform = {tr3((lx,ly,SOLEIL),(0,80,0))}
-light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 0.7
-shadow_enabled = true
-shadow_bias = 0.06
-directional_shadow_mode = 1
-directional_shadow_pancake_size = 60.0
-directional_shadow_max_distance = 80.0
-
-'''
-noms=re.findall(r'\[node name="([^"]+)".*? parent="([^"]+)"','\n'.join(S+O));double={n for n in noms if noms.count(n)>1};assert not double,double
-open('scenes/region/chutes.tscn','w').write(ENT+'\n'.join(S)+'\n'+'\n'.join(O)+f'''
-[node name="Joueur" parent="." instance=ExtResource("joueur")]
-transform = {tr(*DEPART)}
-
-[node name="HUD" parent="." instance=ExtResource("hud")]
-''');json.dump(dict(ZF=ZF,ZD=ZD,ZW=ZW,YC=YC,CHZ=CHZ,LEVRE=LEVRE,depart=DEPART,cache=CACHE,pas=PAS_),open('/tmp/chutes_reperes.json','w'));print('reperes ZF %.1f ZD %.1f ZW %.1f YC %.1f CHZ %.1f LEVRE %.1f'%(ZF,ZD,ZW,YC,CHZ,LEVRE),'depart',DEPART,'cache',CACHE);print('scène',sum(l.count('[node ') for l in S+O),'noeuds',round(time.time()-t0,1))
+    S_PLUS.append(f'[node name="Rai{i+1}" type="MeshInstance3D" parent="."]\ntransform = {tr3(base(SOLEIL),p)}\nscript = ExtResource("rai")\nrayon = {q}\nhauteur = {L:.1f}\nforce = {fo}\nteinte = Color(1, 0.9, 0.66, 1)\n')
+NOM='Chutes'
+exec(open('outils/canyon_scene.py').read())
+json.dump(dict(ZF=ZF,ZD=ZD,ZW=ZW,YC=YC,CHZ=CHZ,LEVRE=LEVRE,depart=DEPART,cache=CACHE,pas=PAS_),open('/tmp/chutes_reperes.json','w'));print('reperes ZF %.1f ZD %.1f ZW %.1f YC %.1f CHZ %.1f LEVRE %.1f'%(ZF,ZD,ZW,YC,CHZ,LEVRE),'depart',DEPART,'cache',CACHE)

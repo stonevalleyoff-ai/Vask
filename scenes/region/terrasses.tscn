@@ -1,0 +1,3017 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/canyon.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/bloc.gd" id="bloc"]
+[ext_resource type="Script" path="res://scripts/panneau.gd" id="panneau"]
+[ext_resource type="Script" path="res://scripts/salle.gd" id="salle"]
+[ext_resource type="Script" path="res://scripts/roche.gd" id="roche"]
+[ext_resource type="Script" path="res://scripts/eau.gd" id="eau"]
+[ext_resource type="Script" path="res://scripts/rai.gd" id="rai"]
+[ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/voliers.gd" id="voliers"]
+[ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
+[ext_resource type="PackedScene" path="res://scenes/region/terrasses_habits.scn" id="habits"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="Shader" path="res://shaders/canyon.gdshader" id="scanyon"]
+[ext_resource type="Shader" path="res://shaders/eau_figee.gdshader" id="sfige"]
+[ext_resource type="Shader" path="res://shaders/flore.gdshader" id="sflore"]
+[ext_resource type="Shader" path="res://shaders/ciel_chutes.gdshader" id="sciel"]
+[ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
+[ext_resource type="Texture2D" path="res://modeles/facettes.png" id="facettes"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/terrasses/roche_terrasses.res" id="x_roche_terrasses"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/terrasses/fige_embruns.res" id="x_fige_embruns"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/terrasses/sechoirs.res" id="x_sechoirs"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/terrasses/roche_loin.res" id="x_roche_loin"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_-1_1.res" id="x_herbe_-1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_0_1.res" id="x_herbe_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_0_2.res" id="x_herbe_0_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_0_3.res" id="x_herbe_0_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_1_1.res" id="x_herbe_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_1_2.res" id="x_herbe_1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_1_3.res" id="x_herbe_1_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_2_1.res" id="x_herbe_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_2_2.res" id="x_herbe_2_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_2_3.res" id="x_herbe_2_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_2_4.res" id="x_herbe_2_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_3_1.res" id="x_herbe_3_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_3_2.res" id="x_herbe_3_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_3_3.res" id="x_herbe_3_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_3_4.res" id="x_herbe_3_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_4_1.res" id="x_herbe_4_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_4_2.res" id="x_herbe_4_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_4_3.res" id="x_herbe_4_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_4_4.res" id="x_herbe_4_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_5_1.res" id="x_herbe_5_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/herbe_5_2.res" id="x_herbe_5_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_-1_1.res" id="x_fougere_-1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_0_1.res" id="x_fougere_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_0_3.res" id="x_fougere_0_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_1_1.res" id="x_fougere_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_1_2.res" id="x_fougere_1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_1_3.res" id="x_fougere_1_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_2_1.res" id="x_fougere_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_2_2.res" id="x_fougere_2_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_2_3.res" id="x_fougere_2_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_3_1.res" id="x_fougere_3_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_3_2.res" id="x_fougere_3_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_3_3.res" id="x_fougere_3_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_4_1.res" id="x_fougere_4_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_4_2.res" id="x_fougere_4_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fougere_4_3.res" id="x_fougere_4_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_-1_1.res" id="x_buisson_-1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_0_0.res" id="x_buisson_0_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_0_1.res" id="x_buisson_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_1_0.res" id="x_buisson_1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_1_1.res" id="x_buisson_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_1_2.res" id="x_buisson_1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_2_0.res" id="x_buisson_2_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/buisson_2_1.res" id="x_buisson_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_-1_1.res" id="x_coussin_-1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_0_1.res" id="x_coussin_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_0_2.res" id="x_coussin_0_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_0_3.res" id="x_coussin_0_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_1_1.res" id="x_coussin_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_1_2.res" id="x_coussin_1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_1_3.res" id="x_coussin_1_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_2_1.res" id="x_coussin_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_2_2.res" id="x_coussin_2_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_2_3.res" id="x_coussin_2_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_3_1.res" id="x_coussin_3_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_3_2.res" id="x_coussin_3_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_3_3.res" id="x_coussin_3_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_4_1.res" id="x_coussin_4_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_4_2.res" id="x_coussin_4_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_4_3.res" id="x_coussin_4_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_5_1.res" id="x_coussin_5_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/coussin_5_2.res" id="x_coussin_5_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_0_2.res" id="x_fleur_0_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_0_3.res" id="x_fleur_0_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_1_1.res" id="x_fleur_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_1_2.res" id="x_fleur_1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_1_3.res" id="x_fleur_1_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_1_4.res" id="x_fleur_1_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_2_1.res" id="x_fleur_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_2_2.res" id="x_fleur_2_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_2_3.res" id="x_fleur_2_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_2_4.res" id="x_fleur_2_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_3_2.res" id="x_fleur_3_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_3_3.res" id="x_fleur_3_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_3_4.res" id="x_fleur_3_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_4_2.res" id="x_fleur_4_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_4_3.res" id="x_fleur_4_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_4_4.res" id="x_fleur_4_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/fleur_5_2.res" id="x_fleur_5_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/jonc_0_1.res" id="x_jonc_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/jonc_1_1.res" id="x_jonc_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/jonc_2_1.res" id="x_jonc_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/jonc_3_1.res" id="x_jonc_3_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/jonc_4_1.res" id="x_jonc_4_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/jonc_5_1.res" id="x_jonc_5_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/souche_-1_0.res" id="x_souche_-1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/souche_0_0.res" id="x_souche_0_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/souche_0_1.res" id="x_souche_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/souche_1_0.res" id="x_souche_1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/souche_1_1.res" id="x_souche_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/souche_2_0.res" id="x_souche_2_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/souche_2_1.res" id="x_souche_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/arbuste_-1_0.res" id="x_arbuste_-1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/arbuste_0_1.res" id="x_arbuste_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/arbuste_1_1.res" id="x_arbuste_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/arbuste_1_2.res" id="x_arbuste_1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/arbuste_2_1.res" id="x_arbuste_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/arbuste_2_2.res" id="x_arbuste_2_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/nid_-1_1.res" id="x_nid_-1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/nid_-1_2.res" id="x_nid_-1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/nid_1_3.res" id="x_nid_1_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/nid_2_3.res" id="x_nid_2_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/nid_3_2.res" id="x_nid_3_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/nid_3_3.res" id="x_nid_3_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/nid_4_2.res" id="x_nid_4_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_-1_0.res" id="x_caillou_-1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_0_0.res" id="x_caillou_0_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_0_1.res" id="x_caillou_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_1_0.res" id="x_caillou_1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_1_2.res" id="x_caillou_1_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_1_4.res" id="x_caillou_1_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_2_0.res" id="x_caillou_2_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_2_2.res" id="x_caillou_2_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_2_3.res" id="x_caillou_2_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_2_4.res" id="x_caillou_2_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_3_0.res" id="x_caillou_3_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_3_1.res" id="x_caillou_3_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_3_2.res" id="x_caillou_3_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_3_3.res" id="x_caillou_3_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_3_4.res" id="x_caillou_3_4"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_4_0.res" id="x_caillou_4_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_4_1.res" id="x_caillou_4_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_4_2.res" id="x_caillou_4_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_4_3.res" id="x_caillou_4_3"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_5_0.res" id="x_caillou_5_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_5_1.res" id="x_caillou_5_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillou_5_2.res" id="x_caillou_5_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_-1_0.res" id="x_liane_-1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_-1_1.res" id="x_liane_-1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_0_0.res" id="x_liane_0_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_0_1.res" id="x_liane_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_1_0.res" id="x_liane_1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_1_1.res" id="x_liane_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_2_0.res" id="x_liane_2_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/liane_2_1.res" id="x_liane_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_-1_0.res" id="x_pendante_-1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_-1_1.res" id="x_pendante_-1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_0_0.res" id="x_pendante_0_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_0_1.res" id="x_pendante_0_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_1_0.res" id="x_pendante_1_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_1_1.res" id="x_pendante_1_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_2_0.res" id="x_pendante_2_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/pendante_2_1.res" id="x_pendante_2_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/caillous.res" id="x_caillous"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_coussin_0.res" id="x_rang_coussin_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_coussin_1.res" id="x_rang_coussin_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_coussin_2.res" id="x_rang_coussin_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_herbe_0.res" id="x_rang_herbe_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_herbe_1.res" id="x_rang_herbe_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_herbe_2.res" id="x_rang_herbe_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_fougere_0.res" id="x_rang_fougere_0"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_fougere_1.res" id="x_rang_fougere_1"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/rang_fougere_2.res" id="x_rang_fougere_2"]
+[ext_resource type="MultiMesh" path="res://scenes/region/terrasses/perles.res" id="x_perles"]
+
+[sub_resource type="ShaderMaterial" id="mcanyon"]
+shader = ExtResource("scanyon")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/facettes = ExtResource("facettes")
+shader_parameter/eau = -2.25
+
+[sub_resource type="ShaderMaterial" id="mloin"]
+shader = ExtResource("scanyon")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/facettes = ExtResource("facettes")
+shader_parameter/loin = 1.0
+
+[sub_resource type="ShaderMaterial" id="mfige"]
+shader = ExtResource("sfige")
+
+[sub_resource type="ShaderMaterial" id="mflore"]
+shader = ExtResource("sflore")
+
+[sub_resource type="ShaderMaterial" id="mtoiles"]
+shader = ExtResource("sflore")
+shader_parameter/seme = false
+shader_parameter/lumiere = Vector3(1.0, 0.93, 0.8)
+
+[sub_resource type="ShaderMaterial" id="mciel"]
+shader = ExtResource("sciel")
+shader_parameter/grain = ExtResource("grain")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("mciel")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.56, 0.64, 0.86, 1)
+ambient_light_energy = 0.56
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.66, 0.76, 0.8, 1)
+fog_density = 0.0032
+fog_sky_affect = 0.0
+
+[node name="Terrasses" type="Node3D"]
+script = ExtResource("region")
+nom_zone = "terrasses"
+niveau_eau = -2.25
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Etoile" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.9766, -0.1767, 0.1222, 0.0000, 0.5689, 0.8224, -0.2149, 0.8032, -0.5557, 0.000, 80.000, 0.000)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 0.7
+shadow_enabled = true
+shadow_bias = 0.06
+directional_shadow_mode = 1
+directional_shadow_pancake_size = 60.0
+directional_shadow_max_distance = 80.0
+
+[node name="Roche" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_terrasses")
+material_override = SubResource("mcanyon")
+
+[node name="Lointain" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("x_roche_loin")
+material_override = SubResource("mloin")
+
+[node name="Embruns" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("x_fige_embruns")
+material_override = SubResource("mfige")
+
+[node name="Perles" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = ExtResource("x_perles")
+material_override = SubResource("mfige")
+
+[node name="Sechoirs" type="MeshInstance3D" parent="."]
+mesh = ExtResource("x_sechoirs")
+material_override = SubResource("mtoiles")
+
+[node name="Flore" type="Node3D" parent="."]
+
+[node name="herbe_-1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_-1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 67
+
+[node name="herbe_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 65
+
+[node name="herbe_0_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_0_2")
+material_override = SubResource("mflore")
+visibility_range_end = 59
+
+[node name="herbe_0_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_0_3")
+material_override = SubResource("mflore")
+visibility_range_end = 59
+
+[node name="herbe_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 69
+
+[node name="herbe_1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 77
+
+[node name="herbe_1_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_1_3")
+material_override = SubResource("mflore")
+visibility_range_end = 84
+
+[node name="herbe_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 69
+
+[node name="herbe_2_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_2_2")
+material_override = SubResource("mflore")
+visibility_range_end = 76
+
+[node name="herbe_2_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_2_3")
+material_override = SubResource("mflore")
+visibility_range_end = 85
+
+[node name="herbe_2_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_2_4")
+material_override = SubResource("mflore")
+visibility_range_end = 68
+
+[node name="herbe_3_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_3_1")
+material_override = SubResource("mflore")
+visibility_range_end = 69
+
+[node name="herbe_3_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_3_2")
+material_override = SubResource("mflore")
+visibility_range_end = 73
+
+[node name="herbe_3_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_3_3")
+material_override = SubResource("mflore")
+visibility_range_end = 82
+
+[node name="herbe_3_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_3_4")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="herbe_4_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_4_1")
+material_override = SubResource("mflore")
+visibility_range_end = 66
+
+[node name="herbe_4_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_4_2")
+material_override = SubResource("mflore")
+visibility_range_end = 64
+
+[node name="herbe_4_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_4_3")
+material_override = SubResource("mflore")
+visibility_range_end = 76
+
+[node name="herbe_4_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_4_4")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="herbe_5_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_5_1")
+material_override = SubResource("mflore")
+visibility_range_end = 56
+
+[node name="herbe_5_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_herbe_5_2")
+material_override = SubResource("mflore")
+visibility_range_end = 54
+
+[node name="fougere_-1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_-1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 84
+
+[node name="fougere_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 88
+
+[node name="fougere_0_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_0_3")
+material_override = SubResource("mflore")
+visibility_range_end = 76
+
+[node name="fougere_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 93
+
+[node name="fougere_1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 97
+
+[node name="fougere_1_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_1_3")
+material_override = SubResource("mflore")
+visibility_range_end = 96
+
+[node name="fougere_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 81
+
+[node name="fougere_2_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_2_2")
+material_override = SubResource("mflore")
+visibility_range_end = 89
+
+[node name="fougere_2_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_2_3")
+material_override = SubResource("mflore")
+visibility_range_end = 92
+
+[node name="fougere_3_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_3_1")
+material_override = SubResource("mflore")
+visibility_range_end = 84
+
+[node name="fougere_3_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_3_2")
+material_override = SubResource("mflore")
+visibility_range_end = 87
+
+[node name="fougere_3_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_3_3")
+material_override = SubResource("mflore")
+visibility_range_end = 85
+
+[node name="fougere_4_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_4_1")
+material_override = SubResource("mflore")
+visibility_range_end = 88
+
+[node name="fougere_4_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_4_2")
+material_override = SubResource("mflore")
+visibility_range_end = 85
+
+[node name="fougere_4_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fougere_4_3")
+material_override = SubResource("mflore")
+visibility_range_end = 80
+
+[node name="buisson_-1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_-1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 120
+
+[node name="buisson_0_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_0_0")
+material_override = SubResource("mflore")
+visibility_range_end = 145
+
+[node name="buisson_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 168
+
+[node name="buisson_1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 151
+
+[node name="buisson_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 171
+
+[node name="buisson_1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 120
+
+[node name="buisson_2_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_2_0")
+material_override = SubResource("mflore")
+visibility_range_end = 130
+
+[node name="buisson_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_buisson_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 165
+
+[node name="coussin_-1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_-1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 89
+
+[node name="coussin_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 93
+
+[node name="coussin_0_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_0_2")
+material_override = SubResource("mflore")
+visibility_range_end = 80
+
+[node name="coussin_0_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_0_3")
+material_override = SubResource("mflore")
+visibility_range_end = 100
+
+[node name="coussin_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 95
+
+[node name="coussin_1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 103
+
+[node name="coussin_1_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_1_3")
+material_override = SubResource("mflore")
+visibility_range_end = 100
+
+[node name="coussin_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 96
+
+[node name="coussin_2_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_2_2")
+material_override = SubResource("mflore")
+visibility_range_end = 102
+
+[node name="coussin_2_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_2_3")
+material_override = SubResource("mflore")
+visibility_range_end = 111
+
+[node name="coussin_3_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_3_1")
+material_override = SubResource("mflore")
+visibility_range_end = 88
+
+[node name="coussin_3_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_3_2")
+material_override = SubResource("mflore")
+visibility_range_end = 91
+
+[node name="coussin_3_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_3_3")
+material_override = SubResource("mflore")
+visibility_range_end = 107
+
+[node name="coussin_4_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_4_1")
+material_override = SubResource("mflore")
+visibility_range_end = 92
+
+[node name="coussin_4_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_4_2")
+material_override = SubResource("mflore")
+visibility_range_end = 90
+
+[node name="coussin_4_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_4_3")
+material_override = SubResource("mflore")
+visibility_range_end = 102
+
+[node name="coussin_5_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_5_1")
+material_override = SubResource("mflore")
+visibility_range_end = 83
+
+[node name="coussin_5_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_coussin_5_2")
+material_override = SubResource("mflore")
+visibility_range_end = 80
+
+[node name="fleur_0_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_0_2")
+material_override = SubResource("mflore")
+visibility_range_end = 53
+
+[node name="fleur_0_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_0_3")
+material_override = SubResource("mflore")
+visibility_range_end = 58
+
+[node name="fleur_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="fleur_1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 76
+
+[node name="fleur_1_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_1_3")
+material_override = SubResource("mflore")
+visibility_range_end = 84
+
+[node name="fleur_1_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_1_4")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="fleur_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 61
+
+[node name="fleur_2_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_2_2")
+material_override = SubResource("mflore")
+visibility_range_end = 76
+
+[node name="fleur_2_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_2_3")
+material_override = SubResource("mflore")
+visibility_range_end = 84
+
+[node name="fleur_2_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_2_4")
+material_override = SubResource("mflore")
+visibility_range_end = 68
+
+[node name="fleur_3_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_3_2")
+material_override = SubResource("mflore")
+visibility_range_end = 74
+
+[node name="fleur_3_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_3_3")
+material_override = SubResource("mflore")
+visibility_range_end = 81
+
+[node name="fleur_3_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_3_4")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="fleur_4_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_4_2")
+material_override = SubResource("mflore")
+visibility_range_end = 68
+
+[node name="fleur_4_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_4_3")
+material_override = SubResource("mflore")
+visibility_range_end = 73
+
+[node name="fleur_4_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_4_4")
+material_override = SubResource("mflore")
+visibility_range_end = 54
+
+[node name="fleur_5_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_fleur_5_2")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="jonc_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_jonc_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 73
+
+[node name="jonc_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_jonc_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 81
+
+[node name="jonc_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_jonc_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 76
+
+[node name="jonc_3_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_jonc_3_1")
+material_override = SubResource("mflore")
+visibility_range_end = 75
+
+[node name="jonc_4_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_jonc_4_1")
+material_override = SubResource("mflore")
+visibility_range_end = 86
+
+[node name="jonc_5_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_jonc_5_1")
+material_override = SubResource("mflore")
+visibility_range_end = 79
+
+[node name="souche_-1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_-1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 110
+
+[node name="souche_0_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_0_0")
+material_override = SubResource("mflore")
+visibility_range_end = 121
+
+[node name="souche_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 110
+
+[node name="souche_1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 139
+
+[node name="souche_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 128
+
+[node name="souche_2_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_2_0")
+material_override = SubResource("mflore")
+visibility_range_end = 110
+
+[node name="souche_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_souche_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 124
+
+[node name="arbuste_-1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_-1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 260
+
+[node name="arbuste_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 312
+
+[node name="arbuste_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 306
+
+[node name="arbuste_1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 260
+
+[node name="arbuste_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 288
+
+[node name="arbuste_2_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_arbuste_2_2")
+material_override = SubResource("mflore")
+visibility_range_end = 261
+
+[node name="nid_-1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_-1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 60
+
+[node name="nid_-1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_-1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 60
+
+[node name="nid_1_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_1_3")
+material_override = SubResource("mflore")
+visibility_range_end = 72
+
+[node name="nid_2_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_2_3")
+material_override = SubResource("mflore")
+visibility_range_end = 71
+
+[node name="nid_3_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_3_2")
+material_override = SubResource("mflore")
+visibility_range_end = 60
+
+[node name="nid_3_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_3_3")
+material_override = SubResource("mflore")
+visibility_range_end = 74
+
+[node name="nid_4_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_nid_4_2")
+material_override = SubResource("mflore")
+visibility_range_end = 60
+
+[node name="caillou_-1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_-1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 51
+
+[node name="caillou_0_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_0_0")
+material_override = SubResource("mflore")
+visibility_range_end = 65
+
+[node name="caillou_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 77
+
+[node name="caillou_1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 61
+
+[node name="caillou_1_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_1_2")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="caillou_1_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_1_4")
+material_override = SubResource("mflore")
+visibility_range_end = 53
+
+[node name="caillou_2_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_2_0")
+material_override = SubResource("mflore")
+visibility_range_end = 65
+
+[node name="caillou_2_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_2_2")
+material_override = SubResource("mflore")
+visibility_range_end = 64
+
+[node name="caillou_2_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_2_3")
+material_override = SubResource("mflore")
+visibility_range_end = 77
+
+[node name="caillou_2_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_2_4")
+material_override = SubResource("mflore")
+visibility_range_end = 50
+
+[node name="caillou_3_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_3_0")
+material_override = SubResource("mflore")
+visibility_range_end = 78
+
+[node name="caillou_3_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_3_1")
+material_override = SubResource("mflore")
+visibility_range_end = 75
+
+[node name="caillou_3_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_3_2")
+material_override = SubResource("mflore")
+visibility_range_end = 63
+
+[node name="caillou_3_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_3_3")
+material_override = SubResource("mflore")
+visibility_range_end = 54
+
+[node name="caillou_3_4" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_3_4")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="caillou_4_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_4_0")
+material_override = SubResource("mflore")
+visibility_range_end = 55
+
+[node name="caillou_4_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_4_1")
+material_override = SubResource("mflore")
+visibility_range_end = 50
+
+[node name="caillou_4_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_4_2")
+material_override = SubResource("mflore")
+visibility_range_end = 83
+
+[node name="caillou_4_3" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_4_3")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="caillou_5_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_5_0")
+material_override = SubResource("mflore")
+visibility_range_end = 52
+
+[node name="caillou_5_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_5_1")
+material_override = SubResource("mflore")
+visibility_range_end = 87
+
+[node name="caillou_5_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillou_5_2")
+material_override = SubResource("mflore")
+visibility_range_end = 84
+
+[node name="liane_-1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_-1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 187
+
+[node name="liane_-1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_-1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 169
+
+[node name="liane_0_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_0_0")
+material_override = SubResource("mflore")
+visibility_range_end = 185
+
+[node name="liane_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 191
+
+[node name="liane_1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 188
+
+[node name="liane_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 176
+
+[node name="liane_2_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_2_0")
+material_override = SubResource("mflore")
+visibility_range_end = 198
+
+[node name="liane_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_liane_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 199
+
+[node name="pendante_-1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_-1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 108
+
+[node name="pendante_-1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_-1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 106
+
+[node name="pendante_0_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_0_0")
+material_override = SubResource("mflore")
+visibility_range_end = 135
+
+[node name="pendante_0_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_0_1")
+material_override = SubResource("mflore")
+visibility_range_end = 115
+
+[node name="pendante_1_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_1_0")
+material_override = SubResource("mflore")
+visibility_range_end = 130
+
+[node name="pendante_1_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_1_1")
+material_override = SubResource("mflore")
+visibility_range_end = 92
+
+[node name="pendante_2_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_2_0")
+material_override = SubResource("mflore")
+visibility_range_end = 131
+
+[node name="pendante_2_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_pendante_2_1")
+material_override = SubResource("mflore")
+visibility_range_end = 120
+
+[node name="caillous" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_caillous")
+material_override = SubResource("mflore")
+visibility_range_end = 76
+
+[node name="rang_coussin_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_coussin_0")
+material_override = SubResource("mflore")
+visibility_range_end = 108
+
+[node name="rang_coussin_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_coussin_1")
+material_override = SubResource("mflore")
+visibility_range_end = 108
+
+[node name="rang_coussin_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_coussin_2")
+material_override = SubResource("mflore")
+visibility_range_end = 108
+
+[node name="rang_herbe_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_herbe_0")
+material_override = SubResource("mflore")
+visibility_range_end = 78
+
+[node name="rang_herbe_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_herbe_1")
+material_override = SubResource("mflore")
+visibility_range_end = 79
+
+[node name="rang_herbe_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_herbe_2")
+material_override = SubResource("mflore")
+visibility_range_end = 78
+
+[node name="rang_fougere_0" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_fougere_0")
+material_override = SubResource("mflore")
+visibility_range_end = 102
+
+[node name="rang_fougere_1" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_fougere_1")
+material_override = SubResource("mflore")
+visibility_range_end = 103
+
+[node name="rang_fougere_2" type="MultiMeshInstance3D" parent="Flore"]
+cast_shadow = 0
+multimesh = ExtResource("x_rang_fougere_2")
+material_override = SubResource("mflore")
+visibility_range_end = 103
+
+[node name="Voliers" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.000, 36.000, 16.000)
+script = ExtResource("voliers")
+
+[node name="Eau" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -55.500, -2.250, -14.000)
+script = ExtResource("eau")
+taille = Vector2(173.0, 62)
+fond = Vector3(0.03, 0.36, 0.44)
+reflet = Vector3(0.30, 0.78, 0.76)
+dessin = true
+
+[node name="Rai1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9891, 0.1222, 0.0817, -0.1470, 0.8224, 0.5496, 0.0000, -0.5557, 0.8314, -35.578, 34.250, -0.101)
+script = ExtResource("rai")
+rayon = 4.6
+hauteur = 72.4
+force = 0.07
+teinte = Color(1, 0.9, 0.66, 1)
+
+[node name="Rai2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9891, 0.1222, 0.0817, -0.1470, 0.8224, 0.5496, 0.0000, -0.5557, 0.8314, -60.247, 38.750, 18.939)
+script = ExtResource("rai")
+rayon = 5.5
+hauteur = 61.4
+force = 0.065
+teinte = Color(1, 0.9, 0.66, 1)
+
+[node name="Rai3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9891, 0.1222, 0.0817, -0.1470, 0.8224, 0.5496, 0.0000, -0.5557, 0.8314, -83.912, 36.500, 7.419)
+script = ExtResource("rai")
+rayon = 4.0
+hauteur = 66.9
+force = 0.07
+teinte = Color(1, 0.9, 0.66, 1)
+
+[node name="Rai4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9891, 0.1222, 0.0817, -0.1470, 0.8224, 0.5496, 0.0000, -0.5557, 0.8314, -104.581, 41.000, 28.459)
+script = ExtResource("rai")
+rayon = 5.0
+hauteur = 55.9
+force = 0.06
+teinte = Color(1, 0.9, 0.66, 1)
+
+[node name="Rai5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9891, 0.1222, 0.0817, -0.1470, 0.8224, 0.5496, 0.0000, -0.5557, 0.8314, -22.581, 41.000, 24.459)
+script = ExtResource("rai")
+rayon = 3.6
+hauteur = 55.9
+force = 0.065
+teinte = Color(1, 0.9, 0.66, 1)
+
+[node name="Rai6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9891, 0.1222, 0.0817, -0.1470, 0.8224, 0.5496, 0.0000, -0.5557, 0.8314, -72.916, 43.250, 35.980)
+script = ExtResource("rai")
+rayon = 3.0
+hauteur = 50.5
+force = 0.06
+teinte = Color(1, 0.9, 0.66, 1)
+
+[node name="Rai7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9891, 0.1222, 0.0817, -0.1470, 0.8224, 0.5496, 0.0000, -0.5557, 0.8314, -7.243, 32.000, -15.622)
+script = ExtResource("rai")
+rayon = 3.4
+hauteur = 77.8
+force = 0.06
+teinte = Color(1, 0.9, 0.66, 1)
+
+[node name="TE1_PorteDuDefile" type="Node3D" parent="."]
+
+[node name="Jambage" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 22.300, 1.100, -10.611)
+script = ExtResource("bloc")
+taille = Vector3(2.2, 12.2, 4.4)
+matiere = 1
+nu = true
+
+[node name="Jambage2" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 22.300, 1.100, -1.011)
+script = ExtResource("bloc")
+taille = Vector3(2.2, 12.2, 4.4)
+matiere = 1
+nu = true
+
+[node name="Linteau" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 22.300, 6.900, -5.811)
+script = ExtResource("bloc")
+taille = Vector3(2.2, 3.4, 14)
+matiere = 1
+nu = true
+
+[node name="VersLeDefile" type="Node3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 25.600, 0.500, -5.811)
+script = ExtResource("passage")
+taille = Vector3(2.4, 9, 5.2)
+vers = "chutes"
+code = "ch1"
+entree = "terrasses"
+
+[node name="Arrivee_defile" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 15.400, -1.800, -5.811)
+metadata/lacet = 1.5708
+
+[node name="Pas" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(-0.962, 0, 0.2732, 0, 1, -0, -0.2732, -0, -0.962, 19.400, -2.710, -5.811)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.48, 1.3)
+matiere = 1
+nu = true
+
+[node name="Pas2" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(-0.9901, -0, -0.1404, 0, 1, -0, 0.1404, -0, -0.9901, 16.325, -2.710, -6.205)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.48, 1.3)
+matiere = 1
+nu = true
+
+[node name="Pas3" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(-0.9512, 0, 0.3085, 0, 1, -0, -0.3085, -0, -0.9512, 13.250, -2.710, -6.598)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.48, 1.3)
+matiere = 1
+nu = true
+
+[node name="Pas4" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(-0.9918, 0, 0.1277, 0, 1, -0, -0.1277, -0, -0.9918, 10.164, -2.710, -6.639)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.48, 1.3)
+matiere = 1
+nu = true
+
+[node name="Pas5" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(-0.9997, 0, 0.0257, 0, 1, -0, -0.0257, -0, -0.9997, 7.070, -2.710, -6.440)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.48, 1.3)
+matiere = 1
+nu = true
+
+[node name="Pas6" type="StaticBody3D" parent="TE1_PorteDuDefile"]
+transform = Transform3D(-0.8726, -0, -0.4884, 0, 1, -0, 0.4884, -0, -0.8726, 4.413, -2.710, -5.109)
+script = ExtResource("bloc")
+taille = Vector3(1.5, 1.48, 1.3)
+matiere = 1
+nu = true
+
+[node name="TE3_Promenade" type="Node3D" parent="."]
+
+[node name="Voyant" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.8654, -0, -0.501, 0, 1, -0, 0.501, -0, -0.8654, -0.500, -0.080, -0.500)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant2" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.8654, -0, -0.501, 0, 1, -0, 0.501, -0, -0.8654, -2.404, -0.080, 0.602)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant3" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.8654, -0, -0.501, 0, 1, -0, 0.501, -0, -0.8654, -4.308, -0.080, 1.705)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant4" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(0.7074, 0, 0.7068, 0, 1, -0, -0.7068, 0, 0.7074, -4.308, -0.078, 1.705)
+script = ExtResource("bloc")
+taille = Vector3(0.4, 0.245, 0.4)
+matiere = 2
+nu = true
+
+[node name="Voyant5" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.8654, -0, -0.501, 0, 1, -0, 0.501, -0, -0.8654, -6.212, -0.080, 2.807)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant6" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.8654, -0, -0.501, 0, 1, -0, 0.501, -0, -0.8654, -8.116, -0.080, 3.909)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant7" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9285, -0, -0.3714, 0, 1, -0, 0.3714, -0, -0.9285, -10.021, -0.080, 5.008)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant8" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9285, -0, -0.3714, 0, 1, -0, 0.3714, -0, -0.9285, -12.064, -0.080, 5.826)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant9" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9285, -0, -0.3714, 0, 1, -0, 0.3714, -0, -0.9285, -14.106, -0.080, 6.643)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant10" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(0.7074, 0, 0.7068, 0, 1, -0, -0.7068, 0, 0.7074, -14.106, -0.078, 6.643)
+script = ExtResource("bloc")
+taille = Vector3(0.4, 0.245, 0.4)
+matiere = 2
+nu = true
+
+[node name="Voyant11" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9285, -0, -0.3714, 0, 1, -0, 0.3714, -0, -0.9285, -16.149, -0.080, 7.460)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant12" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9285, -0, -0.3714, 0, 1, -0, 0.3714, -0, -0.9285, -18.192, -0.080, 8.277)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant13" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9398, -0, -0.3417, 0, 1, -0, 0.3417, -0, -0.9398, -20.249, -0.080, 9.054)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Voyant14" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9398, -0, -0.3417, 0, 1, -0, 0.3417, -0, -0.9398, -22.317, -0.080, 9.806)
+script = ExtResource("bloc")
+taille = Vector3(2.32, 0.24, 0.09)
+matiere = 2
+nu = true
+
+[node name="Dalle" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9701, -0, -0.2429, 0, 1, -0, 0.2429, -0, -0.9701, -30.231, -0.115, 6.238)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9905, -0, -0.1374, 0, 1, -0, 0.1374, -0, -0.9905, -30.231, 0.090, 6.238)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle2" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9936, -0, -0.1127, 0, 1, -0, 0.1127, -0, -0.9936, -35.585, -0.115, 6.597)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle3" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9996, 0, 0.028, 0, 1, -0, -0.028, -0, -0.9996, -38.060, -0.115, 7.180)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore2" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.999, -0, -0.04435, 0, 1, -0, 0.04435, -0, -0.999, -38.060, 0.090, 7.180)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle4" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9968, -0, -0.07997, 0, 1, -0, 0.07997, -0, -0.9968, -43.168, -0.115, 7.304)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle5" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9922, 0, 0.1248, 0, 1, -0, -0.1248, -0, -0.9922, -48.740, -0.115, 7.036)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle6" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9999, 0, 0.01392, 0, 1, -0, -0.01392, -0, -0.9999, -51.341, -0.115, 6.647)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle7" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9656, 0, 0.2602, 0, 1, -0, -0.2602, -0, -0.9656, -54.422, -0.115, 6.441)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore3" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9929, 0, 0.119, 0, 1, -0, -0.119, -0, -0.9929, -54.422, 0.090, 6.441)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle8" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9987, -0, -0.05073, 0, 1, -0, 0.05073, -0, -0.9987, -86.439, -0.115, 6.431)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore4" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9933, -0, -0.1157, 0, 1, -0, 0.1157, -0, -0.9933, -86.439, 0.090, 6.431)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle9" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9941, -0, -0.1085, 0, 1, -0, 0.1085, -0, -0.9941, -88.888, -0.115, 6.766)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle10" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9987, 0, 0.05183, 0, 1, -0, -0.05183, -0, -0.9987, -91.699, -0.115, 7.004)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle11" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9916, -0, -0.1293, 0, 1, -0, 0.1293, -0, -0.9916, -94.538, -0.115, 6.903)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore5" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9973, -0, -0.07357, 0, 1, -0, 0.07357, -0, -0.9973, -94.538, 0.090, 6.903)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle12" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9922, -0, -0.1247, 0, 1, -0, 0.1247, -0, -0.9922, -97.272, -0.115, 6.915)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle13" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9969, -0, -0.07841, 0, 1, -0, 0.07841, -0, -0.9969, -100.172, -0.115, 6.982)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle14" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9991, -0, -0.04304, 0, 1, -0, 0.04304, -0, -0.9991, -102.355, -0.115, 6.835)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore6" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9972, 0, 0.0744, 0, 1, -0, -0.0744, -0, -0.9972, -102.355, 0.090, 6.835)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle15" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9859, 0, 0.1671, 0, 1, -0, -0.1671, -0, -0.9859, -105.584, -0.115, 6.616)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle16" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9709, 0, 0.2393, 0, 1, -0, -0.2393, -0, -0.9709, -110.813, -0.115, 6.390)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore7" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9933, 0, 0.1159, 0, 1, -0, -0.1159, -0, -0.9933, -110.813, 0.090, 6.390)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle17" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9965, 0, 0.08417, 0, 1, -0, -0.08417, -0, -0.9965, -113.263, -0.115, 6.131)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle18" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.977, 0, 0.2132, 0, 1, -0, -0.2132, -0, -0.977, -116.248, -0.115, 5.931)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle19" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9988, 0, 0.04939, 0, 1, -0, -0.04939, -0, -0.9988, -118.975, -0.115, 5.138)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="LisereDore8" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9941, 0, 0.1082, 0, 1, -0, -0.1082, -0, -0.9941, -118.975, 0.090, 5.138)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 0.04, 0.14)
+matiere = 2
+nu = true
+
+[node name="Dalle20" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9986, -0, -0.05351, 0, 1, -0, 0.05351, -0, -0.9986, -121.462, -0.115, 5.335)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Dalle21" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(-0.9873, 0, 0.1586, 0, 1, -0, -0.1586, -0, -0.9873, -123.970, -0.115, 4.888)
+script = ExtResource("bloc")
+taille = Vector3(2.1, 0.37, 1.5)
+matiere = 1
+nu = true
+
+[node name="Statue" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -21.000, 1.650, 6.600)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 3.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Statue2" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.600, 1.650, 6.600)
+script = ExtResource("bloc")
+taille = Vector3(1.6, 3.3, 1.6)
+matiere = 1
+nu = true
+
+[node name="Colonne" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -6.000, 2.100, 9.600)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 5, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -58.000, 0.900, -1.000)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 2.6, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne3" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -96.000, 2.400, 1.500)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 5.6, 0.9)
+matiere = 1
+nu = true
+
+[node name="Colonne4" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -126.000, 1.500, 9.000)
+script = ExtResource("bloc")
+taille = Vector3(0.9, 3.8, 0.9)
+matiere = 1
+nu = true
+
+[node name="Banc" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -44.000, 0.230, 10.750)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 0.46, 0.7)
+matiere = 1
+nu = true
+
+[node name="Banc2" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -88.000, 0.230, 10.750)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 0.46, 0.7)
+matiere = 1
+nu = true
+
+[node name="Banc3" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.000, 0.230, 10.750)
+script = ExtResource("bloc")
+taille = Vector3(2.6, 0.46, 0.7)
+matiere = 1
+nu = true
+
+[node name="Muret" type="StaticBody3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -140.500, 0.300, 5.621)
+script = ExtResource("bloc")
+taille = Vector3(0.6, 1.2, 10.76)
+matiere = 1
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -64.000, 0.600, 5.000)
+script = ExtResource("panneau")
+texte = "Les cuves des teinturiers. La couleur a séché au fond."
+rayon = 5
+
+[node name="Panneau2" type="Marker3D" parent="TE3_Promenade"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -137.000, 0.600, 4.000)
+script = ExtResource("panneau")
+texte = "La rivière tombait ici vers les Bassins du bas. Elle s'est arrêtée en route."
+rayon = 6
+
+[node name="TE5_Pont" type="Node3D" parent="."]
+
+[node name="Tablier" type="StaticBody3D" parent="TE5_Pont"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -50.000, 0.200, -11.871)
+script = ExtResource("bloc")
+taille = Vector3(3.2, 0.6, 15.2)
+matiere = 1
+nu = true
+
+[node name="Parapet" type="StaticBody3D" parent="TE5_Pont"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -51.450, 0.825, -11.871)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.65, 14.4)
+matiere = 1
+nu = true
+
+[node name="Parapet2" type="StaticBody3D" parent="TE5_Pont"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -48.550, 0.825, -11.871)
+script = ExtResource("bloc")
+taille = Vector3(0.3, 0.65, 14.4)
+matiere = 1
+nu = true
+
+[node name="TE2_Gradins" type="Node3D" parent="."]
+
+[node name="Marche" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -24.500, -0.050, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -25.500, 0.200, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche3" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -26.500, 0.450, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche4" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -27.500, 0.700, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche5" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -28.500, 0.950, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche6" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -29.500, 1.200, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche7" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -30.500, 1.450, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche8" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -31.500, 1.700, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche9" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -32.500, 1.950, 11.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="LisereDore" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -24.500, 0.520, 9.675)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.04, 0.15)
+matiere = 2
+nu = true
+
+[node name="Marche10" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -111.500, 4.450, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche11" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -110.500, 4.700, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche12" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -109.500, 4.950, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche13" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.500, 5.200, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche14" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -107.500, 5.450, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche15" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -106.500, 5.700, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche16" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -105.500, 5.950, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche17" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -104.500, 6.200, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche18" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -103.500, 6.450, 20.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="LisereDore2" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -111.500, 5.020, 18.675)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.04, 0.15)
+matiere = 2
+nu = true
+
+[node name="Marche19" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -30.500, 8.950, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche20" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -31.500, 9.200, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche21" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -32.500, 9.450, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche22" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -33.500, 9.700, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche23" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.500, 9.950, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche24" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -35.500, 10.200, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche25" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -36.500, 10.450, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche26" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -37.500, 10.700, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche27" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -38.500, 10.950, 29.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="LisereDore3" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -30.500, 9.520, 27.675)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.04, 0.15)
+matiere = 2
+nu = true
+
+[node name="Marche28" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -105.500, 13.450, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche29" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -104.500, 13.700, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche30" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -103.500, 13.950, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche31" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -102.500, 14.200, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche32" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -101.500, 14.450, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche33" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -100.500, 14.700, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche34" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -99.500, 14.950, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche35" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.500, 15.200, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche36" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -97.500, 15.450, 38.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="LisereDore4" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -105.500, 14.020, 36.675)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.04, 0.15)
+matiere = 2
+nu = true
+
+[node name="Marche37" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -42.500, 17.950, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche38" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -43.500, 18.200, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche39" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -44.500, 18.450, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche40" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -45.500, 18.700, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche41" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.500, 18.950, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche42" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -47.500, 19.200, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche43" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -48.500, 19.450, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche44" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -49.500, 19.700, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.6, 3.2)
+matiere = 1
+nu = true
+
+[node name="Marche45" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -50.500, 19.950, 47.200)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.1, 3.2)
+matiere = 1
+nu = true
+
+[node name="LisereDore5" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -42.500, 18.520, 45.675)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.04, 0.15)
+matiere = 2
+nu = true
+
+[node name="Muret" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -102.000, 4.625, 13.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret2" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -86.000, 4.625, 13.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret3" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -78.000, 4.625, 13.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret4" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -62.000, 4.625, 13.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret5" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -54.000, 4.625, 13.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret6" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.000, 4.625, 13.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret7" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -62.000, 9.125, 22.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret8" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -54.000, 9.125, 22.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret9" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.000, 9.125, 22.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret10" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -22.000, 9.125, 22.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret11" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -118.000, 13.625, 31.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret12" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -86.000, 13.625, 31.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret13" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -62.000, 13.625, 31.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret14" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -54.000, 13.625, 31.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret15" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.000, 13.625, 31.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret16" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -22.000, 13.625, 31.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret17" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -86.000, 18.125, 40.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret18" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -78.000, 18.125, 40.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret19" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -62.000, 18.125, 40.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret20" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -54.000, 18.125, 40.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret21" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.000, 18.125, 40.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret22" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -102.000, 22.625, 49.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret23" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -94.000, 22.625, 49.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret24" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -86.000, 22.625, 49.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret25" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -78.000, 22.625, 49.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Muret26" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -62.000, 22.625, 49.275)
+script = ExtResource("bloc")
+taille = Vector3(7.6, 0.85, 0.65)
+matiere = 1
+nu = true
+
+[node name="Bordure" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.400, 4.420, 16.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure2" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.600, 4.420, 16.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure3" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.400, 8.920, 25.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure4" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.600, 8.920, 25.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure5" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.400, 13.420, 34.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure6" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.600, 13.420, 34.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure7" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.400, 17.920, 43.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure8" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.600, 17.920, 43.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure9" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.400, 22.420, 52.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure10" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -69.600, 22.420, 52.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure11" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.400, 4.420, 16.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure12" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -107.600, 4.420, 16.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure13" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.400, 8.920, 25.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure14" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -107.600, 8.920, 25.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure15" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.400, 13.420, 34.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure16" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -107.600, 13.420, 34.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure17" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.400, 17.920, 43.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure18" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -107.600, 17.920, 43.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure19" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -108.400, 22.420, 52.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure20" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -107.600, 22.420, 52.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure21" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.400, 4.420, 16.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure22" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -33.600, 4.420, 16.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure23" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.400, 8.920, 25.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure24" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -33.600, 8.920, 25.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure25" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.400, 13.420, 34.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure26" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -33.600, 13.420, 34.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure27" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.400, 17.920, 43.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure28" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -33.600, 17.920, 43.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure29" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -34.400, 22.420, 52.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="Bordure30" type="StaticBody3D" parent="TE2_Gradins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -33.600, 22.420, 52.500)
+script = ExtResource("bloc")
+taille = Vector3(0.2, 0.44, 8)
+matiere = 1
+nu = true
+
+[node name="TE4_PorteDuGrandVide" type="Node3D" parent="."]
+
+[node name="Jambage" type="StaticBody3D" parent="TE4_PorteDuGrandVide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -118.300, 24.950, 57.300)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.5, 2.2)
+matiere = 1
+nu = true
+
+[node name="Jambage2" type="StaticBody3D" parent="TE4_PorteDuGrandVide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -113.700, 24.950, 57.300)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 5.5, 2.2)
+matiere = 1
+nu = true
+
+[node name="Linteau" type="StaticBody3D" parent="TE4_PorteDuGrandVide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.000, 27.800, 57.300)
+script = ExtResource("bloc")
+taille = Vector3(5.4, 1.4, 2.2)
+matiere = 1
+nu = true
+
+[node name="PorteDuGrandVide" type="StaticBody3D" parent="TE4_PorteDuGrandVide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.000, 24.650, 57.150)
+script = ExtResource("bloc")
+taille = Vector3(3.8, 4.9, 0.7)
+matiere = 7
+
+[node name="Panneau" type="Marker3D" parent="TE4_PorteDuGrandVide"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.000, 23.100, 53.000)
+script = ExtResource("panneau")
+texte = "La porte du Grand Vide. Cette zone reste à construire."
+rayon = 5
+
+[node name="TE7_EscalierDesBassins" type="Node3D" parent="."]
+
+[node name="Colonne" type="StaticBody3D" parent="TE7_EscalierDesBassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -138.800, 1.600, 2.600)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Colonne2" type="StaticBody3D" parent="TE7_EscalierDesBassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -138.800, 1.600, 7.400)
+script = ExtResource("bloc")
+taille = Vector3(0.8, 4, 0.8)
+matiere = 1
+nu = true
+
+[node name="Linteau" type="StaticBody3D" parent="TE7_EscalierDesBassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -138.800, 4.000, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.8, 6)
+matiere = 1
+nu = true
+
+[node name="PorteDesBassins" type="StaticBody3D" parent="TE7_EscalierDesBassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -138.800, 1.800, 5.000)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 3.6, 4)
+matiere = 7
+
+[node name="Panneau" type="Marker3D" parent="TE7_EscalierDesBassins"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -135.300, 0.600, 5.000)
+script = ExtResource("panneau")
+texte = "L'escalier des Bassins du bas. Cette zone reste à construire."
+rayon = 5
+
+[node name="TE8_PorteDuChantier" type="Node3D" parent="."]
+
+[node name="Cadre" type="StaticBody3D" parent="TE8_PorteDuChantier"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -124.000, 2.668, -25.815)
+script = ExtResource("bloc")
+taille = Vector3(6, 5.8, 1.9)
+matiere = 4
+nu = true
+
+[node name="PorteDuChantier" type="StaticBody3D" parent="TE8_PorteDuChantier"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -124.000, 2.168, -24.690)
+script = ExtResource("bloc")
+taille = Vector3(4, 4.4, 0.35)
+matiere = 7
+
+[node name="Panneau" type="Marker3D" parent="TE8_PorteDuChantier"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -124.000, 0.968, -20.765)
+script = ExtResource("panneau")
+texte = "Une porte blindée de la Main Noire. Derrière, le chantier du Boutefeu. Cette zone reste à construire."
+rayon = 6
+
+[node name="TE6_Maisons" type="Node3D" parent="."]
+
+[node name="Marche" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -26.500, 4.200, -29.305)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 2.6)
+matiere = 1
+nu = true
+
+[node name="Marche2" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -25.500, 3.700, -29.094)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 2.6)
+matiere = 1
+nu = true
+
+[node name="Marche3" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -24.500, 3.200, -28.895)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 2.6)
+matiere = 1
+nu = true
+
+[node name="Marche4" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -23.500, 2.700, -28.707)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 2.6)
+matiere = 1
+nu = true
+
+[node name="Marche5" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -22.500, 2.200, -28.530)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 2.6)
+matiere = 1
+nu = true
+
+[node name="Marche6" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -21.500, 1.700, -28.363)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.6, 2.6)
+matiere = 1
+nu = true
+
+[node name="Marche7" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -49.500, 8.350, -36.182)
+script = ExtResource("bloc")
+taille = Vector3(1, 7.3, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche8" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -48.500, 8.100, -35.965)
+script = ExtResource("bloc")
+taille = Vector3(1, 6.8, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche9" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -47.500, 7.850, -35.738)
+script = ExtResource("bloc")
+taille = Vector3(1, 6.3, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche10" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.500, 7.600, -35.502)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.8, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche11" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -45.500, 7.350, -35.259)
+script = ExtResource("bloc")
+taille = Vector3(1, 5.3, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche12" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -44.500, 7.100, -35.009)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.8, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche13" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -43.500, 6.850, -34.753)
+script = ExtResource("bloc")
+taille = Vector3(1, 4.3, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche14" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -42.500, 6.600, -34.492)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.8, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche15" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -41.500, 6.350, -34.227)
+script = ExtResource("bloc")
+taille = Vector3(1, 3.3, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche16" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -40.500, 6.100, -33.958)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.8, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche17" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -39.500, 5.850, -33.688)
+script = ExtResource("bloc")
+taille = Vector3(1, 2.3, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche18" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -38.500, 5.600, -33.415)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.8, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche19" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -37.500, 5.350, -33.142)
+script = ExtResource("bloc")
+taille = Vector3(1, 1.3, 1.9)
+matiere = 1
+nu = true
+
+[node name="Marche20" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -36.500, 5.100, -32.870)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.8, 1.9)
+matiere = 1
+nu = true
+
+[node name="Jambage" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -31.750, 6.150, -31.315)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage2" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -29.250, 6.150, -31.315)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -30.500, 7.750, -31.315)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -31.700, 5.225, -36.290)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Jambage3" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -56.250, 6.150, -37.210)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage4" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -53.750, 6.150, -37.210)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau2" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -55.000, 7.750, -37.210)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit2" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -53.800, 5.225, -42.185)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Jambage5" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -68.250, 6.150, -38.099)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage6" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -65.750, 6.150, -38.099)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau3" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -67.000, 7.750, -38.099)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit3" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -68.200, 5.225, -43.074)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Jambage7" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -85.250, 6.150, -35.854)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage8" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -82.750, 6.150, -35.854)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau4" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -84.000, 7.750, -35.854)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit4" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -82.800, 5.225, -40.829)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Jambage9" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -101.250, 6.150, -31.915)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage10" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -98.750, 6.150, -31.915)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau5" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -100.000, 7.750, -31.915)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit5" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -101.200, 5.225, -36.890)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Jambage11" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -57.250, 13.150, -38.054)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage12" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -54.750, 13.150, -38.054)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau6" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -56.000, 14.750, -38.054)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit6" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -54.800, 12.225, -43.029)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Jambage13" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -71.250, 13.150, -38.709)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage14" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -68.750, 13.150, -38.709)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau7" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.000, 14.750, -38.709)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit7" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -71.200, 12.225, -43.684)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Jambage15" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -91.250, 13.150, -35.061)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Jambage16" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -88.750, 13.150, -35.061)
+script = ExtResource("bloc")
+taille = Vector3(0.5, 2.7, 0.85)
+matiere = 1
+nu = true
+
+[node name="Linteau8" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -90.000, 14.750, -35.061)
+script = ExtResource("bloc")
+taille = Vector3(3, 0.5, 0.85)
+matiere = 1
+nu = true
+
+[node name="Lit8" type="StaticBody3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -88.800, 12.225, -40.036)
+script = ExtResource("bloc")
+taille = Vector3(1, 0.45, 1.9)
+matiere = 3
+nu = true
+
+[node name="Panneau" type="Marker3D" parent="TE6_Maisons"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -67.000, 5.600, -36.424)
+script = ExtResource("panneau")
+texte = "Les maisons sont vides, mais rien n'est rangé. Ils comptaient revenir."
+rayon = 4
+
+[node name="Salles" type="Node3D" parent="."]
+
+[node name="TE1B" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -90.000, 13.750, -38.736)
+script = ExtResource("salle")
+code = "te1b"
+nom = "La maison du haut"
+taille = Vector3(6.6, 4.5, 8.5)
+depart = Vector3(-90.0, 12.100, -37.985857186790106)
+lacet = 0.0
+fond = -30.0
+conseil = ""
+secret = true
+
+[node name="TE1C" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.000, 10.550, 33.500)
+script = ExtResource("salle")
+code = "te1c"
+nom = "Derrière la rigole"
+taille = Vector3(5.6, 4.1, 5.2)
+depart = Vector3(-70.0, 9.100, 32.9)
+lacet = 0.0
+fond = -30.0
+conseil = ""
+secret = true
+
+[node name="TE2" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -144.000, -16.000, -8.800)
+script = ExtResource("salle")
+code = "te2"
+nom = "Le bord du gouffre"
+taille = Vector3(64, 48, 42.4)
+depart = Vector3(-124.0, 0.100, 6.0)
+lacet = 1.57
+fond = -7.0
+conseil = "La rivière s'arrête au bord"
+
+[node name="TE1" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -71.000, 16.000, 10.000)
+script = ExtResource("salle")
+code = "te1"
+nom = "Les Terrasses"
+taille = Vector3(210, 112, 148)
+depart = Vector3(15.4, -1.800, -5.811427414639108)
+lacet = 1.57
+fond = -9.0
+conseil = "Monte les gradins"
+
+[node name="Objets" type="Node3D" parent="."]
+
+[node name="ReserveMaison" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -89.800, 12.100, -40.186)
+genre = 0
+texte = "Réserve d'énergie : 20 points de plus, pour toujours."
+
+[node name="EclatRigole" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -70.000, 9.100, 34.100)
+genre = 6
+texte = "Éclat de mémoire oumé."
+
+[node name="Pirates" type="Node3D" parent="."]
+
+[node name="Habits" parent="." instance=ExtResource("habits")]
+
+[node name="Joueur" parent="." instance=ExtResource("joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 15.400, -1.800, -5.811)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
