@@ -2358,6 +2358,18 @@ script = ExtResource("panneau")
 texte = "Derrière, quelque chose de très grand respire."
 rayon = 4
 
+[node name="VersLeTrone" type="Node3D" parent="GV7_Trone"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -53.088, 30.600, 23.733)
+script = ExtResource("passage")
+taille = Vector3(6, 6, 4)
+vers = "trone"
+code = "tr0"
+entree = "vide"
+
+[node name="Arrivee_trone" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -50.754, 28.900, 14.370)
+metadata/lacet = -0.244
+
 [node name="GV8_Treuil" type="Node3D" parent="."]
 
 [node name="Montant" type="StaticBody3D" parent="GV8_Treuil"]

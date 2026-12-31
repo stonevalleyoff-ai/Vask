@@ -212,6 +212,7 @@ La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à
 | Deux esquives | balcon de la coque : **réserve** |
 | Percuteur (blindages à fissures rouges) | la porte blindée des Dunes : **plaques trempées** ; dans la cité, la cache des toits et la cache des berges : **réserve** ; au chantier, la réserve blindée : **réserve** |
 | Regarder derrière l'eau, ou la suivre | au Grand Vide, la grotte de l'eau ; à la prise d'eau, la loge du vannier et la poche du courant : **éclats** |
+| Se laisser porter | au Trône, derrière la tête du Géant, dans sa main : **réserve** ; et le fond de sa tasse |
 | Grappin (anneaux d'or) | dans la cité, le perchoir des tisserands ; aux Nids, l'aire oubliée ; au Grand Vide, la niche aux draps ; à la prise d'eau, le belvédère du puits : **réserve** |
 
 - **Rebond de mur en mur** : deux murs à 3 m l'un de l'autre se grimpent en sautant de l'un à l'autre, sans le joystick.
@@ -856,6 +857,48 @@ L'endroit où l'aqueduc des Dunes puise dans les Chutes. **L'eau y court encore,
 
 **Pour le téléphone.** Le pire des 104 points de vue mesurés fait 323 000 triangles. `CACHES`, en haut de `scripts/prise.gd`, dit ce qu'on ne dessine pas depuis chaque salle.
 
+## Le Trône du Géant
+
+Le sommet du canyon, au-dessus des nuages. On y monte par la porte ronde du Grand Vide. Il faut **l'Ancre et le Grappin**. C'est là qu'est **la deuxième clé du Cœur**. Sur l'écran de départ : **Le Trône** (depuis le bas de l'escalier) et, dans les combats, **Le Géant**.
+
+    python3 outils/geant_pieces.py
+    godot --headless -s outils/portes_range.gd -- geant_pieces geant_pieces      (le corps du Géant, bloc par bloc)
+    python3 outils/trone_pieces.py
+    godot --headless -s outils/portes_range.gd -- trone_pieces trone_pieces      (l'arène, la tasse, la cuillère, la ville au loin)
+    python3 outils/trone.py
+    godot -s outils/vers_godot.gd -- /tmp/trone.json /tmp/trone.bin scenes/region/trone/
+    godot --headless -s outils/habits.gd -- trone
+
+**L'escalier.** Cinq marches de 5,20 m, faites pour lui. Chacune se monte autrement :
+
+| Marche | Comment |
+|---|---|
+| 1 | par ses éboulis |
+| 2 | une pierre de la faille, figée par l'Ancre |
+| 3 | deux piliers à 3 m l'un de l'autre, de mur en mur |
+| 4 | sa cuillère, posée en travers |
+| 5 | l'anneau d'une pierre figée : l'Ancre, puis le Grappin. Bien lancé, on atterrit dans l'arène |
+
+### Le combat
+
+`scripts/geant.gd`. Le Géant est assis sur son Trône, derrière une arène ronde de 12,5 m de rayon. Il est fait de blocs qui flottent, tenus par des fils d'or. Tout son mouvement est calculé : deux bras à coude, un buste qui se penche, une tête qui suit Soren. Trois temps, une barre de vie en trois parts :
+
+1. **Les poings.** Il les abat là où est Soren (un rond rouge prévient), et l'onde se saute. Le poing planté montre son **sceau d'or**, au poignet. Il balaie aussi l'arène du bras : ça se saute. Deux sceaux à briser.
+2. **Les mains ouvertes.** Son cœur est derrière deux battants. Ils ne s'ouvrent que quand il force : **l'Ancre retient sa main pendant qu'elle tombe**, et on tire dans le cœur. Il lance aussi des pierres : figées en vol, elles font un abri.
+3. **Le cœur à nu.** Les battants tombent, et le bord de l'arène aussi (il reste 9 m de rayon). Un **trait de lumière** traverse l'arène : il se saute, ou une pierre figée l'arrête. Pendant qu'il le charge, le cœur prend plus de dégâts.
+
+**Quand Soren est vaincu**, on reprend au début du temps en cours, pas du combat. Tomber dans le vide coûte 8 points d'énergie, sans rien recommencer.
+
+**Il ne meurt pas.** À la fin, il baisse les bras, regarde Soren, et lui tend la clé dans sa main ouverte. Puis il pose le menton sur son poing, et sa main reste là : **on y monte, elle emmène derrière sa tête**. Pour en redescendre, on remonte dessus.
+
+Réglages en haut de `scripts/geant.gd` : la vie (`vie_max`, `vie_sceau`, `vie_coeur`), la durée des ouvertures (`duree_prise`, `duree_plante`), les dégâts, l'annonce et la vitesse des coups à chaque temps. `ECHELLE` règle sa taille. L'arène, les fils d'or qui la ferment, les bords qui tombent et la clé : `scripts/trone.gd`.
+
+Repères, avec des joueurs simulés : un bon joueur le bat en 2 min 15 environ, un joueur moyen en 3 minutes ou plus. L'Ancre est obligatoire : sans elle, on ne passe pas le deuxième temps.
+
+**Deux recoins** : le fond de la tasse (on y saute depuis la cuillère), et derrière sa tête, d'où l'on voit la ville.
+
+**Pour le téléphone.** Du bas de l'escalier, l'arène et le Géant ne sont pas dessinés : la dernière marche les cache. Le pire des 104 points de vue mesurés fait 371 000 triangles, depuis la niche.
+
 ## Les Chutes suspendues : le Défilé de l'ouest
 
 La deuxième région, en cours : le Défilé de l'ouest, qui mène à la cité suspendue (section d'avant).
@@ -1109,13 +1152,13 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide, la prise d'eau.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide, la prise d'eau, le Trône et le Géant de pierre.
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
-**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe. De la cité partent le chantier du Boutefeu, les Nids, le Grand Vide et la prise d'eau, qui ramène aux Dunes. Reste le Trône du Géant.
+**Complètes pour cette partie de l'histoire :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe. De la cité partent le chantier du Boutefeu, les Nids, le Grand Vide et la prise d'eau, qui ramène aux Dunes. Le Grand Vide monte au Trône du Géant. **La région se parcourt maintenant de bout en bout, jusqu'à la deuxième clé.** Restent, plus tard : l'escalier des nuées (avec la Mémoire) et le belvédère (avec la Double impulsion).
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

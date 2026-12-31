@@ -51,6 +51,8 @@ ani=B_(-1,XN,YL10+.1,1.6);O.append(f'[node name="Arrivee_nids" type="Marker3D" p
 # --- la porte du Trône
 g=BL.groupe('GV7_Trone');ct=cb(AT3,YT3,3.4);capT=(AT3-270.)*RAD+math.pi;porte_(g,ct,capT,6.4,4.4)
 BL.panneau(g,*P_(cb(AT3,YT3+.6,-1.6)),'Derrière, quelque chose de très grand respire.',4)
+noeud(g,'VersLeTrone',cb(AT3,YT3+1.8,10.8),'passage','taille = Vector3(6, 6, 4)\nvers = "trone"\ncode = "tr0"\nentree = "vide"')
+atr=cb(AT3,YT3+.1,1.4);O.append(f'[node name="Arrivee_trone" type="Marker3D" parent="."]\ntransform = {tr(*P_(atr))}\nmetadata/lacet = {vers(atr,cb(AT3,YT3,-6.)):.3f}\n')
 # --- le camp du treuil : des poutres, un tambour de câble, la benne qui pend dans le vide
 g=BL.groupe('GV8_Treuil');TX=-15.;tz=bz(1,TX,YL4,0.)
 for q in(-1.3,1.3):bloc_(g,'Montant',(TX+q,YL4+1.6,tz-3.2),(.36,3.4,.36),ROUILLE);bloc_(g,'Fleche',(TX+q,YL4+3.3,tz-5.),(.30,.36,6.4),ROUILLE)

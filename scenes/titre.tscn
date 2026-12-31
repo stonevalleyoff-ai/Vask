@@ -85,7 +85,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Colosse" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -93,7 +93,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le Colosse"
 
 [node name="Chef" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -101,7 +101,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le chef ferrailleur"
 
 [node name="Arene" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -109,7 +109,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La Fouisseuse"
 
 [node name="Tympane" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -117,7 +117,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La Tympane"
 
 [node name="Gardien" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -125,7 +125,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le gardien"
 
 [node name="Agrippe" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -133,19 +133,27 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "L'Agrippe"
 
 [node name="Boutefeu" type="Button" parent="Boite/Combats"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le Boutefeu"
 
+[node name="Geant" type="Button" parent="Boite/Combats"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le Géant"
+
 [node name="Betes" type="HBoxContainer" parent="Boite"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Grottes" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -153,7 +161,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Les grottes"
 
 [node name="Aqueduc" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -161,7 +169,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "L'aqueduc"
 
 [node name="Citerne" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -169,7 +177,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La citerne"
 
 [node name="Temple" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -177,7 +185,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le temple"
 
 [node name="Hall" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -185,7 +193,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le grand hall"
 
 [node name="Raie" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -193,7 +201,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La raie"
 
 [node name="Meute" type="Button" parent="Boite/Betes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -210,7 +218,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Intro" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -218,7 +226,7 @@ theme_override_colors/font_color = Color(0.957, 0.886, 0.416, 1)
 text = "L'introduction"
 
 [node name="Descente" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -226,7 +234,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La descente"
 
 [node name="Camp" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -234,7 +242,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le camp"
 
 [node name="Essai" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -242,7 +250,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Zone d'essai"
 
 [node name="Epreuves" type="Button" parent="Boite/Autres"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -254,7 +262,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Cite" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -262,7 +270,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La cité suspendue"
 
 [node name="Jardins" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -270,7 +278,7 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Les jardins"
 
 [node name="Bassins" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
@@ -278,60 +286,72 @@ theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Les bassins"
 
 [node name="Sanctuaire" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le sanctuaire"
 
-[node name="Chantier" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+[node name="Chutes" type="Button" parent="Boite/LesChutes"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le Défilé"
+
+[node name="Sommets" type="HBoxContainer" parent="Boite"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Chantier" type="Button" parent="Boite/Sommets"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le chantier"
 
-[node name="Nids" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+[node name="Nids" type="Button" parent="Boite/Sommets"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Les Nids"
 
-[node name="Grappin" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+[node name="Grappin" type="Button" parent="Boite/Sommets"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le Grappin"
 
-[node name="Vide" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+[node name="Vide" type="Button" parent="Boite/Sommets"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le Grand Vide"
 
-[node name="Prise" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+[node name="Prise" type="Button" parent="Boite/Sommets"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La prise d'eau"
 
-[node name="Chutes" type="Button" parent="Boite/LesChutes"]
-custom_minimum_size = Vector2(0, 66)
+[node name="Trone" type="Button" parent="Boite/Sommets"]
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Le Défilé"
+text = "Le Trône"
 
 [node name="MiseAJour" type="Button" parent="Boite"]
 custom_minimum_size = Vector2(460, 58)

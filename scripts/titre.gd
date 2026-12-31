@@ -29,11 +29,13 @@ func _ready() -> void:
 	var lieux := {"Cite": "", "Jardins": "ci10", "Bassins": "ci11", "Sanctuaire": "ci12"}
 	for b in lieux:
 		$Boite/LesChutes.get_node(b).pressed.connect(func(): Cite.lieu = lieux[b]; Region.essai = "cite"; _aller("res://scenes/region/cite.tscn"))
-	$Boite/LesChutes/Chantier.pressed.connect(func(): Chantier.lieu = ""; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
-	$Boite/LesChutes/Nids.pressed.connect(func(): Nids.lieu = ""; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
-	$Boite/LesChutes/Grappin.pressed.connect(func(): Nids.lieu = "grappin"; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
-	$Boite/LesChutes/Vide.pressed.connect(func(): Region.essai = "vide"; _aller("res://scenes/region/vide.tscn"))
-	$Boite/LesChutes/Prise.pressed.connect(func(): Region.essai = "prise"; _aller("res://scenes/region/prise.tscn"))
+	$Boite/Sommets/Chantier.pressed.connect(func(): Chantier.lieu = ""; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
+	$Boite/Sommets/Nids.pressed.connect(func(): Nids.lieu = ""; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
+	$Boite/Sommets/Grappin.pressed.connect(func(): Nids.lieu = "grappin"; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
+	$Boite/Sommets/Vide.pressed.connect(func(): Region.essai = "vide"; _aller("res://scenes/region/vide.tscn"))
+	$Boite/Sommets/Prise.pressed.connect(func(): Region.essai = "prise"; _aller("res://scenes/region/prise.tscn"))
+	$Boite/Sommets/Trone.pressed.connect(func(): Trone.lieu = ""; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
+	$Boite/Combats/Geant.pressed.connect(func(): Trone.lieu = "geant"; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))
 	# les salles d'épreuve prennent la place des combats, le temps de choisir

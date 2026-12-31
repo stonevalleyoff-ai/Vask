@@ -16,8 +16,9 @@ const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "r
 	"chantier": "res://scenes/region/chantier.tscn",
 	"nids": "res://scenes/region/nids.tscn",
 	"vide": "res://scenes/region/vide.tscn",
-	"prise": "res://scenes/region/prise.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau"}
+	"prise": "res://scenes/region/prise.tscn",
+	"trone": "res://scenes/region/trone.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -279,9 +280,12 @@ func _physics_process(dt: float) -> void:
 
 
 ## Tombé dans le vide : ça coûte un peu d'énergie, et on reprend au dernier endroit sûr.
+var avale := false                    # vrai le temps de cette reprise : ce n'est pas une mort
 func avaler() -> void:
 	joueur.energie = maxf(1.0, joueur.energie - 8.0)
+	avale = true
 	joueur.reapparaitre("")
+	avale = false
 
 
 # --- scan : garder une bête dans le viseur ouvre sa fiche ------------------------
