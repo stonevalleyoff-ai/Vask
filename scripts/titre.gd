@@ -33,6 +33,7 @@ func _ready() -> void:
 	$Boite/LesChutes/Nids.pressed.connect(func(): Nids.lieu = ""; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
 	$Boite/LesChutes/Grappin.pressed.connect(func(): Nids.lieu = "grappin"; Region.essai = "nids"; _aller("res://scenes/region/nids.tscn"))
 	$Boite/LesChutes/Vide.pressed.connect(func(): Region.essai = "vide"; _aller("res://scenes/region/vide.tscn"))
+	$Boite/LesChutes/Prise.pressed.connect(func(): Region.essai = "prise"; _aller("res://scenes/region/prise.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))
 	# les salles d'épreuve prennent la place des combats, le temps de choisir

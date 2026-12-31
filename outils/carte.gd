@@ -3,7 +3,8 @@ extends SceneTree
 ## Usage : godot --headless -s outils/carte.gd            (toutes les zones), ou  -- chantier  (une seule)
 const ZONES := {"dunes_region": [["epaves", 185, -42, 67, 53, 0.05], ["passerelle", 184, -88, 32, 18, 41.4], ["camp", 206, -190, 136, 62, 0.05]],
 	"aqueduc": [["station", -118, -15, 25, 44, -49.98]], "chutes": [["chantier", -122, 14, 26, 15, -0.5]], "temple": [["cellier", -163, -122, 37, 36, -72.95]],
-	"chantier": [["camp", -39, -4, 34, 40, 0.05], ["feu", 8, -9, 31, 43, 0.05], ["fond", -30, -36, 68, 62, -13.95]]}
+	"chantier": [["camp", -39, -4, 34, 40, 0.05], ["feu", 8, -9, 31, 43, 0.05], ["fond", -30, -36, 68, 62, -13.95]],
+	"vide": [["treuil", -30, 2, 32, 24, 3.05]], "prise": [["pompe", 1, 3, 17, 15, 14.45]]}
 var _n: Node3D
 var _f := 0
 var _nom := ""

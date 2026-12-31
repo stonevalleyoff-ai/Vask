@@ -15,8 +15,9 @@ const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "r
 	"temple": "res://scenes/region/temple.tscn", "arene": "res://scenes/region/arene.tscn", "chutes": "res://scenes/region/chutes.tscn", "terrasses": "res://scenes/region/terrasses.tscn", "bassins": "res://scenes/region/bassins.tscn", "sanctuaire": "res://scenes/region/sanctuaire.tscn", "cite": "res://scenes/region/cite.tscn",
 	"chantier": "res://scenes/region/chantier.tscn",
 	"nids": "res://scenes/region/nids.tscn",
-	"vide": "res://scenes/region/vide.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide"}
+	"vide": "res://scenes/region/vide.tscn",
+	"prise": "res://scenes/region/prise.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -272,8 +273,15 @@ func _physics_process(dt: float) -> void:
 	if salle and (p.y < salle.fond or _dehors > 0.6):
 		_dehors = 0.0
 		if p.y < salle.fond:
-			joueur.energie = maxf(1.0, joueur.energie - 8.0)
-		joueur.reapparaitre("" if p.y < salle.fond else "Rien par ici pour l'instant.")
+			avaler()
+		else:
+			joueur.reapparaitre("Rien par ici pour l'instant.")
+
+
+## Tombé dans le vide : ça coûte un peu d'énergie, et on reprend au dernier endroit sûr.
+func avaler() -> void:
+	joueur.energie = maxf(1.0, joueur.energie - 8.0)
+	joueur.reapparaitre("")
 
 
 # --- scan : garder une bête dans le viseur ouvre sa fiche ------------------------

@@ -131,7 +131,7 @@ Bouton **Carte** en haut à gauche, touche M, ou bouton Select de la manette. C'
 - **Une salle s'ajoute quand Soren y entre**, et se construit sous les yeux du joueur à l'ouverture suivante. Le bouton est cerclé d'or tant qu'il y a du nouveau. Un recoin caché n'apparaît qu'une fois trouvé, et rien ne le trahit avant.
 - **En or** : la salle où l'on est, la flèche de Soren (elle montre où il regarde), et les losanges, là où un passage n'a pas encore été pris. Chaque zone a sa lumière.
 - **Les portes coulissantes** : deux vantaux rouges tant qu'elles sont fermées, dorés et écartés une fois ouvertes à Soren.
-- **Un doigt tourne, deux doigts déplacent et zooment, une touche donne le nom d'une salle.** « Région » montre toutes les zones d'un coup, l'une au-dessus de l'autre, avec les puits qui les relient. Le jeu est arrêté pendant ce temps, et rien d'autre n'est dessiné.
+- **Un doigt tourne, deux doigts déplacent et zooment, une touche donne le nom d'une salle.** « Région » montre toutes les zones d'un coup : les Dunes et leurs sous-sols à l'est, les Chutes à l'ouest, avec ce qui les relie. Le jeu est arrêté pendant ce temps, et rien d'autre n'est dessiné.
 
 **Où régler quoi.** `scripts/carte_holo.gd` : les couleurs (`TEINTES`), la caméra, les commandes, les textes. `shaders/plan_faces.gdshader`, `plan_traits.gdshader`, `plan_socle.gdshader` et `plan_fond.gdshader` : la lumière des murs, les arêtes, les cercles du socle, le fond. Les formes sont dans `scenes/region/plan.res`.
 
@@ -211,8 +211,8 @@ La surface cache 27 recoins, les grottes 11 et l'aqueduc 7. Ils sont comptés à
 | Scan | derrière la fausse paroi (après la turbine) |
 | Deux esquives | balcon de la coque : **réserve** |
 | Percuteur (blindages à fissures rouges) | la porte blindée des Dunes : **plaques trempées** ; dans la cité, la cache des toits et la cache des berges : **réserve** ; au chantier, la réserve blindée : **réserve** |
-| Regarder derrière l'eau | au Grand Vide, la grotte de l'eau |
-| Grappin (anneaux d'or) | dans la cité, le perchoir des tisserands ; aux Nids, l'aire oubliée ; au Grand Vide, la niche aux draps |
+| Regarder derrière l'eau, ou la suivre | au Grand Vide, la grotte de l'eau ; à la prise d'eau, la loge du vannier et la poche du courant : **éclats** |
+| Grappin (anneaux d'or) | dans la cité, le perchoir des tisserands ; aux Nids, l'aire oubliée ; au Grand Vide, la niche aux draps ; à la prise d'eau, le belvédère du puits : **réserve** |
 
 - **Rebond de mur en mur** : deux murs à 3 m l'un de l'autre se grimpent en sautant de l'un à l'autre, sans le joystick.
 - **Nacelle** (`scripts/nacelle.gd`) : elle éjecte Soren tant que le Frein ne l'a pas figée. Une esquive porte à 21 m depuis un mur, les vides en font 22,5 : garder cet écart si on déplace un appui.
@@ -827,6 +827,35 @@ La fissure par où la région s'est vidée quand le Cœur s'est tu. **Tout y tom
 
 **Pour le téléphone.** Le pire des points de vue mesurés fait 306 000 triangles.
 
+## La prise d'eau
+
+L'endroit où l'aqueduc des Dunes puise dans les Chutes. **L'eau y court encore, parce que l'aqueduc l'appelle.** On y entre par la galerie au bout des bassins de la cité, et on ressort dans la station de pompage de l'aqueduc : c'est le retour vers les Dunes prévu au scénario. Il faut **l'Ancre**. Sur l'écran de départ : **La prise d'eau**.
+
+    python3 outils/prise_pieces.py
+    godot --headless -s outils/portes_range.gd -- prise_pieces prise_pieces      (la roue, le manège, les seaux, la vanne)
+    python3 outils/prise.py
+    godot -s outils/vers_godot.gd -- /tmp/prise.json /tmp/prise.bin scenes/region/prise/
+    godot --headless -s outils/habits.gd -- prise
+
+| Étape | Hauteur | Ce qu'on y fait |
+|---|---|---|
+| Le collecteur | 0 à 3 m | une grosse conduite ronde, à contre-courant : figer le torrent, courir dessus jusqu'à l'îlot, recommencer |
+| **Le puits des roues** | 3 m | la grande roue monte Soren d'un étage. Figer la chute qui la pousse l'arrête |
+| Le camp des pompistes | 14 m | trois pirates et leur pompe |
+| Le manège | 20 m | sauter sur un plateau qui tourne, en descendre de l'autre côté |
+| **Le grand toboggan** | 20 à -24 m | une descente de 120 m qui fait le tour du puits, à 25 m/s. Trois torrents la coupent : les figer en glissant, ou sauter |
+| La bouche de l'aqueduc | -24 m | la sortie vers les Dunes, et la noria : des seaux qui remontent sans fin au-dessus du collecteur |
+
+**Le retour.** Côté aqueduc, la vanne de pierre (`scripts/bouche_prise.gd`, dans la station) ne s'ouvre pas de l'extérieur. Elle roule quand Soren arrive par l'eau, et reste ouverte (le fait `prise`).
+
+**Trois recoins** : la loge du vannier (on y tombe, sous l'entrée), la poche du courant (il suffit de se laisser emporter par le dernier torrent), le belvédère du puits (il faut le Grappin).
+
+**Les roues** : `scripts/roue_vive.gd`, droite ou couchée (`couchee`), avec la chute qui la pousse (`chute`). **La noria** : `scripts/noria.gd`. **Un trou au milieu d'une galerie** : `scripts/gouffre.gd`.
+
+**La couleur de la roche** passe de l'ocre des Chutes au bleu de l'aqueduc en descendant : `bascule` (la hauteur) et `teinte_bas` dans `shaders/canyon.gdshader`.
+
+**Pour le téléphone.** Le pire des 104 points de vue mesurés fait 323 000 triangles. `CACHES`, en haut de `scripts/prise.gd`, dit ce qu'on ne dessine pas depuis chaque salle.
+
 ## Les Chutes suspendues : le Défilé de l'ouest
 
 La deuxième région, en cours : le Défilé de l'ouest, qui mène à la cité suspendue (section d'avant).
@@ -1080,13 +1109,13 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide, la prise d'eau.
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
 **À l'essai :** les six pouvoirs oumés, chacun dans sa salle d'épreuve.
 
-**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe. De la cité partent le chantier du Boutefeu, les Nids et le Grand Vide. Restent le Trône du Géant et la prise d'eau.
+**Commencé :** les Chutes suspendues, avec le Défilé de l'ouest, relié à l'arène, puis la cité suspendue, où l'on gagne l'Ancre et où l'on affronte l'Agrippe. De la cité partent le chantier du Boutefeu, les Nids, le Grand Vide et la prise d'eau, qui ramène aux Dunes. Reste le Trône du Géant.
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 

@@ -19,6 +19,9 @@ uniform vec3 mousse_a = vec3(0.25, 0.39, 0.15);
 uniform vec3 mousse_b = vec3(0.36, 0.50, 0.19);
 uniform vec3 ombre_froide = vec3(0.07, 0.12, 0.25);
 uniform vec3 ombre_chaude = vec3(0.58, 0.32, 0.12);
+// en s'enfonçant, la roche peut changer de couleur : la hauteur où elle bascule, et sa teinte en bas
+uniform float bascule = -1000.0;
+uniform vec3 teinte_bas = vec3(1.0);
 varying vec3 pm;
 varying vec3 nm;
 varying float jour;
@@ -67,6 +70,8 @@ void fragment() {
 	c *= 1.0 + 0.16 * smoothstep(0.86, 0.92, ride) * plat * (1.0 - smoothstep(eau + 0.4, eau + 1.5, pm.y)) * (1.0 - loin);
 	c = mix(c, vec3(0.45, 0.35, 0.26), rive);
 	c = mix(c, vec3(0.20, 0.40, 0.40), (1.0 - smoothstep(eau - 0.25, eau - 0.10, pm.y)) * (1.0 - loin));
+	float bas = 1.0 - smoothstep(bascule - 7.0, bascule + 7.0, pm.y + (g1 - 0.5) * 6.0);
+	c = mix(c, dot(c, vec3(0.34)) * teinte_bas, bas * 0.88 * step(-999.0, bascule));
 	// les creux : plus sombres, d'un ton violet
 	float creux = COLOR.b + (g2 - 0.5) * 0.22;
 	c *= mix(vec3(0.62, 0.55, 0.64), vec3(1.0), 0.5 * smoothstep(0.10, 0.14, creux) + 0.5 * smoothstep(0.34, 0.38, creux));

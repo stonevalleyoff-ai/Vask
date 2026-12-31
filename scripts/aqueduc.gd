@@ -259,6 +259,19 @@ func _objectif() -> void:
 
 
 func _arriver(entree: String) -> void:
+	if entree == "prise":
+		# il revient des Chutes par la prise d'eau : la vanne roule, et restera ouverte
+		var b: BouchePrise = $Q3_Station/BouchePrise
+		joueur.global_position = b.arrivee()
+		joueur.orienter(PI)
+		joueur.reset_physics_interpolation()
+		if not fait("prise"):
+			faire("prise")
+			b.ouvrir()
+			hud.dire("La vanne a roulé toute seule. Retour dans les Dunes, par l'eau.", 4.0)
+		else:
+			b.ouvrir(true)
+		return
 	var ou := {"porte": "q1", "partiteur": "q6", "puits": "q9", "temple": "q10"}
 	if entree == "temple":
 		joueur.global_position = Vector3(-113.6, -72.6, -104)

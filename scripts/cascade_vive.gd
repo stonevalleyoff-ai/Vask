@@ -132,7 +132,10 @@ func _physics_process(dt: float) -> void:
 		return
 	if j == null or not j.actif or not dedans(j):
 		return
-	j.move_and_collide((global_basis.x * courant if couche else Vector3(0, -courant, 0)) * dt)
+	var c := j.move_and_collide((global_basis.x * courant if couche else Vector3(0, -courant, 0)) * dt)
+	if c:
+		# contre une pierre, l'eau le fait glisser le long
+		j.move_and_collide(c.get_remainder().slide(c.get_normal()))
 	if not couche:
 		j.velocity.y = minf(j.velocity.y, -4.0)
 	if not _dit:

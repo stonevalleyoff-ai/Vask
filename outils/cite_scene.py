@@ -9,6 +9,7 @@ def noeud(g,n,p,script,plus,genre='Node3D',lacet=0.):O.append(f'[node name="{n}"
 def Bp(g,n,a,r0,r1,y0,y1,l,m,t=0.):
     """un bloc tourné vers le centre : de r0 à r1, large de l, décalé de t le long de la paroi"""
     c=pol(a,(r0+r1)/2)+T_(a)*t;B(g,n,(c[0]-(r1-r0)/2,c[0]+(r1-r0)/2),(y0,y1),(c[2]-l/2,c[2]+l/2),m,a*RAD)
+def bloc_c(g,n,c,d,m):B(g,n,(c[0]-d[0]/2,c[0]+d[0]/2),(c[1]-d[1]/2,c[1]+d[1]/2),(c[2]-d[2]/2,c[2]+d[2]/2),m)
 def T_(a):return np.array([-math.sin(a*RAD),0.,-math.cos(a*RAD)])
 def travee(g,n,p,q,y,l,m,ep=.4):
     """une passerelle droite entre deux points, à la hauteur y"""
@@ -151,6 +152,13 @@ for s in(-1,1):Bp(g,'Jambage',VID_,qv+2.4,qv+3.5,YN-.3,YN+(3.3 if s>0 else 1.7),
 Bp(g,'LisereDore',VID_,qv+1.6,qv+1.74,YN,YN+.04,3.,DORE);noeud(g,'VersLeGrandVide',P0_(pol(VID_+1.8,qv+10.2,YN+1.4)),'passage','taille = Vector3(4.6, 5, 4.6)\nvers = "vide"\ncode = "gv0"\nentree = "cite"')
 c=pol(VID_,qv+.6,YN+.1);O.append(f'[node name="Arrivee_vide" type="Marker3D" parent="."]\ntransform = {tr(*P0_(c))}\nmetadata/lacet = {math.pi+(VID_-90.)*RAD:.3f}\n')
 BL.panneau(g,*P0_(pol(VID_+3.,qv-.6,YN+.6)),'Un grondement monte de là. De l\'eau qui tombe. Ici, plus rien ne tombe depuis mille ans.',4)
+# --- au bout des bassins : la prise d'eau de l'aqueduc
+g=BL.groupe('CI21_PriseDEau')
+for s in(-1,1):bloc_c(g,'Jambage',(56.2+s*2.05,-9.3,-31.4),(.8,3.6,1.1),PALE)
+bloc_c(g,'Linteau',(56.2,-7.1,-31.4),(5.2,.9,1.3),PALE);bloc_c(g,'LisereDore',(56.2,-10.98,-30.4),(3.1,.04,.14),DORE)
+noeud(g,'VersLaPrise',(55.2,-9.2,-39.4),'passage','taille = Vector3(5, 5, 2.4)\nvers = "prise"\ncode = "pe0"\nentree = "cite"')
+O.append(f'[node name="Arrivee_prise" type="Marker3D" parent="."]\ntransform = {tr(56.,-10.9,-28.6)}\nmetadata/lacet = {math.pi:.3f}\n')
+BL.panneau(g,56.,-10.3,-27.,'De l\'eau qui court, là-bas. Elle ne va pas vers la cité : elle s\'en va.',4)
 g=BL.groupe('CI18_Blindages')
 for i,(a,y) in enumerate((BLI1,BLI2)):
     q=RY(a,y) if y>0 else RW(a);c=pol(a,q+2.3,y+1.5);noeud(g,f'Blindage{i+1}',P0_(c),'barriere','taille = Vector3(0.5, 3.1, 2.8)\nbesoin = "percuteur"','StaticBody3D',a*RAD)
@@ -349,7 +357,7 @@ def pied_(n,c):q=MAI[n];p=pol(q['a'],q['r']-q['p']/2+.9,q['y']+1.95)+T_(q['a'])*
 fl=lambda q:[float(q[0]),float(q[1]+q[3]*.5),float(q[2]),'s'];mu=lambda a,m_,y:marcher(a,m_,y)+['m'];rid=lambda a,m_=4.3:Pr(a,RW(a)+m_,YE-(a-96.)/61.)[:3];mu_=lambda a,m_,y:Pr(a,RW(a)+m_,y)[:3]+['m']
 ln=lambda a,t,y,d=19.75:[float(v) for v in pol(a,d,y)+T_(a)*t]
 def gl(P):Q=trace_(P,5.);return [[float(v) for v in q]+['x'] for q in Q[1:]]
-ROUTES={'passage_vide':[P0_(au_mur(128.,-.4,YN+.1)),[P0_(pol(VID_,qv+1.,YN))+('s',),P0_(pol(VID_,qv+5.,YN-.1))+('s',)]],'perchoir_grappin':[W(309.,-1.8,YA_+.1),[P0_(pc)+('h',)+P0_(ANN_C)]],'passage_nids':[Pr(85.5,RY(85.5,30.)-1.,30.1)[:3],[Pr(85.5,RY(85.5,30.)+7.6,30.)]],'toits_est':[W(0.,-1.6,YA_+.1),[W(4.,-1.6,YA_),cote('Toit3',-1),dans('Toit3'),cote('Toit3',1),cote('Toit4',-1),dans('Toit4'),cote('Toit4',1,3.),W(54.,-1.4,YA_)]],
+ROUTES={'passage_prise':[(57.,-10.9,-20.),[(56.,-11.,-28.,'s'),(56.3,-11.,-34.,'s')]],'passage_vide':[P0_(au_mur(128.,-.4,YN+.1)),[P0_(pol(VID_,qv+1.,YN))+('s',),P0_(pol(VID_,qv+5.,YN-.1))+('s',)]],'perchoir_grappin':[W(309.,-1.8,YA_+.1),[P0_(pc)+('h',)+P0_(ANN_C)]],'passage_nids':[Pr(85.5,RY(85.5,30.)-1.,30.1)[:3],[Pr(85.5,RY(85.5,30.)+7.6,30.)]],'toits_est':[W(0.,-1.6,YA_+.1),[W(4.,-1.6,YA_),cote('Toit3',-1),dans('Toit3'),cote('Toit3',1),cote('Toit4',-1),dans('Toit4'),cote('Toit4',1,3.),W(54.,-1.4,YA_)]],
  'toits_sud':[W(0.,-1.6,YA_+.1),[cote('Toit2',1),dans('Toit2'),cote('Toit2',-1,1.6),cote('Toit1',1),dans('Toit1'),cote('Toit1',-1,1.6),W(306.,-1.4,YA_)]],
  'sur_toit':[cote('Toit2',-1,3.2),[pied_('Toit2','d'),toit('Toit2')]],
  'course_vent':[W(56.,-1.4,YA_+.1),[W(62.,-2.4,YA_)]+[fl(SUSPENDUS[0])[:3]+['d'],mu(83.,-1.2,20.4),fl(SUSPENDUS[1]),mu(100.5,-1.2,19.),fl(SUSPENDUS[2]),W(111.,-1.2,YB_)]],

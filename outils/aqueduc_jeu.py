@@ -1,5 +1,5 @@
 # suite de aqueduc_scene.py : l'eau, les machines, les salles, les objets, les pirates
-SCRIPTS=['bloc','panneau','salle','roche','rai','eau','bief','porte','pompe','deluge','partiteur','roue_eau','flotteur','radeau','jet','barriere','apparition','objet_libre','lampions','filambule','poissons']
+SCRIPTS=['bloc','panneau','salle','roche','rai','eau','bief','porte','pompe','deluge','partiteur','roue_eau','flotteur','radeau','jet','barriere','apparition','objet_libre','lampions','filambule','poissons','bouche_prise']
 FLOTS=['station','canal','haut','pont','partiteur','citerne','roue','puits'];OU=dict(station='q3',canal='q4',haut='q2',pont='q2',partiteur='q6',citerne='q5',roue='q7',puits='q9')
 RESERVE,MOT,ECLAT,CARNET,GOURDE=0,4,6,7,15
 v3l=lambda l:'PackedVector3Array('+', '.join('%.3f, %.3f, %.3f'%tuple(a) for a in l)+')'
@@ -12,7 +12,7 @@ groupe('Q1_Vestibule');noeud('Q1_Vestibule','PorteGrottes','Node3D',-2.5,-65,5,'
 panneau('Q1_Vestibule',-15.2,-64.9,7.2,'Une porte haute d\'un mètre. Avec un paillasson.',2.6);panneau('Q1_Vestibule',-28.5,-64.9,6.5,'L\'aqueduc des Oumé. À sec. Quelque part au-dessus, un moteur tousse.',5)
 groupe('Q2_Arche');panneau('Q2_Arche',-46.5,-63.9,8,'Le tablier s\'est effondré. Le mur, à droite, tient encore.',3.4)
 # ---------------------------------------------------------------- la station
-groupe('Q3_Station');p='Q3_Station';noeud(p,'Bief','Node3D',-112,-50,7,'bief','taille = Vector2(43, 44)\nfond = -50.1\nbas = -99.0\nhaut = -49.62\nmontee = 0.12');noeud(p,'Reservoir','Node3D',-151,-44,7,'bief','rond = true\ntaille = Vector2(66, 66)\nfond = -52.0\nbas = -46.5\nhaut = -40.3\ndescente = 0.5')
+groupe('Q3_Station');p='Q3_Station';noeud(p,'BouchePrise','Node3D',-116,-47.95,-12.6,'bouche_prise','');noeud(p,'Bief','Node3D',-112,-50,7,'bief','taille = Vector2(43, 44)\nfond = -50.1\nbas = -99.0\nhaut = -49.62\nmontee = 0.12');noeud(p,'Reservoir','Node3D',-151,-44,7,'bief','rond = true\ntaille = Vector2(66, 66)\nfond = -52.0\nbas = -46.5\nhaut = -40.3\ndescente = 0.5')
 noeud(p,'Pompe','Node3D',-106,-49.98,7,'pompe',f'raccords = {v3l([(-7.3,4.0,6.5),(-7.2,6.5,-5.5),(2.9,4.4,0.6)])}')
 B(p,'Tole',(-107.9,-102.1),(-50,-43.4),(-13.75,-13.35),ROUILLE)
 for x,z,l,t in((-98.6,3.2,2.6,True),(-98.8,12.6,2.6,True),(-101.2,-5.6,2.6,False),(-109.6,15.6,2.6,False),(-111.6,-1.2,2.4,True)):barricade(p,x,z,l,t,-49.98)

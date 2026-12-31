@@ -7,13 +7,13 @@ const FOV := 30.0
 const OR := Color("ffd45a")
 const CLAIR := Color("fdf8dc")
 ## Une lumière par zone ; l'or reste pour Soren et pour les passages.
-const TEINTES := {"dunes": Color(0.40, 0.72, 1.0), "grottes": Color(0.20, 0.92, 0.70), "aqueduc": Color(0.26, 0.62, 1.0), "temple": Color(0.70, 0.64, 1.0), "arene": Color(0.62, 0.88, 0.48), "cite": Color(0.55, 0.90, 0.95), "chantier": Color(1.0, 0.66, 0.34), "nids": Color(1.0, 0.62, 0.66), "vide": Color(0.45, 0.60, 1.0)}
+const TEINTES := {"dunes": Color(0.40, 0.72, 1.0), "grottes": Color(0.20, 0.92, 0.70), "aqueduc": Color(0.26, 0.62, 1.0), "temple": Color(0.70, 0.64, 1.0), "arene": Color(0.62, 0.88, 0.48), "chutes": Color(1.0, 0.82, 0.48), "cite": Color(0.55, 0.90, 0.95), "chantier": Color(1.0, 0.66, 0.34), "nids": Color(1.0, 0.62, 0.66), "vide": Color(0.45, 0.60, 1.0), "prise": Color(0.30, 0.95, 0.95)}
 ## La cité suspendue est toute en hauteur : une lumière par étage, celle de ses toiles. Indigo en haut, prune au milieu, jade en bas, bleu dans le sanctuaire.
 const ETAGES := {"ci1": Color(0.52, 0.62, 1.0), "ci2": Color(0.52, 0.62, 1.0), "ci3": Color(0.52, 0.62, 1.0), "ci9": Color(0.52, 0.62, 1.0), "ci4": Color(0.90, 0.50, 1.0), "ci5": Color(0.90, 0.50, 1.0), "ci6": Color(0.90, 0.50, 1.0), "ci8": Color(0.25, 0.95, 0.65), "ci8b": Color(0.25, 0.95, 0.65),
 	"ci0": Color(0.52, 0.62, 1.0), "ci10": Color(0.52, 0.62, 1.0), "ci16": Color(0.90, 0.50, 1.0), "ci11": Color(0.25, 0.95, 0.65), "ci11b": Color(0.25, 0.95, 0.65), "ci12": Color(0.35, 0.70, 1.0), "ci12b": Color(0.35, 0.70, 1.0)}
-const NOMS := {"dunes": "Les Dunes de verre", "grottes": "Les grottes", "aqueduc": "L'aqueduc", "temple": "Le temple", "arene": "L'arène", "cite": "La cité suspendue", "chantier": "Le chantier du Boutefeu", "nids": "Les Nids", "vide": "Le Grand Vide"}
+const NOMS := {"dunes": "Les Dunes de verre", "grottes": "Les grottes", "aqueduc": "L'aqueduc", "temple": "Le temple", "arene": "L'arène", "chutes": "Le Défilé de l'ouest", "cite": "La cité suspendue", "chantier": "Le chantier du Boutefeu", "nids": "Les Nids", "vide": "Le Grand Vide", "prise": "La prise d'eau"}
 ## Une zone qui a son propre repère est posée à sa place sur la carte (le même décalage est dans outils/plan.py).
-const DECALAGES := {"chantier": Vector3(-7.2, 9, 91), "nids": Vector3(1.3, 18, -99.9), "vide": Vector3(-85, 4.75, -46)}
+const DECALAGES := {"chutes": Vector3(-363, -9.5, -117), "cite": Vector3(-583, -32, -118), "chantier": Vector3(-590.2, -23, -27), "nids": Vector3(-581.7, -14, -217.9), "vide": Vector3(-668, -27.25, -164), "prise": Vector3(-465, -43, -150)}
 static var _plan: PlanMonde
 ## Les salles déjà montrées : les nouvelles se construisent sous les yeux du joueur.
 static var _connues := {}
@@ -249,7 +249,7 @@ func _recentrer(tout_de_suite := false) -> void:
 		hi = p + Vector3.ONE * 20.0
 	var c := (lo + hi) * 0.5
 	var r := (hi - lo).length() * 0.5
-	_veut.dist = clampf(r / tan(deg_to_rad(FOV * 0.5)) * (0.50 if tout else 0.75), 90.0, 1500.0)
+	_veut.dist = clampf(r / tan(deg_to_rad(FOV * 0.5)) * (0.58 if tout else 0.75), 90.0, 1500.0)
 	# assez près pour lire la salle : on garde Soren au centre si la zone est grande
 	if not tout:
 		_veut.dist = minf(_veut.dist, 330.0)

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/eau.gd" id="eau"]
 [ext_resource type="Script" path="res://scripts/bief.gd" id="bief"]
 [ext_resource type="Script" path="res://scripts/porte.gd" id="porte"]
+[ext_resource type="Script" path="res://scripts/bouche_prise.gd" id="bouche_prise"]
 [ext_resource type="Script" path="res://scripts/pompe.gd" id="pompe"]
 [ext_resource type="Script" path="res://scripts/deluge.gd" id="deluge"]
 [ext_resource type="Script" path="res://scripts/partiteur.gd" id="partiteur"]
@@ -2913,6 +2914,10 @@ texte = "Le tablier s'est effondré. Le mur, à droite, tient encore."
 rayon = 3.4
 
 [node name="Q3_Station" type="Node3D" parent="."]
+
+[node name="BouchePrise" type="Node3D" parent="Q3_Station"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -116.000, -47.950, -12.600)
+script = ExtResource("bouche_prise")
 
 [node name="Bief" type="Node3D" parent="Q3_Station"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -112.000, -50.000, 7.000)
