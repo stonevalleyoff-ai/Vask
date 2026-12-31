@@ -28,6 +28,7 @@
 [ext_resource type="Shader" path="res://shaders/ciel_chutes.gdshader" id="sciel"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
 [ext_resource type="Texture2D" path="res://modeles/facettes.png" id="facettes"]
+[ext_resource type="Texture2D" path="res://scenes/region/pierres.res" id="pierres"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_0.res" id="x_roche_cite_0"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_1.res" id="x_roche_cite_1"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_2.res" id="x_roche_cite_2"]
@@ -36,6 +37,14 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_5.res" id="x_roche_cite_5"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_6.res" id="x_roche_cite_6"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/roche_cite_7.res" id="x_roche_cite_7"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_0.res" id="x_choc_cite_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_1.res" id="x_choc_cite_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_2.res" id="x_choc_cite_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_3.res" id="x_choc_cite_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_4.res" id="x_choc_cite_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_5.res" id="x_choc_cite_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_6.res" id="x_choc_cite_6"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/cite/choc_cite_7.res" id="x_choc_cite_7"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/glisse.res" id="x_glisse"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute.res" id="x_fige_chute"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/cite/fige_chute_1.res" id="x_fige_chute_1"]
@@ -396,6 +405,7 @@ shader = ExtResource("scanyon")
 shader_parameter/grain = ExtResource("grain")
 shader_parameter/facettes = ExtResource("facettes")
 shader_parameter/eau = -100.0
+shader_parameter/lampe_chaude = Vector3(1.0, 0.79, 0.54)
 shader_parameter/strate_a = Vector3(0.7, 0.63, 0.5)
 shader_parameter/strate_b = Vector3(0.5, 0.55, 0.6)
 shader_parameter/strate_c = Vector3(0.42, 0.46, 0.5)
@@ -408,6 +418,8 @@ shader_parameter/mousse_a = Vector3(0.07, 0.25, 0.13)
 shader_parameter/mousse_b = Vector3(0.13, 0.37, 0.17)
 shader_parameter/ombre_froide = Vector3(0.1, 0.15, 0.24)
 shader_parameter/ombre_chaude = Vector3(0.5, 0.4, 0.25)
+shader_parameter/pierres = ExtResource("pierres")
+shader_parameter/taille = Vector3(1.75, 0.95, 1.75)
 
 [sub_resource type="ShaderMaterial" id="mloin"]
 shader = ExtResource("scanyon")
@@ -472,6 +484,7 @@ directional_shadow_max_distance = 80.0
 
 [node name="Roche_0" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_0")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_0"]
 cast_shadow = 0
@@ -480,6 +493,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_1" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_1")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_1"]
 cast_shadow = 0
@@ -488,6 +502,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_2" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_2")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_2"]
 cast_shadow = 0
@@ -496,6 +511,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_3" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_3")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_3"]
 cast_shadow = 0
@@ -504,6 +520,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_4" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_4")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_4"]
 cast_shadow = 0
@@ -512,6 +529,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_5" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_5")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_5"]
 cast_shadow = 0
@@ -520,6 +538,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_6" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_6")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_6"]
 cast_shadow = 0
@@ -528,6 +547,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_7" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_cite_7")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_7"]
 cast_shadow = 0

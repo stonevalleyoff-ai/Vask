@@ -387,7 +387,7 @@ for i,(x,z,rx,rz,y,pr) in enumerate(CUVES):BAS_.append((x,z,rx,rz,y-.35));ovale(
 BAS_.append((0.,0.,22.,22.,YP));ovale('Gouffre',0.,0.,23.5,23.5,YP)
 RACINE='\nbassins = PackedFloat32Array('+', '.join('%.2f'%v for q in BAS_ for v in q)+')\nbassins_fond = 6.0\nfroid = 5.0\nvent = -17.0\nmines_attente = 160.0'
 v3_=lambda n,c:f'shader_parameter/{n} = Vector3({c[0]}, {c[1]}, {c[2]})\n'
-PALETTE=''.join(v3_(n,c) for n,c in dict(strate_a=(.70,.63,.50),strate_b=(.50,.55,.60),strate_c=(.42,.46,.50),strate_d=(.88,.80,.63),terre_a=(.56,.50,.40),terre_b=(.69,.62,.49),neuf_a=(.97,.89,.73),neuf_b=(.88,.78,.61),
+PALETTE=''.join(v3_(n,c) for n,c in dict(lampe_chaude=(1.,.79,.54),strate_a=(.70,.63,.50),strate_b=(.50,.55,.60),strate_c=(.42,.46,.50),strate_d=(.88,.80,.63),terre_a=(.56,.50,.40),terre_b=(.69,.62,.49),neuf_a=(.97,.89,.73),neuf_b=(.88,.78,.61),
     mousse_a=(.07,.25,.13),mousse_b=(.13,.37,.17),ombre_froide=(.10,.15,.24),ombre_chaude=(.50,.40,.25)).items())
 REMPLACE=[('shader_parameter/eau = -100.0\n','shader_parameter/eau = -100.0\n'+PALETTE),('path="res://scripts/canyon.gd"','path="res://scripts/cite.gd"'),
  ('shader = ExtResource("sciel")\n','shader = ExtResource("sciel")\nshader_parameter/ETOILE = Vector3(%.4f, %.4f, %.4f)\n'%tuple(SOLEIL)),('fog_light_color = Color(0.66, 0.76, 0.8, 1)','fog_light_color = Color(0.74, 0.86, 0.92, 1)')]

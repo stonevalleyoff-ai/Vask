@@ -25,12 +25,19 @@
 [ext_resource type="Shader" path="res://shaders/ciel_chutes.gdshader" id="sciel"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
 [ext_resource type="Texture2D" path="res://modeles/facettes.png" id="facettes"]
+[ext_resource type="Texture2D" path="res://scenes/region/pierres.res" id="pierres"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/trone/roche_trone_0.res" id="x_roche_trone_0"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/trone/roche_trone_1.res" id="x_roche_trone_1"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/trone/roche_trone_2.res" id="x_roche_trone_2"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/trone/roche_trone_3.res" id="x_roche_trone_3"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/trone/roche_trone_4.res" id="x_roche_trone_4"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/trone/roche_trone_5.res" id="x_roche_trone_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/trone/choc_trone_0.res" id="x_choc_trone_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/trone/choc_trone_1.res" id="x_choc_trone_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/trone/choc_trone_2.res" id="x_choc_trone_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/trone/choc_trone_3.res" id="x_choc_trone_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/trone/choc_trone_4.res" id="x_choc_trone_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/trone/choc_trone_5.res" id="x_choc_trone_5"]
 [ext_resource type="MultiMesh" path="res://scenes/region/trone/herbe_41_4.res" id="x_herbe_41_4"]
 [ext_resource type="MultiMesh" path="res://scenes/region/trone/herbe_51_0.res" id="x_herbe_51_0"]
 [ext_resource type="MultiMesh" path="res://scenes/region/trone/herbe_51_1.res" id="x_herbe_51_1"]
@@ -257,6 +264,8 @@ shader_parameter/mousse_a = Vector3(0.22, 0.42, 0.24)
 shader_parameter/mousse_b = Vector3(0.38, 0.56, 0.28)
 shader_parameter/ombre_froide = Vector3(0.1, 0.14, 0.3)
 shader_parameter/ombre_chaude = Vector3(0.56, 0.38, 0.26)
+shader_parameter/pierres = ExtResource("pierres")
+shader_parameter/taille = Vector3(2.4, 1.5, 2.4)
 
 [sub_resource type="ShaderMaterial" id="mloin"]
 shader = ExtResource("scanyon")
@@ -318,6 +327,7 @@ directional_shadow_max_distance = 80.0
 
 [node name="Roche_0" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_trone_0")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_0"]
 cast_shadow = 0
@@ -326,6 +336,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_1" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_trone_1")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_1"]
 cast_shadow = 0
@@ -334,6 +345,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_2" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_trone_2")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_2"]
 cast_shadow = 0
@@ -342,6 +354,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_3" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_trone_3")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_3"]
 cast_shadow = 0
@@ -350,6 +363,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_4" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_trone_4")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_4"]
 cast_shadow = 0
@@ -358,6 +372,7 @@ material_override = SubResource("mcanyon")
 
 [node name="Roche_5" type="StaticBody3D" parent="."]
 script = ExtResource("roche")
+choc = ExtResource("x_choc_trone_5")
 
 [node name="Dessin" type="MeshInstance3D" parent="Roche_5"]
 cast_shadow = 0

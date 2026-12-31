@@ -110,9 +110,10 @@ CIEL=26.;TRIANGLES=78000;VERT_HAUT=.10;VERT_OMBRE=.1
 def MORCEAUX(P):
     """la roche en morceaux : quatre quartiers, et le cratère"""
     a=np.degrees(np.arctan2(-P[:,2],P[:,0]))%360;return np.where((P[:,2]>39.)&(np.abs(P[:,0])<24),4,(a//90).astype(int))
+DEDANS=dict(taille=(1.7, 1.2, 1.7),creux=.34,bord=.30,triangles=88000,lampes=[(x,y,z,f*(.62 if (x,y,z,f,r,v) in PROJ else .95),r*.70) for x,y,z,f,r,v in LAMPES])          # les murs des pièces : outils/canyon_dedans.py
 LUEUR_MIN=lambda P:.13+sum(f*np.exp(-(np.linalg.norm(P-np.array([x,y,z]),axis=1)/r)**2) for x,y,z,f,r,v in LAMPES)
 exec(open('outils/canyon_peau.py').read())
-_p,_n,_f=bouchon();_j=soleil(_p,_n);range_('roche_chantier_bouchon',_p,_n,np.stack([_j,_p[:,0]*0,_p[:,0]*0+.6,_p[:,0]*0+1.],1),np.stack([_p[:,0]*0+.45,_p[:,0]*0],1),sens(_p,_n,_f))
+_p,_n,_f=bouchon();_j=soleil(_p,_n);range_('roche_chantier_bouchon',_p,_n,np.stack([_j,_p[:,0]*0,_p[:,0]*0+.6,_p[:,0]*0+1.],1),np.stack([_p[:,0]*0+.25,_p[:,0]*0],1),sens(_p,_n,_f),pierre_de(_p,_n))
 # ------------------------------------------------------------------ ce qui pousse encore : presque rien, et seulement en haut
 def pave_(P):return (P[:,1]<16.)&(R.random(len(P))<.93)
 PAVE=pave_;M_JONC=lambda P:P[:,1]>99;M_ARBRE=lambda P:P[:,1]>18;M_PEND=lambda P:P[:,1]>12;M_SOUCHE=lambda P:P[:,1]>18;M_NID=lambda P:P[:,1]>17;DENSITE=.40;LIANES=.30;CASE=(26.,26.)

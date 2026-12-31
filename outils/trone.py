@@ -70,6 +70,7 @@ def humide(P):
 def frais(P):return np.zeros(len(P))
 CIEL=44.;TRIANGLES=64000;VERT_HAUT=.34;VERT_OMBRE=.45
 def MORCEAUX(P):return np.where(P[:,2]>14.,np.where(P[:,2]>36.,0,1),np.where(P[:,2]<-16.,np.where(P[:,1]>-6.,2,3),np.where(P[:,0]<0,4,5)))
+DEDANS=dict(taille=(2.4, 1.5, 2.4),creux=.36,bord=.30,triangles=70000,loin=lambda v:(v[:,1]<-30.)|((v[:,0]<LO[0]+1.2)|(v[:,0]>HI[0]-1.2)|(v[:,2]<LO[2]+1.2)|(v[:,2]>HI[2]-1.2)),lampes=[(x,y,z,f*1.5,r*.68) for x,y,z,f,r,v in LAMPES])          # les murs des pièces : outils/canyon_dedans.py
 LUEUR_MIN=lambda P:.16+sum(f*np.exp(-(np.linalg.norm(P-np.array([x,y,z]),axis=1)/r)**2) for x,y,z,f,r,v in LAMPES)
 _peau=open('outils/canyon_peau.py').read();a_='D[[0,-1]]=3;D[:,0]=3;D[:,:,[0,-1]]=3';assert _peau.count(a_)==1
 exec(_peau.replace(a_,'D[:,:,[0,-1]]=np.where(D[:,:,[0,-1]]>0,3,D[:,:,[0,-1]]);D[[0,-1]]=np.where(D[[0,-1]]>0,3,D[[0,-1]])').replace("(lit(mur0,v)>11)&(v[:,1]>30)","(v[:,1]<-30.)|((v[:,0]<LO[0]+1.2)|(v[:,0]>HI[0]-1.2)|(v[:,2]<LO[2]+1.2)|(v[:,2]>HI[2]-1.2))"))

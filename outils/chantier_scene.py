@@ -442,7 +442,7 @@ for i,(x,y_,z,f,q,v) in enumerate(LAMPES):
 EXT_PLUS=''.join(f'[ext_resource type="Script" path="res://scripts/{f}.gd" id="{i}"]\n' for i,f in(('toile','toile_tendue'),('barriere','barriere'),('objet_libre','objet_libre'),('detonateur','detonateur'),('boutefeu','boutefeu')))
 RACINE='\nvent = -19.0\nmines_attente = 26.0\nmines_plus = 9.0\nfil = PackedVector3Array('+', '.join('%.2f'%v for p in FIL_ for v in p)+')'
 v3_=lambda n,c:f'shader_parameter/{n} = Vector3({c[0]}, {c[1]}, {c[2]})\n'
-PALETTE=''.join(v3_(n,c) for n,c in dict(strate_a=(.70,.55,.40),strate_b=(.46,.49,.56),strate_c=(.45,.38,.38),strate_d=(.84,.72,.55),terre_a=(.47,.35,.24),terre_b=(.58,.45,.31),neuf_a=(.93,.77,.55),neuf_b=(.83,.64,.44),
+PALETTE=''.join(v3_(n,c) for n,c in dict(lampe_chaude=(1.,.77,.50),strate_a=(.70,.55,.40),strate_b=(.46,.49,.56),strate_c=(.45,.38,.38),strate_d=(.84,.72,.55),terre_a=(.47,.35,.24),terre_b=(.58,.45,.31),neuf_a=(.93,.77,.55),neuf_b=(.83,.64,.44),
     mousse_a=(.10,.24,.12),mousse_b=(.20,.36,.16),ombre_froide=(.15,.17,.26),ombre_chaude=(.52,.38,.24)).items())
 REMPLACE=[('shader_parameter/eau = -100.0\n','shader_parameter/eau = -100.0\n'+PALETTE),('path="res://scripts/canyon.gd"','path="res://scripts/chantier.gd"'),
  ('shader = ExtResource("sciel")\n','shader = ExtResource("sciel")\nshader_parameter/ETOILE = Vector3(%.4f, %.4f, %.4f)\n'%tuple(SOLEIL)),('fog_light_color = Color(0.66, 0.76, 0.8, 1)','fog_light_color = Color(0.80, 0.74, 0.64, 1)'),('fog_density = 0.0032','fog_density = 0.0030'),

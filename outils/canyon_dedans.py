@@ -22,7 +22,15 @@ def couvert(P,Nn):
         u=np.array([dx,1.,dz]);h=np.zeros(len(P),bool)
         for t in np.arange(.5,DEDANS.get('plafond',13.),.5):h|=dens(o+u*t)>0
         m+=h/5.
-    return m
+    return m*(1-DEDANS['lisse'](P,Nn)) if 'lisse' in DEDANS else m             # lisse : ce qui garde son enduit (les façades)
+def clos(P,Nn):
+    """1 dans une vraie pièce ou une galerie, 0 sous un simple surplomb : la part des murs proches, tout autour"""
+    o=P+Nn*1.1;m=np.zeros(len(P))
+    for a in np.arange(0,360,45):
+        u=np.array([math.cos(math.radians(a)),0,math.sin(math.radians(a))]);h=np.zeros(len(P),bool)
+        for t in np.arange(1.,DEDANS.get('piece',9.),1.):h|=dens(o+u*t)>0
+        m+=h/8.
+    return lis(.55,.80,m)
 def resserrer(v,f,dans,lmax):
     """coupe en deux les arêtes trop longues entre points choisis, sans ouvrir de fente avec le reste du maillage"""
     E=np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);ue,ie=np.unique(E,axis=0,return_inverse=True);ie=ie.reshape(3,-1).T;co=dans[ue].all(1)&(np.linalg.norm(v[ue[:,0]]-v[ue[:,1]],axis=1)>lmax);mi=np.full(len(ue),-1);mi[co]=len(v)+np.arange(co.sum())
@@ -33,12 +41,13 @@ def resserrer(v,f,dans,lmax):
         s_=(k==2)&(m[:,r]<0);g,q=f[s_][:,a],m[s_][:,a];out+=[np.stack([q[:,1],g[:,2],q[:,2]],1),np.stack([g[:,0],g[:,1],q[:,1]],1),np.stack([g[:,0],q[:,1],q[:,2]],1)]
     return v,np.concatenate(out),dans,int(co.sum())
 def _taille():
-    v,f,_,_=marching_cubes(D,0,spacing=(PAS,)*3);v=v+LO;loin=DEDANS['loin'](v);f=f[~loin[f].all(1)];u,inv=np.unique(f,return_inverse=True);v=v[u];f=inv.reshape(-1,3)
-    n=normale(v);c=couvert(v,n);dans=(c>.5)&(n[:,1]<.62)
+    v,f,_,_=marching_cubes(D,0,spacing=(PAS,)*3);v=v+LO;loin=DEDANS['loin'](v) if 'loin' in DEDANS else (lit(mur0,v)>11)&(v[:,1]>30);f=f[~loin[f].all(1)];u,inv=np.unique(f,return_inverse=True);v=v[u];f=inv.reshape(-1,3)
+    n=normale(v);c=couvert(v,n);dans=(c>.5)&(n[:,1]<.62);i=np.flatnonzero(dans);dans[i]=clos(v[i],n[i])>.3
     if DEDANS.get('libre'):dans&=~DEDANS['libre'](v)
     for q in range(DEDANS.get('finesse',1)):v,f,dans,_=resserrer(v,f,dans,.1)
     # on pose les points neufs exactement sur la roche ; ceux qui frôlent un joint glissent dessus, pour que le creux soit net ; puis on creuse
     n=normale(v);v=np.where(dans[:,None],v+n*np.clip(dens(v),-.3,.3)[:,None],v);n=normale(v);c=couvert(v,n);w=np.where(dans,lis(.45,.85,c)*(1-lis(.30,.62,n[:,1])),0)
+    i=np.flatnonzero(w>0);w[i]*=clos(v[i],n[i])                              # le relief coûte cher : on le garde pour les pièces, le dessin suffit ailleurs
     i=np.flatnonzero(w>.2);p=v[i]
     for q in range(2):
         b,_=pierres_(p);g=np.stack([(pierres_(p+e)[0]-pierres_(p-e)[0])/.08 for e in np.eye(3)*.04],1);g-=n[i]*(g*n[i]).sum(1,keepdims=True);l2=(g*g).sum(1)+1e-3
@@ -52,9 +61,10 @@ def _taille():
     print('dedans',int(dans.sum()),'points de mur',len(f),'triangles avant tri',round(time.time()-t0,1))
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=1-DEDANS['triangles']/len(f));v=v.astype(float)
     # le sol des pièces est plat, le tri n'y laisse presque rien : on lui rend des points, pour que la lumière des lampes s'y pose
-    n=normale(v);sol_=(couvert(v,n)>.4)
+    n=normale(v);pres=lambda q:np.min([np.linalg.norm(q-np.array(l[:3]),axis=1)/l[4] for l in DEDANS['lampes']],axis=0)<1.75
+    sol_=(couvert(v,n)>.4)&pres(v)
     for q in range(6):
-        v,f,sol_,k=resserrer(v,f,sol_,DEDANS.get('maille',1.3))
+        v,f,sol_,k=resserrer(v,f,sol_,DEDANS.get('maille',1.6))
         if not k:break
     n=normale(v);a,b,c=v[f[:,0]],v[f[:,1]],v[f[:,2]]                      # toutes les faces dans le même sens, d'un seul coup : une par une, le fond d'un joint se retournait et laissait un trou
     if (np.einsum('ij,ij->i',np.cross(b-a,c-a),n[f].sum(1))>0).mean()>.5:f=f[:,[0,2,1]]
@@ -82,13 +92,19 @@ def lampes_(P,Nn):
     return s,V_/(np.linalg.norm(V_,axis=1,keepdims=True)+1e-6)
 _q,_d=lampes_(V2,N2);_e=np.clip(dens(V2)/np.maximum(np.linalg.norm(np.stack([lit(g,V2) for g in GR],1),axis=1),.4),0,.6)*(SOUS>.05)            # _e : de combien le point a été creusé
 PIERRE=np.stack([np.clip(_q/2.5,0,1),SOUS,_d[:,0]*.5+.5,_d[:,2]*.5+.5,_d[:,1],_e],1)
-_j=soleil(V2,N2);_c=np.clip(-dens(V2+N2*2.5)/2.5,0,1)*np.clip(-dens(V2+N2*6.)/6.,0,1)**.5;_l=lueur(V2,N2);_vo=globals().get('VERT_OMBRE',0.);_vo=_vo(V2) if callable(_vo) else _vo
+_j=soleil(V2,N2);_c=np.clip(-dens(V2+N2*2.5)/2.5,0,1)*np.clip(-dens(V2+N2*6.)/6.,0,1)**.5;_l=lueur(V2,N2)
+_lisse=V,N,JOUR,LUEUR;V,N,JOUR,LUEUR=V2,N2,_j,_l                       # les réglages d'une zone peuvent lire la peau : ils voient la nouvelle
+_vo=globals().get('VERT_OMBRE',0.);_vo=_vo(V2) if callable(_vo) else _vo
 _v=np.clip(lis(.30,.75,N2[:,1])*(.14+.56*humide(V2)+globals().get('VERT_HAUT',.30)*lis(6,16,V2[:,1]))+(bruit2(V2[:,0],V2[:,2],13,31)-.5)*.5,0,1)*(1-frais(V2))*np.clip(_j+_l*1.6+.12,_vo,1)
-if 'LUEUR_MIN' in globals():_l=np.maximum(_l,LUEUR_MIN(V2))
+if 'LUEUR_MIN' in globals():_l=np.where(SOUS>.5,_l,np.maximum(_l,LUEUR_MIN(V2)))          # sous un toit, les lampes ont leur propre calcul : ici, seulement ce que le dehors renvoie
 if 'VERT_MAX' in globals():_v=np.minimum(_v,VERT_MAX(V2))
+V,N,JOUR,LUEUR=_lisse
 _C=np.stack([_j,_v,_c,frais(V2)],1);_U=np.stack([_l,1.-en_bloc(V2)],1);_ou=MORCEAUX if 'MORCEAUX' in globals() else (lambda P:np.full(len(P),-1))
 for v_,n_,c_,u_,f_,w_,nom_ in((V2,N2,_C,_U,F2,PIERRE,'roche_'),(V,N,COUL,np.stack([LUEUR,1.-en_bloc(V)],1),F,None,'choc_')):
     q_=_ou(v_[f_].mean(1))
     for q in np.unique(q_):
         g_=f_[q_==q];k_,inv=np.unique(g_,return_inverse=True);range_(nom_+ZONE+(f'_{q}' if q>=0 else ''),v_[k_],n_[k_],c_[k_],u_[k_],inv.reshape(-1,3),w_[k_] if w_ is not None else None)
 print('pierres taillées',len(V2),'points',len(F2),'triangles, dont dedans',int((SOUS[F2].mean(1)>.5).sum()),'lumière moyenne',round(float(PIERRE[SOUS>.5,0].mean()*2.5),2),round(time.time()-t0,1))
+def pierre_de(P,Nn):
+    """les mêmes données pour un tas de roche à part (un éboulis) : tout y est sous un toit, rien n'est creusé"""
+    q,d=lampes_(P,Nn);return np.stack([np.clip(q/2.5,0,1),np.ones(len(P)),d[:,0]*.5+.5,d[:,2]*.5+.5,d[:,1],np.zeros(len(P))],1)

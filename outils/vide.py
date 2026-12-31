@@ -90,6 +90,7 @@ def humide(P):
 def frais(P):return np.zeros(len(P))
 CIEL=55.;TRIANGLES=78000;VERT_HAUT=.24;VERT_OMBRE=.55
 def MORCEAUX(P):return np.where(P[:,0]<-33.,0,np.where(P[:,0]<2.,np.where(P[:,2]>ZC(P[:,0]),1,2),np.where(P[:,2]>ZC(P[:,0]),3,4)))
+DEDANS=dict(taille=(2.1, 1.2, 2.1),creux=.34,bord=.30,triangles=88000,loin=lambda v:(lit(mur0,v)>12)&(v[:,1]>33),lampes=[(x,y,z,f*1.5,r*.68) for x,y,z,f,r,v in LAMPES])          # les murs des pièces : outils/canyon_dedans.py
 LUEUR_MIN=lambda P:.17+.10*lis(-4,20,P[:,1])+sum(f*np.exp(-(np.linalg.norm(P-np.array([x,y,z]),axis=1)/r)**2) for x,y,z,f,r,v in LAMPES)
 _peau=open('outils/canyon_peau.py').read();a_='D[[0,-1]]=3;D[:,0]=3;D[:,:,[0,-1]]=3';assert _peau.count(a_)==1
 exec(_peau.replace(a_,'D[[0,-1]]=np.where(D[[0,-1]]>0,3,D[[0,-1]])').replace("(lit(mur0,v)>11)&(v[:,1]>30)","(lit(mur0,v)>12)&(v[:,1]>33)"))                      # le bas se perd dans le noir : on ne ferme pas

@@ -166,6 +166,7 @@ def VERT_MAX(P):
     v=np.ones(len(P));y=P[:,1];v[(np.hypot(P[:,0]-TC[0],P[:,2]-TC[2])<RT+.3)&(y>YT-.6)]=0;v[np.linalg.norm(P-ATE-(0,1.5,0),axis=1)<5.2]=0;v[np.linalg.norm((P-CR_-(0,2.,0))*(1,1.2,1),axis=1)<9.6]=0;v[np.linalg.norm(P-TER,axis=1)<4.4]=0
     for q in NIDS:v[np.linalg.norm(P-q['c'],axis=1)<q['r']+.35]=0
     return v
+DEDANS=dict(taille=(2.05, 1.05, 2.05),creux=.34,bord=.30,triangles=90000,loin=lambda v:(lit(mur0,v)>14)&(v[:,1]>30),lampes=[(x,y,z,f*1.5,r*.68) for x,y,z,f,r,v in LAMPES])          # les murs des pièces : outils/canyon_dedans.py
 LUEUR_MIN=lambda P:.15+sum(f*np.exp(-(np.linalg.norm(P-np.array([x,y,z]),axis=1)/r)**2) for x,y,z,f,r,v in LAMPES)
 _peau=open('outils/canyon_peau.py').read()
 for a_,b_ in(('D[[0,-1]]=3;D[:,0]=3;D[:,:,[0,-1]]=3',''),("(lit(mur0,v)>11)&(v[:,1]>30)","(lit(mur0,v)>14)&(v[:,1]>30)")):assert _peau.count(a_)==1;_peau=_peau.replace(a_,b_)    # le nord est ouvert, et le bas se perd dans les nuages : on ne ferme pas le volume

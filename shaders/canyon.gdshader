@@ -127,6 +127,7 @@ void fragment() {
 	vec3 piece = vec3(0.0);
 	if (sous > 0.0) {
 		float mur = 1.0 - smoothstep(0.55, 0.70, n.y);
+		float pres = 1.0 - smoothstep(16.0, 46.0, -VERTEX.z);          // de loin, il ne reste que les couleurs des pierres
 		float teint = bas * 0.88 * step(-999.0, bascule);
 		float num;
 		vec3 coeur;
@@ -140,7 +141,10 @@ void fragment() {
 		vec3 p = num < 0.40 ? strate_a : (num < 0.70 ? strate_b : (num < 0.90 ? strate_c : strate_d));
 		p = mix(p, dot(p, vec3(0.34)) * teinte_bas, teint * 0.8);
 		p *= (0.84 + 0.32 * hasard) * (num < 0.90 ? 1.0 : 0.80);
+		p = mix(mix(p, (strate_a + strate_b) * 0.5, 0.55 * (1.0 - teint)), p, pres);
 		p *= mix(0.86, 1.06, smoothstep(0.48, 0.52, g2 + (hasard - 0.5) * 0.5));
+		// là où l'on a creusé la roche, elle est fraîche : plus pâle
+		p = mix(p, mix(neuf_a, neuf_b, smoothstep(0.35, 0.65, num)) * (0.80 + 0.26 * hasard), smoothstep(0.30, 0.38, COLOR.a + (g3 - 0.5) * 0.2));
 		// le sol : terre battue en trois tons, à grands bords souples
 		float s1 = tache(pm.xz * 0.55 + 11.0);
 		float s2 = tache(pm.zx * 1.25 + 4.0);
@@ -157,8 +161,8 @@ void fragment() {
 		vec3 coupe = normalize(vec3(sin(num * 41.0), 0.75 * cos(num * 57.0), cos(num * 41.0)));
 		coupe = normalize(coupe - n * dot(coupe, n) + vec3(0.0, 0.001, 0.0));
 		float cote = dot(ici, coupe) + (hasard - 0.5) * 0.5 + (g2 - 0.5) * 0.5;
-		vec3 np = normalize(n - vers * tourne * mur + coupe * mur * mix(-0.26, 0.30, smoothstep(-net, net, cote)));
-		float joint = (1.0 - smoothstep(0.10 * ouvre, 0.10 * ouvre + net, b)) * mur * smoothstep(0.02, 0.10, ouvre);
+		vec3 np = normalize(n + (coupe * mix(-0.26, 0.30, smoothstep(-net, net, cote)) - vers * tourne) * mur * (0.35 + 0.65 * pres));
+		float joint = (1.0 - smoothstep(0.10 * ouvre, 0.10 * ouvre + net, b)) * mur * smoothstep(0.02, 0.10, ouvre) * (0.25 + 0.75 * pres);
 		// une arête claire, d'un seul côté : là où la pierre regarde vers le haut
 		float arete = smoothstep(bord1 * 0.45 - net, bord1 * 0.45, b) * (1.0 - smoothstep(bord1, bord1 + net, b)) * mur * smoothstep(0.10, 0.45, -vers.y);
 		q *= 1.0 + 0.30 * arete;
@@ -167,7 +171,7 @@ void fragment() {
 		float l = dedans.x * 2.5 * clamp(0.16 + 0.95 * dot(np, normalize(vers_lampe + vec3(0.0, 0.001, 0.0))), 0.04, 1.0) * (1.0 - 0.6 * joint);
 		float e = log2(l + 0.05) * 1.2 + (g2 - 0.5) * 0.7;
 		l = max(0.0, exp2((floor(e) + smoothstep(0.40, 0.60, fract(e)) - (g2 - 0.5) * 0.7) / 1.2) - 0.05);
-		piece = q * (nuit * (0.78 + 0.62 * np.y) + lampe_chaude * 1.75 * l / (1.0 + 0.9 * l));
+		piece = q * (nuit * (0.78 + 0.62 * np.y) + ombre_chaude * UV.x * (0.75 + 0.45 * np.y) * (1.0 - 0.5 * joint) + lampe_chaude * 1.75 * l / (1.0 + 0.9 * l));
 	}
 	ALBEDO = c;
 	// l'ombre garde la couleur de la roche et tire vers le bleu ; la paroi d'en face lui renvoie un peu de chaud

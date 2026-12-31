@@ -227,6 +227,13 @@ def MORCEAUX(P):
     a=np.degrees(np.arctan2(-P[:,2],P[:,0]))%360;r_=np.hypot(P[:,0],P[:,2]);q=(a//90).astype(int);return np.where(P[:,1]<-22.6,7,np.where((r_>36.5)&(P[:,1]>14)&(q!=0)&(q!=3),4,np.where((P[:,0]>30)&(np.abs(P[:,2])<30)&(P[:,1]<-3.)&(r_>38),5,np.where((P[:,0]>35)&(np.abs(P[:,2])<6)&(P[:,1]>14),6,q))))
 VERT_OMBRE=.62
 VERT_MAX=lambda P:np.where((JOUR>.5)&(N[:,1]>.6),.60,1.)
+def facades_(P,Nn):
+    """les façades des maisons : la roche y est enduite, donc lisse ; dedans, on retrouve la pierre"""
+    m=np.zeros(len(P))
+    for q in MAISONS:
+        c=pol(q['a'],q['r'],q['y']+1.5);v=P-c;d=np.hypot(v[:,0],v[:,2]);m=np.maximum(m,((d<7.)&(np.abs(v[:,1])<5.)&((Nn*v).sum(1)>.2)).astype(float))
+    return m
+DEDANS=dict(taille=(1.75, 0.95, 1.75),creux=.32,bord=.30,triangles=92000,maille=2.1,lisse=facades_,lampes=[(x,y,z,f*1.05,r*.72) for x,y,z,f,r,v in LAMPES])          # les murs des pièces : outils/canyon_dedans.py
 LUEUR_MIN=lambda P:.12+sum(f*np.exp(-(np.linalg.norm(P-np.array([x,y,z]),axis=1)/r)**2) for x,y,z,f,r,v in LAMPES)
 exec(open('outils/canyon_peau.py').read())
 # ------------------------------------------------------------------ ce qui pousse
