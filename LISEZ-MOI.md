@@ -93,7 +93,7 @@ La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Neuf zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire, les grottes, l'aqueduc, le temple, l'arène de la Fouisseuse et l'Observatoire brisé, soit 62 salles ouvertes. Elles se suivent dans une seule partie : la région se joue du crash jusqu'à la clé de la Fouisseuse. L'Observatoire se gagne au retour des Chutes, avec l'Ancre et le Grappin. Restent les profondeurs. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Les dix zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire, les grottes, l'aqueduc, le temple, l'arène de la Fouisseuse, l'Observatoire brisé et les Profondeurs, soit 67 salles ouvertes. Elles se suivent dans une seule partie : la région se joue du crash jusqu'à la clé de la Fouisseuse. L'Observatoire et les Profondeurs se gagnent au retour des Chutes, avec l'Ancre et le Grappin. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
 
 Les couleurs ont un sens : doré pour le chemin, rouge pour ce qui est fermé.
 
@@ -270,12 +270,12 @@ Il garde le hangar. Sa cuirasse renvoie les tirs, sa tête encaisse peu : son po
 
 Onze salles et onze recoins, presque sans combat, sauf un : la Tympane. On y tombe par le forage du camp, on en ressort par un monte-charge qui rejoint la soute de l'épave. Accès direct sur l'écran de départ.
 
-**Le chemin :** lac de sable, jardin lumineux, galerie des racines, grande caverne, antre de la Tympane, grotte aux cristaux, monte-charge. **À côté :** les terriers, la cascade de sable, l'ossuaire, la source chaude. La porte de pierre, près du monte-charge, mène à l'aqueduc : elle s'ouvre quand le monte-charge marche. Deux passages attendent la suite : les profondeurs (sous la cascade) et le haut de la faille.
+**Le chemin :** lac de sable, jardin lumineux, galerie des racines, grande caverne, antre de la Tympane, grotte aux cristaux, monte-charge. **À côté :** les terriers, la cascade de sable, l'ossuaire, la source chaude. La porte de pierre, près du monte-charge, mène à l'aqueduc : elle s'ouvre quand le monte-charge marche. Sous la cascade, l'Ancre ouvre le chemin des Profondeurs. Le haut de la faille attend encore la suite.
 
 | Nouveauté | Comment ça marche | Fichier |
 |---|---|---|
 | Champignons roses | ils font rebondir ; plus haut si on garde Saut appuyé. Les bleus et les verts portent sans rebond | `parasol.gd` |
-| Rideau de sable | il écrase et repousse ; seule une esquive le perce | `rideau.gd` |
+| Rideau de sable | il écrase et repousse ; seule une esquive le perce. L'Ancre le fige : on passe, et on descend par le trou, au fond de la fosse | `rideau.gd`, `rideau_fige.gd` |
 | Cristaux chanteurs | on scanne la stèle, au milieu de la grotte : la visière joue 3, 4 puis 5 notes, à rejouer en tirant sur les cristaux. On peut la rescanner autant qu'on veut. Sans quitter le scan, on voit quel cristal donne quelle note | `cristaux.gd` |
 | Scan audio | la récompense de la Tympane ; sans lui, la stèle reste muette. Une partie d'avant la version 0.1.23 le rend, et la bête attend | `objet.gd`, `region.gd` |
 | Monte-charge | réparé par les cristaux, il marche ensuite dans les deux sens | `montecharge.gd` |
@@ -1166,6 +1166,54 @@ Le retour aux Dunes, quand Soren revient des Chutes avec l'Ancre et le Grappin. 
 - Le décor vient de `outils/observatoire.py` (la forme), `outils/observatoire_scene.py` (les salles, les objets, l'habillage) et `outils/observatoire_pieces.py` (les pièces uniques). `shaders/verre_noir.gdshader` : la falaise et la pierre. `shaders/coulee_verre.gdshader` : la glissade.
 - Le portail ne marche dans l'aventure qu'une fois le Passage gagné. Avec l'Ancre au bras, le même bouton lance un bloc si le viseur est sur de la pierre claire, et l'Ancre partout ailleurs.
 
+## Les Profondeurs
+
+Sous la cascade de sable des grottes, avec l'Ancre. C'est une zone facultative, et elle a la bête la plus dure de la région. Trois accès directs sur l'écran de départ : la forêt de verre, la gorge, la Souffleuse.
+
+**L'histoire.** Une bête y mange le sable et souffle du verre depuis toujours. Chaque arbre de la forêt est un de ses souffles. Les lentilles de l'Observatoire viennent d'elle.
+
+**Le chemin**
+1. **Le puits de sable.** Une bulle de verre pleine de braise, une vitre : la première leçon.
+2. **La forêt de verre.** Des branches où l'on marche, sur trois hauteurs, tout autour de l'arbre-mère. Une ligne de bulles en fait le tour et finit devant un sceau de verre. Elle est coupée à trois endroits. Sous chaque trou, une bouche souffle des bulles qui montent : **l'Ancre en fige une dans chaque trou, puis un seul tir fait tout sauter.** Les trois cercles du sceau montrent combien de la ligne est partie.
+3. **La gorge.** La bête respire au bout. Elle aspire, puis le feu remonte la galerie. On avance de creux en creux.
+4. **Le four.** La Souffleuse.
+5. **Le nid.** Ce qu'elle gardait. Une grosse bulle remonte Soren jusqu'à la forêt.
+
+**La récompense : le canon trempé.** Une charge tient deux fois plus longtemps avant de surchauffer, et le canon refroidit plus vite après une surchauffe (`trempe`, dans `scripts/joueur.gd`).
+
+**Les recoins** : la première feuille (tout en haut de l'arbre-mère, trois bulles à figer l'une après l'autre), le premier arbre (sous les racines) et l'atelier des verriers (une fenêtre à barreaux ; on y entre avec le Passage).
+
+### La Souffleuse
+
+| Attaque | Parade | Phase |
+|---|---|---|
+| Des bulles qui poursuivent Soren | les tirer de loin, ou en figer une | 1 |
+| Elle aspire, puis balaie la salle avec du feu | se mettre derrière une colonne ; elle finit par fondre | 1 |
+| La charge (bande rouge au sol) | s'écarter. Si elle finit dans une colonne, elle s'assomme. Deux charges de suite en phase 3 | 1 |
+| Elle frappe le sol, des anneaux s'élargissent | sauter | 1 |
+| Un chapelet de bulles en travers de la salle | s'éloigner : la première emporte les autres | 2 |
+| La grande bulle, qui grossit | la crever tant qu'elle est petite, ou se cacher derrière une colonne | 3 |
+
+Son dos renvoie les tirs, sauf ceux du Percuteur. Sa gorge prend tout quand elle gonfle. **Une bulle qui éclate contre elle lui coupe le souffle** : elle reste à terre quelques secondes. Vaincue, elle ne meurt pas.
+
+Un joueur simulé habile la bat en deux minutes et demie à trois minutes et demie, un joueur moyen en trois à quatre minutes, en tombant une ou deux fois. Réglages en haut de `scripts/souffleuse.gd` : `vie_max` (205), `degats_...`, `repos`, `pas`. `SUITES` donne l'ordre des attaques à chaque phase. Son corps : `outils/blender/souffleuse_body.py`, puis `python3 outils/blender/atelier.py souffleuse`. Ses cris sont, pour l'instant, ceux d'autres bêtes en plus grave.
+
+**Le style.** Verre vert bouteille à reflets francs, braise orange, roche prune et bleu nuit. L'orange veut dire : ça brûle ou ça explose.
+
+**Où régler quoi**
+- `outils/profondeurs_plan.py` : le plan commun (arbres, branches, ligne de bulles, trous, gorge, four). Tout le reste le lit.
+- `outils/profondeurs.py` : la roche. `outils/profondeurs_pieces.py` : les arbres et les pièces de verre. `outils/profondeurs_scene.py` : les salles, les objets, l'habillage.
+- `scripts/bulle_verre.gd` : les bulles ; `CHAINE` est la distance que l'explosion saute de l'une à l'autre. `scripts/bouche_verre.gd` : les bouches. `scripts/sceau_verre.gd` : `besoin`, le nombre de bulles de la ligne qu'il faut d'affilée. `scripts/souffle_gorge.gd` : le rythme du feu (`periode`, `vitesse`). `scripts/colonne_verre.gd` : les colonnes du four.
+- `shaders/verre_souffle.gdshader` : la matière du verre. `shaders/bulle.gdshader` : la peau des bulles.
+
+```
+python3 outils/profondeurs_pieces.py
+godot --headless -s outils/portes_range.gd -- profondeurs_pieces profondeurs_pieces
+python3 outils/profondeurs.py
+godot -s outils/vers_godot.gd -- /tmp/profondeurs.json /tmp/profondeurs.bin scenes/region/profondeurs/
+godot --headless -s outils/habits.gd -- profondeurs
+```
+
 ## Les salles d'épreuve oumées
 
 Un essai, à part de l'aventure : on y teste chaque technologie oumée avant de décider où Soren la trouve. On y va par les six terminaux au départ de la zone d'essai, ou par le bouton **Épreuves** de l'écran de départ. Chaque salle est géométrique, à la façon de Tron, dessinée par les Oumé : trois ou quatre épreuves, puis une grande salle libre où un solide d'or attend en hauteur. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et un autre recommence ; chez le Frein et l'Écho, un troisième appelle deux Rôdeurs.
@@ -1220,7 +1268,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide, la prise d'eau, le Trône et le Géant de pierre. De retour aux Dunes : la falaise minée, l'Observatoire, le Passage et le premier Seuil.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide, la prise d'eau, le Trône et le Géant de pierre. De retour aux Dunes : la falaise minée, l'Observatoire, le Passage et le premier Seuil, puis les Profondeurs et la Souffleuse. **Les Dunes sont complètes.**
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
@@ -1230,7 +1278,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** la dernière zone des Dunes (les profondeurs, sous la cascade de sable des grottes, avec l'Ancre), les événements et les énigmes, les autres améliorations et la faune.
+**Ensuite :** la troisième région, la Cité muette ; les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 

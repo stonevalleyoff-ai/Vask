@@ -79,6 +79,7 @@ var outil: Outil                   # posé par la zone : Ancre, Mémoire, Écho 
 var recharge := 0.0
 var charge := 0.0                 # de 0 à 1 : la boule entre les pinces
 var chaleur := 0.0                # la jauge du canon, de 0 à 1
+var trempe := false                   # le canon trempé de la Souffleuse : il garde sa charge deux fois plus longtemps
 var surchauffe := false           # il refroidit, plus aucun tir ne part
 var armee := false                # une charge attend : le prochain appui la tire
 var _porte_charge := false
@@ -914,7 +915,7 @@ func _armes(dt: float) -> void:
 func _chauffer(dt: float) -> void:
 	_depuis_tir += dt
 	if surchauffe:
-		chaleur = maxf(0.0, chaleur - dt / duree_surchauffe)
+		chaleur = maxf(0.0, chaleur - dt / (duree_surchauffe * (0.6 if trempe else 1.0)))
 		charge = 0.0
 		if chaleur <= 0.0:
 			surchauffe = false
@@ -929,9 +930,9 @@ func _chauffer(dt: float) -> void:
 		_temps_tenu += dt
 		if _temps_tenu > 0.2:
 			_porte_charge = true
-			chaleur += dt * (BASCULE / temps_charge if chaleur < BASCULE else surcharge)
+			chaleur += dt * (BASCULE / temps_charge if chaleur < BASCULE else surcharge * (0.5 if trempe else 1.0))
 	elif chaleur >= BASCULE:
-		chaleur += emballe * dt
+		chaleur += emballe * (0.5 if trempe else 1.0) * dt
 	elif _porte_charge or _depuis_tir > 0.22:
 		chaleur = maxf(0.0, chaleur - refroidit * dt)
 	# à la bascule, la charge est prête. Un canon brûlant qu'on laisse souffler un instant en garde une aussi

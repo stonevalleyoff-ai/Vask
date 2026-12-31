@@ -18,8 +18,9 @@ const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "r
 	"vide": "res://scenes/region/vide.tscn",
 	"prise": "res://scenes/region/prise.tscn",
 	"trone": "res://scenes/region/trone.tscn",
+	"profondeurs": "res://scenes/region/profondeurs.tscn",
 	"observatoire": "res://scenes/region/observatoire.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé", "profondeurs": "les Profondeurs"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -181,6 +182,11 @@ func _arriver(entree: String) -> void:
 		joueur.reset_physics_interpolation()
 	elif entree == "observatoire" and has_node("K8_Falaise"):
 		joueur.global_position = Vector3(322.5, 0.25, -178.6)
+		joueur.reprise = joueur.global_position
+		joueur.orienter(PI)
+		joueur.reset_physics_interpolation()
+	elif entree == "profondeurs" and has_node("G5_Cascade"):
+		joueur.global_position = Vector3(204, -63.6, -70)
 		joueur.reprise = joueur.global_position
 		joueur.orienter(PI)
 		joueur.reset_physics_interpolation()
@@ -800,7 +806,7 @@ func _etat() -> Dictionary:
 		"vues": salles_vues(),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "percuteur": joueur.a_percuteur, "grappin": joueur.grappin != null, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "ancre": ancre, "portail": portail, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "trempe": joueur.trempe, "ancre": ancre, "portail": portail, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
 	}
 
 
@@ -909,6 +915,7 @@ func _appliquer(d: Dictionary) -> void:
 	faits = d.get("faits", [])
 	joueur.gourde = d.get("gourde", false)
 	joueur.doublure = d.get("doublure", false)
+	joueur.trempe = d.get("trempe", false)
 	ancre = d.get("ancre", false)
 	if ancre:
 		donner_ancre()

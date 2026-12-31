@@ -389,6 +389,30 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "Le Seuil"
 
+[node name="Foret" type="Button" parent="Boite/LeRetour"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "La forêt de verre"
+
+[node name="Gorge" type="Button" parent="Boite/LeRetour"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "La gorge"
+
+[node name="Souffleuse" type="Button" parent="Boite/LeRetour"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "La Souffleuse"
+
 [node name="MiseAJour" type="Button" parent="Boite"]
 custom_minimum_size = Vector2(460, 50)
 layout_mode = 2
