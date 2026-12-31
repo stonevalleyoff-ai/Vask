@@ -61,7 +61,7 @@ func _trier() -> void:
 			continue
 		var b: AABB = n.global_transform * n.get_aabb()
 		var nom := String(n.name)
-		if nom.begins_with("grand_galerie") or nom.begins_with("grand_poudriere") or nom.begins_with("grand_veine") or nom.contains("CB9") or nom.ends_with("_mine"):
+		if nom.begins_with("grand_galerie") or nom.begins_with("grand_poudriere") or nom.begins_with("grand_veine") or nom.contains("CB9") or nom.ends_with("_mine") and not (nom.contains("numeros") or nom.contains("volantes")):
 			_loin[n] = b.grow(15.0)
 		elif b.position.z > 40.0:
 			_loin[n] = 1

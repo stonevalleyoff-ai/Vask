@@ -357,6 +357,13 @@ def extra(ch):
         m=MR(nom_);Q=dans_blinde(q_,5.3);RE.garnir(m,Q,rr,mu,so,[pendu(cor,.1),pw_] if 0 else [pendu(cor,.1)]*5,n=9,k1=4.4,a0=8.,ray=.62);RE.nature(m,Q,rr,2.6,n_sol=5,n_haut=5,lum=False)
         c=dans_blinde(q_,6.2)+up*1.75;t=T_(q_[0]);A_=next((c+t*k for k in np.arange(.8,4.,.05) if dens((c+t*k)[None])[0]>0),None);B_=next((c-t*k for k in np.arange(.8,4.,.05) if dens((c-t*k)[None])[0]>0),None)
         if A_ is not None and B_ is not None:RE.hamac(m,A_,B_,['#c86a3a','#3f4f6a'][q_ is BLI2],'#5a3d2c')
+    # --- les quatre galeries qui quittent la cité : chacune annonce où elle mène
+    r5=np.random.default_rng(54);RO=['#93857a','#7f7f86','#a8967e'];cail=RE.cailloux(RO);noms=RE.m_gravure(OR2,'#c9bb9f',1.65);cha=RE.m_champi('#187a70',1.3);chb=RE.m_champi('#26784a',1.7);bal=lambda m,p,r:[FO.tour(m,RC.H(p+up*.18*j),0,0,[(0,0),(.26,.02),(.30,.10),(.24,.18),(0,.19)],TEINT[(j+int(abs(p[2])))%5],FO.MAT,10) for j in range(2)]
+    pgr=lambda m,p,r:RE.pot(m,p,r,.95);plu=lambda m,p,r:[RE.plume(m,p+RC.rond(k*2.1,.18)+up*.02,k*2.,.36,['#22303f','#c98a68','#e6d6b2'][k]) for k in range(3)];GA=lambda n:ha.MAILLES.setdefault('detail_gal_'+n,FO.M())
+    RE.galerie(GA('vide'),[pol(VID_,RY(VID_,YN)+.6,YN),pol(VID_,RY(VID_,YN)+5.,YN-.1),pol(VID_+2.,RY(VID_,YN)+10.6,YN-.4)],r5,[noms,cha,RE.m_racines,RE.tenture(LIE,LIN_,OR2,.5,1.5,2.4),noms,chb],[RE.p_racine,RE.p_touffe],[pan(1.1),cail,bal,pgr,RE.champi,pan(.9)],1.8,.8)
+    RE.galerie(GA('prise'),PRI_,r5,[cha,noms,chb,RE.m_racines,RE.m_champi('#187a70',1.9)],[RE.p_touffe,RE.p_racine,RE.p_pierre('#7f7f86')],[RE.champi,cail,pgr,RE.champi],1.8,3.)
+    RE.galerie(GA('nids'),[pol(NID_,RY(NID_,30.)+1.6,30.),pol(NID_,RY(NID_,30.)+10.,30.)],r5,[noms,lambda m,R,r:RE.cerf_volant(m,R,1.7,.7,BLEU,LIN_,OR2),RE.m_racines,chb],[RE.p_touffe,RE.p_racine],[plu,cail,lambda m,p,r:(RE.nid(m,p,.42,r),RE.oeuf(m,p+up*.06,.6,'#b8d8d0')),pgr],1.9,.8)
+    RE.galerie(GA('chantier'),[pol(BRE_,RY(BRE_,YC1)+.8,YC1),pol(BRE_,RY(BRE_,YC1)+10.6,YC1)],r5,[RE.m_fleche(),pw(De.affiche),RE.m_racines,RE.m_fleche('#d8762c'),cha,pw(De.outils)],[RE.p_racine,RE.p_touffe],[lambda m,p,r:RE.caisse(m,p,.4,.9),cail,lambda m,p,r:RE.tonneau(m,p,.9),cail,cl],1.9,.8)
     # l'ombre du gouffre : une peau simplifiée, rentrée dans la roche, qui ne sert qu'à porter ombre sur ce qui bouge
     v,f,_,_=marching_cubes(D[::2,::2,::2],2.2,spacing=(PAS*2,)*3);v=v+LO;u_,inv=np.unique(f,return_inverse=True);v=v[u_];f=inv.reshape(-1,3)
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-9000/len(f)));v=v.astype(float);ha.MAILLES['ombre_canyon']=mo=FO.M();mo.add(v,normale(v),'#000000',FO.MAT,f)

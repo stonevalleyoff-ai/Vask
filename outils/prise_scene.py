@@ -311,6 +311,16 @@ def extra(ch):
         if any(a-2<d_<b+2 for a,b in RUP):continue
         q=p+n*s*r.uniform(2.0,2.35);VF.caillou(M_('bords_tobo_%d'%int(d_//32)),q+up*.05,r.uniform(.18,.46),r,['#7f7f86','#6a7f86','#93857a'][k%3],9)
     for k in range(26):x=r.uniform(-57.,-13.);s=1 if k%2 else -1;q=np.array([x,float(haut_eau(x))+.0,s*3.85]);VF.caillou(M_('bords_conduite'),q,r.uniform(.25,.6),r,['#93857a','#7f7f86'][k%2],9) if not XF-1.<x<XP+1. else None
+    # --- les galeries : la pierre transpire, tout pousse
+    r5=np.random.default_rng(52);RO=['#8d7a86','#7a6a78','#93857a'];cail=RE.cailloux(RO);noms=RE.m_gravure(OR,CL2,1.65);cha=RE.m_champi('#187a70',1.3);chb=RE.m_champi('#26784a',1.7)
+    def filet_eau(m,R,r):          # un joint qui fuit : l'eau court le long du mur
+        for k in range(3):x=(k-1)*.32;y1=r.uniform(1.9,2.7);FO.tube(m,[FO.pt(R,x,y1,.02),FO.pt(R,x+.05,y1*.6,.05),FO.pt(R,x-.04,.35,.05),FO.pt(R,x+.02,.0,.16)],[.03,.045,.05,.02],['#7fc4d8','#a8dce4','#5aa8c4'][k],FO.MAT,5,False)
+        FO.tache(m,H_(FO.pt(R,0,.02,.45)),0,0,.62,'#3f7f96',r,FO.MAT,12,.006)
+    def conduite(m,R,r):           # une conduite de pierre, à hauteur d'épaule
+        FO.tube(m,[FO.pt(R,-1.,2.15,.16),FO.pt(R,1.,2.15,.16)],.15,CL2,FO.PIERRE,9);[FO.anneau(m,(FO.pt(R,x,2.15,.16),R[3],up,R[1]),0,0,.15,.20,.10,c,k,12) for x,c,k in((-.8,CL,FO.PIERRE),(0.,OR,FO.LUEUR),(.8,CL,FO.PIERRE))]
+    m=ha.MAILLES.setdefault('detail_gal_entree',FO.M());RE.galerie(m,ARR,r5,[cha,conduite,filet_eau,conduite,noms,chb,conduite,RE.m_racines],[RE.p_touffe,RE.p_racine,RE.p_pierre('#7a6a78')],[RE.champi,cail,cail,lambda m,p,r:RE.pot(m,p,r,1.),RE.champi],1.7,1.)
+    m=ha.MAILLES.setdefault('detail_gal_manege',FO.M());RE.galerie(m,GH[1:-1],r5,[cha,RE.m_fleche(),RE.m_racines,filet_eau,noms,chb],[RE.p_touffe,RE.p_racine],[cail,RE.champi,None,lambda m,p,r:RE.caisse(m,p,.3,.8)],2.0,1.)
+    m=ha.MAILLES.setdefault('detail_gal_noria',FO.M());RE.galerie(m,GN,r5,[filet_eau,cha,noms,chb],[RE.p_touffe,RE.p_racine,RE.p_pierre('#5d6f80')],[RE.champi,cail,None],2.0,1.4)
     # les lampes
     for x,y_,z,f,q,v,k_ in LAMPES:
         m=M_('lampes');Rr=mi.SOL(x,y_-.16,z);FO.tour(m,Rr,0,0,[(.10,0),(.15,.06),(.15,.24),(.10,.30)],['#ffcf73','#8ff0df'][k_],FO.LUEUR,8);FO.tour(m,Rr,0,0,[(.0,.44),(.20,.30),(.17,.28)],CL2,FO.PIERRE,9);FO.tour(m,Rr,0,0,[(.17,.02),(.14,-.05),(.0,-.10)],CL2,FO.PIERRE,9)

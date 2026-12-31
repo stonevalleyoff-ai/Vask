@@ -681,6 +681,10 @@ Un recoin doit récompenser celui qui le trouve : aucune pièce cachée n'est vi
 
 `outils/recoins.py` est la boîte à objets : elle trouve les murs, le sol et le plafond d'une pièce creusée dans la roche (`Recoin(dens)`), et y accroche étagères, tentures, métiers, filets, racines, champignons, cristaux. Chaque lieu compose ses pièces à la fin de `extra`, dans `outils/<lieu>_scene.py`. Les maillages s'appellent `menu_…` : ils ne se dessinent qu'à moins d'une vingtaine de mètres, donc un recoin ne coûte rien quand on est ailleurs. Rien n'y porte de collision.
 
+Les **galeries** qui relient les quartiers sont habillées par `RE.galerie` (même fichier) : chacune annonce où elle mène. Vers le Grand Vide, les paniers et les étoffes de ceux qui sont partis ; vers la prise d'eau, des conduites et des fuites ; vers les Nids, des plumes et un cerf-volant ; vers le chantier, les flèches et les caisses de la Main Noire ; vers le Trône, le chemin des offrandes. Tout est contre les murs, le passage reste libre.
+
+**Ce qu'on ne dessine pas.** Pour ménager le téléphone, la prise d'eau cache ce qu'on ne peut voir de nulle part dans une salle (`CACHES`, dans `scripts/prise.gd`). La liste se calcule : `godot --headless --path . -s outils/cachables.gd -- prise 1.6` essaie des centaines d'endroits et des milliers de lignes de vue. À relancer si la roche ou les machines changent. La première liste, faite à la main, laissait un trou sur le ciel au camp des pompistes et au belvédère.
+
 La **cache des berges** est creusée dans la vraie paroi (`RBL`, dans `outils/cite.py`) : avant, sa porte blindée était plantée en terrain ouvert, et on pouvait la contourner.
 
 ### L'Agrippe, la bête du sanctuaire

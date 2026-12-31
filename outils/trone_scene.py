@@ -148,6 +148,10 @@ def extra(ch):
         for k in range(6):q=p+up*.5;t=q+RC.rond(k*1.05,.10+.12*(k%2))+up*r.uniform(.3,.6);FO.tube(m,[q,q*.5+t*.5+up*.06,t],[.014,.012,.008],'#3f7a4a',FO.MAT,4,False);FO.tour(m,H_(t),0,0,[(0,0),(.09,.03),(.07,.07),(0,.05)],['#c86a8a','#e6b84a','#e6d6b2'][k%3],FO.MAT,7)
     guir=lambda m,q,r:[FO.tube(m,[q+up*.1,q-up*.55],.010,'#c9b791',FO.MAT,3,False)]+[FO.tour(m,H_(q-up*(.12+.13*k)),0,0,[(0,0),(.07,.03),(.05,.07),(0,.05)],['#c86a8a','#e6b84a','#5a78b8','#e6d6b2'][k%4],FO.MAT,7) for k in range(4)]
     m=MR('tete');Q=NI;RE.garnir(m,Q,rr,[RE.rayons([statue,tas,statue,bou],1.5,(.5,1.05,1.6),.32,CL2,FO.PIERRE),RE.tenture(HEX[0],HEX[3],OR,.5,1.4,2.2),RE.m_echelle(2.3),RE.rayons([pot,statue,tas],1.4,(.6,1.2),.32,CL2,FO.PIERRE),RE.tenture(HEX[1],HEX[3],OR,.5,1.4,2.2)],[fleur,lambda m,p,r:[bou(m,p+RC.rond(k*1.3,.10+.08*(k%2)),r) for k in range(5)],fleur,lambda m,p,r:RE.coussin(m,p,1.,HEX[1]),lambda m,p,r:RE.panier(m,p,1.1),fleur],[guir]*9,n=11,k1=5.4,ray=.66);RE.nature(m,Q,rr,3.,n_sol=5,n_haut=4,lum=False)
+    # --- la galerie d'arrivée : le chemin des offrandes
+    r5=np.random.default_rng(53);RO=['#8d6a60','#a98468','#8a7a80'];cail=RE.cailloux(RO);noms=RE.m_gravure(OR,CL2,2.0);tn=lambda c:RE.tenture(c,HEX[3],OR,.62,2.0,3.1)
+    bgs=lambda m,p,r:[RE.bougie(m,p+RC.rond(k*1.3,.12+.10*(k%2)),1.2) for k in range(6)];stt=lambda m,p,r:[statue(m,p+RC.rond(k*2.1,.20),r) for k in range(3)]
+    m=ha.MAILLES.setdefault('detail_gal_offrandes',FO.M());RE.galerie(m,[ARR[0]+(ARR[1]-ARR[0])*.35]+list(ARR[1:]),r5,[tn(HEX[0]),noms,RE.m_champi('#187a70',1.5),tn(HEX[1]),noms,RE.m_racines],[guir,RE.p_racine,RE.p_touffe,guir],[bgs,fleur,cail,stt,bgs,lambda m,p,r:[RE.tasse(m,p+RC.rond(k*2.1,.17),1.3,TEINT[k]) for k in range(3)],fleur],2.0,.6,1.3,5.)
     v,f,_,_=marching_cubes(D[::2,::2,::2],2.2,spacing=(PAS*2,)*3);v=v+LO;u_,inv=np.unique(f,return_inverse=True);v=v[u_];f=inv.reshape(-1,3)
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-6000/len(f)));v=v.astype(float);ha.MAILLES['ombre_canyon']=mo=FO.M();mo.add(v,normale(v),'#000000',FO.MAT,f)
 ha.habiller('trone',terre,{'':dict(genre='oume',propre=1,dens=0.)},extra)

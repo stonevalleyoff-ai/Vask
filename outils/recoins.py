@@ -209,3 +209,30 @@ class Recoin:
     def nid(s,m,p,ray,r,c='#c9a85e'):
         for k in range(46):a=r.uniform(0,6.283);q=p+rond(a,ray*r.uniform(.70,1.02))+up*r.uniform(.02,.30);d=FO.unit(rond(a+math.pi/2+r.normal()*.35,1.)+up*r.normal()*.22);l=ray*r.uniform(.25,.5);FO.tube(m,[q-d*l,q+up*.03,q+d*l],[.02,.03,.012],[c,'#8a6242','#a98a4e','#6b4a32'][k%4],FO.MAT,4,False)
         FO.tour(m,H(p),0,0,[(ray*.82,.10),(ray*.5,.04),(0,.03)],c,FO.MAT,16)
+    # ------------------------------------------------------------------ les galeries : on y passe, donc rien au milieu
+    def galerie(s,m,P,r,murs=(),haut=(),pied=(),pas=1.7,debut=.6,h=1.1,kmax=4.4):
+        """le long d'un chemin : des choses aux murs, au plafond, au pied des murs ; le passage reste libre"""
+        P=[np.array(p,float) for p in P];L=np.r_[0,np.cumsum([np.linalg.norm(b-a) for a,b in zip(P[:-1],P[1:])])]
+        for i,d in enumerate(np.arange(debut,L[-1]-.3,pas)):
+            k=int(np.searchsorted(L,d,'right')-1);k=min(k,len(P)-2);t=(d-L[k])/(L[k+1]-L[k]+1e-9);q=s.sol(P[k]*(1-t)+P[k+1]*t);v=(P[k+1]-P[k])*(1,0,1);v/=np.linalg.norm(v)+1e-9;cote=np.cross(up,v)
+            for j,c in enumerate((1,-1)):
+                w=cote*c;R=s.paroi(q,math.degrees(math.atan2(w[2],w[0])),h,.7,kmax)
+                if R is None:continue
+                b=s.sol(np.array([R[0][0],q[1],R[0][2]])+R[3]*.35)-R[3]*.35;R=(b,R[1],up,R[3]);n_=2*i+j
+                if murs and murs[n_%len(murs)]:murs[n_%len(murs)](m,R,r)
+                if pied and pied[n_%len(pied)]:
+                    z=b+R[3]*.42+R[1]*[.7,-.7][n_%2];z=s.sol(z)
+                    if s.libre(z+up*.4):pied[n_%len(pied)](m,z,r)
+            if haut:
+                f=haut[i%len(haut)];z=q+cote*[.55,-.5,.1][i%3];y=s.plafond(z,1.6,7.)
+                if f and y is not None and y>2.4:f(m,z+up*y,r)
+    def p_racine(s,m,q,r):y=r.uniform(.45,.75);s.racine_plafond(m,q,0.,int(r.integers(9)),e=y)
+    def p_touffe(s,m,q,r):s.touffe(m,q+up*.05,r.uniform(.5,.9),r,n=6)
+    def p_pierre(s,c='#6a5a68'):return lambda m,q,r:s.stalactite(m,q,0.,r.uniform(.3,.7),c)
+    def cailloux(s,roc=ROCHES):return lambda m,p,r:[VF.caillou(m,p+np.array([r.normal()*.24,.05,r.normal()*.24]),r.uniform(.14,.36),r,roc[j%len(roc)],9) for j in range(4)]
+    def m_fleche(s,c='#c4382c',y=1.5):
+        """une flèche à la peinture, faite à la va-vite par la Main Noire"""
+        def f(m,R,r):
+            if not s.plein(R,y,.5):return
+            FO.plat(m,R,[(-.55,y-.07),(.20,y-.05),(.18,y-.22),(.62,y+.02),(.20,y+.25),(.22,y+.08),(-.52,y+.06)],c,FO.MAT,.03);[FO.plat(m,R,[(x-.02,y-.06),(x+.03,y-.06),(x+.01,y-.06-l)],c,FO.MAT,.03) for x,l in((-.3,.3),(-.05,.18),(.12,.4))]
+        return f

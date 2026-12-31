@@ -109,8 +109,8 @@ if not hasattr(_FL.M,'_tour'):
 
 def PAVE(P):
     """là où rien ne pousse : la conduite, le toboggan, les galeries, la salle du bas"""
-    r=np.hypot(P[:,0],P[:,2]);return (r>17.4)|(P[:,1]<-12.)|((P[:,0]<-12.6)&(np.abs(P[:,2])<5.))
-M_JONC=lambda P:P[:,1]>99;M_ARBRE=lambda P:P[:,1]>24;M_SOUCHE=lambda P:P[:,1]>99;M_PEND=lambda P:P[:,1]>-10;M_NID=lambda P:P[:,1]>99;DENSITE=.72;LIANES=1.15;CASE=(24.,24.)
+    r=np.hypot(P[:,0],P[:,2]);return (r>17.4)|(P[:,1]<-12.)|((P[:,0]<-12.6)&(np.abs(P[:,2])<5.))|(np.linalg.norm(P-cb(330.,YS,-.2),axis=1)<2.6)
+M_JONC=lambda P:P[:,1]>99;M_ARBRE=lambda P:(P[:,1]>24)&(np.linalg.norm(P-cb(330.,YS,.2),axis=1)>5.4);M_SOUCHE=lambda P:P[:,1]>99;M_PEND=lambda P:P[:,1]>-10;M_NID=lambda P:P[:,1]>99;DENSITE=.72;LIANES=1.15;CASE=(24.,24.)
 exec(open('outils/canyon_flore.py').read())
 PORTEE.update(herbe=20,fleur=20,caillou=22,coussin=26,fougere=26,pendante=34,liane=46,buisson=40,arbuste=80)
 VOLEE=[]

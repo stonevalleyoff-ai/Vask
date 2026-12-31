@@ -259,6 +259,15 @@ def extra(ch):
     for k in range(9):
         q=Q+np.array([-4.+k*.95,0,1.2+.9*(k%3)]);y=RE.plafond(q)
         if y is not None:(RE.touffe(m,q+up*(y+.05),r2.uniform(.5,1.1),r2,n=6) if k%2 else RE.racine_plafond(m,q,y,k))
+    # --- les galeries : par ici la cité s'est vidée, et tout le monde n'a pas tout emporté
+    pot=lambda m,t,r:RE.pot(m,t,r,.8);r5=np.random.default_rng(51);RO=['#6a5a68','#584a5c','#7a6470'];cail=RE.cailloux(RO);TE=[HEX[0],HEX[1],HEX[2],HEX[3],'#c78a52']
+    pan=lambda m,p,r:(RE.panier(m,p,1.1),[RE.coussin(m,p+up*.30+recoins.rond(j*2.1,.10),.42,TE[(j+int(p[0]))%5]) for j in range(3)]);bal=lambda m,p,r:[FO.tour(m,H_(p+up*.18*j),0,0,[(0,0),(.26,.02),(.30,.10),(.24,.18),(0,.19)],TE[(j+int(abs(p[2])))%5],FO.MAT,10) for j in range(2)]
+    noms=RE.m_gravure(OR,CL2,1.7);cha=RE.m_champi('#187a70',1.3);chb=RE.m_champi('#26784a',1.7);cri=RE.m_cristaux(('#8a6ac8','#5a3fa0','#a88ae0','#4a48b0','#7a5ac0'),RO,.3)
+    m=ha.MAILLES.setdefault('detail_gal_arrivee',FO.M());RE.galerie(m,ARR[:-1],r5,[noms,cha,RE.tenture(HEX[1],HEX[3],OR,.5,1.5,2.4),noms,chb,RE.m_racines],[RE.p_racine,RE.p_touffe,RE.p_pierre()],[pan,cail,pot,bal,RE.champi,pan,cail],1.8,.8)
+    m=ha.MAILLES.setdefault('detail_gal_treuil',FO.M());RE.galerie(m,MONT1[1:-1],r5,[RE.m_racines,RE.m_fleche(),cha,None,cri,chb],[RE.p_racine,RE.p_touffe,RE.p_pierre()],[cail,None,RE.champi,lambda m,p,r:RE.caisse(m,p,.5,.9),cail,None],2.0,1.)
+    m=ha.MAILLES.setdefault('detail_gal_haut',FO.M());RE.galerie(m,MONT2[1:-1],r5,[cri,RE.m_racines,cha,noms,None,chb],[RE.p_pierre(),RE.p_touffe,RE.p_racine],[RE.champi,cail,None,cail,pot,RE.champi],2.0,1.)
+    m=ha.MAILLES.setdefault('detail_gal_nids',FO.M());RE.galerie(m,NID2,r5,[RE.m_racines,lambda m,R,r:RE.cerf_volant(m,R,1.7,.7,HEX[0],HEX[3],OR),noms,chb],[RE.p_touffe,RE.p_racine],[lambda m,p,r:(RE.nid(m,p,.42,r),RE.oeuf(m,p+up*.06,.6,'#b8d8d0')),lambda m,p,r:[RE.plume(m,p+recoins.rond(k*2.1,.18)+up*.02,k*2.,.36,['#22303f','#c98a68','#e6d6b2'][k]) for k in range(3)],cail],1.9,2.2)
+    m=ha.MAILLES.setdefault('detail_gal_trone',FO.M());RE.galerie(m,TRO,r5,[noms,noms,RE.tenture(HEX[0],HEX[3],OR,.55,1.7,2.6),RE.tenture(HEX[0],HEX[3],OR,.55,1.7,2.6)],[RE.p_touffe,RE.p_pierre()],[lambda m,p,r:[RE.bougie(m,p+recoins.rond(k*1.3,.10+.07*(k%2)),1.1) for k in range(5)],lambda m,p,r:[RE.tasse(m,p+recoins.rond(k*2.1,.16),1.2,TE[k]) for k in range(3)],pot],2.0,2.4)
     # les lampes oumées
     for x,y_,z,f,q,v in LAMPES[3:]:
         m=M_('lampes');Rr=mi.SOL(x,y_-.16,z);FO.tour(m,Rr,0,0,[(.10,0),(.15,.06),(.15,.24),(.10,.30)],ha.AMBRE,FO.LUEUR,8);FO.tour(m,Rr,0,0,[(.0,.44),(.20,.30),(.17,.28)],CL2,FO.PIERRE,9);FO.tour(m,Rr,0,0,[(.17,.02),(.14,-.05),(.0,-.10)],CL2,FO.PIERRE,9)
