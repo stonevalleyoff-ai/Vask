@@ -1,9 +1,12 @@
 # suite de canyon_flore.py : écrit la scène d'une zone du canyon. La zone a déjà posé ses blocs (blocs.O), son habillage, ZONE, NOM (le nom du nœud racine),
 # DEPART, et S_PLUS : ses nœuds à elle (eau, rais, bêtes).
 RES_=''.join(f'[ext_resource type="{"MultiMesh" if n in SE else "ArrayMesh"}" path="res://scenes/region/{ZONE}/{n}.res" id="x_{n}"]\n' for n in list(MA)+list(SE) if n not in MODELES and n!='perle')
+# les pierres des pièces (outils/canyon_dedans.py)
+PIERRES_X='[ext_resource type="Texture2D" path="res://scenes/region/pierres.res" id="pierres"]\n' if 'DEDANS' in globals() else ''
+PIERRES_='\nshader_parameter/pierres = ExtResource("pierres")\nshader_parameter/taille = Vector3(%g, %g, %g)'%tuple(DEDANS['taille']) if 'DEDANS' in globals() else ''
 S=[]
 for n_ in [n for n in MA if n.startswith('roche_'+ZONE)]:
-    S.append('[node name="Roche'+n_[len('roche_'+ZONE):]+'" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Roche'+n_[len('roche_'+ZONE):]+'"]\ncast_shadow = 0\nmesh = ExtResource("x_'+n_+'")\nmaterial_override = SubResource("mcanyon")\n')
+    S.append('[node name="Roche'+n_[len('roche_'+ZONE):]+'" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n'+(f'choc = ExtResource("x_choc_{n_[6:]}")\n' if 'choc_'+n_[6:] in MA else '')+'\n[node name="Dessin" type="MeshInstance3D" parent="Roche'+n_[len('roche_'+ZONE):]+'"]\ncast_shadow = 0\nmesh = ExtResource("x_'+n_+'")\nmaterial_override = SubResource("mcanyon")\n')
 if 'glisse' in MA:S.append('[node name="Glisse" type="StaticBody3D" parent="." groups=["verre"]]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Glisse"]\ncast_shadow = 0\nmesh = ExtResource("x_glisse")\nmaterial_override = SubResource("mfige")\n')
 if 'roche_loin' in MA:S.append('[node name="Lointain" type="MeshInstance3D" parent="."]\ncast_shadow = 0\nmesh = ExtResource("x_roche_loin")\nmaterial_override = SubResource("mloin")\n')
 for n_ in [n for n in MA if n.startswith('fige_chute')]:S.append('[node name="Chute'+n_[10:]+'" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Chute'+n_[10:]+'"]\ncast_shadow = 0\nmesh = ExtResource("x_'+n_+'")\nmaterial_override = SubResource("mfige")\n')
@@ -40,12 +43,12 @@ ENT=f'''[gd_scene format=3]
 [ext_resource type="Shader" path="res://shaders/ciel_chutes.gdshader" id="sciel"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
 [ext_resource type="Texture2D" path="res://modeles/facettes.png" id="facettes"]
-{RES_}
+{PIERRES_X}{RES_}
 [sub_resource type="ShaderMaterial" id="mcanyon"]
 shader = ExtResource("scanyon")
 shader_parameter/grain = ExtResource("grain")
 shader_parameter/facettes = ExtResource("facettes")
-shader_parameter/eau = {EAU}
+shader_parameter/eau = {EAU}{PIERRES_}
 
 [sub_resource type="ShaderMaterial" id="mloin"]
 shader = ExtResource("scanyon")

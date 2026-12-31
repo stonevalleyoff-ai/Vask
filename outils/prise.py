@@ -100,6 +100,7 @@ VERT_MAX=lambda P:np.where(np.hypot(P[:,0],P[:,2])<17.2,1.,.30)
 def MORCEAUX(P):
     r=np.hypot(P[:,0],P[:,2]);return np.where(P[:,0]<-17.5,np.where(P[:,1]>-8.,0,1),np.where(r<16.6,np.where(P[:,1]>11.,2,3),np.where(P[:,2]<0,4,5)))
 LUEUR_MIN=lambda P:.17+sum(f*np.exp(-(np.linalg.norm(P-np.array([x,y,z]),axis=1)/r)**2) for x,y,z,f,r,v,k in LAMPES)
+DEDANS=dict(taille=(1.95,1.15,1.95),creux=.36,bord=.30,triangles=76000,finesse=1,loin=lambda v:(lit(mur0,v)>10)&(v[:,1]>38),lampes=[(x,y,z,f*1.5,r*.68) for x,y,z,f,r,v,k in LAMPES])
 _peau=open('outils/canyon_peau.py').read();exec(_peau.replace("(lit(mur0,v)>11)&(v[:,1]>30)","(lit(mur0,v)>10)&(v[:,1]>38)"))
 import grottes_flore as _FL
 if not hasattr(_FL.M,'_tour'):

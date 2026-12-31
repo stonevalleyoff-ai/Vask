@@ -100,7 +100,7 @@ class Recoin:
     def tenture(s,c1,c2,c3,l=.62,h=1.75,y=2.35):
         def f(m,R,r):
             if not s.plein(R,y-h/2,l):return
-            q=FO.pt(R,0,y,.10);u,n=R[1],R[3];FO.tube(m,[q-u*(l+.12),q+u*(l+.12)],.032,BOIS[2],FO.MAT,6);T=(q-up*h/2,u,up,n);FO.plaque(m,T,0,0,l,h/2,c1,FO.MAT,.03)
+            q=FO.pt(R,0,y,.10+l*l*.22);u,n=R[1],R[3];FO.tube(m,[q-u*(l+.12),q+u*(l+.12)],.032,BOIS[2],FO.MAT,6);T=(q-up*h/2,u,up,n);FO.plaque(m,T,0,0,l,h/2,c1,FO.MAT,.03)
             for k in range(3):FO.plaque(m,T,0,h*(.32-k*.32),l*(.86-.12*k),h*.028,c2,FO.MAT,.01,.02)
             FO.anneau(m,T,0,h*.16,l*.24,l*.36,.02,c3,FO.MAT,16,.02);FO.disque(m,T,0,-h*.16,l*.22,c3,FO.MAT,12,.03)
             for k in range(7):FO.tube(m,[q-u*l*(.9-k*.3)-up*h,q-u*l*(.9-k*.3)-up*(h+.16)],.018,c2,FO.MAT,4,False)

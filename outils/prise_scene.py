@@ -161,7 +161,7 @@ def extra(ch):
     for a_e,c1,c2_,c3 in((41.,HEX[1],HEX[3],HEX[0]),(92.,HEX[0],HEX[3],OR),(284.,HEX[2],HEX[3],HEX[1])):        # les tentures
         R=paroi(Q,a_e,2.75)
         if R is None:continue
-        q,u,_,n=R;q=q+n*.10;FO.tube(m,[q-u*.80,q+u*.80],.035,BOIS_[2],FO.MAT,6);T_=(q-up*.95,u,up,n);FO.plaque(m,T_,0,0,1.36,1.82,c1,FO.MAT,.04)
+        q,u,_,n=R;q=q+n*.24;FO.tube(m,[q-u*.80,q+u*.80],.035,BOIS_[2],FO.MAT,6);T_=(q-up*.95,u,up,n);FO.plaque(m,T_,0,0,1.36,1.82,c1,FO.MAT,.04)
         for k in range(3):FO.plaque(m,T_,0,.60-k*.60,.92-.12*k,.10,c2_,FO.MAT,.01,.02)
         FO.anneau(m,T_,0,.30,.17,.25,.02,c3,FO.MAT,18,.02);FO.disque(m,T_,0,-.30,.16,c3,FO.MAT,14,.03)
         for k in range(8):FO.tube(m,[q-u*(.62-k*.177)-up*1.86,q-u*(.62-k*.177)-up*2.04],.022,c2_,FO.MAT,4,False)

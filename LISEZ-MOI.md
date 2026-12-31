@@ -683,6 +683,14 @@ Un recoin doit récompenser celui qui le trouve : aucune pièce cachée n'est vi
 
 Les **galeries** qui relient les quartiers sont habillées par `RE.galerie` (même fichier) : chacune annonce où elle mène. Vers le Grand Vide, les paniers et les étoffes de ceux qui sont partis ; vers la prise d'eau, des conduites et des fuites ; vers les Nids, des plumes et un cerf-volant ; vers le chantier, les flèches et les caisses de la Main Noire ; vers le Trône, le chemin des offrandes. Tout est contre les murs, le passage reste libre.
 
+**Les murs des pièces (essai, sur la prise d'eau seulement).** Romain : « les murs manquent cruellement de détail ou de contraste ». Dehors, le soleil et les strates dessinent la roche ; dedans, une pièce tenait dans une seule strate et l'ombre y était une couleur unie. Désormais, sous un toit de roche :
+
+- la paroi est faite de **grosses pierres** : chacune a sa couleur (prise dans la palette du lieu), une cassure en travers et un bord en facettes ; entre elles, un vrai creux, large ici, serré là ;
+- la **lumière vient des lampes** : calculée d'avance (force, direction, ombre des parois), posée par paliers sur chaque pierre ;
+- le **sol** est en terre battue de trois tons à grands bords souples.
+
+Une zone l'adopte en posant `DEDANS` dans son fichier (`outils/prise.py`) : taille des pierres, profondeur des creux, nombre de triangles, lampes. `outils/canyon_dedans.py` creuse la roche et calcule la lumière ; `shaders/canyon.gdshader` dessine les pierres. Les deux font **le même calcul**, à partir des mêmes nombres (`scenes/region/pierres.res`, rangés par `outils/pierres_range.gd`) : changer l'un, c'est changer l'autre. On creuse, on ne gonfle jamais, et la collision garde le mur lisse d'avant (`choc_…`) : rien ne change dans les déplacements. La pire vue de la prise d'eau passe de 343 000 à 376 000 triangles.
+
 **Ce qu'on ne dessine pas.** Pour ménager le téléphone, la prise d'eau cache ce qu'on ne peut voir de nulle part dans une salle (`CACHES`, dans `scripts/prise.gd`). La liste se calcule : `godot --headless --path . -s outils/cachables.gd -- prise 1.6` essaie des centaines d'endroits et des milliers de lignes de vue. À relancer si la roche ou les machines changent. La première liste, faite à la main, laissait un trou sur le ciel au camp des pompistes et au belvédère.
 
 La **cache des berges** est creusée dans la vraie paroi (`RBL`, dans `outils/cite.py`) : avant, sa porte blindée était plantée en terrain ouvert, et on pouvait la contourner.

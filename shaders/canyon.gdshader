@@ -26,6 +26,14 @@ varying vec3 pm;
 varying vec3 nm;
 varying float jour;
 varying float tremble;
+// les pièces et les galeries sous la roche (outils/canyon_dedans.py) : x lumière des lampes, y 1 sous un toit ; vers la lampe ; profondeur creusée
+varying vec2 dedans;
+varying vec3 vers_lampe;
+varying float creuse;
+uniform sampler2D pierres : filter_nearest, repeat_enable;
+uniform vec3 taille = vec3(1.95, 1.15, 1.95);
+uniform vec3 lampe_chaude = vec3(1.0, 0.74, 0.44);
+uniform vec3 nuit = vec3(0.20, 0.25, 0.42);
 
 float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 
@@ -35,9 +43,46 @@ vec3 strate(float i) {
 	return c;
 }
 
+// de grosses pierres, calculées comme dans outils/canyon_dedans.py : rend la distance au joint (m), le numéro de la pierre, vers où est son cœur, et où l'on est par rapport à lui
+float pierre(vec3 p, out float num, out vec3 coeur, out vec3 ici) {
+	vec3 w = p + vec3(sin(p.y * 1.1 + p.z * 0.7), 0.5 * sin(p.x * 0.9 + p.z * 0.8 + 1.0), sin(p.x * 0.8 + p.y * 1.3 + 2.0)) * 0.22;
+	ivec3 c = ivec3(floor(w / taille - 0.5));
+	float d1 = 1e9;
+	float d2 = 1e9;
+	vec3 s1 = vec3(0.0);
+	vec3 s2 = vec3(0.0);
+	num = 0.0;
+	for (int i = 0; i < 8; i++) {
+		ivec3 q = c + ivec3(i & 1, (i >> 1) & 1, (i >> 2) & 1);
+		ivec3 m = q & ivec3(31);
+		vec4 g = texelFetch(pierres, ivec2(m.z, m.x * 32 + m.y), 0);
+		vec3 s = (vec3(q) + 0.5 + (g.xyz - 0.5) * 0.72) * taille;
+		vec3 e = w - s;
+		float d = dot(e, e);
+		if (d < d1) {
+			d2 = d1;
+			s2 = s1;
+			d1 = d;
+			s1 = s;
+			num = g.w;
+		} else if (d < d2) {
+			d2 = d;
+			s2 = s;
+		}
+	}
+	vec3 v = s1 - s2;
+	float l = max(length(v), 0.001);
+	coeur = v / l;
+	ici = w - s1;
+	return (d2 - d1) / (2.0 * l);
+}
+
 void vertex() {
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	nm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	dedans = CUSTOM0.xy;
+	vers_lampe = vec3(CUSTOM0.z * 2.0 - 1.0, UV2.x, CUSTOM0.w * 2.0 - 1.0);
+	creuse = UV2.y;
 }
 
 void fragment() {
@@ -78,9 +123,55 @@ void fragment() {
 	// le fond du canyon est plus froid
 	c *= mix(vec3(0.84, 0.92, 1.05), vec3(1.0), smoothstep(-3.0, 24.0, pm.y));
 	jour = smoothstep(0.42, 0.50, COLOR.r + tremble * 0.6);
+	float sous = smoothstep(0.45, 0.55, dedans.y + (g3 - 0.5) * 0.15) * (1.0 - jour) * (1.0 - loin);
+	vec3 piece = vec3(0.0);
+	if (sous > 0.0) {
+		float mur = 1.0 - smoothstep(0.55, 0.70, n.y);
+		float teint = bas * 0.88 * step(-999.0, bascule);
+		float num;
+		vec3 coeur;
+		vec3 ici;
+		float b = pierre(pm + n * creuse, num, coeur, ici) + (g3 - 0.5) * 0.05;
+		float net = clamp(length(fwidth(pm)) * 1.5, 0.012, 0.25);
+		float hasard = fract(num * 7.31);
+		// un creux n'est pas un trait : large ici, serré là, et par endroits les pierres se touchent
+		float ouvre = smoothstep(0.36, 0.72, tache(vec2(pm.x + pm.z * 0.8, pm.y * 1.3 - pm.z * 0.4) * 0.9 + 21.0));
+		// chaque pierre a sa couleur, prise dans la palette du lieu, et deux tons à bord net
+		vec3 p = num < 0.40 ? strate_a : (num < 0.70 ? strate_b : (num < 0.90 ? strate_c : strate_d));
+		p = mix(p, dot(p, vec3(0.34)) * teinte_bas, teint * 0.8);
+		p *= (0.84 + 0.32 * hasard) * (num < 0.90 ? 1.0 : 0.80);
+		p *= mix(0.86, 1.06, smoothstep(0.48, 0.52, g2 + (hasard - 0.5) * 0.5));
+		// le sol : terre battue en trois tons, à grands bords souples
+		float s1 = tache(pm.xz * 0.55 + 11.0);
+		float s2 = tache(pm.zx * 1.25 + 4.0);
+		vec3 t = mix(terre_a * 0.72, terre_a, smoothstep(0.44, 0.47, s1));
+		t = mix(t, terre_b, smoothstep(0.60, 0.63, s1 * 0.6 + s2 * 0.4));
+		t *= 1.0 - 0.16 * smoothstep(0.63, 0.65, s2);
+		t = mix(t, dot(t, vec3(0.34)) * teinte_bas, teint * 0.7);
+		t = mix(t, c, smoothstep(0.42, 0.45, v));
+		vec3 q = mix(t, p, mur);
+		// le bord de la pierre tourne vers le creux, en deux facettes franches ; une cassure traverse les grandes faces
+		vec3 vers = coeur - n * dot(coeur, n);
+		float bord1 = 0.20 + 0.22 * hasard;
+		float tourne = 0.50 * (1.0 - smoothstep(bord1, bord1 + net, b)) + 0.80 * (1.0 - smoothstep(bord1 * 0.45, bord1 * 0.45 + net, b)) * (0.35 + 0.65 * ouvre);
+		vec3 coupe = normalize(vec3(sin(num * 41.0), 0.75 * cos(num * 57.0), cos(num * 41.0)));
+		coupe = normalize(coupe - n * dot(coupe, n) + vec3(0.0, 0.001, 0.0));
+		float cote = dot(ici, coupe) + (hasard - 0.5) * 0.5 + (g2 - 0.5) * 0.5;
+		vec3 np = normalize(n - vers * tourne * mur + coupe * mur * mix(-0.26, 0.30, smoothstep(-net, net, cote)));
+		float joint = (1.0 - smoothstep(0.10 * ouvre, 0.10 * ouvre + net, b)) * mur * smoothstep(0.02, 0.10, ouvre);
+		// une arête claire, d'un seul côté : là où la pierre regarde vers le haut
+		float arete = smoothstep(bord1 * 0.45 - net, bord1 * 0.45, b) * (1.0 - smoothstep(bord1, bord1 + net, b)) * mur * smoothstep(0.10, 0.45, -vers.y);
+		q *= 1.0 + 0.30 * arete;
+		q *= mix(vec3(1.0), vec3(0.32, 0.26, 0.48), joint);
+		// la lampe, par paliers posés au pinceau : elle vient d'un côté, et chaque pierre a sa face claire et sa face sombre
+		float l = dedans.x * 2.5 * clamp(0.16 + 0.95 * dot(np, normalize(vers_lampe + vec3(0.0, 0.001, 0.0))), 0.04, 1.0) * (1.0 - 0.6 * joint);
+		float e = log2(l + 0.05) * 1.2 + (g2 - 0.5) * 0.7;
+		l = max(0.0, exp2((floor(e) + smoothstep(0.40, 0.60, fract(e)) - (g2 - 0.5) * 0.7) / 1.2) - 0.05);
+		piece = q * (nuit * (0.78 + 0.62 * np.y) + lampe_chaude * 1.75 * l / (1.0 + 0.9 * l));
+	}
 	ALBEDO = c;
 	// l'ombre garde la couleur de la roche et tire vers le bleu ; la paroi d'en face lui renvoie un peu de chaud
-	EMISSION = c * (1.0 - jour) * (ombre_froide + ombre_chaude * mix(max(UV.x, 0.10), 0.4, loin));
+	EMISSION = mix(c * (1.0 - jour) * (ombre_froide + ombre_chaude * mix(max(UV.x, 0.10), 0.4, loin)), piece, sous);
 	ROUGHNESS = 1.0;
 }
 

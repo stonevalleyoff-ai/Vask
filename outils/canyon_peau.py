@@ -45,13 +45,15 @@ if 'VERT_MAX' in globals():VERT=np.minimum(VERT,VERT_MAX(V))          # une zone
 COUL=np.stack([JOUR,VERT,CREUX,frais(V)],1)
 # ------------------------------------------------------------------ rangement : même format que les grottes (outils/vers_godot.gd)
 BIN=bytearray();MA={};SE={}
-def range_(n,v,nr,c,u,f):
+def range_(n,v,nr,c,u,f,w=None):
     e={'n':len(v),'nf':len(f)}
-    for q,a,t in(('v',v,'f4'),('nr',nr,'f4'),('c',c,'f4'),('u',u,'f4'),('f',f,'i4')):e[q]=len(BIN);BIN.extend(np.ascontiguousarray(a,t).tobytes())
+    if w is not None:e['nw']=w.shape[1]
+    for q,a,t in(('v',v,'f4'),('nr',nr,'f4'),('c',c,'f4'),('u',u,'f4'),('f',f,'i4'))+((('w',w,'f4'),) if w is not None else ()):e[q]=len(BIN);BIN.extend(np.ascontiguousarray(a,t).tobytes())
     MA[n]=e
 def semis(n,plante,T):
     SE[n]={'plante':plante,'n':len(T),'d':len(BIN)};BIN.extend(np.ascontiguousarray(T,'f4').tobytes())
-if 'MORCEAUX' in globals():                                             # une très grande zone se découpe : on ne dessine que les morceaux qu'on a devant les yeux
+if 'DEDANS' in globals():exec(open('outils/canyon_dedans.py').read())      # les murs des pièces, taillés en vraies pierres
+elif 'MORCEAUX' in globals():                                             # une très grande zone se découpe : on ne dessine que les morceaux qu'on a devant les yeux
     ou_=MORCEAUX(V[F].mean(1))
     for q in np.unique(ou_):
         f_=F[ou_==q];u_,inv=np.unique(f_,return_inverse=True);range_(f'roche_{ZONE}_{q}',V[u_],N[u_],COUL[u_],np.stack([LUEUR,1.-en_bloc(V)],1)[u_],inv.reshape(-1,3))
