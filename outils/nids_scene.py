@@ -82,7 +82,7 @@ O.append('[node name="Objets" type="Node3D" parent="."]\n')
 BL.objet('Grappin',*P_(TC+(0,YT+.62,0)),18,'Le Grappin : le dévidoir d\'un fileur oumé. Son fil s\'accroche aux anneaux d\'or. Regarde un anneau, puis appuie sur Grappin. Saute pour lâcher.')
 BL.objet('ReserveNid',*P_(GN+pol(150.,1.6)+(0,.05,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours. Les petits s\'en servaient d\'oreiller.')
 BL.objet('EclatTerrier',*P_(TER+pol(228.6,1.5)+(0,.05,0)),6,'Éclat de mémoire oumé. Quelque chose l\'avait rangé là, avec d\'autres choses qui brillent.')
-BL.objet('EclatOublie',*P_(L_C+(0,13.05,0)),6,'Éclat de mémoire oumé.')
+BL.objet('EclatOublie',*P_(L_C+(0,13.05,0)),6,'Éclat de mémoire oumé. Le nid est froid. Les œufs, eux, ont bien éclos.')
 BL.objet('ReserveAtelier',*P_(ATE+pol(70.,2.1)+(0,.05,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 BL.objet('CarnetGrimpeur',*P_(au_mur(163.2,-1.,YD)+(0,.05,0)),7,'Cahier d\'un pirate, picoré sur les bords : « Monté chercher des œufs pour la cantine. Il y a la mère. Je redescends par où je peux. »')
 BL.objet('CarnetFileur',*P_(ATE+pol(200.,1.9)+(0,.05,0)),7,'Des nœuds sur une corde, une ligne par jour. La visière traduit la dernière : « Demain, je finis le fil jusqu\'en bas. »')
@@ -230,6 +230,28 @@ def extra(ch):
     for x,y_,z,f,q,v in LAMPES[:7]:
         m=M_('lampes');Rr=mi.SOL(x,y_-.16,z);FO.tour(m,Rr,0,0,[(.10,0),(.15,.06),(.15,.24),(.10,.30)],ha.AMBRE,FO.LUEUR,8);FO.tour(m,Rr,0,0,[(.0,.44),(.20,.30),(.17,.28)],CL2,FO.PIERRE,9);FO.tour(m,Rr,0,0,[(.17,.02),(.14,-.05),(.0,-.10)],CL2,FO.PIERRE,9)
         h=next((h_ for h_ in np.arange(.3,5.,.1) if dens(np.array([[x,y_+h_,z]]))[0]>0),1.5);FO.tube(m,[(x,y_+.28,z),(x,y_+h,z)],.016,'#c9b791',FO.MAT,3,False)
+    # --- le terrier et l'atelier : ce qu'une bête a volé, ce qu'un fileur a laissé (outils/recoins.py)
+    import recoins as RC;RE=RC.Recoin(dens);MR=lambda n:ha.MAILLES.setdefault('menu_'+n,FO.M());rr=np.random.default_rng(41);BLEU,LIE,JADE,LIN_,OCRE,OR2='#3f4f96','#86395f','#58a082','#e6d6b2','#c78a52','#e0a83c';TEINT=[BLEU,LIE,JADE,LIN_,OCRE]
+    m=MR('terrier');Q=TER+pol(228.6,1.2);c=RE.sol(Q-pol(228.6,.1)+T_(228.6)*1.15);RE.nid(m,c,1.05,rr);[RE.oeuf(m,c+up*.12+RC.rond(k*2.2,.28),[1.,.85][k%2],['#b8d8d0','#e8dcc4'][k%2]) for k in range(3)]
+    for k in range(34):          # le trésor : tout ce qui brille, et quelques os
+        q=RE.sol(Q+RC.rond(k*2.4,.75+1.5*((k*.618)%1)))
+        if not RE.libre(q+up*.3):continue
+        g_=k%8
+        if g_==0:FO.anneau(m,(q+up*.10,RC.rond(k,1.),FO.unit(up+RC.rond(k+1.,.5)),np.cross(RC.rond(k,1.),FO.unit(up+RC.rond(k+1.,.5)))),0,0,.10,.16,.04,OR2,FO.LUEUR,12)
+        elif g_==1:RE.tasse(m,q,1.6,TEINT[k%5])
+        elif g_==2:RE.os(m,q,k,.45)
+        elif g_==3:RE.plume(m,q+up*.02,k,.5,['#22303f','#c98a68'][k%2])
+        elif g_==4:[FO.eclat(m,q+RC.rond(j*2.1,.10),FO.unit(up+RC.rond(j*2.1,.6)),.30,.05,['#5fc4e6','#247a9e','#a8dce8'][j],rr,FO.LUEUR if j==1 else FO.MAT) for j in range(3)]
+        elif g_==5:RE.bobine(m,q,.9,TEINT[k%5])
+        elif g_==6:FO.tour(m,RC.H(q),0,0,[(.09,0),(.09,.02),(0,.03)],OR2,FO.PIERRE,10);FO.tour(m,RC.H(q+RC.X1*.15),0,0,[(.07,0),(.07,.02),(0,.03)],'#c9bb9f',FO.PIERRE,10)
+        else:RE.plume(m,q+up*.02,k+1.,.4,'#e6d6b2','#8a6242')
+    def longe(m,R,r):RE.racines(m,R[0]+up*.7,R[3],r,4)
+    RE.garnir(m,Q,rr,[longe,RE.m_champi(y=1.0),longe,None],[],[],n=9,k1=3.6,h=.7);RE.nature(m,Q,rr,2.5,roc=['#a07a5c','#8a6550','#b58c66'],sols=('#6b4a34','#4f7a4a','#7a5638'),n_sol=6,n_haut=14)
+    m=MR('atelier_plus');Q=ATE;ech=lambda m,q,r:RE.echeveau(m,q,r.uniform(.5,.9),TEINT[int(r.integers(5))]);TD=[]
+    for R in RE.murs(Q,24,1.2,1.5,6.):
+        a_=math.degrees(math.atan2(-(R[0]-Q)[2],(R[0]-Q)[0]))%360;d_=min(abs((a_-b+180)%360-180) for b in (20.,70.,118.,160.,205.))
+        if d_>34 and all(np.linalg.norm(R[0]-e)>2.3 for e in TD):(RE.m_metier(JADE,LIN_,OR2) if len(TD)%2==0 else RE.m_rouleaux([BLEU,LIN_,LIE,OCRE]))(m,R,rr);TD.append(R[0])
+    RE.garnir(m,Q,rr,[],[lambda m,p,r:RE.panier(m,p,1.4),lambda m,p,r:RE.bobine(m,p,2.2,LIE),lambda m,p,r:RE.tabouret(m,p),lambda m,p,r:RE.coussin(m,p,1.2,JADE),lambda m,p,r:RE.panier(m,p,1.),lambda m,p,r:RE.bobine(m,p,1.7,BLEU)],[ech]*14,n=10,k1=5.,ray=.66)
     # l'ombre de la falaise : une peau simplifiée, rentrée dans la roche, qui ne sert qu'à porter ombre sur ce qui bouge
     v,f,_,_=marching_cubes(D[::2,::2,::2],2.2,spacing=(PAS*2,)*3);v=v+LO;u_,inv=np.unique(f,return_inverse=True);v=v[u_];f=inv.reshape(-1,3)
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-7000/len(f)));v=v.astype(float);ha.MAILLES['ombre_canyon']=mo=FO.M();mo.add(v,normale(v),'#000000',FO.MAT,f)

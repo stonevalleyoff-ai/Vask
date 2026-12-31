@@ -66,7 +66,7 @@ MONT2=[cb(80.,YL6,-1.),cb(75.,YL6+.2,3.),B_(-1,-40.5,10.6,7.),B_(-1,-36.,13.2,9.
 XN=33.;NID2=[B_(-1,XN,YL10,1.),B_(-1,XN,YL10,10.5)];couloir(NID2,3.4,3.9)                                                                               # vers les Nids
 AT3=256.;TRO=[cb(AT3,YT3,1.),cb(AT3,YT3,12.)];couloir(TRO,4.2,5.)                                                                                          # vers le Trône
 # derrière la grande chute, une grotte : il suffit d'aller voir
-GC=cb(181.,YL5,7.2);s_=etage_(YL5-6,YL5+1);v=np.minimum(np.minimum((P2-evase(YL5))[:,None,:]+1.7+(Y[:,s_]-YL5)*.5,YL5-Y[:,s_]),arc(181.,204.)[:,None,:]);D[:,s_]=np.maximum(D[:,s_],v)
+GC=cb(181.,YL5,5.9);s_=etage_(YL5-6,YL5+1);v=np.minimum(np.minimum((P2-evase(YL5))[:,None,:]+1.7+(Y[:,s_]-YL5)*.5,YL5-Y[:,s_]),arc(181.,204.)[:,None,:]);D[:,s_]=np.maximum(D[:,s_],v)
 couloir([cb(188.,YL5,-.6),cb(184.,YL5,2.5),GC],2.5,3.);sl=coin(GC+(0,1.6,0),(4.6,3.2,4.6),.6);D[sl]=smin(D[sl],-np.minimum(np.minimum(4.-np.hypot(X[sl]-GC[0],Z[sl]-GC[2]),Y[sl]-YL5),YL5+4.-Y[sl]),.4)
 # le fond du cirque reste lisse derrière l'eau
 sl=coin(cir(180.,RA-1.,24.),(3.,24.,6.2),.5);D[sl]=np.minimum(D[sl],np.where((Y[sl]>YL5+3.2)|(Y[sl]<YL5-4.),np.hypot(X[sl]-XA,Z[sl]-ZA)-RA+.6,9.))
@@ -80,7 +80,7 @@ for k in range(700):
     if any(np.linalg.norm(p-c)<5. for c,_,_ in NICHES) or lit0(B_(s,x,y,3.6))<1. or lit0(B_(s,x,y,-2.6))>-1.:continue
     e=r_.uniform(.9,1.6);sl=coin(p+(0,.4*e,s*.6),(1.1*e,1.35*e,2.2*e),.4);D[sl]=smin(D[sl],-np.minimum(np.minimum(np.minimum(1.0*e-np.abs(X[sl]-p[0]),1.3*e-np.hypot(X[sl]-p[0],np.maximum(Y[sl]-p[1]-.4*e,0)*1.1)),Y[sl]-p[1]+.8*e),2.*e-np.abs(Z[sl]-p[2]-s*.4)),.2);NICHES.append((p-(0,.8*e,0),e,s))
 SUSPENDUS=[];BLOCS=[];PAS_=[]
-LAMPES=[(56.,2.8,7.6,1.,6.5,1),(41.2,1.7,float(ZC(41.2))+7.2,1.1,6.5,1),(48.,1.7,float(ZC(48.))-7.4,1.1,6.5,0),(*(B_(1,-12.,YL4+3.,1.2)),1.3,8.5,1),(*(B_(1,-24.,YL4+2.8,1.6)),1.1,7.,1),(*(MONT1[2]+(0,2.4,0)),1.,6.,1),(*(MONT2[2]+(0,2.4,0)),1.,6.,1),(*(GC+(0,2.5,0)),1.3,6.,1),(*(TRO[1]+(0,3.2,0)),1.2,8.,1),
+LAMPES=[(56.,2.8,7.6,1.,6.5,1),(41.2,1.7,float(ZC(41.2))+7.2,1.1,6.5,1),(48.,1.7,float(ZC(48.))-7.4,1.1,6.5,0),(*(B_(1,-12.,YL4+3.,1.2)),1.3,8.5,1),(*(B_(1,-24.,YL4+2.8,1.6)),1.1,7.,1),(*(MONT1[2]+(0,2.4,0)),1.,6.,1),(*(MONT2[2]+(0,2.4,0)),1.,6.,1),(*(GC+(0,2.5,0)),1.3,6.,1),(*(B_(1,13.2,YSE,1.4)+(0,2.5,0)),1.5,7.5,1),(*(TRO[1]+(0,3.2,0)),1.2,8.,1),
  (*(B_(-1,20.,YL2+2.6,.6)),.8,6.,0),(*(B_(-1,-2.,YL3+2.8,.8)),.9,6.5,0),(*(cb(120.,YL6+2.8,.6)),.9,7.,0),(*(cb(240.,YL5+2.8,.4)),.9,7.,0),(*(B_(-1,XN,YL10+2.6,6.)),1.,6.5,0)]
 LAMPES+=[(*(p+np.array([0,1.1*e,-s*.5])),.62,4.6,0) for i,(p,e,s) in enumerate(NICHES) if i%4==2]      # une lampe brûle encore dans une niche sur quatre
 def humide(P):

@@ -184,6 +184,81 @@ def extra(ch):
     for q in((-2.3,-1.5),(2.3,-1.6)):mi.mat(m,Q+(q[0],0,q[1]),Q+(q[0],2.6,q[1]))
     mi.feu(m,*P_(B_(1,-19.,YL4,2.2)),r);mi.banniere(m,B_(1,-12.,YL4+4.6,2.2)-(0,0,0),(-1.,0,0),2.,3.4,ORA,r);mi.fanions(m,B_(1,-26.,YL4+4.2,-1.),B_(1,-9.,YL4+4.4,-2.),.8,r,11);mi.ampoules(m,(TX+1.3,YL4+3.6,tz-3.),B_(1,-22.,YL4+4.,-.6),.7,r,7)
     for i,(x,m_) in enumerate(((-25.6,3.6),(-13.,3.6),(-9.,3.4),(-6.4,3.2),(-17.4,3.7))):Rm=R_(B_(1,x,YL4,m_),math.pi+r.uniform(-.3,.3));[De.caissettes,De.bidons,De.ferraille,De.caissettes,De.bidons][i](ha.MAILLES.setdefault('detail_treuil',FO.M()),Rm,2.4,r,{})
+    # --- la grotte de l'eau : on y laissait une tasse pour chacun de ceux qui partaient
+    import recoins;RE=recoins.Recoin(dens);r2=np.random.default_rng(14);m=ha.MAILLES.setdefault('menu_grotte',FO.M());Q=GC;TERRES=['#a4583c','#58a082','#c78a52','#3f4f96','#e6d6b2','#86395f']
+    R=RE.paroi(Q,180.,1.2)
+    if R is not None:            # la porteuse d'eau, dans sa niche, et les marches couvertes de tasses
+        q,u,_,n=R;b=np.array([q[0],Q[1],q[2]]);Rn=(b,u,up,n);arc_=[(math.cos(t)*1.0,2.05+math.sin(t)*1.0) for t in np.linspace(0,math.pi,12)]
+        FO.feuille(m,Rn,[(-1.28,.0),(1.28,.0)]+[(x*1.28,2.05+(y-2.05)*1.28) for x,y in arc_],CL2,FO.PIERRE,.22,.02);FO.plat(m,Rn,[(-1.06,.55),(1.06,.55)]+[(x*1.06,2.05+(y-2.05)*1.06) for x,y in arc_],OR,FO.LUEUR,.25);FO.plat(m,Rn,[(-1.0,.60),(1.0,.60)]+arc_,'#2c3560',FO.MAT,.262)
+        T=(b+n*.52+up*.62,u,-n,up)
+        FO.tour(m,T,0,0,[(.50,0),(.46,.12),(.34,.30),(.26,.80),(.33,1.12),(.30,1.34),(.12,1.44),(.10,1.52),(.21,1.62),(.24,1.80),(.16,1.98),(0,2.02)],CL,FO.PIERRE,14)
+        FO.tour(m,(T[0]+up*2.0,u,-n,up),0,0,[(.12,0),(.24,.08),(.30,.26),(.20,.44),(.17,.52),(.24,.60),(.20,.60),(.10,.50)],TERRES[3],FO.MAT,12);FO.anneau(m,(T[0]+up*2.24,u,-n,up),0,0,.29,.33,.05,OR,FO.LUEUR,14)
+        for s_ in(-1,1):FO.tube(m,[T[0]+u*s_*.28+up*1.28,T[0]+u*s_*.52+up*1.62+n*.05,T[0]+u*s_*.34+up*2.12],[.09,.075,.06],CL,FO.PIERRE,8);FO.tube(m,[T[0]+u*s_*.05+up*2.2+n*.28,T[0]+u*s_*.12+up*1.5+n*.36,T[0]+u*s_*.16+up*.7+n*.40,T[0]+u*s_*.30-up*.05+n*.55],[.03,.035,.03,.05],'#187a70',FO.LUEUR,5)
+        for i in range(3):FO.bloc(m,b+n*(.62+.40*i)+up*(.52-.18*i)*.5+up*.0,(u,up,n),(1.35+.18*i,(.60-.18*i)/2,.22),[CL,CL2,CL][i],FO.PIERRE,.03)
+        for i in range(3):
+            for k in range(9+i):
+                x=(k-(8+i)/2)*(.29+.015*i)+r2.uniform(-.04,.04);t=b+n*(.66+.40*i+r2.uniform(-.06,.06))+u*x+up*((.52-.18*i)*.5+(.60-.18*i)/2+.005)
+                if i==0 and abs(x)<.62:continue
+                RE.tasse(m,t,r2.uniform(.75,1.15),TERRES[int(r2.integers(6))],'#187a70' if (k*5+i)%4==0 else None)
+    for k in range(70):          # il n'y avait plus de place : elles ont gagné le sol, tout autour
+        a=r2.uniform(100.,260.)*RAD if k%3 else r2.uniform(60.,320.)*RAD;q=RE.sol(Q+recoins.rond(a,r2.uniform(2.45,3.5)))
+        if RE.libre(q+up*.5):RE.tasse(m,q,r2.uniform(.8,1.5),TERRES[int(r2.integers(6))],['#187a70','#26784a'][k%2] if k%6==0 else None)
+    for a_e in(62.,300.):        # deux planches de tasses, et les noms gravés au-dessus
+        R=RE.paroi(Q,a_e,1.0)
+        if R is None:continue
+        q,u,_,n=R
+        for y in(.0,.50,1.0):
+            FO.bloc(m,q+up*y+n*.10,(u,up,n),(1.05,.045,.22),CL2,FO.PIERRE,.02)
+            for k in range(7):RE.tasse(m,q+up*(y+.05)+u*((k-3)*.29+r2.uniform(-.04,.04))+n*.18,r2.uniform(.85,1.2),TERRES[(k+int(y*4))%6],'#187a70' if (k+int(y*2))%5==0 else None)
+        for k in range(5):FO.anneau(m,(q+up*1.55+n*.03,u,up,n),(k-2)*.40,0,.10,.145,.03,[OR,CL][k%2],[FO.LUEUR,FO.PIERRE][k%2],12);FO.bloc(m,q+up*1.55+u*(k-2)*.40+n*.03,(u,up,n),(.018,.05+.02*(k%3),.02),OR,FO.PIERRE,.005)
+    for k,(a_e,h_) in enumerate(((92.,1.9),(120.,2.5),(146.,1.5),(214.,1.5),(238.,2.5),(268.,1.9),(330.,2.4),(40.,2.5))):
+        R=RE.paroi(Q,a_e,h_)
+        if R is None:continue
+        q,u,_,n=R
+        if k%4==0:RE.racines(m,q,n,r2,4)
+        elif k%4==1:RE.etageres(m,q,n,1.4)
+        elif k%4==2:RE.cristaux(m,q-up*.3,n,r2,('#8a6ac8','#5a3fa0','#a88ae0','#4a48b0','#7a5ac0'),['#6a5a68','#584a5c','#7a6470'])
+        else:RE.etageres(m,q,n,1.1,'#26784a');RE.touffe(m,q-up*.2+n*.12,.9,r2,n=7)
+    for k in range(24):
+        a=k*2.4+.4;q=Q+recoins.rond(a,.7+2.9*((k*.618)%1));y=RE.plafond(q)
+        if y is None:continue
+        if k%3==0:RE.stalactite(m,q,y,r2.uniform(.4,1.1),['#6a5a68','#584a5c'][k%2])
+        elif k%3==1:RE.touffe(m,q+up*(y+.05),r2.uniform(.6,1.3),r2,n=6)
+        else:RE.racine_plafond(m,q,y,k)
+    for k in range(9):
+        a=(70.+k*28.)*RAD;q=RE.sol(Q+recoins.rond(a,2.2+.5*(k%2)))
+        if RE.libre(q+up*.5):FO.tache(m,H_(q),0,0,[.7,.5,.85][k%3],['#4a3a44','#3f7a5a','#56453f'][k%3],r2,FO.MAT,14,.012+.003*k);RE.champi(m,q,r2) if k%3==1 else None
+    FO.tour(m,H_(RE.sol(Q)),0,0,[(1.25,.0),(1.25,.02),(0,.03)],NUI,FO.PIERRE,28)          # la dalle ronde du milieu
+    for q0,q1,c,kk in((1.02,1.16,CL2,FO.PIERRE),(.84,.90,OR,FO.LUEUR),(.36,.58,CL,FO.PIERRE)):FO.anneau(m,H_(RE.sol(Q)+up*.03),0,0,q0,q1,.02,c,kk,30)
+    # --- la niche aux draps : les fils, le linge, les paniers
+    m=ha.MAILLES.setdefault('detail_draps',FO.M());Q=pse;LIN=['#e6d6b2','#c86a5a','#5a78b8','#d8a24a','#7aa890','#e6d6b2'];fils=[]
+    for (xa,za),(xb,zb),h_ in(((-4.6,1.6),(3.2,2.3),2.5),((-4.4,.2),(3.0,.8),2.75)):
+        A_,B__=Q+np.array([xa,h_,za*1.]),Q+np.array([xb,h_+.05,zb*1.]);L_=FO.pend(A_,B__,.28,16);FO.tube(m,L_,.018,'#c9b791',FO.MAT,3,False)
+        for E_ in(A_,B__):e=RE.sol(np.array([E_[0],Q[1],E_[2]]));FO.tube(m,[e,E_+up*.12],[.07,.05],BOIS_[2],FO.MAT,6) if RE.libre(e+up*.5) else None
+        for k in range(6):
+            i=2+k*2;c0,c1=L_[i],L_[i+1]+(L_[i+1]-L_[i])*.55;u=FO.unit(c1-c0);l=r2.uniform(.75,1.35);w=np.linalg.norm(c1-c0);n=FO.unit(np.cross(u,up));P=[(0,0),(w,0),(w*.98,-l*.6),(w*1.02,-l),(w*.5,-l*1.05),(-.02,-l*.97),(.02,-l*.5)]
+            if not RE.libre(c0-up*l):continue
+            FO.feuille(m,(c0,u,up,n),P[::-1],LIN[(k+len(fils))%6],FO.MAT,.03)
+            FO.feuille(m,(c0-n*.012+u*w,-u,up,-n),[(w-x,y) for x,y in P],LIN[(k+len(fils))%6],FO.MAT,.03)
+            if k%2:FO.plaque(m,(c0,u,up,n),w/2,-l*.84,w*.9,.07,LIN[(k+3)%6],FO.MAT,.01,.02)
+        fils.append(1)
+    for k,(x,z) in enumerate(((-3.6,2.7),(-1.6,2.8),(.6,2.9),(3.4,2.6),(2.6,1.8))):
+        q=RE.sol(Q+np.array([x,0,z]))
+        if not RE.libre(q+up*.5):continue
+        e=[1.3,1.,1.2,1.4,.9][k];RE.panier(m,q,e)
+        for j in range(3):FO.tour(m,H_(q+up*(.30+.07*j)*e+recoins.rond(j*2.1,.08*e)),0,0,[(0,0),(.17*e,.03),(.18*e,.08),(0,.13)],LIN[(j+k)%6],FO.MAT,9)
+    for k,a_e in enumerate((60.,80.,100.,120.)):
+        R=RE.paroi(Q,a_e,1.5,.8,6.)
+        if R is None:continue
+        q,u,_,n=R
+        if k%2:
+            for y in(.0,.6):
+                FO.bloc(m,q+up*(y-.3)+n*.12,(u,up,n),(.8,.035,.24),BOIS_[1],FO.MAT,.012)
+                for j in range(3):[FO.bloc(m,q+up*(y-.3+.06+.075*i)+u*(j-1)*.5+n*.14,(u,up,n),(.19-.01*i,.034,.15),LIN[(i+j+k)%6],FO.MAT,.012) for i in range(2+(j+k)%3)]
+        else:RE.racines(m,q,n,r2,4);RE.touffe(m,q+up*.4+n*.15,.9,r2,n=7)
+    for k in range(9):
+        q=Q+np.array([-4.+k*.95,0,1.2+.9*(k%3)]);y=RE.plafond(q)
+        if y is not None:(RE.touffe(m,q+up*(y+.05),r2.uniform(.5,1.1),r2,n=6) if k%2 else RE.racine_plafond(m,q,y,k))
     # les lampes oumées
     for x,y_,z,f,q,v in LAMPES[3:]:
         m=M_('lampes');Rr=mi.SOL(x,y_-.16,z);FO.tour(m,Rr,0,0,[(.10,0),(.15,.06),(.15,.24),(.10,.30)],ha.AMBRE,FO.LUEUR,8);FO.tour(m,Rr,0,0,[(.0,.44),(.20,.30),(.17,.28)],CL2,FO.PIERRE,9);FO.tour(m,Rr,0,0,[(.17,.02),(.14,-.05),(.0,-.10)],CL2,FO.PIERRE,9)

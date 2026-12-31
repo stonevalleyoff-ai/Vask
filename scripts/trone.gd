@@ -13,6 +13,7 @@ var _fils: StaticBody3D
 var _fils_mat: StandardMaterial3D
 var _tendus := false
 var _haut := true
+var _niche := false
 
 
 func _ready() -> void:
@@ -101,6 +102,14 @@ func _physics_process(dt: float) -> void:
 			var q := get_node_or_null(n) as Node3D
 			if q:
 				q.visible = haut
+	# de la niche, derrière sa tête, on ne voit plus l'escalier
+	var niche := p.z < -31.0 and p.y > 8.0
+	if niche != _niche:
+		_niche = niche
+		for n in ["TR2_Escalier", "Habits/grand_marches_0", "Habits/grand_marches_1", "Habits/grand_marches_2"]:
+			var q := get_node_or_null(n) as Node3D
+			if q:
+				q.visible = not niche
 
 
 ## Pendant le combat, l'Ancre ne doit viser que lui : les pierres de l'escalier se taisent.

@@ -161,7 +161,7 @@ O.append(f'[node name="Arrivee_prise" type="Marker3D" parent="."]\ntransform = {
 BL.panneau(g,56.,-10.3,-27.,'De l\'eau qui court, là-bas. Elle ne va pas vers la cité : elle s\'en va.',4)
 g=BL.groupe('CI18_Blindages')
 for i,(a,y) in enumerate((BLI1,BLI2)):
-    q=RY(a,y) if y>0 else RW(a);c=pol(a,q+2.3,y+1.5);noeud(g,f'Blindage{i+1}',P0_(c),'barriere','taille = Vector3(0.5, 3.1, 2.8)\nbesoin = "percuteur"','StaticBody3D',a*RAD)
+    q=RBL(a,y);c=pol(a,q+2.3,y+1.5);noeud(g,f'Blindage{i+1}',P0_(c),'barriere','taille = Vector3(0.5, 3.1, 2.8)\nbesoin = "percuteur"','StaticBody3D',a*RAD)
     BL.panneau(g,*P0_(pol(a,q-1.2,y+.6)),'Un blindage de la Main Noire, à fissures rouges. Il faudra une arme plus lourde.',3)
 # --- salles, objets
 O.append('[node name="Salles" type="Node3D" parent="."]\n')
@@ -191,14 +191,14 @@ BL.salle('ci5','La rue basse',(-46,46),(-8.,14.7),(-46,46),P_(au_mur(248.,-1.,YM
 O.append('[node name="Objets" type="Node3D" parent="."]\n')
 BL.objet('EclatPerchoir',*P_(pc+(0,.05,0)),6,'Éclat de mémoire oumé. D\'ici, un tisserand surveillait tous les séchoirs à la fois.')
 BL.objet('ReserveCiel',*P_(tc+(0,.1,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
-BL.objet('EclatLoge',*P_(LOGE+(0,.1,0)),6,'Éclat de mémoire oumé.')
-BL.objet('EclatReserve',*P_(RESERVE_T+(0,.1,0)),6,'Éclat de mémoire oumé.')
-BL.objet('EclatMaison',*P_(nq+(0,-19.9,0)),6,'Éclat de mémoire oumé.')
-BL.objet('EclatBlindage',*P_(dans_blinde(BLI1,5.8)+(0,.05,0)),6,'Éclat de mémoire oumé.');BL.objet('ReserveBerges',*P_(dans_blinde(BLI2,5.8)+(0,.05,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
-BL.objet('EclatNiche',*P_(nc+(0,.05,0)),6,'Éclat de mémoire oumé.')
+BL.objet('EclatLoge',*P_(LOGE+(0,.1,0)),6,'Éclat de mémoire oumé. La longue-vue vise toujours l\'autre rive. Plus personne n\'y agite de fanion.')
+BL.objet('EclatReserve',*P_(RESERVE_T+(0,.1,0)),6,'Éclat de mémoire oumé. Le drap est encore sur le métier : il ne manquait que deux rangs.')
+BL.objet('EclatMaison',*P_(nq+(0,-19.9,0)),6,'Éclat de mémoire oumé. La table est mise pour trois.')
+BL.objet('EclatBlindage',*P_(dans_blinde(BLI1,5.8)+(0,.05,0)),6,'Éclat de mémoire oumé. Sur la caisse, à la craie : « jolis cailloux, à revendre ».');BL.objet('ReserveBerges',*P_(dans_blinde(BLI2,5.8)+(0,.05,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
+BL.objet('EclatNiche',*P_(nc+(0,.05,0)),6,'Éclat de mémoire oumé. Des bêtes d\'argile, avec un collier d\'or. On ne la craignait pas : on la remerciait.')
 BL.objet('ReserveCuve',63.2,-15.24,5.4,0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 BL.objet('DoublureEtanche',*P_(REMISE+(0,.1,0)),16,'Doublure étanche des plongeurs : l\'eau glacée ne te chasse plus. Tu peux rester au fond des bassins.')
-q=MAI['Jard2'];BL.objet('EclatJardins',*P_(pol(q['a'],q['r'],q['y']+.1)),6,'Éclat de mémoire oumé.')
+q=MAI['Jard2'];BL.objet('EclatJardins',*P_(pol(q['a'],q['r'],q['y']+.1)),6,'Éclat de mémoire oumé. Il dormait sous la treille.')
 O.append('[node name="Pirates" type="Node3D" parent="."]\n')
 # --- habillage
 CREME_,OR_,GRIS_='#efe6d2','#e0a83c','#8f9aa8'
@@ -208,7 +208,7 @@ def extra(ch):
         """le morceau de la cité où l'on range un détail : on ne dessine que ceux qu'on a devant soi"""
         return int(MORCEAUX(np.array(p,float)[None])[0])
     M_=lambda n,p:ha.MAILLES.setdefault(f'grand_{n}_{coin_(p)}',FO.M())
-    m=ha.MAILLES.setdefault('grand_divers',FO.M());mk=ha.MAILLES.setdefault('grand_cordes',FO.M());mp=ha.MAILLES.setdefault('grand_paves',FO.M())
+    m=ha.MAILLES.setdefault('grand_divers',FO.M());mk=ha.MAILLES.setdefault('grand_cordes',FO.M());mp=ha.MAILLES.setdefault('fixe_paves',FO.M())
     up=np.array([0,1.,0])
     def repere(o,n):n=np.array(n,float);n/=np.linalg.norm(n);u=np.cross(up,n);return np.array(o,float),u,np.cross(n,u),n
     def porte(m,o,n,larg,haut,ep=.16):
@@ -271,7 +271,7 @@ def extra(ch):
             if r.random()<.16:continue
             c=au_mur(a%360,mm+r.uniform(-.35,.35),y+.015)
             if dens(c[None]+(0,.8,0))[0]>-.2:continue
-            mp=M_('paves',c)
+            mp=ha.MAILLES.setdefault(f'fixe_paves_{coin_(c)}',FO.M())          # au ras du sol : pas d'ombre à porter
             t=a*RAD+r.uniform(-.06,.06);U=np.array([math.cos(t),0,-math.sin(t)]);T=np.array([-math.sin(t),0,-math.cos(t)]);FO.bloc(mp,c,(U,up,T),(r.uniform(1.,1.3),.045,r.uniform(.85,1.02)),['#cdc4b0','#bdb6a6','#a3aab2'][int(r.integers(3))],FO.PIERRE,.03)
             if k%4==1:FO.bloc(mp,c+up*.05,(U,up,T),(.05,.012,.8),OR_,FO.LUEUR,.005)
     # la pierre des rigoles : une auge sous la coulée, là où elle passe au-dessus du vide
@@ -287,7 +287,7 @@ def extra(ch):
                 if i%5==2 and a_[1]>10:
                     w=au_mur(math.degrees(math.atan2(-a_[2],a_[0]))%360,.3,a_[1]-2.6);FO.tube(ma,[a_-v_*.4,w],.16,'#6b5a4a',FO.MAT,6)
     # le sanctuaire : des dalles bleu nuit et or sur l'anneau, un cercle sur l'île ; et dans les jardins, des paniers
-    mp=ha.MAILLES.setdefault('grand_paves_7',FO.M())
+    mp=ha.MAILLES.setdefault('fixe_paves_7',FO.M())
     for a0,a1,y in((24.,74.,YS),(322.,350.,YS-.6),(252.,287.,YS-1.2)):
         for k,a in enumerate(np.arange(a0+3,a1-2,6.6)):
             t=a*RAD;U=np.array([math.cos(t),0,-math.sin(t)]);T=T_(a);c=pol(a,18.9,y+.015);FO.bloc(mp,c,(U,up,T),(1.35,.045,.95),['#3a4a68','#cdc4b0'][k%2],FO.PIERRE,.04);FO.bloc(mp,c+up*.05,(U,up,T),(1.05,.012,.05),OR_,FO.LUEUR,.005)
@@ -316,6 +316,47 @@ def extra(ch):
     J+=[au_mur(a,1.,y) for a,y in((8.,YA_),(52.,YA_),(150.,YB_),(194.,YB_),(186.,YN),(226.,YN),(168.,YM),(246.,YM),(298.,YM),(36.,YE),(94.,YE))]+[RESERVE_T+(1.2,-.35,.8),RESERVE_T+(-1.1,-.35,-1.),LOGE+(.6,0,.5)]+[pol(a,q,-20.) for a,q in((165.,18.),(285.,21.),(80.,20.),(330.,20.))]
     for k,p in enumerate(J):
         mj=ha.MAILLES.setdefault(f'detail_jarres_{coin_(p)}',FO.M());De.amphores(mj,R_(p,k*1.7),None,r,{})
+    # --- les recoins : chacun a son métier, et la vie de quelqu'un dedans (outils/recoins.py)
+    import recoins as RC;RE=RC.Recoin(dens);BLEU,LIE,JADE,LIN_,OCRE='#3f4f96','#86395f','#58a082','#e6d6b2','#c78a52';OR2='#e0a83c';MR=lambda n:ha.MAILLES.setdefault('menu_'+n,FO.M());rr=np.random.default_rng(40);TEINT=[BLEU,LIE,JADE,LIN_,OCRE,'#5a78b8','#c86a5a']
+    pot=lambda m,t,r:RE.pot(m,t,r,.6);bob=lambda m,t,r:RE.bobine(m,t,.85,TEINT[int(r.integers(7))]);tas=lambda m,t,r:RE.tasse(m,t,1.2,TEINT[int(r.integers(5))]);bou=lambda m,t,r:RE.bougie(m,t,1.);pan=lambda e:lambda m,p,r:RE.panier(m,p,e)
+    rou=lambda m,t,r:[FO.tube(m,[t+rond_*.09+up*.06-Z_*.15,t+rond_*.09+up*.06+Z_*.15],.05,LIN_,FO.MAT,7) for rond_,Z_ in((RC.X1,RC.Z1),(-RC.X1,RC.Z1))]
+    ech=lambda m,q,r:RE.echeveau(m,q,r.uniform(.55,.95),TEINT[int(r.integers(7))]);her=lambda m,q,r:RE.touffe(m,q,.42,r,RC.HERBES);cor=lambda m,q,r:[FO.tube(m,[q+RC.X1*.10*math.cos(a)-up*(.22-.22*math.sin(a)) for a in np.linspace(math.pi/2,math.pi*2.5,11)],.028,'#c9b791',FO.MAT,5,False),FO.tube(m,[q+RC.X1*.13*math.cos(a)-up*(.25-.25*math.sin(a)) for a in np.linspace(math.pi/2,math.pi*2.5,11)],.028,'#b8a470',FO.MAT,5,False)]
+    tab=lambda m,p,r:RE.tabouret(m,p,1.);cou=lambda c:lambda m,p,r:RE.coussin(m,p,1.,c);cl=lambda m,p,r:RE.corde(m,p,1.1)
+    pendu=lambda f,l=.5:lambda m,q,r:(FO.tube(m,[q+up*.1,q-up*l],.010,'#c9b791',FO.MAT,3,False),f(m,q-up*l,r))
+    tapis=lambda m,Q,ray,t:RE.tapis(m,RE.sol(Q),ray,t)
+    # la loge du guetteur : sa longue-vue, ses fanions, ses cartes
+    m=MR('loge');Q=LOGE;dc=-pol(CHEM,1.);RE.garnir(m,Q,rr,[RE.m_carte(.7,.45,1.45),RE.rayons([rou,pot,bob],1.3,(.5,1.0,1.5)),RE.m_patere([cor,her,cor]),RE.m_carte(.5,.6,1.3),RE.m_gravure(y=1.3)],[tab,cl,pan(1.),cou(BLEU)],[pendu(her,.2)]*7,n=9,k1=3.4,ray=.6,h=.9)
+    q=RE.sol(Q+dc*1.0+np.cross(up,dc)*.75);RE.longue_vue(m,q,dc+np.cross(up,dc)*.12,1.);RE.nature(m,Q,rr,2.2,n_sol=5,n_haut=6,lum=False)
+    q=RE.sol(Q-dc*.9-np.cross(up,dc)*.8);RE.panier(m,q,1.3)
+    for k in range(6):d=FO.unit(up*1.4+RC.rond(k*1.05,.35));FO.tube(m,[q+up*.1,q+d*1.35],.018,RC.BOIS[1],FO.MAT,4);FO.feuille(m,(q+d*1.34,RC.rond(k*1.05+1.,1.),up,np.cross(RC.rond(k*1.05+1.,1.),up)),[(0,0),(.34,-.12),(0,-.24)],TEINT[k],FO.MAT,.014)
+    # la réserve des tisserands : les métiers, les cuves, les écheveaux qui sèchent
+    m=MR('tisserands');Q=RESERVE_T;RE.garnir(m,Q,rr,[RE.m_metier(LIE,LIN_,OR2),RE.m_rouleaux([BLEU,LIN_,JADE,LIE,OCRE]),RE.rayons([bob,bob,rou,pot],1.8),RE.m_patere([ech]),RE.tenture(JADE,LIN_,LIE),RE.m_rouleaux([LIE,OCRE,BLEU,LIN_])],[lambda m,p,r:RE.cuve(m,p,1.1,LIE),lambda m,p,r:RE.cuve(m,p,.95,BLEU),lambda m,p,r:RE.cuve(m,p,1.,JADE),pan(1.3),pan(1.),tab],[ech]*16,n=9,k1=4.6,a0=15.,ray=.52)
+    # la maison sans porte : la table est mise, les jouets sont sortis
+    m=MR('sans_porte');Q=pol(MAI['Noyee']['a'],MAI['Noyee']['r'])+np.array([0,-20.,0]);RE.garnir(m,Q,rr,[RE.tenture(LIE,LIN_,OR2,.45,1.2,2.0),RE.m_gravure(y=1.35),RE.tenture(BLEU,LIN_,JADE,.45,1.2,2.0),RE.m_patere([her,ech,her]),RE.m_gravure(y=1.35)],[cou(LIE),cou(JADE),tab,pan(.9)],[pendu(her,.25)]*8,n=8,k1=3.2,a0=22.,ray=.66)
+    q=RE.sol(Q+pol(MAI['Noyee']['a']+90.,1.15));RE.table(m,q,.55,.52);[RE.tasse(m,q+up*.53+RC.rond(k*2.1,.33),1.2,TEINT[k]) for k in range(3)];RE.pot(m,q+up*.53,rr,.5,JADE)
+    q=RE.sol(Q-pol(MAI['Noyee']['a']+90.,1.2)+pol(MAI['Noyee']['a'],.9));RE.barque(m,q,.6,.55,BLEU,LIN_);FO.tube(m,[q+up*.08,q+up*.55],.012,RC.BOIS[1],FO.MAT,4);FO.feuille(m,(q+up*.52,RC.rond(.6,1.),up,np.cross(RC.rond(.6,1.),up)),[(0,0),(.24,-.30),(0,-.34)],LIN_,FO.MAT,.012)
+    for k in range(5):e=.10+.03*(k%3);FO.bloc(m,RE.sol(q+RC.rond(k*1.3+.8,.42))+up*e/2,(RC.rond(k,1.),up,np.cross(RC.rond(k,1.),up)),(e/2,)*3,TEINT[k],FO.MAT,.01)
+    # le perchoir : on y cousait les cerfs-volants qui portaient les fils d'une rive à l'autre
+    m=MR('perchoir');Q=au_mur(PER_,.2,24.5);W=RE.garnir(m,Q,rr,[RE.m_rouleaux([JADE,LIN_,LIE,OCRE]),lambda m,R,r:RE.cerf_volant(m,R,1.9,.95,LIE,LIN_,OR2),RE.m_patere([ech,cor]),lambda m,R,r:RE.cerf_volant(m,R,1.7,.8,BLEU,OCRE,LIN_),RE.rayons([bob,rou,pot],1.4)],[pan(1.2),lambda m,p,r:RE.bobine(m,p,2.4,BLEU),tab,lambda m,p,r:RE.bobine(m,p,1.9,OCRE),pan(.9),cl],[ech]*5,n=12,k1=4.6,ray=.62)
+    q=RE.sol(Q-pol(PER_,1.6)+T_(PER_)*1.7);FO.tour(m,RC.H(q),0,0,[(.30,0),(.24,.12),(.08,.2),(.07,1.9),(.0,1.95)],RC.BOIS[1],FO.MAT,9);RE.cerf_volant(m,(q+up*.2-pol(PER_,.05),T_(PER_),up,-pol(PER_,1.)),1.75,1.0,JADE,LIN_,LIE)
+    # la niche du sanctuaire : des bêtes d'argile, et une bougie pour chacune
+    def bete(m,t,r):
+        a=r.uniform(-.6,.6)+math.pi;d=RC.rond(a,1.);w=np.cross(up,d);c=['#b9875a','#c9bb9f','#8f6a5a'][int(r.integers(3))];FO.bloc(m,t+up*.13,(d,up,w),(.13,.07,.075),c,FO.MAT,.03);FO.bloc(m,t+up*.20+d*.15,(d,up,w),(.065,.055,.05),c,FO.MAT,.02);[FO.tube(m,[t+up*.10+d*i*.08+w*j*.05,t+d*i*.10+w*j*.07],[.028,.022],c,FO.MAT,5) for i in(-1,1) for j in(-1,1)];FO.anneau(m,(t+up*.14,w,up,d),0,0,.075,.092,.02,OR2,FO.LUEUR,10)
+    m=MR('votive');Q=NICHE;RE.garnir(m,Q,rr,[RE.m_gravure(y=1.35),RE.rayons([bete,bou,bete,tas],1.3,(.45,.95,1.45),.28,'#c9bb9f',FO.PIERRE),RE.m_champi(y=1.2)],[lambda m,p,r:[bete(m,p+RC.rond(k*2.1,.22),r) for k in range(3)],lambda m,p,r:[bou(m,p+RC.rond(k*1.3,.10+.08*(k%2)),r) for k in range(5)],cou(LIE)]*2,[pendu(lambda m,q,r:FO.anneau(m,(q-up*.10,RC.X1,up,RC.Z1),0,0,.07,.11,.02,OR2,FO.LUEUR,12),.3)]*7,n=10,k1=3.2,ray=.68,h=.8);RE.nature(m,Q,rr,2.3,n_sol=6,n_haut=6)
+    # la remise des plongeurs : les casques, les filets, tout ce qu'ils remontaient
+    cas=lambda m,t,r:RE.casque(m,t,FO.unit(RC.rond(r.uniform(0,6.28),1.)),.85);coq=lambda m,t,r:RE.coquille(m,t,1.1,'#d8a08a','#e6d6b2')
+    def lances(m,R,r):[(FO.tube(m,[FO.pt(R,-.5+.2*k,.02,.45),FO.pt(R,-.45+.19*k,1.95,.10)],.022,RC.BOIS[k%3],FO.MAT,5),FO.tour(m,(FO.pt(R,-.45+.19*k,1.95,.10),R[1],R[3],FO.unit(up-R[3]*.18)),0,0,[(.0,0),(.05,.03),(.0,.22)],['#c9bb9f',OR2][k%2],FO.PIERRE,5)) for k in range(6)]
+    def tenue(m,q,r):c=['#6b4a32','#3f5a6a'][int(r.integers(2))];FO.tour(m,(q+RC.X1*0,RC.X1,RC.Z1,-up),0,0,[(.05,0),(.17,.10),(.20,.34),(.17,.60),(.21,.95),(.0,.97)],c,FO.MAT,9);FO.anneau(m,(q-up*.58,RC.X1,RC.Z1,-up),0,0,.16,.20,.05,OR2,FO.PIERRE,10)
+    m=MR('plongeurs');Q=REMISE;RE.garnir(m,Q,rr,[RE.m_filet(),RE.rayons([cas,coq,cas],1.5,(.45,1.15),.48),lances,RE.m_patere([tenue,cor,tenue]),RE.m_filet(),RE.rayons([coq,pot,coq,rou],1.4,(.5,1.0,1.5))],[lambda m,p,r:RE.tonneau(m,p,1.),cl,lambda m,p,r:[RE.coquille(m,p+RC.rond(k*2.1,.25),1.3,'#d8a08a','#8fb8c8') for k in range(3)],pan(1.2),tab,cas],[pendu(lambda m,q,r:RE.touffe(m,q,.5,r,['#2f6a5a','#3f8a70'],6),.1)]*9,n=11,k1=4.2,ray=.6,h=.8);RE.nature(m,Q,rr,2.8,n_sol=7,n_haut=5)
+    # les deux caches blindées de la Main Noire : tout ce qu'elle a pris à la cité
+    pw=lambda f:lambda m,R,r:f(m,(R[0]+R[3]*.06,R[1],R[2],R[3]),2.3,r,{})
+    def butin(m,p,r):
+        for k in range(9):q=p+RC.rond(k*2.4,.10+.05*k)+up*.012;FO.anneau(m,(q+up*.02*(k%3),RC.rond(k,1.),up*.96+RC.rond(k+1.,.28),np.cross(RC.rond(k,1.),up)),0,0,.05,.10,.025,OR2,FO.LUEUR if k%4==0 else FO.PIERRE,10) if k%2 else FO.tour(m,RC.H(q),0,0,[(.07,0),(.07,.02),(0,.025)],OR2,FO.PIERRE,9)
+    for nom_,q_,mu,so in(('cache_toits',BLI1,[pw(De.caissettes),RE.m_carte(.8,.5,1.5),pw(De.armes),RE.m_rouleaux([LIE,LIN_,JADE,BLEU]),pw(De.affiche),pw(De.etagere),pw(De.bidons)],[butin,lambda m,p,r:RE.caisse(m,p,.4,1.1),butin,lambda m,p,r:RE.caisse(m,p,1.3,.9),lambda m,p,r:RE.tonneau(m,p,.95),bete]),
+                         ('cache_berges',BLI2,[RE.m_filet(),pw(De.bidons),pw(De.ferraille),pw(De.caissettes),RE.m_carte(.6,.5,1.5),pw(De.outils)],[lambda m,p,r:RE.tonneau(m,p,1.1),butin,lambda m,p,r:RE.tonneau(m,p,1.),lambda m,p,r:RE.caisse(m,p,.7,1.1),cas,cl])):
+        m=MR(nom_);Q=dans_blinde(q_,5.3);RE.garnir(m,Q,rr,mu,so,[pendu(cor,.1),pw_] if 0 else [pendu(cor,.1)]*5,n=9,k1=4.4,a0=8.,ray=.62);RE.nature(m,Q,rr,2.6,n_sol=5,n_haut=5,lum=False)
+        c=dans_blinde(q_,6.2)+up*1.75;t=T_(q_[0]);A_=next((c+t*k for k in np.arange(.8,4.,.05) if dens((c+t*k)[None])[0]>0),None);B_=next((c-t*k for k in np.arange(.8,4.,.05) if dens((c-t*k)[None])[0]>0),None)
+        if A_ is not None and B_ is not None:RE.hamac(m,A_,B_,['#c86a3a','#3f4f6a'][q_ is BLI2],'#5a3d2c')
     # l'ombre du gouffre : une peau simplifiée, rentrée dans la roche, qui ne sert qu'à porter ombre sur ce qui bouge
     v,f,_,_=marching_cubes(D[::2,::2,::2],2.2,spacing=(PAS*2,)*3);v=v+LO;u_,inv=np.unique(f,return_inverse=True);v=v[u_];f=inv.reshape(-1,3)
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-9000/len(f)));v=v.astype(float);ha.MAILLES['ombre_canyon']=mo=FO.M();mo.add(v,normale(v),'#000000',FO.MAT,f)

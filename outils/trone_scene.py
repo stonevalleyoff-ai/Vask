@@ -121,6 +121,33 @@ def extra(ch):
         if h:FO.tube(m,[(x,y_+.28,z),(x,y_+h,z)],.016,'#c9b791',FO.MAT,3,False)
         else:
             b_=next((h_ for h_ in np.arange(.2,6.,.1) if dens(np.array([[x,y_-h_,z]]))[0]>0),2.6);FO.tour(m,H_((x,y_-b_,z)),0,0,[(.34,0),(.34,.2),(.20,.3),(.16,b_-.34),(.28,b_-.24),(.28,b_-.16),(0,b_-.14)],CL2,FO.PIERRE,10)
+    # --- le fond de la tasse : le thé du Géant, jamais fini (outils/recoins.py)
+    import recoins as RC;RE=RC.Recoin(dens);MR=lambda n:ha.MAILLES.setdefault('menu_'+n,FO.M());rr=np.random.default_rng(43);TEINT=[HEX[0],HEX[1],HEX[2],HEX[3],'#c78a52']
+    m=MR('the');Q=TAS;rin=lambda y:float(np.interp(y,[.62,1.4,2.6,3.42],[2.40,2.66,2.80,2.88]))-.03;bande=lambda y0,y1,c,k:FO.tour(m,H_(Q),0,0,[(rin(y1),y1),(rin(y0),y0)],c,k,34)
+    FO.disque(m,H_(Q),0,0,1.75,'#a85a22',FO.MAT,30,.575);FO.anneau(m,H_(Q),0,0,1.70,1.86,.01,'#c98a4a',FO.MAT,30,.58)
+    for y0,y1,c,k in((.86,.93,'#a9805a',FO.MAT),(1.16,1.20,'#b8936a',FO.MAT),(1.52,1.55,'#c4a47c',FO.MAT),(1.98,2.03,OR,FO.LUEUR),(2.05,2.42,HEX[0],FO.PIERRE),(2.44,2.49,OR,FO.LUEUR)):bande(y0,y1,c,k)
+    for k in range(18):a=k*math.tau/18;d=RC.rond(a,1.);FO.anneau(m,(Q+d*(rin(2.235)-.02)+up*2.235,np.cross(up,-d),up,-d),0,0,.08,.13,.02,[CL,OR][k%2],FO.PIERRE,10)
+    def feuille_the(p,a,l,inc,c,c2):          # une feuille de thé, plus grande que Soren, qui se déplie depuis des siècles
+        d=FO.unit(RC.rond(a,1.)+up*inc);w=np.cross(up,d);w/=np.linalg.norm(w);n=np.cross(d,w);n=n if n[1]>0 else -n;P=[];F=[]
+        for i in range(9):
+            t=i/8;b=l*.24*math.sin(math.pi*min(1.,t*.96+.03))**.8;z=l*(.18*math.sin(t*3.0)-.10*t);o=p+d*l*t+n*z;P+=[o-w*b+n*b*.45,o-w*b*.5+n*b*.10,o,o+w*b*.5+n*b*.10,o+w*b+n*b*.45]
+        for i in range(8):
+            for j in range(4):q=i*5+j;F+=[(q,q+1,q+6),(q,q+6,q+5)]
+        m.add(P,n,c,FO.MAT,F);m.add([v-n*.012 for v in P],-n,c2,FO.MAT,F);FO.tube(m,[P[i*5+2]+n*.012 for i in range(9)],[.05]+[.035-.003*i for i in range(8)],c2,FO.MAT,5,False)
+        for i in range(2,8):[FO.tube(m,[P[i*5+2]+n*.015,P[min(8,i+1)*5+2+s]+n*.02],.012,c2,FO.MAT,3,False) for s in(-1,1)]
+    for k,(a,q,l,inc) in enumerate(((.4,1.2,1.7,.30),(1.7,1.4,1.4,.55),(2.9,1.1,1.9,.22),(4.1,1.5,1.3,.62),(5.3,1.2,1.6,.40),(3.5,.5,1.1,.12))):feuille_the(Q+RC.rond(a+.8,q)+up*.60,a,l,inc,['#5f6b34','#7a5a30','#4f5f36','#8a6a38','#6b5a2c','#5a6a3a'][k],['#3f4a26','#5a4022'][k%2])
+    for k,(x,z,e,a) in enumerate(((-1.25,.7,.36,.3),(-.75,1.25,.24,.9),(-1.65,.1,.17,.5),(-.45,.95,.12,.2))):         # le sucre, à demi fondu
+        FO.bloc(m,Q+(x,.58+e*.8,z),(FO.unit(RC.rond(a,1.)+up*.12*k),FO.unit(up-RC.rond(a,1.)*.12*k),np.cross(RC.rond(a,1.),up)),(e,e*.86,e),['#f0e8d8','#e6dcc8'][k%2],FO.PIERRE,e*.22)
+    for k in range(26):q=Q+RC.rond(k*2.4,.3+1.9*((k*.618)%1));FO.bloc(m,q+up*(.60+.02*(k%2)),(FO.unit(RC.rond(k*1.7,1.)),up,np.cross(RC.rond(k*1.7,1.),up)),(.05+.03*(k%3),.02,.03),['#5a4022','#f0e8d8','#6b5a2c'][k%3],FO.MAT,.008)
+    q=Q+RC.rond(5.0,1.75)+up*.60;RE.nid(m,q,.42,rr);[RE.oeuf(m,q+up*.05+RC.rond(k*2.1,.12),.55,'#b8d8d0') for k in range(3)];[RE.plume(m,Q+RC.rond(4.2+k*.4,1.5)+up*.62,k*1.9,.34,['#22303f','#c98a68','#e6d6b2'][k]) for k in range(3)]
+    # --- derrière sa tête : ce que ceux de la ville montaient lui porter
+    def statue(m,t,r):e=.8;c=['#b9875a','#c9bb9f','#a07a6a'][int(r.integers(3))];FO.bloc(m,t+up*.12*e,(X1,up,Z1),(.11*e,.12*e,.08*e),c,FO.PIERRE,.03);FO.bloc(m,t+up*.31*e,(X1,up,Z1),(.065*e,.075*e,.06*e),c,FO.PIERRE,.025);[FO.tube(m,[t+X1*s*.13*e+up*.20*e,t+X1*s*.17*e+up*.05*e+Z1*.03,t+X1*s*.12*e+Z1*.13*e+up*.03],[.045*e,.04*e,.035*e],c,FO.PIERRE,6) for s in(-1,1)];FO.disque(m,(t+up*.13*e+Z1*.082*e,X1,up,Z1),0,0,.035*e,OR,FO.LUEUR,9)
+    pot=lambda m,t,r:RE.pot(m,t,r,.6);tas=lambda m,t,r:RE.tasse(m,t,1.2,TEINT[int(r.integers(5))]);bou=lambda m,t,r:RE.bougie(m,t)
+    def fleur(m,p,r):
+        RE.pot(m,p,r,1.)
+        for k in range(6):q=p+up*.5;t=q+RC.rond(k*1.05,.10+.12*(k%2))+up*r.uniform(.3,.6);FO.tube(m,[q,q*.5+t*.5+up*.06,t],[.014,.012,.008],'#3f7a4a',FO.MAT,4,False);FO.tour(m,H_(t),0,0,[(0,0),(.09,.03),(.07,.07),(0,.05)],['#c86a8a','#e6b84a','#e6d6b2'][k%3],FO.MAT,7)
+    guir=lambda m,q,r:[FO.tube(m,[q+up*.1,q-up*.55],.010,'#c9b791',FO.MAT,3,False)]+[FO.tour(m,H_(q-up*(.12+.13*k)),0,0,[(0,0),(.07,.03),(.05,.07),(0,.05)],['#c86a8a','#e6b84a','#5a78b8','#e6d6b2'][k%4],FO.MAT,7) for k in range(4)]
+    m=MR('tete');Q=NI;RE.garnir(m,Q,rr,[RE.rayons([statue,tas,statue,bou],1.5,(.5,1.05,1.6),.32,CL2,FO.PIERRE),RE.tenture(HEX[0],HEX[3],OR,.5,1.4,2.2),RE.m_echelle(2.3),RE.rayons([pot,statue,tas],1.4,(.6,1.2),.32,CL2,FO.PIERRE),RE.tenture(HEX[1],HEX[3],OR,.5,1.4,2.2)],[fleur,lambda m,p,r:[bou(m,p+RC.rond(k*1.3,.10+.08*(k%2)),r) for k in range(5)],fleur,lambda m,p,r:RE.coussin(m,p,1.,HEX[1]),lambda m,p,r:RE.panier(m,p,1.1),fleur],[guir]*9,n=11,k1=5.4,ray=.66);RE.nature(m,Q,rr,3.,n_sol=5,n_haut=4,lum=False)
     v,f,_,_=marching_cubes(D[::2,::2,::2],2.2,spacing=(PAS*2,)*3);v=v+LO;u_,inv=np.unique(f,return_inverse=True);v=v[u_];f=inv.reshape(-1,3)
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-6000/len(f)));v=v.astype(float);ha.MAILLES['ombre_canyon']=mo=FO.M();mo.add(v,normale(v),'#000000',FO.MAT,f)
 ha.habiller('trone',terre,{'':dict(genre='oume',propre=1,dens=0.)},extra)

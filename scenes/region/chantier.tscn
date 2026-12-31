@@ -3354,7 +3354,7 @@ conseil = "Tous les chemins descendent"
 [node name="EclatVeine" parent="Objets" instance=ExtResource("objet")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -43.530, 6.100, -32.800)
 genre = 6
-texte = "Éclat de mémoire oumé."
+texte = "Éclat de mémoire oumé. Les Oumé avaient laissé la veine entière. Ils disaient qu'elle dormait."
 
 [node name="ReserveBlindee" parent="Objets" instance=ExtResource("objet")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -19.250, -13.950, -36.200)

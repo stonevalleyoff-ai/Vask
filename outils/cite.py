@@ -185,9 +185,9 @@ VID_=125.;couloir([pol(VID_,RY(VID_,YN)-1.,YN),pol(VID_,RY(VID_,YN)+5.,YN-.1),po
 # au bout des bassins, au nord, une galerie d'où vient un bruit d'eau : la prise d'eau
 PRI_=[np.array(p) for p in((56.,-11.,-27.6),(56.3,-11.,-33.),(55.2,-11.,-40.5))];couloir(PRI_,3.4,3.8)
 # deux réserves que la Main Noire a fermées d'un blindage : il faut le Percuteur
-BLI1,BLI2=(312.,YA_),(306.,-20.)
-for a,y in(BLI1,BLI2):q=RY(a,y) if y>0 else RW(a);boite(-1,a,q-1.,q+3.6,y,y+3.1,2.7,k=.1);boite(-1,a,q+3.4,q+7.4,y,y+3.4,4.8,k=.4)
-def dans_blinde(q_,m):a,y=q_;return pol(a,(RY(a,y) if y>0 else RW(a))+m,y)
+BLI1,BLI2=(312.,YA_),(318.,-20.);RBL=lambda a,y:RY(a,y) if y>0 else 39.2             # en bas, la paroi est bien plus loin que la rive
+for a,y in(BLI1,BLI2):q=RBL(a,y);boite(-1,a,q-1.,q+3.6,y,y+3.1,2.7,k=.1);boite(-1,a,q+3.4,q+7.4,y,y+3.4,4.8,k=.4)
+def dans_blinde(q_,m):a,y=q_;return pol(a,RBL(a,y)+m,y)
 # des piliers portent le surplomb ; de l'autre côté, des rochers sont restés en l'air
 PILIERS=[(28.,1.8),(84.,2.3),(133.,1.9),(171.,2.4),(222.,2.),(293.,2.2),(336.,1.8)]
 for a,q in PILIERS:

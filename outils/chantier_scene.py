@@ -129,7 +129,7 @@ BL.salle('cb3','La mise à feu',(8.,46.),(-3.4,6.),(-8.6,40.),P_(pol(8.,30.,.1))
 BL.salle('cb5','Le fond de la carrière',(-46.,46.),(YF-2.,-3.5),(-48.,42.),P_(pol(60.,22.,YF+.1)),0.,-22.,'L\'éboulis ferme le passage du sud')
 BL.salle('cb1','La carrière',(-50.,54.),(-6.,30.),(-50.,42.),P_(pol(90.,34.,YH+.1)),3.14,-22.,'Tous les chemins descendent')
 O.append('[node name="Objets" type="Node3D" parent="."]\n')
-BL.objet('EclatVeine',*P_(VEINE+(0,.1,0)),6,'Éclat de mémoire oumé.')
+BL.objet('EclatVeine',*P_(VEINE+(0,.1,0)),6,'Éclat de mémoire oumé. Les Oumé avaient laissé la veine entière. Ils disaient qu\'elle dormait.')
 BL.objet('ReserveBlindee',*P_(BLIND+(0,.05,0)),0,'Réserve d\'énergie : 20 points de plus, pour toujours.')
 BL.objet('CarnetCabane',*P_(pol(CA_,CR_+.2)+T_(CA_)*-.2+(0,.1,0)),7,'Cahier du camp : « Le chef dit que la porte cédera à la prochaine charge. Il le dit depuis trois semaines. La porte, elle, ne dit rien. »')
 BL.objet('CarnetPoudriere',*P_(POUD+(1.6,.05,-2.6)),7,'Écrit à la craie : « Règle numéro un : si le Boutefeu rit, cours. Règle numéro deux : il rit tout le temps. »')
@@ -372,7 +372,7 @@ def extra(ch):
     for i in range(34):
         a_=r.uniform(0,6.28);h=r.uniform(0,2.4);q=next((t for t in np.arange(.4,4.,.1) if dens((VEINE+np.array([math.cos(a_)*t,h+.2,math.sin(a_)*t]))[None])[0]>0),None)
         if q is None:continue
-        U=np.array([math.cos(a_),0,math.sin(a_)]);cristal(m,VEINE+U*(q+.3)+up*(h+.1),-U+up*r.uniform(-.2,.8)+r.normal(size=3)*.25,r.uniform(.9,2.1),r.uniform(.12,.26),['#5fb4e0','#4fa9d8','#9ad6ee','#3f8fc4'][i%4],FO.LUEUR if i%7==1 else FO.PIERRE)
+        U=np.array([math.cos(a_),0,math.sin(a_)]);cristal(m,VEINE+U*(q+.3)+up*(h+.1),-U+up*r.uniform(-.2,.8)+r.normal(size=3)*.25,r.uniform(.9,2.1),r.uniform(.12,.26),['#4a94bc','#24708e','#7fb4cc','#357aa6'][i%4] if i%7!=1 else '#17506a',FO.LUEUR if i%7==1 else FO.PIERRE)
     # le bouchon : des paquets de dynamite coincés entre les pierres, et un panneau rayé. Ils partent avec lui
     m=ha.MAILLES.setdefault('grand_bouchon',FO.M())
     for x,y in((-1.7,1.),(.2,1.7),(1.8,.9),(-.8,3.1),(1.2,3.6),(-2.,4.2)):
@@ -405,6 +405,29 @@ def extra(ch):
         for i in range(12):
             d=r.normal(size=2)*.75;k=r.uniform(.14,.55);c=p-pol(a,.4)+np.array([d[0],max(0,.7-np.hypot(*d)*.45)*r.random(),d[1]])
             FO.bloc(m,c,(FO.unit(r.normal(size=3)),FO.unit(r.normal(size=3)),FO.unit(r.normal(size=3))),(k,k*.7,k*.85),PAL_[int(r.integers(4))],FO.PIERRE,.06)
+    # --- la veine et la réserve blindée (outils/recoins.py)
+    import recoins as RC;RE=RC.Recoin(dens);MR=lambda n:ha.MAILLES.setdefault('menu_'+n,FO.M());rr=np.random.default_rng(42);TC=('#4fa9d8','#24708e','#7fc4e0','#1f7f94','#3f8fc4');RO=['#7a5a48','#8d6a55','#6a4c42']
+    pw=lambda f:lambda m,R,r:f(m,(R[0]+R[3]*.06,R[1],R[2],R[3]),2.4,r,{})
+    def pioche(m,R,r):b,h=FO.pt(R,.15,0,.45),FO.pt(R,-.05,1.15,.10);FO.tube(m,[b,h],.035,RC.BOIS[1],FO.MAT,6);d=FO.unit(h-b);u=R[1];FO.tube(m,[h-u*.42-d*.14,h-u*.2-d*.02,h+d*.03,h+u*.2-d*.02,h+u*.42-d*.14],[.012,.035,.045,.035,.012],AC,FO.NU,6)
+    def tas_(m,p,r):[RC.VF.caillou(m,p+np.array([r.normal()*.28,.08+.10*(j%2),r.normal()*.28]),r.uniform(.14,.34),r,RO[j%3],9) for j in range(6)];[FO.eclat(m,p+RC.rond(j*2.1,.16)+up*.16,FO.unit(up+RC.rond(j*2.1,.8)),r.uniform(.25,.5),.07,TC[j],r,FO.LUEUR if j==1 else FO.MAT) for j in range(3)]
+    def etai(m,R,r):
+        for s in(-1,1):FO.tube(m,[FO.pt(R,s*.75,0,.30),FO.pt(R,s*.70,2.35,.25)],.10,RC.BOIS[(s+1)//2],FO.MAT,7)
+        FO.tube(m,[FO.pt(R,-1.05,2.40,.25),FO.pt(R,1.05,2.44,.25)],.11,RC.BOIS[1],FO.MAT,7);RE.cristaux(m,FO.pt(R,0,.75,0),R[3],r,TC,RO)
+    m=MR('veine_plus');Q=VEINE;RE.garnir(m,Q,rr,[etai,RE.m_cristaux(TC,RO,.3),pioche,RE.m_cristaux(TC,RO,.9),pw(De.outils),RE.m_cristaux(TC,RO,.5)],[tas_,lambda m,p,r:RE.caisse(m,p,.5,1.),tas_,lambda m,p,r:RE.panier(m,p,1.1),tas_,lambda m,p,r:RE.corde(m,p)],[lambda m,q,r:[FO.eclat(m,q+up*.15+RC.rond(j*2.1,.14),FO.unit(-up+RC.rond(j*2.1,.45)),r.uniform(.4,.95),.10,TC[(j+int(q[0]*3))%5],r,FO.LUEUR if j==0 else FO.MAT) for j in range(3)]]*12,n=11,k1=5.4,ray=.6);RE.nature(m,Q,rr,3.2,roc=RO,sols=('#5a4038','#3f5a68','#6b4c40'),n_sol=8,n_haut=6,lum=False)
+    c=RE.sol(Q+T_(143.)*1.1+pol(143.,.4));ax=pol(143.,1.);tr_=T_(143.)             # un wagonnet plein, resté sur ses rails
+    for s in(-1,1):FO.tube(m,[c+tr_*s*.38-ax*2.2+up*.05,c+tr_*s*.38+ax*1.5+up*.05],.035,AC,FO.NU,5)
+    for k in range(8):FO.bloc(m,c+ax*(-2.+.48*k)+up*.02,(tr_,up,ax),(.58,.03,.08),RC.BOIS[2],FO.MAT,.01)
+    for s in(-1,1):
+        FO.feuille(m,(c+tr_*s*.36+up*.30,ax*s,up,tr_*s),[(-.52,0),(.52,0),(.68,.55),(-.68,.55)],OR,FO.PEINT,.05);FO.feuille(m,(c+ax*s*.50+up*.30,-tr_*s,up,ax*s),[(-.36,0),(.36,0),(.46,.55),(-.46,.55)],BL_,FO.PEINT,.05)
+        for t in(-1,1):FO.tour(m,(c+tr_*s*.30+ax*t*.34+up*.18,ax,up,tr_*s),0,0,[(0,0),(.16,0),(.16,.07),(.05,.09)],NO,FO.NU,11)
+    FO.bloc(m,c+up*.36,(ax,up,tr_),(.52,.05,.34),NO,FO.NU,.02);[RC.VF.caillou(m,c+ax*rr.uniform(-.42,.42)+tr_*rr.uniform(-.26,.26)+up*rr.uniform(.58,.84),rr.uniform(.12,.24),rr,RO[k%3],8) for k in range(12)];[FO.eclat(m,c+ax*(-.35+.14*k)+tr_*.14*math.sin(k*2.)+up*.78,FO.unit(up+RC.rond(k*1.3,.7)),rr.uniform(.3,.55),.08,TC[k%5],rr,FO.LUEUR if k==2 else FO.MAT) for k in range(6)]
+    dyn=lambda m,t,r:RE.dynamite(m,t,r,1.1);boi=lambda m,t,r:FO.tour(m,RC.H(t),0,0,[(0,0),(.11,0),(.12,.04),(.12,.22),(.10,.25),(0,.26)],[OR,BL_,CR][int(r.integers(3))],FO.PEINT,10)
+    def baril(c_):
+        def f(m,p,r):RE.tonneau(m,p,1.05,c_,'#3a3432');FO.main_noire(m,(p+up*.50+RC.X1*.375,-RC.Z1,up,RC.X1),0,0,.26,'#1a1a20')
+        return f
+    def pile(m,p,r):[RE.caisse(m,p+up*.58*j+RC.X1*.07*(j%2),.3+.25*j,1.,['#8c4a34','#8a6242','#4c5a70'][(j+int(p[0]))%3],'#4a3428') for j in range(1+int(r.integers(1,3)))];dyn(m,p+up*1.2,r) if 0 else None
+    def meches(m,q,r):RE.echeveau(m,q,r.uniform(.4,.8),['#e6d6b2','#c8b48a'][int(r.integers(2))])
+    m=MR('blindee');Q=BLIND;RE.garnir(m,Q,rr,[RE.rayons([dyn,dyn,boi,dyn],1.9,(.5,1.05,1.6),.34),pw(De.affiche),pw(De.caissettes),RE.rayons([boi,dyn,boi],1.6,(.6,1.2),.34),pw(De.outils),pw(De.bidons),RE.m_carte(.8,.5,1.5),pw(De.planches),pw(De.etagere),pw(De.tole_adossee),pw(De.engrenages)],[baril('#8c3a2c'),pile,baril('#8c3a2c'),pile,baril('#4c5a70'),pile,lambda m,p,r:RE.tabouret(m,p)],[meches]*10,n=16,k1=6.4,ray=.64);RE.nature(m,Q,rr,3.,roc=RO,sols=('#5a4038','#4a3a34','#6b4c40'),n_sol=5,n_haut=5,lum=False)
     # l'ombre de la carrière : une peau simplifiée, rentrée dans la roche, qui ne sert qu'à porter ombre sur ce qui bouge
     v,f,_,_=marching_cubes(D[::2,::2,::2],2.2,spacing=(PAS*2,)*3);v=v+LO;u_,inv=np.unique(f,return_inverse=True);v=v[u_];f=inv.reshape(-1,3)
     v,f=fs.simplify(v.astype('f4'),f.astype('i4'),target_reduction=max(0.,1-7000/len(f)));v=v.astype(float);ha.MAILLES['ombre_canyon']=mo=FO.M();mo.add(v,normale(v),'#000000',FO.MAT,f)

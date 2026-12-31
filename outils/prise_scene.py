@@ -124,7 +124,7 @@ def extra(ch):
         for q0,q1,c,kk in((1.95,2.2,CL,FO.PIERRE),(1.72,1.80,OR,FO.LUEUR),(1.0,1.35,NUI,FO.PIERRE),(.40,.48,OR,FO.LUEUR)):FO.anneau(m,Rs,0,0,q0,q1,.08,c,kk,30)
         for k in range(6):a=k*math.pi/3;FO.bloc(m,FO.pt(Rs,math.cos(a)*1.52,math.sin(a)*1.52,.04),(Rs[1]*math.cos(a)+up*math.sin(a),up*math.cos(a)-Rs[1]*math.sin(a),Rs[3]),(.12,.06,.05),CL,FO.PIERRE,.02)
     # --- la loge du vannier
-    m=M_('loge');Q=SV
+    m=ha.MAILLES.setdefault('menu_loge',FO.M());Q=SV
     FO.bloc(m,Q+(-1.6,.24,-1.9),(X1,up,Z1),(1.05,.24,.55),CL2,FO.PIERRE,.06);FO.bloc(m,Q+(-1.6,.54,-1.9),(X1,up,Z1),(1.0,.08,.5),HEX[0],FO.MAT,.06);FO.bloc(m,Q+(-2.3,.68,-1.9),(X1,up,Z1),(.24,.10,.36),HEX[3],FO.MAT,.07)
     FO.tour(m,H_(Q+(.6,0,2.2)),0,0,[(.18,0),(.14,.5),(.66,.56),(.70,.64),(0,.66)],BOIS_[1],FO.MAT,14)
     for k in range(3):a=k*2.1+.3;FO.tour(m,H_(Q+(.6+math.cos(a)*.38,.66,2.2+math.sin(a)*.38)),0,0,[(.06,0),(.13,.04),(.15,.10)],['#a4583c',HEX[2],'#c78a52'][k],FO.MAT,9)
@@ -136,6 +136,52 @@ def extra(ch):
         a=math.radians(150+k*9);w=np.array([math.cos(a),0,math.sin(a)]);q=next((k_ for k_ in np.arange(2.,5.,.08) if dens((Q+up*1.5+w*k_)[None])[0]>0),None)
         if q:
             for j in range(3):FO.bloc(m,Q+up*(1.0+j*.42)+w*(q-.03),(np.cross(up,w),up,w),(.20,.15,.05),[CL,CL2,CL3][(j+k)%3],FO.PIERRE,.02);FO.bloc(m,Q+up*(1.0+j*.42)+w*(q-.09),(np.cross(up,w),up,w),(.02,.10,.02),OR if (k*3+j)%7==0 else NUI,FO.LUEUR if (k*3+j)%7==0 else FO.PIERRE,.0)
+    import recoins;RE=recoins.Recoin(dens);paroi,panier,touffe=RE.paroi,RE.panier,RE.touffe
+    # la loge, suite : ce qu'un homme seul accroche à ses murs en mille jours
+    r2=np.random.default_rng(21);HERBE=['#5d7f4a','#8a9a52','#b0894a']
+    for a_e in(20.,62.,118.,238.,322.):
+        R=paroi(Q,a_e,1.2)
+        if R is None:continue
+        q,u,_,n=R
+        for y in(.0,.55,1.1):
+            FO.bloc(m,q+up*y+n*.12,(u,up,n),(.86,.035,.26),BOIS_[1],FO.MAT,.012)
+            for s in(-1,1):FO.bloc(m,q+up*(y-.11)+u*s*.62+n*.06,(u,up,n),(.035,.09,.18),BOIS_[2],FO.MAT,.012)
+            x=-.70
+            while x<.66:
+                t=q+up*(y+.035)+u*x+n*.20;g_=int(r2.integers(5))
+                if g_==0:e=r2.uniform(.55,.8);FO.tour(m,H_(t),0,0,[(.09*e,0),(.19*e,.12*e),(.20*e,.28*e),(.11*e,.44*e),(.08*e,.48*e),(.12*e,.54*e)],['#a4583c',HEX[2],'#c78a52',HEX[0]][int(r2.integers(4))],FO.MAT,9);x+=.30
+                elif g_==1:
+                    for j in range(3):FO.tube(m,[t+u*(j%2)*.09+up*(.05+.08*(j//2))-n*.16,t+u*(j%2)*.09+up*(.05+.08*(j//2))+n*.14],.045,['#e6d6b2','#d2bd92'][j%2],FO.MAT,7)
+                    x+=.28
+                elif g_==2:
+                    for j in range(4):FO.bloc(m,t+u*j*.06+up*.13,(u,up,n),(.024,.13-.02*(j%2),.11),[HEX[1],HEX[0],HEX[2],CL][(j+int(y*2))%4],FO.MAT,.01)
+                    x+=.32
+                elif g_==3:panier(m,t,.42,'#b98f55','#7d5a34');x+=.34
+                else:x+=.20
+    for a_e,c1,c2_,c3 in((41.,HEX[1],HEX[3],HEX[0]),(92.,HEX[0],HEX[3],OR),(284.,HEX[2],HEX[3],HEX[1])):        # les tentures
+        R=paroi(Q,a_e,2.75)
+        if R is None:continue
+        q,u,_,n=R;q=q+n*.10;FO.tube(m,[q-u*.80,q+u*.80],.035,BOIS_[2],FO.MAT,6);T_=(q-up*.95,u,up,n);FO.plaque(m,T_,0,0,1.36,1.82,c1,FO.MAT,.04)
+        for k in range(3):FO.plaque(m,T_,0,.60-k*.60,.92-.12*k,.10,c2_,FO.MAT,.01,.02)
+        FO.anneau(m,T_,0,.30,.17,.25,.02,c3,FO.MAT,18,.02);FO.disque(m,T_,0,-.30,.16,c3,FO.MAT,14,.03)
+        for k in range(8):FO.tube(m,[q-u*(.62-k*.177)-up*1.86,q-u*(.62-k*.177)-up*2.04],.022,c2_,FO.MAT,4,False)
+    for k in range(13):          # au plafond : les herbes qui sèchent, les cordes, les racines
+        a=k*2.4+.5;d_=.5+2.3*((k*.618)%1);q=Q+np.array([math.cos(a)*d_,0,math.sin(a)*d_]);y=next((y_ for y_ in np.arange(2.,5.,.05) if dens((q+up*y_)[None])[0]>0),None)
+        if y is None:continue
+        if k%3==0:FO.tube(m,[q+up*(y+.9)]+[q+up*(y+.1-j*.24)+X1*.05*j*math.sin(j*.9+k)+Z1*.04*j*math.cos(j*.7+k) for j in range(5)],[.15,.12,.09,.06,.035,.006],BOIS_[k%4],FO.MAT,6,False)
+        else:l=.25+.35*((k*.37)%1);FO.tube(m,[q+up*(y+.1),q+up*(y-l)],.012,CL3,FO.MAT,3,False);touffe(m,q+up*(y-l),.42,r2,HERBE)
+    for a_e,d_,e in((8.,2.5,1.15),(-8.,2.85,.85),(178.,2.7,1.),(262.,2.75,1.2),(274.,2.4,.8)):
+        q=Q+np.array([math.cos(a_e*RAD),0,math.sin(a_e*RAD)])*d_
+        if dens((q+up*.6)[None])[0]<-.25:panier(m,q,e,['#b98f55','#a4794a'][int(d_*10)%2],'#7d5a34')
+    R=paroi(Q,150.,.2)
+    if R is not None:            # les clés des vannes, plus hautes que lui
+        q,u,_,n=R
+        for k in range(3):
+            b=q+n*(.52-.05*k)+u*(k-1)*.42-up*.2;h_=b+up*(1.75-.18*k)-n*.42;FO.tube(m,[b,h_],.045,['#8f7a55','#6c6a72',BOIS_[1]][k],FO.PIERRE,7);w_=FO.unit(h_-b);FO.anneau(m,(h_+w_*.18,u,w_,np.cross(u,w_)),0,0,.13,.22,.06,[OR,CL,OR][k],FO.PIERRE,14)
+    q=Q+np.array([1.9,0,-.4])       # la maquette du réseau : la rivière, les roues, le fil d'or qui va jusqu'aux Dunes
+    FO.tour(m,H_(q),0,0,[(.55,0),(.62,.08),(.50,.18),(.50,.46),(.70,.56),(.74,.66),(.0,.68)],CL2,FO.PIERRE,18);FO.anneau(m,H_(q+up*.68),0,0,.60,.66,.03,OR,FO.LUEUR,24)
+    FO.tube(m,[q+up*.70+X1*x_+Z1*z_ for x_,z_ in((-.5,-.2),(-.25,-.05),(-.05,-.18),(.18,.02),(.30,.25),(.12,.42))],.028,'#7fd8e8',FO.LUEUR,5);FO.roue(m,(q+up*.86-X1*.12,X1,up,Z1),0,0,.15,8,.05,CL,FO.PIERRE);FO.roue(m,H_(q+up*.74+X1*.22+Z1*.05),0,0,.13,6,.05,OR,FO.PIERRE)
+    for k in range(6):FO.bloc(m,q+up*(.72+.03*(k%3))+X1*(.36*math.cos(k*1.05+2.2))+Z1*(.36*math.sin(k*1.05+2.2)),(X1,up,Z1),(.05,.05+.03*(k%3),.05),[CL,CL3][k%2],FO.PIERRE,.01)
     # --- le puits : la margelle, l'axe des roues, la colonne du manège
     m=MG('puits')
     FO.tour(m,H_((0,-34.,0)),0,0,[(3.4,0),(3.0,2.),(1.9,6.),(1.65,20.),(1.65,48.),(2.2,49.),(2.2,49.8),(1.7,50.6),(1.7,51.4)],CL2,FO.PIERRE,22)
@@ -188,7 +234,7 @@ def extra(ch):
         L=r.uniform(.8,2.0);P=[q+up*(y+.2)]+[q+up*(y-L*j/4)+n*math.sin(j*1.3+i)*.16*j+h*r.normal()*.10*j for j in range(1,5)]
         FO.tube(M_('tobo_%d'%int(d_//43)),P,[.13,.11,.08,.05,.01],BOIS_[i%4],FO.MAT,5,False)
     # --- la poche : tout ce que le courant a emporté depuis mille ans
-    m=M_('tobo_2');Q=POC
+    m=ha.MAILLES.setdefault('menu_poche',FO.M());Q=POC
     for k in range(34):
         a=r.uniform(0,6.28);q=Q+np.array([math.cos(a),0,math.sin(a)])*r.uniform(2.0,3.8)+up*.05
         if dens((q+up*.5)[None])[0]>-.2 or np.linalg.norm((q-SORT[1])*(1,0,1))<2.2:continue
@@ -197,6 +243,40 @@ def extra(ch):
         elif k%5==1:FO.bloc(m,q+up*.10,(u,-w_ if w_[1]<0 else w_,v),(r.uniform(.6,1.1),.05,.12),BOIS_[k%4],FO.MAT,.02)
         elif k%5==2:FO.anneau(m,(q+up*.5,u,FO.unit(up+v*.4),FO.unit(np.cross(u,up+v*.4))),0,0,.40,.52,.09,BOIS_[1],FO.MAT,14)
         else:VF.caillou(m,q+up*.05,r.uniform(.18,.42),r,['#7f7f86','#6a7f86','#93857a'][k%3],9)
+    # sur les murs et au plafond : ce qui a poussé là, et ce que le courant y a planté
+    r3=np.random.default_rng(33)
+    for k in range(22):
+        R=paroi(Q,k*360./22+r3.uniform(-5,5),[.9,2.1,1.5,2.9][k%4],1.5,5.4)
+        if R is None:continue
+        q,u,_,n=R
+        if k%4==0:RE.etageres(m,q,n,1.6)
+        elif k%4==1:
+            RE.cristaux(m,q,n,r3)
+        elif k%4==2:RE.racines(m,q,n,r3)
+        else:RE.etageres(m,q+up*.3,n,1.2,'#26784a');touffe(m,q-up*.15+n*.12,.8,r3,['#2f7a52','#4f9a5c','#3a6f58'],7)
+    for k in range(26):
+        a=k*2.4;d_=.4+3.5*((k*.618)%1);q=Q+np.array([math.cos(a)*d_,0,math.sin(a)*d_]);y=next((y_ for y_ in np.arange(2.2,7.,.05) if dens((q+up*y_)[None])[0]>0),None)
+        if y is None or np.linalg.norm((q-SORT[1])*(1,0,1))<2.2 or np.linalg.norm((q-Q)*(1,0,1))<.9:continue
+        if k%3==0:RE.stalactite(m,q,y,r3.uniform(.5,1.2),['#5d6f80','#6a7f86'][k%2])
+        elif k%3==1:touffe(m,q+up*(y+.05),r3.uniform(.9,1.7),r3,['#2f7a52','#4f9a5c','#3a6f58'],6)
+        else:RE.racine_plafond(m,q,y,k)
+    for k in range(15):             # au sol : le limon, la mousse, des champignons, des cailloux ronds
+        a=k*2.4+1.;d_=1.3+2.6*((k*.618)%1);q=Q+np.array([math.cos(a)*d_,0,math.sin(a)*d_])
+        if dens((q+up*.5)[None])[0]>-.3 or np.linalg.norm((q-SORT[1])*(1,0,1))<1.8:continue
+        FO.tache(m,H_(q+up*.012),0,0,[.75,.55,.95][k%3],['#6b5540','#3f8a5a','#5a4a3c'][k%3],r3,FO.MAT,14,.02+.004*k)
+        if k%3==1:
+            RE.champi(m,q,r3)
+        elif k%3==2:
+            for j in range(4):VF.caillou(m,q+np.array([r3.normal()*.4,.06,r3.normal()*.4]),r3.uniform(.12,.34),r3,['#7f7f86','#6a7f86','#93857a','#5d6f80'][j],9)
+    for a_e in(35.,200.,300.):      # de vieux troncs échoués, une roue à aubes cassée en deux
+        R=paroi(Q,a_e,2.0,1.5,5.4)
+        if R is None:continue
+        q,u,_,n=R;b_=q+n*1.7-up*1.95+u*.5;FO.tube(m,[b_,b_*.5+q*.5+up*.1+u*.15,q+up*.35-n*.1],[.24,.20,.13],BOIS_[int(a_e)%4],FO.MAT,9)
+        for j in range(3):t=b_+(q-b_)*(.3+.22*j);FO.tube(m,[t,t+u*(.35-.7*(j%2))+up*.35,t+u*(.5-1.*(j%2))+up*.7],[.07,.05,.01],BOIS_[2],FO.MAT,5,False)
+    R=paroi(Q,250.,1.3,1.5,5.4)
+    if R is not None:
+        q,u,_,n=R;Rr=(q+n*.35,FO.unit(u+up*.25),FO.unit(up-u*.25),n);FO.anneau(m,Rr,0,0,1.02,1.26,.16,CL2,FO.PIERRE,24);FO.anneau(m,Rr,0,0,.92,.99,.19,OR,FO.LUEUR,24);FO.anneau(m,Rr,0,0,.18,.34,.24,NUI,FO.PIERRE,14)
+        for k in range(5):a=k*math.tau/6;d=Rr[1]*math.cos(a)+Rr[2]*math.sin(a);FO.bloc(m,Rr[0]+d*.66+n*.08,(d,np.cross(n,d),n),(.34,.06,.05),CL,FO.PIERRE,.02)
     # --- la salle du bas : une coupole, des colonnes, une mosaïque, le grand cercle de la bouche
     m=M_('bouche')
     for k in range(9):

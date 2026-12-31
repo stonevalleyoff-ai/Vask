@@ -2862,7 +2862,7 @@ texte = "Éclat de mémoire oumé. Quelque chose l'avait rangé là, avec d'autr
 [node name="EclatOublie" parent="Objets" instance=ExtResource("objet")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -9.000, 13.050, 21.000)
 genre = 6
-texte = "Éclat de mémoire oumé."
+texte = "Éclat de mémoire oumé. Le nid est froid. Les œufs, eux, ont bien éclos."
 
 [node name="ReserveAtelier" parent="Objets" instance=ExtResource("objet")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -15.282, 19.550, -13.973)

@@ -655,6 +655,34 @@ Dans les galeries, tomber ne coûte rien : les trous ont des marches pour reveni
 
 **Cinq recoins** : la loge du guetteur (à mi-hauteur de la cheminée), la réserve des tisserands (au fond du deuxième trou de la galerie du rideau), la maison sans porte (on y entre par le toit), la remise des plongeurs (dans la grotte des bassins : la doublure étanche), la niche du sanctuaire. Une réserve d'énergie est au fond de la grande cuve : sans la doublure, le froid chasse Soren. **La terrasse du ciel** ne s'atteint qu'avec l'Ancre ; au fond, une porte de pierre claire mène aux **Nids**. Un sixième recoin, **le perchoir des tisserands**, attend le Grappin : un anneau d'or flotte au-dessus du vide, au sud des toits.
 
+### Ce que gardent les recoins des Chutes
+
+Un recoin doit récompenser celui qui le trouve : aucune pièce cachée n'est vide, et chacune raconte quelqu'un.
+
+| Lieu | Recoin | Ce qu'on y trouve |
+|---|---|---|
+| Cité | la loge du guetteur | sa longue-vue, ses cartes, ses fanions dans un panier |
+| Cité | la réserve des tisserands | deux métiers avec l'ouvrage dessus, les cuves de teinture, les écheveaux qui sèchent |
+| Cité | la maison sans porte | la table mise pour trois, un bateau d'enfant et des cubes |
+| Cité | le perchoir des tisserands | des cerfs-volants, et les bobines qui allaient avec |
+| Cité | la niche du sanctuaire | des bêtes d'argile au collier d'or, des bougies : on remerciait l'Agrippe |
+| Cité | la remise des plongeurs | les casques de cuivre, les filets, les harpons, les coquillages |
+| Cité | les deux caches blindées (Percuteur) | le butin de la Main Noire : étoffes volées, or oumé, caisses, un hamac |
+| Nids | le terrier | un nid, trois œufs, et tout ce qui brillait dans la région |
+| Nids | l'atelier sous la tour | le dernier métier, les bobines, les écheveaux |
+| Chantier | la veine | les cristaux, et un wagonnet plein resté sur ses rails |
+| Chantier | la réserve blindée | la dynamite du Boutefeu, rangée avec soin |
+| Grand Vide | la grotte de l'eau | la porteuse d'eau, et une tasse pour chacun de ceux qui sont partis |
+| Grand Vide | la niche aux draps | le linge encore étendu, les paniers |
+| Prise d'eau | la loge du vannier | son lit, ses clés de vannes, la maquette du réseau jusqu'aux Dunes |
+| Prise d'eau | la poche du courant | mille ans d'objets emportés par l'eau, et ce qui a poussé dessus |
+| Trône | le fond de la tasse | le thé du Géant, jamais fini : les feuilles, le sucre, un petit nid |
+| Trône | derrière sa tête | ce que ceux de la ville montaient lui porter : statuettes, fleurs, bougies |
+
+`outils/recoins.py` est la boîte à objets : elle trouve les murs, le sol et le plafond d'une pièce creusée dans la roche (`Recoin(dens)`), et y accroche étagères, tentures, métiers, filets, racines, champignons, cristaux. Chaque lieu compose ses pièces à la fin de `extra`, dans `outils/<lieu>_scene.py`. Les maillages s'appellent `menu_…` : ils ne se dessinent qu'à moins d'une vingtaine de mètres, donc un recoin ne coûte rien quand on est ailleurs. Rien n'y porte de collision.
+
+La **cache des berges** est creusée dans la vraie paroi (`RBL`, dans `outils/cite.py`) : avant, sa porte blindée était plantée en terrain ouvert, et on pouvait la contourner.
+
 ### L'Agrippe, la bête du sanctuaire
 
 Le boss des Chutes (essai ; Romain n'a pas encore donné son avis). Une grande grimpeuse que les Oumé ont laissée garder le lieu : corps de paresseux, gueule de chauve-souris, une peau tendue entre les pattes pour planer. Mille ans de gouttes ont couvert son dos de calcaire. Elle dort contre la voûte, on la prend pour un rocher. **Elle se réveille quand Soren revient sur l'île avec l'Ancre.**

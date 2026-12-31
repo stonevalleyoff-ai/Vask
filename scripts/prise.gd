@@ -6,7 +6,7 @@ extends Canyon
 const CACHES := [
 	[["pe0", "pe1", "pe2", "pe3", "pe6", "pe7"], ["Roche_5", "PE6_Bouche/Noria", "Habits/fixe_bouche", "Habits/fixe_tobo_2", "Habits/fixe_tobo_3", "Habits/fixe_bords_tobo_2", "Habits/fixe_bords_tobo_3"]],
 	[["pe5"], ["Roche_0", "Roche_2", "Roche_3", "Roche_4", "Flore", "PE3_Puits/Roue", "PE3_Puits/Manege", "Habits/grand_puits", "Habits/fixe_conduite", "Habits/fixe_arches", "Habits/grand_pompe", "Habits/fixe_tobo_0", "Habits/fixe_tobo_1"]],
-	[["pe4", "pe8"], ["Roche_0", "Habits/fixe_conduite", "Habits/grand_vanne", "Habits/fixe_loge"]],
+	[["pe4", "pe8"], ["Roche_0", "Habits/fixe_conduite", "Habits/grand_vanne", "Habits/menu_loge"]],
 ]
 var _caches: Array[Node3D] = []
 
