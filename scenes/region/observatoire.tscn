@@ -958,6 +958,9 @@ script = ExtResource("eclats_portail")
 [node name="GrandSeuil" type="Node3D" parent="OB5_Seuil"]
 transform = Transform3D(6.123e-17, -0, -1, 0, 1, -0, 1, 0, 6.123e-17, 38.700, 37.100, -34.400)
 script = ExtResource("grand_seuil")
+vers = "gare"
+code = "ga1"
+entree = "observatoire"
 
 
 [node name="Panneau" type="Marker3D" parent="OB5_Seuil"]

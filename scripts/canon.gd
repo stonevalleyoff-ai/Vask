@@ -8,7 +8,8 @@ const VIOLET := Color(0.66, 0.46, 1.0)
 const GEL := Color(0.36, 0.86, 1.0)
 const ROUGE := Color(1.0, 0.26, 0.10)
 const BRAISE := Color(1.0, 0.46, 0.18)      # le Percuteur
-const FORCES := {"normal": 1.0, "charge": 2.7, "eclats": 2.0, "eclats_forts": 2.8, "frein": 1.7, "percuteur": 3.0, "percuteur_fort": 4.0, "lancer": 1.8}
+const JADE := Color(0.36, 1.0, 0.62)
+const FORCES := {"normal": 1.0, "charge": 2.7, "eclats": 2.0, "eclats_forts": 2.8, "frein": 1.7, "percuteur": 3.0, "percuteur_fort": 4.0, "ricochet": 1.3, "ricochet_fort": 2.4, "lancer": 1.8}
 const BOUCHE := Vector3(0, 0, -0.385)         # là où la boule grossit, entre les pinces
 const POUSSIERES := 40
 @onready var j: Joueur = owner
@@ -153,7 +154,7 @@ func bouche() -> Vector3:
 ## Un tir part : genre comme pour les projectiles, ou « lancer » quand les pinces jettent un objet.
 func tir(genre: String) -> void:
 	var g: float = FORCES[genre]
-	var teinte := GEL if genre == "frein" else VIOLET if genre.begins_with("eclats") else BRAISE if genre.begins_with("percuteur") else OR
+	var teinte := GEL if genre == "frein" else VIOLET if genre.begins_with("eclats") else BRAISE if genre.begins_with("percuteur") else JADE if genre.begins_with("ricochet") else OR
 	_pos.v += Vector3(randf_range(-0.3, 0.3), 0.30, 2.0) * g
 	_rot.v += Vector3(2.4, randf_range(-0.8, 0.8), randf_range(-2.4, 2.4)) * g
 	_fut.v.z += 1.25 * g
@@ -270,7 +271,7 @@ func animer(dt: float, place: Vector3, angle: Vector3) -> void:
 	_pincer(dt, c)
 	# --- énergie : la couleur suit l'arme
 	# plus il chauffe, plus il rougit
-	_teinte = _teinte.lerp((VIOLET if _arme == "eclats" else BRAISE if _arme == "percuteur" else OR).lerp(ROUGE, 0.85 * smoothstep(0.62, 0.95, j.chaleur)), 1.0 - exp(-9.0 * dt))
+	_teinte = _teinte.lerp((VIOLET if _arme == "eclats" else BRAISE if _arme == "percuteur" else JADE if _arme == "ricochet" else OR).lerp(ROUGE, 0.85 * smoothstep(0.62, 0.95, j.chaleur)), 1.0 - exp(-9.0 * dt))
 	_debit += dt * (0.6 + 3.2 * c + 1.5 * _chaleur)
 	var ec := maxf(0.0, 1.0 - _t_flash / 0.18)
 	var bat := 0.06 * sin(Time.get_ticks_msec() * 0.0032)

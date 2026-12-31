@@ -1,0 +1,116 @@
+class_name Ville
+extends Canyon
+## Une zone de la Cité muette. La nuit y est arrêtée depuis le Grand départ : les lanternes brûlent encore, la lune ne bouge pas.
+## Le décor vient de outils/ville_plan.py (le plan de toute la ville), ville_bati.py (les maisons) et du fichier de la zone.
+
+## Depuis l'écran de départ : le nom d'un repère du groupe Reprises.
+static var lieu := ""
+## La matière du décor, éclairée par les lanternes : pour ce qui bouge et doit prendre la même lumière.
+static var matiere: ShaderMaterial
+const HORLOGES := ["horloge_a", "horloge_b", "horloge_c"]
+## Au nord de cette ligne, il n'y a plus que le vide du ravin : pas d'eau où tomber.
+@export var ravin := true
+## Au-dessus de cette hauteur, on voit la ville entière (groupe vue_haute) et plus le dedans (groupe vue_basse).
+@export var haut_de_vue := 21.0
+var _hauts: Array = []
+var _en_haut := false
+
+
+func _enter_tree() -> void:
+	var v := get_node_or_null("Ville")
+	if v:
+		for m in v.get_children():
+			if m is MeshInstance3D and not m.name.begins_with("eau"):
+				matiere = m.material_override
+				break
+
+
+func _ready() -> void:
+	var direct := essai == nom_zone
+	super()
+	if direct:
+		joueur.bottes = true
+		donner_ancre()
+		donner_portail()
+		joueur.donner_grappin()
+		if lieu != "" and has_node("Reprises/" + lieu):
+			var m: Marker3D = $Reprises.get_node(lieu)
+			joueur.global_position = m.global_position
+			joueur.reprise = m.global_position
+			joueur.orienter(float(m.get_meta("lacet", 0.0)))
+			joueur.reset_physics_interpolation()
+		if nom_zone == "marche" and lieu == "Terrasse":
+			joueur.donner_ricochet()
+	lieu = ""
+	_battre()
+	_hauts = get_tree().get_nodes_in_group("vue_haute")
+	_trier_vue(true)
+
+
+## Ce qu'on ne voit que d'en haut n'est dessiné que quand Soren y est.
+func _trier_vue(tout_de_suite := false) -> void:
+	if _hauts.is_empty():
+		return
+	var h := joueur.global_position.y > haut_de_vue
+	if h != _en_haut or tout_de_suite:
+		_en_haut = h
+		for n in _hauts:
+			(n as Node3D).visible = h
+		for n in get_tree().get_nodes_in_group("vue_basse"):
+			(n as Node3D).visible = not h
+
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+	_trier_vue()
+
+
+## Combien d'horloges sonnent de nouveau.
+func horloges() -> int:
+	var n := 0
+	for h in HORLOGES:
+		if fait(h):
+			n += 1
+	return n
+
+
+## La ville respire un peu plus fort à chaque horloge.
+func _battre() -> void:
+	if matiere:
+		matiere.set_shader_parameter("reveil", horloges() / 3.0)
+
+
+func reveiller_horloge(cle: String) -> void:
+	faire(cle)
+	_battre()
+	var n := horloges()
+	if n < 3:
+		hud.dire(["", "Une horloge sur trois. Très loin, du côté du ravin, un verrou a répondu.", "Deux sur trois. Il en manque une."][n], 5.0)
+	else:
+		hud.dire("Les trois sonnent ensemble. Au bord du ravin, le pont du marché s'est ouvert.", 6.0)
+
+
+func _fond() -> Array:
+	return ["vent", vent]
+
+
+## Dans le ravin, il n'y a pas d'eau : seulement les canaux.
+func niveau(p: Vector3) -> float:
+	if ravin and p.z < bord_ravin(p.x):
+		return -999.0
+	return super(p)
+
+
+## Le bord sud du ravin (la même courbe que dans outils/ville_plan.py).
+static func bord_ravin(x: float) -> float:
+	return 146.0 + 26.0 * sin(x / 95.0 + 0.4) + 0.04 * x + 14.0
+
+
+## Un maillage dessiné par une fonction, pris dans la lumière de la ville.
+static func piece(chemin: String) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = load(chemin)
+	m.material_override = matiere
+	m.layers = 2
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m

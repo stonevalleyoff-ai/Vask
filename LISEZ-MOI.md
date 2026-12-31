@@ -21,7 +21,7 @@ Soren Vask, chasseur de primes, s'écrase sur la planète Oumara et doit devance
 | Tirer ; maintenir pour charger, puis un nouvel appui pour tirer la charge | Clic gauche | RT |
 | Frein (canon chargé) | Clic droit ou F | LT |
 | Pouvoir oumé des salles d'épreuve (portail, Ancre, Mémoire, Écho, Temps) | G, ou le bouton du Frein | Croix, gauche |
-| Changer d'arme (une fois le Tir en éclats ou le Percuteur trouvé) | R | Croix, haut |
+| Changer d'arme (une fois le Tir en éclats, le Percuteur ou le Ricochet trouvé) | R | Croix, haut |
 | Grappin (une fois trouvé) : accrocher l'anneau d'or, puis lâcher ; Sauter lâche aussi | V | Croix, droite |
 | Scanner | E | Y |
 | Lampe du casque (sous terre) | L | Croix, bas |
@@ -1153,7 +1153,7 @@ Le retour aux Dunes, quand Soren revient des Chutes avec l'Ancre et le Grappin. 
 2. **Le parvis.** La plus grosse explosion s'arrête en plein vol, juste derrière Soren, et reste là pour toujours. Plus de pirates, plus de bruit.
 3. **La salle des lentilles.** Trois lentilles sur des balcons cassés. Celle qui reçoit la lumière suit le regard de Soren tant qu'il est à côté : il suffit de regarder la suivante. La troisième éclaire le cristal, et le sol s'ouvre comme un œil.
 4. **Le planétarium.** Le globe d'Oumara montre quatre régions, et un cinquième lieu, sans nom, tout au fond. Le terminal donne **le Passage** (le portail), après sa salle d'épreuve.
-5. **Le Seuil.** Une crevasse trop large, de la pierre claire des deux côtés : on la franchit avec le Passage. Derrière, une grande porte ronde montre une ville. Elle mène au sanctuaire de la cité suspendue, et on peut en revenir. Ce sont les voyages rapides du jeu.
+5. **Le Seuil.** Une crevasse trop large, de la pierre claire des deux côtés : on la franchit avec le Passage. Derrière, une grande porte ronde montre une ville. Elle mène à la Gare des Seuils, dans la Cité muette ; de là, une autre porte ramène au sanctuaire de la cité suspendue.
 6. **La vis de verre.** Une glissade de cent cinquante mètres dans la roche ramène au camp.
 
 **Les cinq recoins** : l'abri du guetteur (dans la falaise), la chambre de l'astronome (par le balcon du haut), le dos de la coupole (quatre pierres suspendues puis le Grappin), le contrepoids (un trou au pied du mur du planétarium) et la réserve aux lentilles (on la voit par une fenêtre, on y entre avec le Passage).
@@ -1212,6 +1212,78 @@ godot --headless -s outils/portes_range.gd -- profondeurs_pieces profondeurs_pie
 python3 outils/profondeurs.py
 godot -s outils/vers_godot.gd -- /tmp/profondeurs.json /tmp/profondeurs.bin scenes/region/profondeurs/
 godot --headless -s outils/habits.gd -- profondeurs
+```
+
+## La Cité muette (région 3)
+
+Une ville entière, la nuit, et personne. Romain a voulu « la nuit, et une vraie ville immense ». **Il y fait toujours la même nuit : celle du Grand départ.** Le Cadran l'a arrêtée. La lune ne bouge pas, une étoile filante est restée en plein ciel, et les lanternes n'ont pas fini de brûler.
+
+**Un seul plan pour toute la ville.** `outils/ville_plan.py` place les rues, les 3 000 maisons, le canal, le ravin et les neuf monuments. Chaque zone y prend ses maisons détaillées, et montre le reste de la ville à sa vraie place : ce qu'on voit au loin est l'endroit où l'on ira. Les monuments déjà dressés, et leurs futures zones : la gare, le marché, le Conservatoire (les grands tuyaux), le temple de la Mémoire (la lueur turquoise), les Archives, la place du Cadran, la Grande Porte, la porte des nuées et le palais des horlogers, tout en haut.
+
+Six accès directs sur l'écran de départ : la gare, les faubourgs, les toits, le marché, la salle du Ricochet, la terrasse.
+
+### La Gare des Seuils
+
+On y arrive par le grand Seuil de l'Observatoire, ou par celui du sanctuaire de l'Ancre. Une rotonde de verre, douze portes rondes : deux marchent encore, et elles servent de passage rapide entre les Dunes et la cité suspendue. La lune tombe par la verrière. Devant la septième porte, une montagne de bagages : ils ont fait la queue, puis ils ont tout laissé.
+
+**Les recoins** : le bureau du chef de gare (sur la galerie) et la lanterne de la coupole (trois anneaux d'or pour le Grappin, l'un au-dessus de l'autre).
+
+### Les Faubourgs bas
+
+Un quartier de 480 maisons entre la gare, le canal et le ravin. **Aucun ennemi.** On marche dans les rues, sur les toits et au fond du canal. Les toits montent par marches d'un mètre et demi : presque tout le quartier se grimpe. Vingt-quatre passages couverts enjambent les rues. Douze maisons s'ouvrent, avec les tables mises ; sept ont un escalier qui sort sur le toit, sous un petit kiosque allumé qu'on repère de loin.
+
+**Le but.** Le pont du marché est fermé par une porte ronde et trois lampes éteintes. Il s'ouvre quand les trois horloges sonnent. On les fait dans l'ordre qu'on veut, d'un tir dans la cloche :
+
+| Horloge | Comment on monte |
+|---|---|
+| Celle du pain (au centre) | des marches en saillie, tout autour de la tour |
+| Celle des lavoirs (à l'ouest) | la porte est murée. On descend dans le canal, un tunnel mène à une citerne, et on monte dans la tour creuse d'un mur à l'autre |
+| Celle des tisserands (à l'est) | trois toiles roses, l'une après l'autre, en gardant Saut appuyé |
+
+**Les recoins** : la chambre du passeur d'eau (sous le quai de l'est), le balcon sous le pont cassé, la cour sans porte (par les toits), le mât des veilleurs (deux dalles de pierre claire, avec le Passage ; il faut du recul pour voir celle du haut).
+
+**L'Allumeur** fait sa ronde de 800 mètres, de lanterne en lanterne. Il s'arrête quand Soren approche, le regarde, et repart. Des papillons de nuit tournent autour des lanternes les plus proches.
+
+**Deux ponts pour plus tard** : le grand pont, dont les pierres se sont arrêtées en tombant (la Mémoire), et le pont de l'est, fermé de l'autre côté.
+
+### Le Marché couvert
+
+Trois nefs de verre, des étals encore garnis, et dix pirates qui pillent. On peut se battre, ou passer : entre les étals, par les galeries du haut, ou par **les caves**, qui passent sous toute la halle.
+
+Au nord de la nef de l'ouest, une salle de jeu. Sur son socle : **le Ricochet**. Trois timbres de bronze ouvrent la porte du nord ; on ne les fait sonner que par rebond, et le dernier en veut deux. Derrière, deux volées de marches et une terrasse, face à l'horloge du Cadran. La ville s'arrête là pour l'instant.
+
+**Les recoins** : la réserve aux lampes (dans les caves, derrière un timbre) et le perchoir (de la passerelle, on se hisse sur l'arcade, puis on la suit jusqu'au bout).
+
+### Le Ricochet
+
+Une forme de tir, sur le même bouton que les autres. C'était un jeu des Oumé.
+
+- **Simple** : quatre rebonds. **Chargé** : sept.
+- Il ne perd rien en route : chaque rebond le rend plus fort. Il part donc fort dans le dos d'un pirate caché.
+- Après un rebond, il se penche vers une cible presque alignée (15 degrés).
+- Un pointillé vert montre sa route jusqu'au deuxième rebond (`scripts/visee_ricochet.gd`).
+- Il ne rebondit pas sur ce qu'il peut blesser.
+
+Réglages : `_bondir` dans `scripts/projectile.gd`, `chauffe_ricochet` dans `scripts/joueur.gd`. Un timbre : `scripts/timbre.gd` (`rebonds` : combien il en exige ; `duree` : il s'éteint après). Une porte à timbres : `scripts/porte_timbres.gd`.
+
+### Un geste de plus : le garde-corps
+
+En sautant contre un toit, Soren passe maintenant par-dessus son garde-corps. Avant, un petit muret suffisait à le bloquer. Ça ne marche qu'après un vrai saut : il ne bascule pas en courant contre une rambarde.
+
+### Le style, et où régler quoi
+
+Pierre sombre, bleue ; or chaud des lanternes ; lune froide. L'or reste la couleur du chemin et de l'énergie, le rouge celle d'une porte fermée, le rose celle du rebond.
+
+- **La lumière est calculée d'avance**, puisque rien ne bouge. `outils/ville_zone.py` (`Cartes`) en fait deux images vues d'en haut : ce que donnent les lanternes, et jusqu'où la lune est cachée. `shaders/ville.gdshader` les pose par paliers. Aucune vraie lampe dehors, sauf celle de l'Allumeur : le téléphone n'a presque rien à calculer.
+- `shaders/ciel_nuit.gdshader` : le ciel, la lune, l'étoile filante. `shaders/eau_nuit.gdshader` : l'eau des canaux.
+- `outils/ville_bati.py` : les maisons, à trois distances. `ville_dedans.py` : celles où l'on entre, et leurs meubles. `ville_meubles.py` : ce qui traîne dans les rues et sur les toits. `ville_monuments.py` : les monuments au loin. `ville_scene.py` : l'écriture des scènes.
+- `scripts/ville.gd` : la base des zones de la Cité. `horloge_ville.gd`, `porte_pont.gd`, `allumeur.gd`, `papillons.gd`. `scripts/solide.gd` : les murs, d'un seul bloc.
+- `outils/sons_ville.py` : la cloche, le tic et la lanterne, calculés.
+
+```
+G=<godot> bash outils/ville.sh faubourgs      (toujours en premier : les deux autres lui empruntent la ville)
+G=<godot> bash outils/ville.sh gare
+G=<godot> bash outils/ville.sh marche
 ```
 
 ## Les salles d'épreuve oumées
@@ -1278,7 +1350,9 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** la troisième région, la Cité muette ; les événements et les énigmes, les autres améliorations et la faune.
+**Commencée :** la Cité muette. L'arrivée est en place : la gare, les faubourgs, le marché couvert et le Ricochet.
+
+**Ensuite :** le Conservatoire des voix, le temple de la Mémoire, puis les toits, les Archives, le Cadran et la Grande Porte ; les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 

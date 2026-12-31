@@ -77,3 +77,5 @@ Les sons des grottes (cristal, champignon, rideau de sable, ambiance, éboulemen
 Les grésillements de la radio des pirates sont calculés par `outils/sons_pirates.py`.
 
 Mouvements des pirates : Mesh2Motion (github.com/Mesh2Motion/mesh2motion-app), dont une partie vient de l'Universal Animation Library de Quaternius. Licence CC0, usage libre.
+
+`cloche`, `tic`, `allume` : calculés par `outils/sons_ville.py` pour Vask.

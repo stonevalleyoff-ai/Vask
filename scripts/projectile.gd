@@ -16,6 +16,8 @@ var _bouche := Vector3.INF
 var _age := 0.008
 var _taille := 1.0
 var _ricoche := false
+var _bonds := 0                       # le Ricochet : combien de fois il peut encore rebondir
+var _faits := 0                       # et combien de fois il l'a fait : chaque rebond le rend plus fort
 var _halo: MeshInstance3D
 var _boule: MeshInstance3D
 var _traine: CPUParticles3D
@@ -30,7 +32,7 @@ var _copie: MeshInstance3D
 static var _fuseau: ArrayMesh
 static var _plasmas := {}
 static var _halos := {}
-const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0), "percuteur": Color(1.0, 0.44, 0.16), "percuteur_fort": Color(1.0, 0.36, 0.12), "pirate": Color(1.0, 0.30, 0.12)}
+const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0), "percuteur": Color(1.0, 0.44, 0.16), "percuteur_fort": Color(1.0, 0.36, 0.12), "ricochet": Color(0.34, 1.0, 0.60), "ricochet_fort": Color(0.46, 1.0, 0.56), "pirate": Color(1.0, 0.30, 0.12)}
 
 
 ## Un fuseau d'un mètre, dressé sur Y : fin à l'arrière, renflé vers la tête. Rayon 1.
@@ -82,28 +84,31 @@ static func _materiau_halo(g: String) -> ShaderMaterial:
 func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	genre = g
 	add_to_group("tirs")
-	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0, "eclats": 70.0, "eclats_forts": 74.0, "percuteur": 54.0, "percuteur_fort": 54.0}[g]
+	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0, "eclats": 70.0, "eclats_forts": 74.0, "percuteur": 54.0, "percuteur_fort": 54.0, "ricochet": 44.0, "ricochet_fort": 48.0}[g]
 	global_position = o
 	_depart = o
 	look_at(o + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
 	reset_physics_interpolation()
-	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6, "eclats": 0.7, "eclats_forts": 0.9, "percuteur": 2.4, "percuteur_fort": 3.6}[g]
+	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6, "eclats": 0.7, "eclats_forts": 0.9, "percuteur": 2.4, "percuteur_fort": 3.6, "ricochet": 1.5, "ricochet_fort": 2.6}[g]
 	if g.begins_with("eclats"):
 		_vie = 0.2 if g == "eclats" else 0.26
 	elif g.begins_with("percuteur"):
 		_vie = 0.42                     # lourd : il ne va pas loin
+	elif g.begins_with("ricochet"):
+		_vie = 2.4
+		_bonds = 4 if g == "ricochet" else 7
 	$Dessin.mesh = fuseau()
 	$Dessin.material_override = plasma(g)
 	_halo = MeshInstance3D.new()
 	_halo.mesh = QuadMesh.new()
 	_halo.material_override = _materiau_halo(g)
-	_halo.scale = Vector3.ONE * {"normal": 0.42, "charge": 1.5, "frein": 1.2, "eclats": 0.26, "eclats_forts": 0.34, "percuteur": 1.1, "percuteur_fort": 1.8}[g]
+	_halo.scale = Vector3.ONE * {"normal": 0.42, "charge": 1.5, "frein": 1.2, "eclats": 0.26, "eclats_forts": 0.34, "percuteur": 1.1, "percuteur_fort": 1.8, "ricochet": 0.7, "ricochet_fort": 1.3}[g]
 	_halo.top_level = true
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_halo.visible = false
 	add_child(_halo)
-	if g in ["charge", "frein"] or g.begins_with("percuteur"):
+	if g in ["charge", "frein"] or g.begins_with("percuteur") or g.begins_with("ricochet"):
 		_grosse_boule(g)
 
 
@@ -112,7 +117,7 @@ func _grosse_boule(g: String) -> void:
 	var c: Color = TEINTES[g]
 	_boule = MeshInstance3D.new()
 	_boule.mesh = SphereMesh.new()
-	_boule.mesh.radius = {"charge": 0.17, "percuteur": 0.15, "percuteur_fort": 0.23}.get(g, 0.13)
+	_boule.mesh.radius = {"charge": 0.17, "percuteur": 0.15, "percuteur_fort": 0.23, "ricochet": 0.10, "ricochet_fort": 0.16}.get(g, 0.13)
 	_boule.mesh.height = _boule.mesh.radius * 2.0
 	_boule.mesh.radial_segments = 24
 	_boule.mesh.rings = 12
@@ -289,14 +294,19 @@ func _physics_process(dt: float) -> void:
 		r.collider.frapper(r.rid, {"eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p, _v.normalized())
 	elif not r.is_empty() and r.collider is Barriere and genre != "frein":
 		r.collider.frapper("eclats" if genre.begins_with("eclats") else "percuteur" if genre.begins_with("percuteur") else genre, p)
+	elif not r.is_empty() and r.collider is Timbre and genre != "frein":
+		r.collider.recevoir(_faits)
 	elif not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
-		r.collider.toucher({"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p)
+		r.collider.toucher({"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.75, "eclats_forts": 1.1, "ricochet": 1.2 + 0.6 * _faits, "ricochet_fort": 3.5 + 0.8 * _faits}.get(genre, 1.0), p)
+	elif not r.is_empty() and _bonds > 0 and not r.collider is ObjetLibre:
+		_bondir(p, r.normal)
+		return
 	if genre == "frein":
 		var c := CHAMP.instantiate()
 		get_parent().add_child(c)
 		c.ouvrir(p)
 	var e := Effets.ici(self)
-	var gros: float = {"charge": 1.35, "frein": 0.8, "eclats": 0.22, "eclats_forts": 0.32, "percuteur": 1.2, "percuteur_fort": 1.9}.get(genre, 0.42)
+	var gros: float = {"charge": 1.35, "frein": 0.8, "eclats": 0.22, "eclats_forts": 0.32, "percuteur": 1.2, "percuteur_fort": 1.9, "ricochet": 0.6, "ricochet_fort": 1.0}.get(genre, 0.42)
 	if r.is_empty():
 		# bout de course : le tir s'effiloche en l'air
 		if genre != "eclats" and genre != "eclats_forts":
@@ -425,6 +435,46 @@ func _rebondir(p: Vector3, n: Vector3) -> void:
 	_parcouru = 0.0
 	_age = 0.008
 	global_position = p + n * 0.12
+	reset_physics_interpolation()
+
+
+## Le Ricochet repart, sans rien perdre. S'il y a une cible presque sur sa route, il se penche vers elle : c'était un jeu d'adresse,
+## les Oumé trichaient un peu.
+func _bondir(p: Vector3, n: Vector3) -> void:
+	_bonds -= 1
+	_faits += 1
+	_sortie = null
+	_devant = false
+	var d := _v.normalized().bounce(n)
+	var o := p + n * 0.14
+	var mieux := cos(deg_to_rad(15.0))
+	var vers := d
+	for c in get_tree().get_nodes_in_group("cibles"):
+		if not is_instance_valid(c) or not c.has_method("centre") or not (c as Node3D).is_visible_in_tree():
+			continue
+		var l: Vector3 = c.centre() - o
+		if l.length() > 40.0 or l.normalized().dot(d) < mieux or l.dot(n) < 0.05:
+			continue
+		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, c.centre(), 1 | 4))
+		if not r.is_empty() and r.collider != c and not c.is_ancestor_of(r.collider) and (r.position as Vector3).distance_to(c.centre()) > 1.0:
+			continue
+		mieux = l.normalized().dot(d)
+		vers = l.normalized()
+	_v = vers * _v.length()
+	Effets.ici(self).gerbe(p, (n + vers).normalized(), TEINTES[genre], 10, 9.0, 40.0, 0.05, 0.3)
+	Effets.ici(self).eclairer(p + n * 0.4, TEINTES[genre], 1.8, 7.0)
+	Sons.jouer_ici("ricoche", p, -5.0, 0.95 + 0.09 * _faits)
+	Ouie.faire(self, p, 0.35)
+	if _copie:
+		_copie.visible = false
+		_copie = null
+	_vie = maxf(_vie, 0.9)
+	_bouche = p
+	_depart = p
+	_parcouru = 0.0
+	_age = 0.008
+	global_position = o
+	look_at(o + vers, Vector3.UP if absf(vers.y) < 0.99 else Vector3.RIGHT)
 	reset_physics_interpolation()
 
 

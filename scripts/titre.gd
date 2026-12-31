@@ -42,6 +42,10 @@ func _ready() -> void:
 	var bas := {"Foret": "foret", "Gorge": "gorge", "Souffleuse": "bete"}
 	for b in bas:
 		$Boite/LeRetour.get_node(b).pressed.connect(func(): Profondeurs.lieu = bas[b]; Region.essai = "profondeurs"; _aller("res://scenes/region/profondeurs.tscn"))
+	# la Cité muette : le nom d'une zone, puis celui d'un repère de son groupe Reprises
+	var ville := {"Gare": ["gare", ""], "Faubourgs": ["faubourgs", ""], "Toits": ["faubourgs", "Toits"], "Marche": ["marche", ""], "Jeu": ["marche", "Jeu"], "Terrasse": ["marche", "Terrasse"]}
+	for b in ville:
+		$Boite/LaCite.get_node(b).pressed.connect(func(): Ville.lieu = ville[b][1]; Region.essai = ville[b][0]; _aller("res://scenes/region/%s.tscn" % ville[b][0]))
 	$Boite/Combats/Geant.pressed.connect(func(): Trone.lieu = "geant"; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))

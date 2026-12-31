@@ -9,9 +9,11 @@ from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 # les Chutes sont à l'ouest de l'arène : CH décale tout ce qui se compte depuis le centre de la cité. Les mêmes décalages sont dans scripts/carte_holo.gd (DECALAGES)
 CH=(-583.,-32.,-118.);ch=lambda x,y,z:(x+CH[0],y+CH[1],z+CH[2])
+VI=(-330.,95.,-640.);vi=lambda x,y,z:(x+VI[0],y+VI[1],z+VI[2])                       # la Cité muette, au nord des Chutes et bien au-dessus
 ZONES=[('dunes','dunes_region',(0,0,0)),('grottes','grottes',(0,0,0)),('aqueduc','aqueduc',(0,0,0)),('temple','temple',(0,0,0)),('arene','arene',(0,0,0)),('chutes','chutes',(-363,-9.5,-117)),('cite','cite',CH),
     ('chantier','chantier',ch(-7.2,9,91)),('nids','nids',ch(1.3,18,-99.9)),('vide','vide',ch(-85,4.75,-46)),('prise','prise',ch(118,-11,-32)),('trone','trone',ch(-141,66,-98)),
-    ('observatoire','observatoire',(335.5,12.,-189.)),('profondeurs','profondeurs',(196.,-109.,-99.))]          # au-dessus du camp, dans sa falaise
+    ('observatoire','observatoire',(335.5,12.,-189.)),('profondeurs','profondeurs',(196.,-109.,-99.)),
+    ('gare','gare',VI),('faubourgs','faubourgs',VI),('marche','marche',VI)]          # au-dessus du camp, dans sa falaise
 # ce qui relie deux zones : salle, salle, haut, bas (coordonnées de la région) ; pour une porte coulissante, sa clé (scripts/porte.gd)
 LIAISONS=[('k7','g1',(322.5,-1,-160),(322.5,-20,-160)),('e2','g10',(16.5,0,8.5),(16.5,-40,8.5)),('d1','q9',(-35.6,1.5,-55),(-35.6,-20,-55)),
     ('g10','q1',(-2.5,-63,5),(-2.5,-63,5),'aqueduc'),('q10','t5',(-117.2,-71,-104),(-117.2,-71,-104),'cellier'),('t1','d1',(-121,3,-112),(-121,3,-112),'grande'),('t1','t2',(-163,2,-112),(-163,2,-112),'terrasse'),
@@ -20,14 +22,15 @@ LIAISONS=[('k7','g1',(322.5,-1,-160),(322.5,-20,-160)),('e2','g10',(16.5,0,8.5),
     ('nd3','nd4',ch(-6.3,47.6,-114.),ch(13.4,48.6,-119.)),('nd4','nd5',ch(21.7,48.6,-114.6),ch(32.4,53.,-88.)),('nd5','nd6',ch(30.,53.,-84.8),ch(13.,58.,-90.6)),        # ces trois-là : au bout du fil du Grappin
     ('ci4','gv0',ch(-23.9,5.2,-32.),ch(-26.3,5.2,-33.2)),('gv3','nd1',ch(-52.,28.8,-62.),ch(16.7,30.5,-53.8)),('ci11','pe0',ch(55.2,-10.5,-39.4),ch(57.,-10.5,-46.6)),('pe5','q3',ch(82.4,-35.,-11.7),(-116.,-49.,-12.6)),
     ('gv5','tr0',ch(-137.6,33.5,-23.4),ch(-137.6,40.,-23.)),
-    ('k8','ob1',(322.5,1.,-186.),(319.6,12.,-186.4)),('k8','ob6',(327.,1.,-181.),(366.5,2.,-170.)),('g5','pr1',(196.,-78.,-60.),(196.,-84.,-60.))]
+    ('k8','ob1',(322.5,1.,-186.),(319.6,12.,-186.4)),('k8','ob6',(327.,1.,-181.),(366.5,2.,-170.)),('g5','pr1',(196.,-78.,-60.),(196.,-84.,-60.)),
+    ('ob5','ga1',(374.,49.,-223.),vi(0,3,420)),('ci12','ga1',ch(17.2,-34.,-7.8),vi(-14,3,416)),('ga1','fb1',vi(0,2,364),vi(0,2,359)),('fb5','mc1',vi(-104,4,143),vi(-104,10,106))]
 P=1.                                # pas des colonnes, en mètres
 def lire(z):
     d=json.load(open(f'/tmp/plan_{z}.json'));return d,np.fromfile(f'/tmp/plan_{z}.bin','f4').reshape(-1,3,3).astype(float)
 class Rayons:
     def __init__(s,T):s.s=rs.EmbreeScene();TriangleMesh(s.s,T.astype('f4'));N=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);s.N=-N/(np.linalg.norm(N,axis=1)[:,None]+1e-12)
     def __call__(s,o,d):r=s.s.run(o.astype('f4'),np.broadcast_to(d,o.shape).astype('f4'),output=True);return r['primID'],r['tfar']
-def sols(T,R):
+def sols(T,R,double=False):
     """tous les endroits où l'on tient debout : case x, case z, hauteur, place au-dessus"""
     lo=np.floor(T.min((0,1)));hi=np.ceil(T.max((0,1)));nx,nz=int(hi[0]-lo[0]),int(hi[2]-lo[2]);gx,gz=np.meshgrid(np.arange(nx),np.arange(nz),indexing='ij');c=np.stack([gx.ravel(),gz.ravel()],1)
     o=np.c_[lo[0]+c[:,0]+.5+.013,np.full(len(c),hi[1]+2),lo[2]+c[:,1]+.5+.007];L=[]
@@ -36,10 +39,10 @@ def sols(T,R):
         if not h.any():break
         o=o[h].copy();c=c[h];y=o[:,1]-t[h];n=R.N[i[h],1];o[:,1]=y-.02;f=n>.69
         if f.any():
-            q=np.c_[o[f,0],y[f]+.06,o[f,2]];j,u=R(q,np.array([0.,1,0]));ok=(j<0)|((R.N[np.maximum(j,0),1]<0)&(u>1.15));L.append(np.c_[c[f],y[f],np.where(j<0,60.,np.minimum(u,60))][ok])
+            q=np.c_[o[f,0],y[f]+.06,o[f,2]];j,u=R(q,np.array([0.,1,0]));ok=(j<0)|((double|(R.N[np.maximum(j,0),1]<0))&(u>1.15));L.append(np.c_[c[f],y[f],np.where(j<0,60.,np.minimum(u,60))][ok])
     return lo,(nx,nz),np.vstack(L)
 def zone(nom,fichier,dec):
-    t0=time.time();d,T=lire(fichier);R=Rayons(T);lo,(nx,nz),S=sols(T,R);ouvert=nom in('dunes','arene');X=lo[0]+S[:,0]+.5;Z=lo[2]+S[:,1]+.5;Y=S[:,2];H=S[:,3];Q=np.stack([X,Y,Z],1);SA=sorted(d['salles'],key=lambda s:not s['secret'])
+    t0=time.time();d,T=lire(fichier);R=Rayons(T);lo,(nx,nz),S=sols(T,R,nom in('gare','faubourgs','marche'));ouvert=nom in('dunes','arene');X=lo[0]+S[:,0]+.5;Z=lo[2]+S[:,1]+.5;Y=S[:,2];H=S[:,3];Q=np.stack([X,Y,Z],1);SA=sorted(d['salles'],key=lambda s:not s['secret'])
     qui=np.full(len(S),-1)
     for k,s in enumerate(SA):i=np.all(np.abs(Q+(0,.5,0)-s['o'])<np.array(s['t'])/2,1)&(qui<0);qui[i]=k
     # ce que Soren peut atteindre : marcher, tomber, grimper, sauter
@@ -143,7 +146,7 @@ if __name__=='__main__':
             N=nappes(z,k);L=[]
             grand=max([len(a) for a,_ in N] or [0])
             for a,h in N:
-                f=forme(a,h,nom!='grottes' and not(nom=='dunes' and s['code'][0] in 'eds'),min(5,grand) if s['secret'] else max(9,min(24,grand*.02)))
+                f=forme(a,h,nom!='grottes' and not(nom=='dunes' and s['code'][0] in 'eds'),min(5,grand) if s['secret'] else 420 if nom=='faubourgs' else 60 if nom in('gare','marche') else max(9,min(24,grand*.02)))
                 if f:L.append(f)
             if not L:
                 # un recoin minuscule : une dalle à six côtés, là où l'on se tient

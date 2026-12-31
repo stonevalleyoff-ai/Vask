@@ -74,7 +74,7 @@ for n,p,t,l in DALLES:dalle('OB4_Planetarium' if n in('DallePlanetarium','DalleR
 noeud('OB4_Planetarium','BlocsReserve',(2.8,YB,-45.6),'eclats_portail','');noeud('OB4_Planetarium','BlocsGlobe',(*P_(pol(318.,8.,YB)),),'eclats_portail','')
 # ------------------------------------------------------------------ la crevasse, le Seuil
 g=BL.groupe('OB5_Seuil');noeud(g,'BlocsProches',(15.2,YB,-24.4),'eclats_portail','');noeud(g,'BlocsLoin',(35.,YF_,-22.9),'eclats_portail','')
-SEU=np.array([38.7,YF_+3.5,-34.4]);noeud(g,'GrandSeuil',SEU,'grand_seuil','','Node3D',-PI/2)
+SEU=np.array([38.7,YF_+3.5,-34.4]);noeud(g,'GrandSeuil',SEU,'grand_seuil','vers = "gare"\ncode = "ga1"\nentree = "observatoire"','Node3D',-PI/2)
 BL.panneau(g,15.4,YB+.6,-29.4,'Seize mètres de vide, et de la pierre claire des deux côtés.',3.4)
 piece('OB5_Seuil','Lointain',(0,0,0),'lointain',0.,False)
 arrivee('epreuve',(0.,YB+.1,-21.6),0.);arrivee('seuil',(35.4,YF_+.1,-34.4),PI/2)

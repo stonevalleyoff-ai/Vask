@@ -1,7 +1,7 @@
 class_name GrandSeuil
 extends Node3D
 ## Un Seuil : une grande porte ronde des Oumé, d'une région à l'autre. Elle dort tant que Soren n'a pas le Passage.
-## Celle de l'Observatoire et celle du sanctuaire de l'Ancre se répondent. Il regarde vers +z ; l'origine est au milieu de l'anneau.
+## Celles de l'Observatoire et du sanctuaire de l'Ancre mènent à la Gare des Seuils, dans la Cité muette, et en reviennent. Il regarde vers +z ; l'origine est au milieu de l'anneau.
 
 const RAYON := 2.6
 @export var vers := "cite"
@@ -86,7 +86,7 @@ func _physics_process(dt: float) -> void:
 		m.visible = e < 0.98
 	_vue.set_shader_parameter("ouvert", e)
 	_feu.light_energy = 1.8 * e
-	if _k >= 1.0 and _repos <= 0.0 and j.actif and absf(l.z) < 0.9 and Vector2(l.x, l.y).length() < RAYON:
+	if _k >= 1.0 and _repos <= 0.0 and j.actif and absf(l.z) * scale.z < 1.05 and Vector2(l.x, l.y).length() < RAYON:
 		Sons.jouer("dash", -4.0, 0.6)
 		_region.faire("seuils")
 		_region.aller(vers, code, entree)

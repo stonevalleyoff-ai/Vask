@@ -61,8 +61,9 @@ func _dresser_seuil() -> void:
 	var d := Vector3(cos(a), 0, -sin(a))
 	var s := GrandSeuil.new()
 	s.name = "SeuilSanctuaire"
-	s.vers = "observatoire"
-	s.code = "ob5"
+	s.vers = "gare"
+	s.code = "ga1"
+	s.entree = "cite"
 	s.scale = Vector3.ONE * 0.64                     # la voûte est basse : celui-ci est plus petit
 	s.position = d * 18.9 + Vector3(0, -34.36, 0)
 	s.rotation.y = atan2(-d.x, -d.z)

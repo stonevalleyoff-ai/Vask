@@ -45,6 +45,7 @@ signal touche(part: float, ou: Vector2)
 @export var chauffe_tir := 0.045
 @export var chauffe_eclats := 0.15
 @export var chauffe_percuteur := 0.30
+@export var chauffe_ricochet := 0.10
 ## Sous la bascule, le canon refroidit tout seul (par seconde) ; au-dessus, il s'emballe tout seul.
 @export var refroidit := 0.30
 @export var emballe := 0.06
@@ -97,6 +98,7 @@ var aimant := 3.5                 # distance à laquelle les gouttes d'énergie 
 var paralysie := 0.0
 var bruit := 0.0                  # un tir vient de partir : les pirates l'entendent
 var a_eclats := false             # tir en éclats trouvé
+var a_ricochet := false           # le Ricochet, un jeu des Oumé, pris au marché couvert
 var a_percuteur := false          # le Percuteur, pris au Boutefeu
 var ecoute := false               # scan audio : la visière entend la langue des Oumé
 var secours := false              # réserve de secours : relève Soren une fois
@@ -594,6 +596,16 @@ func surfe() -> bool:
 
 
 # --- grappin -----------------------------------------------------------------
+## Le Ricochet, et le pointillé qui montre ses rebonds.
+func donner_ricochet() -> void:
+	a_ricochet = true
+	if get_node_or_null("ViseeRicochet") == null:
+		var v := ViseeRicochet.new()
+		v.name = "ViseeRicochet"
+		v.j = self
+		add_child(v)
+
+
 func donner_grappin() -> void:
 	if grappin == null:
 		grappin = Grappin.new()
@@ -696,12 +708,16 @@ func _courir_mur(dt: float, w: Vector3) -> void:
 		Sons.jouer("pas_mur", -14.0)
 
 
+var _bondit := false                  # en l'air parce qu'il a sauté, et pas parce qu'il est tombé
+
+
 func _sauter() -> void:
 	if _tampon <= 0.0:
 		return
 	if _mur != Vector3.ZERO or (_grace_mur > 0.0 and not _au_sol):
 		velocity += _dernier_mur * 6.4
 		velocity.y = 8.6
+		_bondit = true
 		_sourd = 0.25
 		_mur = Vector3.ZERO
 		_grace_mur = 0.0
@@ -709,6 +725,7 @@ func _sauter() -> void:
 		Sons.jouer("saut", -10.0, 1.2)
 	elif (_au_sol or _coyote > 0.0) and not (bas and _plafond_bas()):
 		velocity.y = force_saut
+		_bondit = true
 		_au_sol = false
 		_coyote = 0.0
 		_tampon = 0.0
@@ -743,6 +760,7 @@ func _rebondir() -> void:
 	if mieux == Vector3.ZERO:
 		return
 	var long := velocity - mieux * velocity.dot(mieux)
+	_bondit = true
 	velocity = Vector3(long.x * 0.6, 8.8, long.z * 0.6) + mieux * 6.4
 	_dernier_mur = mieux
 	_rebonds += 1
@@ -780,6 +798,7 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 		# un tremplin lance vers le haut
 		velocity.y = maxf(velocity.y, minf(_pente_avant, 8.0))
 	if _au_sol:
+		_bondit = false
 		_coyote = 0.12
 		_dernier_mur = Vector3.ZERO
 		_accroches = 0
@@ -837,6 +856,20 @@ func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
 			but = Vector3(global_position.x, r.position.y + 0.02, global_position.z) - n * 0.75
 			if not _passe(but):
 				r = {}
+	if not _au_sol and r.is_empty() and _bondit:
+		# le garde-corps d'un toit : on passe par-dessus, et on retombe derrière
+		for e: float in [0.12, 0.28, 0.85]:
+			var h := global_position - n * (RAYON + e) + Vector3(0, 2.45, 0)
+			var q := _rayon(h, h - Vector3(0, 2.4, 0))
+			if q.is_empty() or q.normal.y < 0.7:
+				continue
+			# trop mince pour qu'un rayon le trouve : on le devine, on passe un peu plus haut
+			var plus := 0.02 if e < 0.8 else 0.55
+			but = Vector3(global_position.x, q.position.y + plus, global_position.z) - n * maxf(1.05, RAYON + e)
+			if _passe(but):
+				r = q
+				monte = but.y - global_position.y
+				break
 	if r.is_empty() or (r.collider.is_in_group("lisse") and not (_surf and r.collider.is_in_group("piste"))):
 		return
 	if monte < 0.05 or monte > (1.25 if _au_sol else 2.35) or (not _au_sol and velocity.y > 5.5 and monte > 0.5):
@@ -1021,6 +1054,9 @@ func presser() -> void:
 		elif arme == "percuteur":
 			_cadence = 0.8
 			_tirer("percuteur_fort")
+		elif arme == "ricochet":
+			_cadence = 0.35
+			_tirer("ricochet_fort")
 		else:
 			_cadence = 0.2
 			_tirer("charge")
@@ -1034,6 +1070,10 @@ func presser() -> void:
 			_cadence = 0.7
 			chaleur += chauffe_percuteur
 			_tirer("percuteur")
+		elif arme == "ricochet":
+			_cadence = 0.34
+			chaleur += chauffe_ricochet
+			_tirer("ricochet")
 		else:
 			_cadence = 0.13
 			chaleur += chauffe_tir
@@ -1128,12 +1168,14 @@ func changer_arme() -> void:
 		l.append("eclats")
 	if a_percuteur:
 		l.append("percuteur")
+	if a_ricochet:
+		l.append("ricochet")
 	if l.size() < 2:
 		return
 	arme = l[(l.find(arme) + 1) % l.size()]
 	_tenu = false
 	Sons.jouer("pince", -10.0, 1.4)
-	message.emit({"eclats": "Tir en éclats", "percuteur": "Percuteur"}.get(arme, "Tir précis"), 1.2)
+	message.emit({"eclats": "Tir en éclats", "percuteur": "Percuteur", "ricochet": "Ricochet"}.get(arme, "Tir précis"), 1.2)
 
 
 ## Tir en éclats : une gerbe large et courte.
@@ -1159,7 +1201,7 @@ func _gerbe(forte: bool) -> void:
 
 func _tirer(genre: String) -> void:
 	bruit = 0.4
-	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4, "percuteur": 0.8, "percuteur_fort": 0.9}[genre])
+	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4, "percuteur": 0.8, "percuteur_fort": 0.9, "ricochet": 0.35, "ricochet_fort": 0.55}[genre])
 	var l := _ligne_de_tir(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
 	var o: Vector3 = l[0]
 	var but: Vector3 = l[1]
@@ -1177,7 +1219,7 @@ func _tirer(genre: String) -> void:
 		if au_sol():
 			velocity += camera.global_basis.z * Vector3(1, 0, 1) * (3.0 if genre == "percuteur" else 4.5)
 	else:
-		Sons.jouer({"normal": "tir", "charge": "tir_charge", "frein": "frein"}[genre], -12.0 if genre == "normal" else -5.0)
+		Sons.jouer({"charge": "tir_charge", "frein": "frein", "ricochet_fort": "tir_charge"}.get(genre, "tir"), -12.0 if genre in ["normal", "ricochet"] else -5.0, 1.45 if genre.begins_with("ricochet") else 1.0)
 	if genre == "charge":
 		_secousse = 0.12
 

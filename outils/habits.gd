@@ -51,6 +51,8 @@ func _initialize() -> void:
 		var demi := r.get_aabb().size.length() * 0.5
 		if n.begins_with("menu"):
 			i.visibility_range_end = 15.0 + demi
+		elif n.begins_with("maison"):
+			i.visibility_range_end = 40.0 + demi
 		elif n.begins_with("detail"):
 			i.visibility_range_end = 24.0 + demi
 		elif n.begins_with("coque"):

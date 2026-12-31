@@ -24,7 +24,7 @@ enum Acte { SURPRIS, COURT, COUVERT, SORT, LIBRE, LAME, GRENADE, ESQUIVE, A_TERR
 
 # --- La difficulté se règle ici (et dans les valeurs de départ des scènes rodeur et ferrailleur) ---
 ## Vie et dégâts selon la zone, d'après la première lettre de la salle : cimetière d'épaves, camp, aqueduc.
-const PALIERS := {"e": 0.8, "d": 0.8, "c": 1.1, "k": 0.8, "q": 1.1}
+const PALIERS := {"m": 1.2, "e": 0.8, "d": 0.8, "c": 1.1, "k": 0.8, "q": 1.1}
 ## Chance qu'un tir simple casse ce qu'il est en train de faire. Une recrue sursaute, un ancien encaisse.
 const SURSAUT := {"bleu": 0.55, "gars": 0.36, "dur": 0.20, "meneur": 0.18, "fou": 0.12}
 ## Chance, une fois touché, de rouler sur le côté au lieu d'attendre le tir suivant.
