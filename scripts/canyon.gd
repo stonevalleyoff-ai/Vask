@@ -52,12 +52,14 @@ func _ready() -> void:
 ## On arrive par une porte : un repère « Arrivee_<d'où l'on vient> » dit où poser Soren, et vers où il regarde.
 func _arriver(entree: String) -> void:
 	var m := get_node_or_null("Arrivee_" + entree) as Node3D
+	if m == null and entree == "seuil":
+		m = get_node_or_null("Arrivee_epreuve") as Node3D
 	if m:
 		joueur.global_position = m.global_position
 		joueur.reprise = joueur.global_position
 		joueur.orienter(float(m.get_meta("lacet", 0.0)))
 		joueur.reset_physics_interpolation()
-	if entree == "epreuve" and ancre:
+	if entree == "epreuve" and ancre and nom_zone != "observatoire":
 		Sons.jouer("energie", -3.0, 0.8)
 		(func(): hud.dire("L'Ancre est à toi. Elle fige ce qui tombe, et elle vide ton canon.", 6.0)).call_deferred()
 

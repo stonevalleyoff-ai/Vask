@@ -809,7 +809,8 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 
 # --- escalade et franchissement ---------------------------------------------
 func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
-	if calme:
+	if calme or (_surf and _coulee and _au_sol):
+		# lancé sur du verre, il longe la paroi : il ne s'y agrippe pas
 		return
 	# un rebord de roche est arrondi : s'il est trop penché tout au bord, on cherche un peu plus loin
 	var r := {}
@@ -1046,8 +1047,8 @@ func relacher() -> void:
 func tirer_portail() -> void:
 	if tenu:
 		poser_objet()
-	elif portails and not scan and actif:
-		portails.tirer()
+	elif portails and not scan and actif and (outil == null or portails.vise):
+		portails.tirer()          # avec l'Ancre en plus : le bloc part seulement vers la pierre claire
 	elif outil and not scan and actif:
 		outil.utiliser()
 

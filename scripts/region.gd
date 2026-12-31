@@ -17,8 +17,9 @@ const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "r
 	"nids": "res://scenes/region/nids.tscn",
 	"vide": "res://scenes/region/vide.tscn",
 	"prise": "res://scenes/region/prise.tscn",
-	"trone": "res://scenes/region/trone.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant"}
+	"trone": "res://scenes/region/trone.tscn",
+	"observatoire": "res://scenes/region/observatoire.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -35,6 +36,8 @@ var secrets := 0
 var eclats := 0
 ## L'Ancre, prise au sanctuaire des Chutes : la zone pose alors son nœud à côté de Soren.
 var ancre := false
+## Le Passage, pris à l'Observatoire : le canon tire des blocs sur la pierre claire, et les Seuils se réveillent.
+var portail := false
 var mots := 0
 var _pris_noms: Array = []
 var colosse_battu := false
@@ -163,6 +166,8 @@ func _ready() -> void:
 		joueur.reset_physics_interpolation()
 		hud.dire("Accès direct, pour l'essai : Soren a déjà le Frein.", 4.0)
 	_betes()
+	if zone == "dunes" and ancre and joueur.grappin:
+		add_child(RetourCamp.new())
 
 
 ## Soren vient d'une autre zone. entree : « chute », « monte-charge »...
@@ -173,6 +178,11 @@ func _arriver(entree: String) -> void:
 	elif entree == "puits" and has_node("D1_DuneDuTemple/Margelle"):
 		joueur.global_position = $D1_DuneDuTemple/Margelle.arrivee()
 		joueur.orienter(PI / 2.0)
+		joueur.reset_physics_interpolation()
+	elif entree == "observatoire" and has_node("K8_Falaise"):
+		joueur.global_position = Vector3(322.5, 0.25, -178.6)
+		joueur.reprise = joueur.global_position
+		joueur.orienter(PI)
 		joueur.reset_physics_interpolation()
 	elif entree == "temple" and porte("grande"):
 		joueur.global_position = Vector3(-114.5, 1.2, -112)
@@ -790,7 +800,7 @@ func _etat() -> Dictionary:
 		"vues": salles_vues(),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
 		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "percuteur": joueur.a_percuteur, "grappin": joueur.grappin != null, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "ancre": ancre, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "ancre": ancre, "portail": portail, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
 	}
 
 
@@ -813,6 +823,15 @@ func donner_ancre() -> void:
 		var a := Ancre.new()
 		a.name = "Ancre"
 		add_child(a)
+
+
+## Soren a le Passage : le nœud des portails vient à côté de lui. Même bouton que l'Ancre : c'est la pierre claire dans le viseur qui décide.
+func donner_portail() -> void:
+	portail = true
+	if joueur.portails == null and not has_node("Portails"):
+		var p := Portails.new()
+		p.name = "Portails"
+		add_child(p)
 
 
 func _charger() -> void:
@@ -893,6 +912,8 @@ func _appliquer(d: Dictionary) -> void:
 	ancre = d.get("ancre", false)
 	if ancre:
 		donner_ancre()
+	if d.get("portail", false):
+		donner_portail()
 	# le scan audio se gagne sur la Tympane : une partie d'avant elle le rend. Quittée avant de l'avoir ramassé, il est donné
 	tympane_battue = d.get("tympane", false)
 	joueur.ecoute = tympane_battue

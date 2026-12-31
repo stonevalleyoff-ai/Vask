@@ -236,13 +236,14 @@ func _draw() -> void:
 		if boss.en_combat():
 			_vie_boss(Vector2(m.x, size.y * 0.155), boss)
 			break
-	if joueur.portails:
+	var pierre := joueur.portails != null and (joueur.outil == null or joueur.portails.vise)       # avec l'Ancre aussi : la pierre claire décide
+	if pierre:
 		_charges(Vector2(m.x, size.y * (0.90 if joueur.a_frein else 0.93)))
 		if joueur.portails.vise and joueur.portails.charges > 0:
 			# la pierre visée accepte un portail : quatre arcs de sa couleur
 			for i in 4:
 				draw_arc(m, 26.0, i * PI * 0.5 + 0.25, (i + 1) * PI * 0.5 - 0.25, 10, Portails.TEINTES[joueur.portails.prochain], 3.0, true)
-	if joueur.outil:
+	if joueur.outil and not pierre:
 		joueur.outil.peindre(self, Vector2(m.x, size.y * (0.90 if joueur.a_frein else 0.935)), m)
 	if joueur.a_frein:
 		var f := 1.0 - joueur.recharge / joueur.recharge_frein

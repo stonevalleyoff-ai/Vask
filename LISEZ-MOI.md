@@ -93,7 +93,7 @@ La radio du camp parle aussi : plus on approche de la bonne fréquence, plus les
 
 ## La région des Dunes
 
-Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Huit zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire, les grottes, l'aqueduc, le temple et l'arène de la Fouisseuse, soit 56 salles ouvertes. Elles se suivent dans une seule partie : la région se joue du crash jusqu'à la clé de la Fouisseuse. Restent l'observatoire et les profondeurs. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
+Le plan complet compte 75 salles en 10 zones, plus la grande descente. **Neuf zones sont construites :** l'épave, les grandes dunes, le cimetière d'épaves, le camp de la Main Noire, les grottes, l'aqueduc, le temple, l'arène de la Fouisseuse et l'Observatoire brisé, soit 62 salles ouvertes. Elles se suivent dans une seule partie : la région se joue du crash jusqu'à la clé de la Fouisseuse. L'Observatoire se gagne au retour des Chutes, avec l'Ancre et le Grappin. Restent les profondeurs. Six autres salles se voient de loin ou sont fermées, car elles demandent un outil d'une autre région, une énigme ou un passage par le temple.
 
 Les couleurs ont un sens : doré pour le chemin, rouge pour ce qui est fermé.
 
@@ -250,7 +250,8 @@ Au bout de la grande descente. Tout est dans `outils/camp.py`. Sept salles : la 
 - **La sirène** : le premier qui repère Soren court la déclencher, et trois renforts arrivent. Un tir la met hors service. **Le projecteur** du mirador se casse en trois tirs.
 - **La radio** : chercher la fréquence au curseur. Plus elle est proche, plus le texte devient lisible. Le message de Maar donne, dans l'ordre, les quatre chiffres du code de l'armurerie.
 - **L'armurerie** (porte au nord du hangar) : le **Tir en éclats**, une gerbe courte et large qui brise les cristaux violets.
-- **Le forage** : casser les trois attaches orange, tout en haut, fait tomber la foreuse sur la grille (`scripts/effondrement.gd`). Le bord du puits cède et Soren tombe dans les grottes. L'ascenseur de la falaise attend le Frein.
+- **Le forage** : casser les trois attaches orange, tout en haut, fait tomber la foreuse sur la grille (`scripts/effondrement.gd`). Le bord du puits cède et Soren tombe dans les grottes. L'ascenseur de la falaise se ralentit au Frein, et monte à l'Observatoire quand Soren revient avec l'Ancre et le Grappin.
+- **Au retour des Chutes** (`scripts/retour_camp.gd`) : la falaise saute par morceaux au-dessus de la cour, et une équipe de dynamiteurs garde le pied de l'ascenseur. Une fois Soren monté, la dernière explosion reste figée dans le ciel du camp.
 - Les textes de la radio sont dans `scripts/radio.gd`. Radio et digicode partagent `scripts/console.gd`.
 
 ### Le Ferrailleur en chef
@@ -1141,6 +1142,30 @@ godot -s outils/vers_godot.gd -- /tmp/sanctuaire.json /tmp/sanctuaire.bin scenes
 godot --headless -s outils/habits.gd -- sanctuaire
 ```
 
+## L'Observatoire brisé
+
+Le retour aux Dunes, quand Soren revient des Chutes avec l'Ancre et le Grappin. Il commence sur une explosion et finit dans le silence. Quatre accès directs sur l'écran de départ : la falaise minée, l'Observatoire, le planétarium, le Seuil.
+
+**L'histoire.** Le Boutefeu est mort, ses dynamiteurs continuent : ils veulent faire tomber l'Observatoire pour fouiller les gravats. Soren grimpe la falaise pendant qu'elle saute.
+
+**Le chemin**
+1. **La falaise minée.** Cinq étages, une mèche à chacun. Quand elle arrive au bout, les corniches et les échafaudages de cet étage tombent. On monte avec tout ce qu'on a appris aux Chutes : saut, rebord, course sur les murs dorés, dalles à figer au Frein, anneaux du Grappin, pierres blanches à l'Ancre. Raté, on repart du même étage, et la mèche est chaque fois plus longue.
+2. **Le parvis.** La plus grosse explosion s'arrête en plein vol, juste derrière Soren, et reste là pour toujours. Plus de pirates, plus de bruit.
+3. **La salle des lentilles.** Trois lentilles sur des balcons cassés. Celle qui reçoit la lumière suit le regard de Soren tant qu'il est à côté : il suffit de regarder la suivante. La troisième éclaire le cristal, et le sol s'ouvre comme un œil.
+4. **Le planétarium.** Le globe d'Oumara montre quatre régions, et un cinquième lieu, sans nom, tout au fond. Le terminal donne **le Passage** (le portail), après sa salle d'épreuve.
+5. **Le Seuil.** Une crevasse trop large, de la pierre claire des deux côtés : on la franchit avec le Passage. Derrière, une grande porte ronde montre une ville. Elle mène au sanctuaire de la cité suspendue, et on peut en revenir. Ce sont les voyages rapides du jeu.
+6. **La vis de verre.** Une glissade de cent cinquante mètres dans la roche ramène au camp.
+
+**Les cinq recoins** : l'abri du guetteur (dans la falaise), la chambre de l'astronome (par le balcon du haut), le dos de la coupole (quatre pierres suspendues puis le Grappin), le contrepoids (un trou au pied du mur du planétarium) et la réserve aux lentilles (on la voit par une fenêtre, on y entre avec le Passage).
+
+**Le style.** Dehors, la falaise est en verre noir, presque bleue, avec un filet froid sur les arêtes. En haut, la pierre claire et l'or des Oumé. Dans le planétarium, la nuit : bleu profond, or et étoiles suspendues.
+
+**Où régler quoi**
+- `scripts/observatoire.gd` : la durée des mèches (`DUREES`), ce qui tombe à chaque étage (`TOMBE`), les cris, l'arrêt de la dernière explosion.
+- `scripts/explosion_figee.gd` : le souffle, les éclats, les flammes figées. `scripts/lentille.gd` et `scripts/cristal_puits.gd` : la lumière. `scripts/globe_oumara.gd` : le globe. `scripts/grand_seuil.gd` et `shaders/seuil.gdshader` : la porte ronde et la ville qu'on y voit.
+- Le décor vient de `outils/observatoire.py` (la forme), `outils/observatoire_scene.py` (les salles, les objets, l'habillage) et `outils/observatoire_pieces.py` (les pièces uniques). `shaders/verre_noir.gdshader` : la falaise et la pierre. `shaders/coulee_verre.gdshader` : la glissade.
+- Le portail ne marche dans l'aventure qu'une fois le Passage gagné. Avec l'Ancre au bras, le même bouton lance un bloc si le viseur est sur de la pierre claire, et l'Ancre partout ailleurs.
+
 ## Les salles d'épreuve oumées
 
 Un essai, à part de l'aventure : on y teste chaque technologie oumée avant de décider où Soren la trouve. On y va par les six terminaux au départ de la zone d'essai, ou par le bouton **Épreuves** de l'écran de départ. Chaque salle est géométrique, à la façon de Tron, dessinée par les Oumé : trois ou quatre épreuves, puis une grande salle libre où un solide d'or attend en hauteur. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et un autre recommence ; chez le Frein et l'Écho, un troisième appelle deux Rôdeurs.
@@ -1195,7 +1220,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 ## État du projet
 
-**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide, la prise d'eau, le Trône et le Géant de pierre.
+**En place :** l'introduction parlée, la carte holographique, la lampe du casque et la lumière vivante des sous-sols, déplacements, canon-bras et sa chaleur, Frein, visière, Rôdeurs, Ferrailleur, presses, réserves d'énergie, module de charge, neuf zones de la région, dont les grottes, l'aqueduc et le temple, le gardien oumé, la gourde, le Colosse, la Fouisseuse, la raie, les meutes de coyotes, les trois drones, la Tympane, les Semelles de verre, la grande descente, le camp des pirates, leur chef, la radio et le Tir en éclats. Aux Chutes : le Défilé, la cité suspendue, l'Agrippe et l'Ancre, le chantier, le Boutefeu et le Percuteur, les Nids et le Grappin, le Grand Vide, la prise d'eau, le Trône et le Géant de pierre. De retour aux Dunes : la falaise minée, l'Observatoire, le Passage et le premier Seuil.
 
 **Style dessiné :** tout le jeu. La surface, l'arène, les onze salles des grottes, l'aqueduc, le temple, la zone d'essai, les salles d'épreuve, le vaisseau et la chute de l'introduction, l'écran de départ, et toutes les bêtes.
 
@@ -1205,12 +1230,10 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Ensuite :** les deux autres zones des Dunes (l'observatoire, en haut de la falaise du camp, avec l'Ancre et le Grappin, puis les profondeurs, avec l'Ancre), les événements et les énigmes, les autres améliorations et la faune.
+**Ensuite :** la dernière zone des Dunes (les profondeurs, sous la cascade de sable des grottes, avec l'Ancre), les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 
 Rien de tout cela n'est dans l'aventure : ce sont des notes.
 
-**Les portails dans l'aventure.** Ils existent dans la salle d'épreuve (voir plus haut). Reste à décider s'ils entrent dans le jeu, où Soren les trouve, et où se cachent les blocs de passage.
-
-**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. Les six salles existent (voir plus haut). Dans l'aventure, celui du Frein est au sanctuaire du temple ; les autres viendront avec leurs régions. Pour en placer un : remplir `Epreuve.retour` (zone, état de la partie, entrée, pouvoir donné), comme `_terminal` dans `scripts/temple.gd`.
+**Le terminal et la salle d'épreuve.** Chaque technologie oumée se récupère sur un terminal. Il envoie Soren dans une salle à part, faite pour essayer ce pouvoir-là et lui seul. La pièce est géométrique, à la façon de Tron, avec ses lignes de lumière, mais dessinée par les Oumé. Les six salles existent (voir plus haut). Dans l'aventure, celui du Frein est au sanctuaire du temple, celui du Passage dans le planétarium de l'Observatoire ; les autres viendront avec leurs régions. Pour en placer un : remplir `Epreuve.retour` (zone, état de la partie, entrée, pouvoir donné), comme `_terminal` dans `scripts/temple.gd`.

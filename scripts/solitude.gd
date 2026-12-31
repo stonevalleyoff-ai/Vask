@@ -17,6 +17,8 @@ const PHRASES := [["re4", "la3"], ["la3", "do4", "re4"], ["fa4", "mi4"], ["mi4",
 static var _sons := {}
 
 var region: Node3D
+## Un lieu sec : aucune goutte.
+var sec := false
 var _ici: Array[AudioStreamPlayer3D] = []
 var _pas: Array[AudioStreamPlayer] = []
 var _notes: Array[AudioStreamPlayer] = []
@@ -97,7 +99,8 @@ func _process(dt: float) -> void:
 	_calme = _calme + dt if _tranquille() else 0.0
 	_respirer(dt, j, v)
 	_marcher(dt, j, v)
-	_t_goutte -= dt
+	if not sec:
+		_t_goutte -= dt
 	if _t_goutte <= 0.0:
 		_t_goutte = randf_range(GOUTTES.x, GOUTTES.y)
 		if not _tomber(j):

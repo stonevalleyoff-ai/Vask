@@ -35,6 +35,10 @@ func _ready() -> void:
 	$Boite/Sommets/Vide.pressed.connect(func(): Region.essai = "vide"; _aller("res://scenes/region/vide.tscn"))
 	$Boite/Sommets/Prise.pressed.connect(func(): Region.essai = "prise"; _aller("res://scenes/region/prise.tscn"))
 	$Boite/Sommets/Trone.pressed.connect(func(): Trone.lieu = ""; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
+	# le retour aux Dunes : la falaise du camp, et ce qu'il y a en haut
+	var hauts := {"Falaise": "", "Observatoire": "haut", "Planetarium": "planetarium", "Seuil": "seuil"}
+	for b in hauts:
+		$Boite/LeRetour.get_node(b).pressed.connect(func(): Observatoire.lieu = hauts[b]; Region.essai = "observatoire"; _aller("res://scenes/region/observatoire.tscn"))
 	$Boite/Combats/Geant.pressed.connect(func(): Trone.lieu = "geant"; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))

@@ -25,6 +25,7 @@ var _h := 99.0
 
 func _ready() -> void:
 	var direct := essai == nom_zone
+	_dresser_seuil()
 	super()
 	_brouillard = ($Environnement as WorldEnvironment).environment
 	_bete = $CI15_Sanctuaire/Agrippe
@@ -52,6 +53,25 @@ func _ready() -> void:
 		if l.position.y < PLAFOND:
 			_lampes[l] = l.light_energy
 	_ranger_l_ile.call_deferred()
+
+
+## Le Seuil du sanctuaire, contre la paroi : il répond à celui de l'Observatoire des Dunes (voir GrandSeuil). Il dort tant que Soren n'a pas le Passage.
+func _dresser_seuil() -> void:
+	var a := deg_to_rad(335.5)
+	var d := Vector3(cos(a), 0, -sin(a))
+	var s := GrandSeuil.new()
+	s.name = "SeuilSanctuaire"
+	s.vers = "observatoire"
+	s.code = "ob5"
+	s.scale = Vector3.ONE * 0.64                     # la voûte est basse : celui-ci est plus petit
+	s.position = d * 18.9 + Vector3(0, -34.36, 0)
+	s.rotation.y = atan2(-d.x, -d.z)
+	add_child(s)
+	var m := Marker3D.new()
+	m.name = "Arrivee_seuil"
+	m.position = d * 17.0 + Vector3(0, -36.5, 0)
+	m.set_meta("lacet", atan2(d.x, d.z))
+	add_child(m)
 
 
 ## Ce qui n'est que dans le sanctuaire d'un côté, tout le reste de l'autre. Ce qui passe la voûte (la cascade) reste toujours là.

@@ -21,7 +21,7 @@ func _placer() -> Dictionary:
 	var d := {"Tir": [Vector2(s.x - 165, s.y - 165), 62.0], "Saut": [Vector2(s.x - 62, s.y - 120), 46.0], "Glisse": [Vector2(s.x - 66, s.y - 226), 44.0], "Dash": [Vector2(s.x - 180, s.y - 58), 44.0], "Scan": [Vector2(s.x - 66, s.y - 330), 40.0]}
 	if joueur and joueur.a_frein:
 		d["Frein"] = [Vector2(s.x - 165, s.y - 292), 46.0]
-	if joueur and joueur.portails:
+	if joueur and joueur.portails and (joueur.outil == null or joueur.portails.vise):
 		d["Portail"] = [Vector2(s.x - 165, s.y - 292) if not joueur.a_frein else Vector2(s.x - 282, s.y - 290), 46.0]
 	elif joueur and joueur.outil:
 		d[joueur.outil.nom] = [Vector2(s.x - 165, s.y - 292) if not joueur.a_frein else Vector2(s.x - 282, s.y - 290), 46.0]

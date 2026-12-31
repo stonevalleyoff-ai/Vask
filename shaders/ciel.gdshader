@@ -1,6 +1,7 @@
 shader_type sky;
 // Ciel d'Oumara, peint : un crépuscule permanent en larges bandes, l'étoile géante et ses halos, de longs nuages étirés.
 #include "res://shaders/surface.gdshaderinc"
+uniform float bas = -0.12;           // jusqu'où le ciel descend sous l'horizon : plus bas quand on regarde le désert de très haut
 
 float graine(vec3 p) { return fract(sin(dot(floor(p), vec3(12.9, 78.2, 37.7))) * 43758.5); }
 
@@ -31,6 +32,6 @@ void sky() {
 	cn = mix(cn, cn * 1.7 + 0.03, smoothstep(0.60, 0.612, nu));
 	c = mix(c, cn, nuage * 0.85);
 	// sous l'horizon, pour les reflets et la brume
-	c = mix(c, vec3(0.10, 0.06, 0.06), 1.0 - smoothstep(-0.12, 0.0, h));
+	c = mix(c, vec3(0.10, 0.06, 0.06), 1.0 - smoothstep(bas, 0.0, h));
 	COLOR = c;
 }
