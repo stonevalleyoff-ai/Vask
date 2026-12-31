@@ -4921,7 +4921,7 @@ genre = 6
 texte = "Éclat de mémoire oumé."
 
 [node name="ReserveCuve" parent="Objets" instance=ExtResource("objet")]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 63.200, -15.400, 5.400)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 63.200, -15.240, 5.400)
 genre = 0
 texte = "Réserve d'énergie : 20 points de plus, pour toujours."
 

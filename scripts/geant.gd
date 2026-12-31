@@ -320,7 +320,7 @@ func _ready() -> void:
 	_c.position = RECUL
 	_c.scale = Vector3.ONE * ECHELLE
 	add_child(_c)
-	for g in ["boss", "freinable"]:
+	for g in ["boss", "freinable", "scannables"]:
 		add_to_group(g)
 	_bassin = _piece("bassin")
 	_bassin.position = Vector3(0, -7.0, -20.5)
@@ -1012,11 +1012,19 @@ func _degager(m: Main) -> void:
 func _ceder() -> void:
 	_ranger()
 	_aller(Etat.CEDE)
+	_en_paix()
 	Sons.jouer_ici("explose", coeur(), 4.0, 0.4)
 	Etincelles.creer(get_parent(), coeur(), OR, 90, 12.0, 0.22)
 	Etincelles.creer(get_parent(), coeur(), Color("8ff3e4"), 60, 9.0, 0.2)
 	_joueur().secouer(0.7)
 	cede.emit(coeur())
+
+
+## Ce n'est plus un ennemi : ni barre de vie, ni ciblage.
+func _en_paix() -> void:
+	for g in ["boss", "freinable"]:
+		if is_in_group(g):
+			remove_from_group(g)
 
 
 ## Déjà vaincu dans une autre visite : il veille, la main ouverte.
@@ -1030,6 +1038,7 @@ func deja_vaincu() -> void:
 	for m in _mains:
 		m.sceau.mesh = load("res://scenes/region/geant_pieces/sceau_mort.res")
 	_yeux = 0.45
+	_en_paix()
 	veiller()
 	for i in 60:
 		_animer(0.1)
