@@ -175,6 +175,9 @@ var _bloque := 0.0
 
 
 func _ready() -> void:
+	# la scène peut le poser tourné : c'est le regard qui prend l'angle, jamais le corps, sinon il marche de travers
+	_lacet = rotation.y
+	rotation = Vector3.ZERO
 	reprise = global_position
 	for m in canon.find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
