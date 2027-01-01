@@ -52,6 +52,7 @@ func _ready() -> void:
 	var fin := {"Avenue": ["cadran", ""], "Archives": ["archives", ""], "Voile": ["cadran", "Duel"], "Porte": ["grande_porte", ""], "Depart": ["grande_porte", "Porte"]}
 	for b in fin:
 		$Boite/LeCadran.get_node(b).pressed.connect(func(): Ville.lieu = fin[b][1]; Region.essai = fin[b][0]; _aller("res://scenes/region/%s.tscn" % fin[b][0]))
+	$Boite/LesForges/Fournaise.pressed.connect(func(): Region.essai = "forges"; _aller("res://scenes/region/forges.tscn"))
 	$Boite/Combats/Geant.pressed.connect(func(): Trone.lieu = "geant"; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))
@@ -84,6 +85,7 @@ const REGIONS := {
 	"Les Dunes": ["Combats", "Betes", "Autres"],
 	"Les Chutes": ["LesChutes", "Sommets", "Gardiens", "LeRetour"],
 	"La Cité muette": ["LaCite", "LaVilleHaute", "LeCadran"],
+	"Les Forges": ["LesForges"],
 }
 var _barre: HBoxContainer
 

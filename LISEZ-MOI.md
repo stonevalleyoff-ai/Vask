@@ -1388,6 +1388,25 @@ G=<godot> bash outils/ville.sh archives
 G=<godot> bash outils/ville.sh grande_porte
 ```
 
+## Les Forges du soir (région 4) : une salle d'essai
+
+Une seule salle pour l'instant, pour juger l'ambiance avant de bâtir la région. On y entre depuis l'écran de départ, onglet **Les Forges**. Elle n'est pas encore dans l'aventure : l'escalier derrière la petite porte de la Grande Porte s'arrête toujours au même endroit, et la partie n'est pas touchée.
+
+**L'idée, celle de Romain :** une fournaise infernale, où l'on a creusé trop profondément et réveillé ce qu'il ne fallait pas.
+
+**Ce qu'on y voit.** On sort en haut de quelques marches, au-dessus d'un lac de braise. Une roue oumée remonte encore le feu toute seule, des fours brûlent dans les parois. Au milieu, sur une île, le forage de la Main Noire : sa tour, un jour froid qui tombe du puits, et le sceau d'or qu'elle a percé, « Plus bas, on ne creuse pas ». Les pierres du sceau sont soulevées vers le haut, la tige est rejetée hors du trou, et il y a des griffures encore rouges tout autour.
+
+**Le parcours.** Marches, corniche, passerelle de tôle (trou au milieu, à sauter), île, pont de rails (planches brûlées, à sauter), porte ronde fermée à l'ouest. Dans la braise on perd 8 points d'énergie et on reprend au dernier endroit sûr.
+
+**La Couveuse** (nom de travail, à valider) couve dans le lac, sous la coulée. De loin, c'est un rocher qui respire : elle a sur le dos les mêmes orgues de basalte que toute la caverne. Quand Soren arrive sur l'île, elle ouvre les yeux. Elle n'attaque pas. Sur le nœud **Couveuse**, `portee` règle la distance où elle le sent.
+
+**Comment c'est fait.**
+
+- `outils/forges.py` sculpte la caverne dans un volume, puis enchaîne `forges_bati.py` (orgues, machines, forage), `forges_bete.py` (la bête) et `forges_scene.py` (la lumière, les maillages, la scène). Ensuite : `godot --headless -s outils/vers_godot.gd -- /tmp/forges.json /tmp/forges.bin scenes/region/forges/`.
+- La lumière de la braise est calculée point par point, avec un rebond, et rangée dans les maillages : aucune lampe à calculer sur le téléphone.
+- `shaders/braise.gdshader` : le lac, les coulées, les fours. `forge_bati.gdshader` : tout ce qui est bâti. `couveuse.gdshader` : la bête. `etincelles.gdshader` : les flammèches. Le sol en pans de basalte est le réglage `hexa` de la roche dessinée.
+- `outils/sons_forges.py` : le grondement, le marteau lointain, le souffle de la bête.
+
 ## Les salles d'épreuve oumées
 
 Un essai, à part de l'aventure : on y teste chaque technologie oumée avant de décider où Soren la trouve. On y va par les six terminaux au départ de la zone d'essai, ou par le bouton **Épreuves** de l'écran de départ. Chaque salle est géométrique, à la façon de Tron, dessinée par les Oumé : trois ou quatre épreuves, puis une grande salle libre où un solide d'or attend en hauteur. Tomber ramène au début de l'épreuve. Dans la salle libre, un terminal ramène à la zone d'essai et un autre recommence ; chez le Frein et l'Écho, un troisième appelle deux Rôdeurs.
@@ -1453,6 +1472,8 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 **À porter depuis le prototype :** l'hologramme de Maar.
 
 **La Cité muette se parcourt de bout en bout**, de la gare à la Grande Porte, avec la troisième clé et la première révélation. Restent, plus tard : la porte des nuées et le palais des horlogers.
+
+**Les Forges du soir** ont une salle d'essai, accessible depuis l'écran de départ. L'ambiance et la bête attendent l'avis de Romain avant la suite.
 
 **Ensuite :** les Forges, sous la ville ; les événements et les énigmes, les autres améliorations et la faune.
 

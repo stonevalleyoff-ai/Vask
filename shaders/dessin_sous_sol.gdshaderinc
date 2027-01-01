@@ -33,6 +33,7 @@ uniform vec3 filon = vec3(0.86, 0.60, 0.22);
 uniform float pale = 1.0;           // clarté générale de la pierre taillée
 uniform float module = 1.0;         // taille des blocs : plus grand au temple
 uniform float fissures = 1.0;       // combien de lézardes
+uniform float hexa = 0.0;           // un sol d'orgues de basalte : la largeur d'un pan, en mètres (0 : pas de pans)
 uniform float ouvert = 1.0;         // part du jour qui entre : la grande porte du temple peut être fermée
 const float PALIERS = 0.95;         // nombre de paliers chaque fois que la lumière double
 
@@ -196,6 +197,23 @@ void fragment() {
 	float haut = pm.y - mare.y;
 	mousse = mix(mousse, vec3(0.40, 0.38, 0.30), rive * (1.0 - smoothstep(0.20, 0.25, haut + feston * 0.5)));
 	c = mix(c, mousse, m);
+	if (hexa > 0.0) {
+		// le dessus des orgues : des pans serrés, chacun son ton, une arête claire ; la cendre en cache une partie
+		vec2 ph = pm.xz / hexa + (vec2(d1, h.g) - 0.5) * 0.55;
+		vec2 h1 = mod(ph, vec2(1.0, 1.732)) - vec2(0.5, 0.866);
+		vec2 h3 = mod(ph - vec2(0.5, 0.866), vec2(1.0, 1.732)) - vec2(0.5, 0.866);
+		vec2 gv = dot(h1, h1) < dot(h3, h3) ? h1 : h3;
+		vec2 qui = floor((ph - gv) * 2.0 + 0.5);
+		gv = abs(gv);
+		float bd = (0.5 - max(dot(gv, vec2(0.5, 0.866)), gv.x)) * hexa;
+		float fl = clamp(length(fwidth(pm)) * 1.1, 0.006, 0.25);
+		float nu = smoothstep(0.62, 0.78, nm.y) * (1.0 - smoothstep(0.70, 0.715, tache(pm.xz * 0.33 + 3.0))) * (1.0 - smoothstep(30.0, 60.0, -VERTEX.z));
+		float th = h2(qui + 5.0);
+		vec3 pan = mix(dessus_a, dessus_b, 0.25) * (th < 0.35 ? vec3(0.62, 0.60, 0.70) : (th < 0.75 ? vec3(0.78, 0.76, 0.84) : vec3(0.98, 0.94, 0.96)));
+		pan *= 1.0 + 0.30 * (1.0 - smoothstep(0.075, 0.075 + fl, bd));
+		pan = mix(pan, pan * vec3(0.30, 0.26, 0.38), 1.0 - smoothstep(0.018 + 0.03 * h2(qui + 9.0), 0.022 + 0.03 * h2(qui + 9.0) + fl, bd));
+		c = mix(c, pan, nu);
+	}
 	// l'énergie oumée court dans la pierre : un filon au bord franc, un cœur clair
 	float dans = 0.0;
 	float coeur = 0.0;
