@@ -199,7 +199,22 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/parvis.res" id="x_parvis"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/colonne.res" id="x_colonne"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/quai.res" id="x_quai"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/murs_quartier.res" id="x_murs_quartier"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_0_2.res" id="x_mursq_0_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_0_2.res" id="x_mursd_0_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_0_1.res" id="x_mursq_0_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_0_1.res" id="x_mursd_0_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_0_0.res" id="x_mursq_0_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_0_0.res" id="x_mursd_0_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_1_0.res" id="x_mursq_1_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_1_0.res" id="x_mursd_1_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_2_0.res" id="x_mursq_2_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_2_0.res" id="x_mursd_2_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_2_1.res" id="x_mursq_2_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_2_1.res" id="x_mursd_2_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_1_1.res" id="x_mursq_1_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_1_1.res" id="x_mursd_1_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursq_1_2.res" id="x_mursq_1_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/mursd_1_2.res" id="x_mursd_1_2"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/solq_0_0.res" id="x_solq_0_0"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/solq_0_1.res" id="x_solq_0_1"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/solq_0_2.res" id="x_solq_0_2"]
@@ -295,6 +310,29 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/loin_9_5.res" id="x_loin_9_5"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/loin_9_7.res" id="x_loin_9_7"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/loin_9_6.res" id="x_loin_9_6"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_4_8.res" id="x_floin_4_8"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_4_9.res" id="x_floin_4_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_4_10.res" id="x_floin_4_10"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_4_11.res" id="x_floin_4_11"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_4_7.res" id="x_floin_4_7"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_5_8.res" id="x_floin_5_8"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_5_9.res" id="x_floin_5_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_5_10.res" id="x_floin_5_10"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_5_11.res" id="x_floin_5_11"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_4_12.res" id="x_floin_4_12"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_5_12.res" id="x_floin_5_12"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_6_9.res" id="x_floin_6_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_6_10.res" id="x_floin_6_10"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_6_8.res" id="x_floin_6_8"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_6_11.res" id="x_floin_6_11"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_6_12.res" id="x_floin_6_12"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_7_10.res" id="x_floin_7_10"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_7_9.res" id="x_floin_7_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_7_11.res" id="x_floin_7_11"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_7_12.res" id="x_floin_7_12"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_8_10.res" id="x_floin_8_10"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_8_9.res" id="x_floin_8_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/floin_8_11.res" id="x_floin_8_11"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/plaine_00.res" id="x_plaine_00"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/plaine_01.res" id="x_plaine_01"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/plaine_02.res" id="x_plaine_02"]
@@ -312,138 +350,22 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/plaine_32.res" id="x_plaine_32"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/plaine_33.res" id="x_plaine_33"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/jardins/solide.res" id="x_solide"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_258.res" id="x_mi_258"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_260.res" id="x_mi_260"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_262.res" id="x_mi_262"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_264.res" id="x_mi_264"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_267.res" id="x_mi_267"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_288.res" id="x_mi_288"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_289.res" id="x_mi_289"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_290.res" id="x_mi_290"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_291.res" id="x_mi_291"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_292.res" id="x_mi_292"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_293.res" id="x_mi_293"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_294.res" id="x_mi_294"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_295.res" id="x_mi_295"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_296.res" id="x_mi_296"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_297.res" id="x_mi_297"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_298.res" id="x_mi_298"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_321.res" id="x_mi_321"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_322.res" id="x_mi_322"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_323.res" id="x_mi_323"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_324.res" id="x_mi_324"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_325.res" id="x_mi_325"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_326.res" id="x_mi_326"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_327.res" id="x_mi_327"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_328.res" id="x_mi_328"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_329.res" id="x_mi_329"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_330.res" id="x_mi_330"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_331.res" id="x_mi_331"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_332.res" id="x_mi_332"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_352.res" id="x_mi_352"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_353.res" id="x_mi_353"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_354.res" id="x_mi_354"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_355.res" id="x_mi_355"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_356.res" id="x_mi_356"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_357.res" id="x_mi_357"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_358.res" id="x_mi_358"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_359.res" id="x_mi_359"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_360.res" id="x_mi_360"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_361.res" id="x_mi_361"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_362.res" id="x_mi_362"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_363.res" id="x_mi_363"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_386.res" id="x_mi_386"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_387.res" id="x_mi_387"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_388.res" id="x_mi_388"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_389.res" id="x_mi_389"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_390.res" id="x_mi_390"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_391.res" id="x_mi_391"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_392.res" id="x_mi_392"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_393.res" id="x_mi_393"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_394.res" id="x_mi_394"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/jardins/murs_quartier.res" id="x_murs_quartier"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_413.res" id="x_mi_413"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_414.res" id="x_mi_414"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_415.res" id="x_mi_415"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_416.res" id="x_mi_416"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_417.res" id="x_mi_417"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_418.res" id="x_mi_418"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_419.res" id="x_mi_419"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_420.res" id="x_mi_420"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_421.res" id="x_mi_421"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_445.res" id="x_mi_445"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_446.res" id="x_mi_446"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_447.res" id="x_mi_447"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_448.res" id="x_mi_448"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_449.res" id="x_mi_449"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_450.res" id="x_mi_450"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_451.res" id="x_mi_451"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_452.res" id="x_mi_452"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_453.res" id="x_mi_453"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_478.res" id="x_mi_478"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_479.res" id="x_mi_479"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_480.res" id="x_mi_480"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_481.res" id="x_mi_481"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_482.res" id="x_mi_482"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_483.res" id="x_mi_483"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_484.res" id="x_mi_484"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_485.res" id="x_mi_485"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_486.res" id="x_mi_486"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_487.res" id="x_mi_487"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_488.res" id="x_mi_488"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_513.res" id="x_mi_513"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_514.res" id="x_mi_514"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_515.res" id="x_mi_515"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_516.res" id="x_mi_516"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_517.res" id="x_mi_517"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_519.res" id="x_mi_519"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_520.res" id="x_mi_520"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v228.res" id="x_mi_v228"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v229.res" id="x_mi_v229"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v230.res" id="x_mi_v230"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v231.res" id="x_mi_v231"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v232.res" id="x_mi_v232"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v233.res" id="x_mi_v233"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v234.res" id="x_mi_v234"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v235.res" id="x_mi_v235"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v236.res" id="x_mi_v236"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v237.res" id="x_mi_v237"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v257.res" id="x_mi_v257"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v259.res" id="x_mi_v259"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v261.res" id="x_mi_v261"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v263.res" id="x_mi_v263"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v265.res" id="x_mi_v265"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v266.res" id="x_mi_v266"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v268.res" id="x_mi_v268"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v299.res" id="x_mi_v299"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v300.res" id="x_mi_v300"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v333.res" id="x_mi_v333"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v334.res" id="x_mi_v334"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v364.res" id="x_mi_v364"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v365.res" id="x_mi_v365"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v395.res" id="x_mi_v395"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v396.res" id="x_mi_v396"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v422.res" id="x_mi_v422"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v423.res" id="x_mi_v423"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v454.res" id="x_mi_v454"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v455.res" id="x_mi_v455"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v489.res" id="x_mi_v489"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v490.res" id="x_mi_v490"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v518.res" id="x_mi_v518"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v521.res" id="x_mi_v521"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v522.res" id="x_mi_v522"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v523.res" id="x_mi_v523"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v545.res" id="x_mi_v545"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v546.res" id="x_mi_v546"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v547.res" id="x_mi_v547"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v548.res" id="x_mi_v548"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v549.res" id="x_mi_v549"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v550.res" id="x_mi_v550"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v551.res" id="x_mi_v551"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v552.res" id="x_mi_v552"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v575.res" id="x_mi_v575"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v577.res" id="x_mi_v577"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v579.res" id="x_mi_v579"]
-[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_v581.res" id="x_mi_v581"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/tour_A.res" id="x_tour_A"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/tour_B.res" id="x_tour_B"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/tour_C.res" id="x_tour_C"]
@@ -676,1190 +598,1190 @@ layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_408")
 material_override = SubResource("mville")
-visibility_range_end = 37.5
+visibility_range_end = 31.5
 
 [node name="mi_408" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_408")
 material_override = SubResource("mville")
-visibility_range_begin = 37.5
+visibility_range_begin = 31.5
 
 [node name="pres_409" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_409")
 material_override = SubResource("mville")
-visibility_range_end = 40.3
+visibility_range_end = 33.8
 
 [node name="mi_409" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_409")
 material_override = SubResource("mville")
-visibility_range_begin = 40.3
+visibility_range_begin = 33.8
 
 [node name="pres_439" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_439")
 material_override = SubResource("mville")
-visibility_range_end = 47.2
+visibility_range_end = 39.6
 
 [node name="mi_439" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_439")
 material_override = SubResource("mville")
-visibility_range_begin = 47.2
+visibility_range_begin = 39.6
 
 [node name="pres_440" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_440")
 material_override = SubResource("mville")
-visibility_range_end = 47.7
+visibility_range_end = 40.1
 
 [node name="mi_440" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_440")
 material_override = SubResource("mville")
-visibility_range_begin = 47.7
+visibility_range_begin = 40.1
 
 [node name="pres_441" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_441")
 material_override = SubResource("mville")
-visibility_range_end = 50.0
+visibility_range_end = 42.0
 
 [node name="mi_441" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_441")
 material_override = SubResource("mville")
-visibility_range_begin = 50.0
+visibility_range_begin = 42.0
 
 [node name="pres_443" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_443")
 material_override = SubResource("mville")
-visibility_range_end = 47.8
+visibility_range_end = 40.1
 
 [node name="mi_443" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_443")
 material_override = SubResource("mville")
-visibility_range_begin = 47.8
+visibility_range_begin = 40.1
 
 [node name="pres_468" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_468")
 material_override = SubResource("mville")
-visibility_range_end = 41.0
+visibility_range_end = 34.5
 
 [node name="mi_468" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_468")
 material_override = SubResource("mville")
-visibility_range_begin = 41.0
+visibility_range_begin = 34.5
 
 [node name="pres_469" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_469")
 material_override = SubResource("mville")
-visibility_range_end = 51.1
+visibility_range_end = 42.9
 
 [node name="mi_469" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_469")
 material_override = SubResource("mville")
-visibility_range_begin = 51.1
+visibility_range_begin = 42.9
 
 [node name="pres_470" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_470")
 material_override = SubResource("mville")
-visibility_range_end = 41.7
+visibility_range_end = 35.0
 
 [node name="mi_470" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_470")
 material_override = SubResource("mville")
-visibility_range_begin = 41.7
+visibility_range_begin = 35.0
 
 [node name="pres_471" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_471")
 material_override = SubResource("mville")
-visibility_range_end = 35.8
+visibility_range_end = 30.0
 
 [node name="mi_471" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_471")
 material_override = SubResource("mville")
-visibility_range_begin = 35.8
+visibility_range_begin = 30.0
 
 [node name="pres_472" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_472")
 material_override = SubResource("mville")
-visibility_range_end = 45.2
+visibility_range_end = 37.9
 
 [node name="mi_472" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_472")
 material_override = SubResource("mville")
-visibility_range_begin = 45.2
+visibility_range_begin = 37.9
 
 [node name="pres_473" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_473")
 material_override = SubResource("mville")
-visibility_range_end = 47.9
+visibility_range_end = 40.2
 
 [node name="mi_473" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_473")
 material_override = SubResource("mville")
-visibility_range_begin = 47.9
+visibility_range_begin = 40.2
 
 [node name="pres_474" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_474")
 material_override = SubResource("mville")
-visibility_range_end = 48.8
+visibility_range_end = 41.0
 
 [node name="mi_474" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_474")
 material_override = SubResource("mville")
-visibility_range_begin = 48.8
+visibility_range_begin = 41.0
 
 [node name="pres_475" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_475")
 material_override = SubResource("mville")
-visibility_range_end = 48.4
+visibility_range_end = 40.7
 
 [node name="mi_475" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_475")
 material_override = SubResource("mville")
-visibility_range_begin = 48.4
+visibility_range_begin = 40.7
 
 [node name="pres_476" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_476")
 material_override = SubResource("mville")
-visibility_range_end = 46.8
+visibility_range_end = 39.3
 
 [node name="mi_476" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_476")
 material_override = SubResource("mville")
-visibility_range_begin = 46.8
+visibility_range_begin = 39.3
 
 [node name="pres_477" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_477")
 material_override = SubResource("mville")
-visibility_range_end = 35.7
+visibility_range_end = 30.0
 
 [node name="mi_477" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_477")
 material_override = SubResource("mville")
-visibility_range_begin = 35.7
+visibility_range_begin = 30.0
 
 [node name="pres_505" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_505")
 material_override = SubResource("mville")
-visibility_range_end = 46.1
+visibility_range_end = 38.7
 
 [node name="mi_505" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_505")
 material_override = SubResource("mville")
-visibility_range_begin = 46.1
+visibility_range_begin = 38.7
 
 [node name="pres_506" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_506")
 material_override = SubResource("mville")
-visibility_range_end = 48.6
+visibility_range_end = 40.8
 
 [node name="mi_506" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_506")
 material_override = SubResource("mville")
-visibility_range_begin = 48.6
+visibility_range_begin = 40.8
 
 [node name="pres_507" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_507")
 material_override = SubResource("mville")
-visibility_range_end = 46.4
+visibility_range_end = 39.0
 
 [node name="mi_507" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_507")
 material_override = SubResource("mville")
-visibility_range_begin = 46.4
+visibility_range_begin = 39.0
 
 [node name="pres_508" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_508")
 material_override = SubResource("mville")
-visibility_range_end = 40.6
+visibility_range_end = 34.1
 
 [node name="mi_508" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_508")
 material_override = SubResource("mville")
-visibility_range_begin = 40.6
+visibility_range_begin = 34.1
 
 [node name="pres_509" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_509")
 material_override = SubResource("mville")
-visibility_range_end = 50.4
+visibility_range_end = 42.3
 
 [node name="mi_509" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_509")
 material_override = SubResource("mville")
-visibility_range_begin = 50.4
+visibility_range_begin = 42.3
 
 [node name="pres_510" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_510")
 material_override = SubResource("mville")
-visibility_range_end = 46.3
+visibility_range_end = 38.9
 
 [node name="mi_510" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_510")
 material_override = SubResource("mville")
-visibility_range_begin = 46.3
+visibility_range_begin = 38.9
 
 [node name="pres_511" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_511")
 material_override = SubResource("mville")
-visibility_range_end = 51.8
+visibility_range_end = 43.5
 
 [node name="mi_511" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_511")
 material_override = SubResource("mville")
-visibility_range_begin = 51.8
+visibility_range_begin = 43.5
 
 [node name="pres_512" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_512")
 material_override = SubResource("mville")
-visibility_range_end = 51.4
+visibility_range_end = 43.2
 
 [node name="mi_512" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_512")
 material_override = SubResource("mville")
-visibility_range_begin = 51.4
+visibility_range_begin = 43.2
 
 [node name="pres_536" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_536")
 material_override = SubResource("mville")
-visibility_range_end = 50.5
+visibility_range_end = 42.4
 
 [node name="mi_536" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_536")
 material_override = SubResource("mville")
-visibility_range_begin = 50.5
+visibility_range_begin = 42.4
 
 [node name="pres_537" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_537")
 material_override = SubResource("mville")
-visibility_range_end = 50.2
+visibility_range_end = 42.1
 
 [node name="mi_537" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_537")
 material_override = SubResource("mville")
-visibility_range_begin = 50.2
+visibility_range_begin = 42.1
 
 [node name="pres_538" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_538")
 material_override = SubResource("mville")
-visibility_range_end = 44.7
+visibility_range_end = 37.5
 
 [node name="mi_538" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_538")
 material_override = SubResource("mville")
-visibility_range_begin = 44.7
+visibility_range_begin = 37.5
 
 [node name="pres_539" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_539")
 material_override = SubResource("mville")
-visibility_range_end = 42.2
+visibility_range_end = 35.5
 
 [node name="mi_539" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_539")
 material_override = SubResource("mville")
-visibility_range_begin = 42.2
+visibility_range_begin = 35.5
 
 [node name="pres_540" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_540")
 material_override = SubResource("mville")
-visibility_range_end = 46.9
+visibility_range_end = 39.4
 
 [node name="mi_540" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_540")
 material_override = SubResource("mville")
-visibility_range_begin = 46.9
+visibility_range_begin = 39.4
 
 [node name="pres_541" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_541")
 material_override = SubResource("mville")
-visibility_range_end = 45.1
+visibility_range_end = 37.9
 
 [node name="mi_541" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_541")
 material_override = SubResource("mville")
-visibility_range_begin = 45.1
+visibility_range_begin = 37.9
 
 [node name="pres_542" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_542")
 material_override = SubResource("mville")
-visibility_range_end = 51.7
+visibility_range_end = 43.4
 
 [node name="mi_542" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_542")
 material_override = SubResource("mville")
-visibility_range_begin = 51.7
+visibility_range_begin = 43.4
 
 [node name="pres_543" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_543")
 material_override = SubResource("mville")
-visibility_range_end = 50.8
+visibility_range_end = 42.7
 
 [node name="mi_543" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_543")
 material_override = SubResource("mville")
-visibility_range_begin = 50.8
+visibility_range_begin = 42.7
 
 [node name="pres_567" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_567")
 material_override = SubResource("mville")
-visibility_range_end = 42.6
+visibility_range_end = 35.7
 
 [node name="mi_567" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_567")
 material_override = SubResource("mville")
-visibility_range_begin = 42.6
+visibility_range_begin = 35.7
 
 [node name="pres_568" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_568")
 material_override = SubResource("mville")
-visibility_range_end = 48.5
+visibility_range_end = 40.8
 
 [node name="mi_568" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_568")
 material_override = SubResource("mville")
-visibility_range_begin = 48.5
+visibility_range_begin = 40.8
 
 [node name="pres_569" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_569")
 material_override = SubResource("mville")
-visibility_range_end = 40.9
+visibility_range_end = 34.4
 
 [node name="mi_569" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_569")
 material_override = SubResource("mville")
-visibility_range_begin = 40.9
+visibility_range_begin = 34.4
 
 [node name="pres_570" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_570")
 material_override = SubResource("mville")
-visibility_range_end = 44.6
+visibility_range_end = 37.5
 
 [node name="mi_570" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_570")
 material_override = SubResource("mville")
-visibility_range_begin = 44.6
+visibility_range_begin = 37.5
 
 [node name="pres_571" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_571")
 material_override = SubResource("mville")
-visibility_range_end = 47.9
+visibility_range_end = 40.2
 
 [node name="mi_571" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_571")
 material_override = SubResource("mville")
-visibility_range_begin = 47.9
+visibility_range_begin = 40.2
 
 [node name="pres_572" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_572")
 material_override = SubResource("mville")
-visibility_range_end = 48.9
+visibility_range_end = 41.1
 
 [node name="mi_572" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_572")
 material_override = SubResource("mville")
-visibility_range_begin = 48.9
+visibility_range_begin = 41.1
 
 [node name="pres_574" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_574")
 material_override = SubResource("mville")
-visibility_range_end = 51.5
+visibility_range_end = 43.2
 
 [node name="mi_574" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_574")
 material_override = SubResource("mville")
-visibility_range_begin = 51.5
+visibility_range_begin = 43.2
 
 [node name="pres_597" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_597")
 material_override = SubResource("mville")
-visibility_range_end = 47.2
+visibility_range_end = 39.6
 
 [node name="mi_597" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_597")
 material_override = SubResource("mville")
-visibility_range_begin = 47.2
+visibility_range_begin = 39.6
 
 [node name="pres_598" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_598")
 material_override = SubResource("mville")
-visibility_range_end = 50.6
+visibility_range_end = 42.5
 
 [node name="mi_598" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_598")
 material_override = SubResource("mville")
-visibility_range_begin = 50.6
+visibility_range_begin = 42.5
 
 [node name="pres_599" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_599")
 material_override = SubResource("mville")
-visibility_range_end = 45.7
+visibility_range_end = 38.4
 
 [node name="mi_599" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_599")
 material_override = SubResource("mville")
-visibility_range_begin = 45.7
+visibility_range_begin = 38.4
 
 [node name="pres_600" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_600")
 material_override = SubResource("mville")
-visibility_range_end = 48.8
+visibility_range_end = 41.0
 
 [node name="mi_600" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_600")
 material_override = SubResource("mville")
-visibility_range_begin = 48.8
+visibility_range_begin = 41.0
 
 [node name="pres_601" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_601")
 material_override = SubResource("mville")
-visibility_range_end = 46.0
+visibility_range_end = 38.7
 
 [node name="mi_601" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_601")
 material_override = SubResource("mville")
-visibility_range_begin = 46.0
+visibility_range_begin = 38.7
 
 [node name="pres_628" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_628")
 material_override = SubResource("mville")
-visibility_range_end = 53.1
+visibility_range_end = 44.6
 
 [node name="mi_628" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_628")
 material_override = SubResource("mville")
-visibility_range_begin = 53.1
+visibility_range_begin = 44.6
 
 [node name="pres_629" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_629")
 material_override = SubResource("mville")
-visibility_range_end = 51.0
+visibility_range_end = 42.8
 
 [node name="mi_629" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_629")
 material_override = SubResource("mville")
-visibility_range_begin = 51.0
+visibility_range_begin = 42.8
 
 [node name="pres_630" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_630")
 material_override = SubResource("mville")
-visibility_range_end = 45.6
+visibility_range_end = 38.3
 
 [node name="mi_630" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_630")
 material_override = SubResource("mville")
-visibility_range_begin = 45.6
+visibility_range_begin = 38.3
 
 [node name="pres_658" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_658")
 material_override = SubResource("mville")
-visibility_range_end = 43.5
+visibility_range_end = 36.6
 
 [node name="mi_658" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_658")
 material_override = SubResource("mville")
-visibility_range_begin = 43.5
+visibility_range_begin = 36.6
 
 [node name="pres_659" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_659")
 material_override = SubResource("mville")
-visibility_range_end = 45.2
+visibility_range_end = 38.0
 
 [node name="mi_659" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_659")
 material_override = SubResource("mville")
-visibility_range_begin = 45.2
+visibility_range_begin = 38.0
 
 [node name="pres_660" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_660")
 material_override = SubResource("mville")
-visibility_range_end = 51.4
+visibility_range_end = 43.2
 
 [node name="mi_660" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_660")
 material_override = SubResource("mville")
-visibility_range_begin = 51.4
+visibility_range_begin = 43.2
 
 [node name="pres_661" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_661")
 material_override = SubResource("mville")
-visibility_range_end = 39.7
+visibility_range_end = 33.3
 
 [node name="mi_661" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_661")
 material_override = SubResource("mville")
-visibility_range_begin = 39.7
+visibility_range_begin = 33.3
 
 [node name="pres_v409" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v409")
 material_override = SubResource("mville")
-visibility_range_end = 42.6
+visibility_range_end = 35.8
 
 [node name="mi_v409" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v409")
 material_override = SubResource("mville")
-visibility_range_begin = 42.6
+visibility_range_begin = 35.8
 
 [node name="pres_v437" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v437")
 material_override = SubResource("mville")
-visibility_range_end = 37.9
+visibility_range_end = 31.9
 
 [node name="mi_v437" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v437")
 material_override = SubResource("mville")
-visibility_range_begin = 37.9
+visibility_range_begin = 31.9
 
 [node name="pres_v441" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v441")
 material_override = SubResource("mville")
-visibility_range_end = 34.1
+visibility_range_end = 28.6
 
 [node name="mi_v441" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v441")
 material_override = SubResource("mville")
-visibility_range_begin = 34.1
+visibility_range_begin = 28.6
 
 [node name="pres_v443" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v443")
 material_override = SubResource("mville")
-visibility_range_end = 40.5
+visibility_range_end = 34.0
 
 [node name="mi_v443" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v443")
 material_override = SubResource("mville")
-visibility_range_begin = 40.5
+visibility_range_begin = 34.0
 
 [node name="pres_v444" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v444")
 material_override = SubResource("mville")
-visibility_range_end = 37.0
+visibility_range_end = 31.1
 
 [node name="mi_v444" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v444")
 material_override = SubResource("mville")
-visibility_range_begin = 37.0
+visibility_range_begin = 31.1
 
 [node name="pres_v468" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v468")
 material_override = SubResource("mville")
-visibility_range_end = 32.5
+visibility_range_end = 27.3
 
 [node name="mi_v468" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v468")
 material_override = SubResource("mville")
-visibility_range_begin = 32.5
+visibility_range_begin = 27.3
 
 [node name="pres_v474" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v474")
 material_override = SubResource("mville")
-visibility_range_end = 40.2
+visibility_range_end = 33.8
 
 [node name="mi_v474" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v474")
 material_override = SubResource("mville")
-visibility_range_begin = 40.2
+visibility_range_begin = 33.8
 
 [node name="pres_v544" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v544")
 material_override = SubResource("mville")
-visibility_range_end = 33.3
+visibility_range_end = 28.0
 
 [node name="mi_v544" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v544")
 material_override = SubResource("mville")
-visibility_range_begin = 33.3
+visibility_range_begin = 28.0
 
 [node name="pres_v572" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v572")
 material_override = SubResource("mville")
-visibility_range_end = 34.2
+visibility_range_end = 28.7
 
 [node name="mi_v572" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v572")
 material_override = SubResource("mville")
-visibility_range_begin = 34.2
+visibility_range_begin = 28.7
 
 [node name="pres_v573" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v573")
 material_override = SubResource("mville")
-visibility_range_end = 42.2
+visibility_range_end = 35.5
 
 [node name="mi_v573" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v573")
 material_override = SubResource("mville")
-visibility_range_begin = 42.2
+visibility_range_begin = 35.5
 
 [node name="pres_v601" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v601")
 material_override = SubResource("mville")
-visibility_range_end = 32.2
+visibility_range_end = 27.1
 
 [node name="mi_v601" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v601")
 material_override = SubResource("mville")
-visibility_range_begin = 32.2
+visibility_range_begin = 27.1
 
 [node name="pres_v627" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v627")
 material_override = SubResource("mville")
-visibility_range_end = 43.8
+visibility_range_end = 36.8
 
 [node name="mi_v627" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v627")
 material_override = SubResource("mville")
-visibility_range_begin = 43.8
+visibility_range_begin = 36.8
 
 [node name="pres_v630" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v630")
 material_override = SubResource("mville")
-visibility_range_end = 38.9
+visibility_range_end = 32.7
 
 [node name="mi_v630" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v630")
 material_override = SubResource("mville")
-visibility_range_begin = 38.9
+visibility_range_begin = 32.7
 
 [node name="pres_v657" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v657")
 material_override = SubResource("mville")
-visibility_range_end = 39.9
+visibility_range_end = 33.5
 
 [node name="mi_v657" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v657")
 material_override = SubResource("mville")
-visibility_range_begin = 39.9
+visibility_range_begin = 33.5
 
 [node name="pres_v658" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v658")
 material_override = SubResource("mville")
-visibility_range_end = 38.2
+visibility_range_end = 32.1
 
 [node name="mi_v658" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v658")
 material_override = SubResource("mville")
-visibility_range_begin = 38.2
+visibility_range_begin = 32.1
 
 [node name="pres_v660" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v660")
 material_override = SubResource("mville")
-visibility_range_end = 33.7
+visibility_range_end = 28.3
 
 [node name="mi_v660" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v660")
 material_override = SubResource("mville")
-visibility_range_begin = 33.7
+visibility_range_begin = 28.3
 
 [node name="pres_v661" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v661")
 material_override = SubResource("mville")
-visibility_range_end = 42.8
+visibility_range_end = 36.0
 
 [node name="mi_v661" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v661")
 material_override = SubResource("mville")
-visibility_range_begin = 42.8
+visibility_range_begin = 36.0
 
 [node name="pres_v689" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_pres_v689")
 material_override = SubResource("mville")
-visibility_range_end = 35.4
+visibility_range_end = 29.7
 
 [node name="mi_v689" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v689")
 material_override = SubResource("mville")
-visibility_range_begin = 35.4
+visibility_range_begin = 29.7
 
 [node name="men_570" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_570")
 material_override = SubResource("mville")
-visibility_range_end = 40.6
+visibility_range_end = 34.1
 
 [node name="men_628" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_628")
 material_override = SubResource("mville")
-visibility_range_end = 49.1
+visibility_range_end = 41.3
 
 [node name="men_512" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_512")
 material_override = SubResource("mville")
-visibility_range_end = 47.4
+visibility_range_end = 39.8
 
 [node name="men_543" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_543")
 material_override = SubResource("mville")
-visibility_range_end = 46.8
+visibility_range_end = 39.3
 
 [node name="men_471" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_471")
 material_override = SubResource("mville")
-visibility_range_end = 31.8
+visibility_range_end = 26.7
 
 [node name="men_538" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_538")
 material_override = SubResource("mville")
-visibility_range_end = 40.7
+visibility_range_end = 34.2
 
 [node name="men_659" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_659")
 material_override = SubResource("mville")
-visibility_range_end = 41.2
+visibility_range_end = 34.6
 
 [node name="men_539" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_539")
 material_override = SubResource("mville")
-visibility_range_end = 38.2
+visibility_range_end = 32.1
 
 [node name="men_600" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_600")
 material_override = SubResource("mville")
-visibility_range_end = 44.8
+visibility_range_end = 37.6
 
 [node name="men_509" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_509")
 material_override = SubResource("mville")
-visibility_range_end = 46.4
+visibility_range_end = 39.0
 
 [node name="men_568" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_568")
 material_override = SubResource("mville")
-visibility_range_end = 44.5
+visibility_range_end = 37.4
 
 [node name="men_511" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_511")
 material_override = SubResource("mville")
-visibility_range_end = 47.8
+visibility_range_end = 40.2
 
 [node name="men_475" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_475")
 material_override = SubResource("mville")
-visibility_range_end = 44.4
+visibility_range_end = 37.3
 
 [node name="men_542" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_542")
 material_override = SubResource("mville")
-visibility_range_end = 47.7
+visibility_range_end = 40.0
 
 [node name="men_540" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_540")
 material_override = SubResource("mville")
-visibility_range_end = 42.9
+visibility_range_end = 36.0
 
 [node name="men_508" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_508")
 material_override = SubResource("mville")
-visibility_range_end = 36.6
+visibility_range_end = 30.8
 
 [node name="men_469" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_469")
 material_override = SubResource("mville")
-visibility_range_end = 47.1
+visibility_range_end = 39.6
 
 [node name="men_507" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_507")
 material_override = SubResource("mville")
-visibility_range_end = 42.4
+visibility_range_end = 35.6
 
 [node name="men_537" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_537")
 material_override = SubResource("mville")
-visibility_range_end = 46.2
+visibility_range_end = 38.8
 
 [node name="men_441" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_441")
 material_override = SubResource("mville")
-visibility_range_end = 46.0
+visibility_range_end = 38.7
 
 [node name="men_571" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_571")
 material_override = SubResource("mville")
-visibility_range_end = 43.9
+visibility_range_end = 36.8
 
 [node name="men_470" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_470")
 material_override = SubResource("mville")
-visibility_range_end = 37.7
+visibility_range_end = 31.7
 
 [node name="men_473" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_473")
 material_override = SubResource("mville")
-visibility_range_end = 43.9
+visibility_range_end = 36.8
 
 [node name="men_472" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_472")
 material_override = SubResource("mville")
-visibility_range_end = 41.2
+visibility_range_end = 34.6
 
 [node name="men_629" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_629")
 material_override = SubResource("mville")
-visibility_range_end = 47.0
+visibility_range_end = 39.4
 
 [node name="men_599" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_599")
 material_override = SubResource("mville")
-visibility_range_end = 41.7
+visibility_range_end = 35.0
 
 [node name="men_598" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_598")
 material_override = SubResource("mville")
-visibility_range_end = 46.6
+visibility_range_end = 39.1
 
 [node name="men_476" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_476")
 material_override = SubResource("mville")
-visibility_range_end = 42.8
+visibility_range_end = 35.9
 
 [node name="men_569" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_569")
 material_override = SubResource("mville")
-visibility_range_end = 36.9
+visibility_range_end = 31.0
 
 [node name="men_506" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_506")
 material_override = SubResource("mville")
-visibility_range_end = 44.6
+visibility_range_end = 37.5
 
 [node name="men_541" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_541")
 material_override = SubResource("mville")
-visibility_range_end = 41.1
+visibility_range_end = 34.5
 
 [node name="men_440" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_440")
 material_override = SubResource("mville")
-visibility_range_end = 43.7
+visibility_range_end = 36.7
 
 [node name="monument_conservatoire" type="MeshInstance3D" parent="Ville"]
 layers = 2
@@ -1891,11 +1813,109 @@ cast_shadow = 0
 mesh = ExtResource("x_quai")
 material_override = SubResource("mville")
 
-[node name="murs_quartier" type="MeshInstance3D" parent="Ville"]
+[node name="mursq_0_2" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
-mesh = ExtResource("x_murs_quartier")
+mesh = ExtResource("x_mursq_0_2")
 material_override = SubResource("mville")
+
+[node name="mursd_0_2" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_0_2")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
+
+[node name="mursq_0_1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursq_0_1")
+material_override = SubResource("mville")
+
+[node name="mursd_0_1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_0_1")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
+
+[node name="mursq_0_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursq_0_0")
+material_override = SubResource("mville")
+
+[node name="mursd_0_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_0_0")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
+
+[node name="mursq_1_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursq_1_0")
+material_override = SubResource("mville")
+
+[node name="mursd_1_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_1_0")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
+
+[node name="mursq_2_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursq_2_0")
+material_override = SubResource("mville")
+
+[node name="mursd_2_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_2_0")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
+
+[node name="mursq_2_1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursq_2_1")
+material_override = SubResource("mville")
+
+[node name="mursd_2_1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_2_1")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
+
+[node name="mursq_1_1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursq_1_1")
+material_override = SubResource("mville")
+
+[node name="mursd_1_1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_1_1")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
+
+[node name="mursq_1_2" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursq_1_2")
+material_override = SubResource("mville")
+
+[node name="mursd_1_2" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_mursd_1_2")
+material_override = SubResource("mville")
+visibility_range_end = 95.0
 
 [node name="solq_0_0" type="MeshInstance3D" parent="Ville"]
 layers = 2
@@ -2382,21 +2402,21 @@ layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_439")
 material_override = SubResource("mville")
-visibility_range_end = 43.2
+visibility_range_end = 36.3
 
 [node name="men_477" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_477")
 material_override = SubResource("mville")
-visibility_range_end = 31.7
+visibility_range_end = 26.6
 
 [node name="men_510" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_men_510")
 material_override = SubResource("mville")
-visibility_range_end = 42.3
+visibility_range_end = 35.5
 
 [node name="presl_0_2" type="MeshInstance3D" parent="Ville"]
 layers = 2
@@ -2534,6 +2554,144 @@ cast_shadow = 0
 mesh = ExtResource("x_loin_9_6")
 material_override = SubResource("mville")
 
+[node name="floin_4_8" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_4_8")
+material_override = SubResource("mville")
+
+[node name="floin_4_9" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_4_9")
+material_override = SubResource("mville")
+
+[node name="floin_4_10" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_4_10")
+material_override = SubResource("mville")
+
+[node name="floin_4_11" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_4_11")
+material_override = SubResource("mville")
+
+[node name="floin_4_7" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_4_7")
+material_override = SubResource("mville")
+
+[node name="floin_5_8" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_5_8")
+material_override = SubResource("mville")
+
+[node name="floin_5_9" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_5_9")
+material_override = SubResource("mville")
+
+[node name="floin_5_10" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_5_10")
+material_override = SubResource("mville")
+
+[node name="floin_5_11" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_5_11")
+material_override = SubResource("mville")
+
+[node name="floin_4_12" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_4_12")
+material_override = SubResource("mville")
+
+[node name="floin_5_12" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_5_12")
+material_override = SubResource("mville")
+
+[node name="floin_6_9" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_6_9")
+material_override = SubResource("mville")
+
+[node name="floin_6_10" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_6_10")
+material_override = SubResource("mville")
+
+[node name="floin_6_8" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_6_8")
+material_override = SubResource("mville")
+
+[node name="floin_6_11" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_6_11")
+material_override = SubResource("mville")
+
+[node name="floin_6_12" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_6_12")
+material_override = SubResource("mville")
+
+[node name="floin_7_10" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_7_10")
+material_override = SubResource("mville")
+
+[node name="floin_7_9" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_7_9")
+material_override = SubResource("mville")
+
+[node name="floin_7_11" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_7_11")
+material_override = SubResource("mville")
+
+[node name="floin_7_12" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_7_12")
+material_override = SubResource("mville")
+
+[node name="floin_8_10" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_8_10")
+material_override = SubResource("mville")
+
+[node name="floin_8_9" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_8_9")
+material_override = SubResource("mville")
+
+[node name="floin_8_11" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_floin_8_11")
+material_override = SubResource("mville")
+
 [node name="plaine_00" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
@@ -2634,298 +2792,10 @@ material_override = SubResource("mville")
 script = ExtResource("solide")
 choc = ExtResource("x_solide")
 
-[node name="mi_258" type="MeshInstance3D" parent="Ville"]
+[node name="murs_quartier" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
-mesh = ExtResource("x_mi_258")
-material_override = SubResource("mville")
-
-[node name="mi_260" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_260")
-material_override = SubResource("mville")
-
-[node name="mi_262" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_262")
-material_override = SubResource("mville")
-
-[node name="mi_264" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_264")
-material_override = SubResource("mville")
-
-[node name="mi_267" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_267")
-material_override = SubResource("mville")
-
-[node name="mi_288" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_288")
-material_override = SubResource("mville")
-
-[node name="mi_289" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_289")
-material_override = SubResource("mville")
-
-[node name="mi_290" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_290")
-material_override = SubResource("mville")
-
-[node name="mi_291" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_291")
-material_override = SubResource("mville")
-
-[node name="mi_292" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_292")
-material_override = SubResource("mville")
-
-[node name="mi_293" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_293")
-material_override = SubResource("mville")
-
-[node name="mi_294" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_294")
-material_override = SubResource("mville")
-
-[node name="mi_295" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_295")
-material_override = SubResource("mville")
-
-[node name="mi_296" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_296")
-material_override = SubResource("mville")
-
-[node name="mi_297" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_297")
-material_override = SubResource("mville")
-
-[node name="mi_298" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_298")
-material_override = SubResource("mville")
-
-[node name="mi_321" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_321")
-material_override = SubResource("mville")
-
-[node name="mi_322" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_322")
-material_override = SubResource("mville")
-
-[node name="mi_323" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_323")
-material_override = SubResource("mville")
-
-[node name="mi_324" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_324")
-material_override = SubResource("mville")
-
-[node name="mi_325" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_325")
-material_override = SubResource("mville")
-
-[node name="mi_326" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_326")
-material_override = SubResource("mville")
-
-[node name="mi_327" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_327")
-material_override = SubResource("mville")
-
-[node name="mi_328" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_328")
-material_override = SubResource("mville")
-
-[node name="mi_329" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_329")
-material_override = SubResource("mville")
-
-[node name="mi_330" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_330")
-material_override = SubResource("mville")
-
-[node name="mi_331" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_331")
-material_override = SubResource("mville")
-
-[node name="mi_332" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_332")
-material_override = SubResource("mville")
-
-[node name="mi_352" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_352")
-material_override = SubResource("mville")
-
-[node name="mi_353" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_353")
-material_override = SubResource("mville")
-
-[node name="mi_354" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_354")
-material_override = SubResource("mville")
-
-[node name="mi_355" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_355")
-material_override = SubResource("mville")
-
-[node name="mi_356" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_356")
-material_override = SubResource("mville")
-
-[node name="mi_357" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_357")
-material_override = SubResource("mville")
-
-[node name="mi_358" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_358")
-material_override = SubResource("mville")
-
-[node name="mi_359" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_359")
-material_override = SubResource("mville")
-
-[node name="mi_360" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_360")
-material_override = SubResource("mville")
-
-[node name="mi_361" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_361")
-material_override = SubResource("mville")
-
-[node name="mi_362" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_362")
-material_override = SubResource("mville")
-
-[node name="mi_363" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_363")
-material_override = SubResource("mville")
-
-[node name="mi_386" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_386")
-material_override = SubResource("mville")
-
-[node name="mi_387" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_387")
-material_override = SubResource("mville")
-
-[node name="mi_388" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_388")
-material_override = SubResource("mville")
-
-[node name="mi_389" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_389")
-material_override = SubResource("mville")
-
-[node name="mi_390" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_390")
-material_override = SubResource("mville")
-
-[node name="mi_391" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_391")
-material_override = SubResource("mville")
-
-[node name="mi_392" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_392")
-material_override = SubResource("mville")
-
-[node name="mi_393" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_393")
-material_override = SubResource("mville")
-
-[node name="mi_394" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_394")
+mesh = ExtResource("x_murs_quartier")
 material_override = SubResource("mville")
 
 [node name="mi_413" type="MeshInstance3D" parent="Ville"]
@@ -2946,42 +2816,6 @@ cast_shadow = 0
 mesh = ExtResource("x_mi_415")
 material_override = SubResource("mville")
 
-[node name="mi_416" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_416")
-material_override = SubResource("mville")
-
-[node name="mi_417" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_417")
-material_override = SubResource("mville")
-
-[node name="mi_418" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_418")
-material_override = SubResource("mville")
-
-[node name="mi_419" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_419")
-material_override = SubResource("mville")
-
-[node name="mi_420" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_420")
-material_override = SubResource("mville")
-
-[node name="mi_421" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_421")
-material_override = SubResource("mville")
-
 [node name="mi_445" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
@@ -2998,42 +2832,6 @@ material_override = SubResource("mville")
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_447")
-material_override = SubResource("mville")
-
-[node name="mi_448" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_448")
-material_override = SubResource("mville")
-
-[node name="mi_449" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_449")
-material_override = SubResource("mville")
-
-[node name="mi_450" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_450")
-material_override = SubResource("mville")
-
-[node name="mi_451" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_451")
-material_override = SubResource("mville")
-
-[node name="mi_452" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_452")
-material_override = SubResource("mville")
-
-[node name="mi_453" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_453")
 material_override = SubResource("mville")
 
 [node name="mi_478" type="MeshInstance3D" parent="Ville"]
@@ -3060,48 +2858,6 @@ cast_shadow = 0
 mesh = ExtResource("x_mi_481")
 material_override = SubResource("mville")
 
-[node name="mi_482" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_482")
-material_override = SubResource("mville")
-
-[node name="mi_483" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_483")
-material_override = SubResource("mville")
-
-[node name="mi_484" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_484")
-material_override = SubResource("mville")
-
-[node name="mi_485" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_485")
-material_override = SubResource("mville")
-
-[node name="mi_486" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_486")
-material_override = SubResource("mville")
-
-[node name="mi_487" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_487")
-material_override = SubResource("mville")
-
-[node name="mi_488" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_488")
-material_override = SubResource("mville")
-
 [node name="mi_513" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
@@ -3120,310 +2876,16 @@ cast_shadow = 0
 mesh = ExtResource("x_mi_515")
 material_override = SubResource("mville")
 
-[node name="mi_516" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_516")
-material_override = SubResource("mville")
-
-[node name="mi_517" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_517")
-material_override = SubResource("mville")
-
-[node name="mi_519" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_519")
-material_override = SubResource("mville")
-
-[node name="mi_520" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_520")
-material_override = SubResource("mville")
-
-[node name="mi_v228" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v228")
-material_override = SubResource("mville")
-
-[node name="mi_v229" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v229")
-material_override = SubResource("mville")
-
-[node name="mi_v230" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v230")
-material_override = SubResource("mville")
-
-[node name="mi_v231" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v231")
-material_override = SubResource("mville")
-
-[node name="mi_v232" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v232")
-material_override = SubResource("mville")
-
-[node name="mi_v233" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v233")
-material_override = SubResource("mville")
-
-[node name="mi_v234" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v234")
-material_override = SubResource("mville")
-
-[node name="mi_v235" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v235")
-material_override = SubResource("mville")
-
-[node name="mi_v236" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v236")
-material_override = SubResource("mville")
-
-[node name="mi_v237" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v237")
-material_override = SubResource("mville")
-
-[node name="mi_v257" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v257")
-material_override = SubResource("mville")
-
-[node name="mi_v259" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v259")
-material_override = SubResource("mville")
-
-[node name="mi_v261" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v261")
-material_override = SubResource("mville")
-
-[node name="mi_v263" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v263")
-material_override = SubResource("mville")
-
-[node name="mi_v265" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v265")
-material_override = SubResource("mville")
-
-[node name="mi_v266" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v266")
-material_override = SubResource("mville")
-
-[node name="mi_v268" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v268")
-material_override = SubResource("mville")
-
-[node name="mi_v299" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v299")
-material_override = SubResource("mville")
-
-[node name="mi_v300" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v300")
-material_override = SubResource("mville")
-
-[node name="mi_v333" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v333")
-material_override = SubResource("mville")
-
-[node name="mi_v334" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v334")
-material_override = SubResource("mville")
-
-[node name="mi_v364" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v364")
-material_override = SubResource("mville")
-
-[node name="mi_v365" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v365")
-material_override = SubResource("mville")
-
-[node name="mi_v395" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v395")
-material_override = SubResource("mville")
-
-[node name="mi_v396" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v396")
-material_override = SubResource("mville")
-
-[node name="mi_v422" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v422")
-material_override = SubResource("mville")
-
-[node name="mi_v423" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v423")
-material_override = SubResource("mville")
-
-[node name="mi_v454" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v454")
-material_override = SubResource("mville")
-
-[node name="mi_v455" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v455")
-material_override = SubResource("mville")
-
-[node name="mi_v489" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v489")
-material_override = SubResource("mville")
-
-[node name="mi_v490" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v490")
-material_override = SubResource("mville")
-
-[node name="mi_v518" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v518")
-material_override = SubResource("mville")
-
-[node name="mi_v521" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v521")
-material_override = SubResource("mville")
-
-[node name="mi_v522" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v522")
-material_override = SubResource("mville")
-
-[node name="mi_v523" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v523")
-material_override = SubResource("mville")
-
 [node name="mi_v545" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v545")
 material_override = SubResource("mville")
 
-[node name="mi_v546" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v546")
-material_override = SubResource("mville")
-
-[node name="mi_v547" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v547")
-material_override = SubResource("mville")
-
-[node name="mi_v548" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v548")
-material_override = SubResource("mville")
-
-[node name="mi_v549" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v549")
-material_override = SubResource("mville")
-
-[node name="mi_v550" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v550")
-material_override = SubResource("mville")
-
-[node name="mi_v551" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v551")
-material_override = SubResource("mville")
-
-[node name="mi_v552" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v552")
-material_override = SubResource("mville")
-
 [node name="mi_v575" type="MeshInstance3D" parent="Ville"]
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_mi_v575")
-material_override = SubResource("mville")
-
-[node name="mi_v577" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v577")
-material_override = SubResource("mville")
-
-[node name="mi_v579" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v579")
-material_override = SubResource("mville")
-
-[node name="mi_v581" type="MeshInstance3D" parent="Ville"]
-layers = 2
-cast_shadow = 0
-mesh = ExtResource("x_mi_v581")
 material_override = SubResource("mville")
 
 [node name="tour_A" type="MeshInstance3D" parent="Ville"]

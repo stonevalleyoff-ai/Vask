@@ -1327,6 +1327,8 @@ On y arrive par **le grand pont des Faubourgs**, tombé depuis mille ans : la M�
 
 Trois verrous se tirent depuis la place et ouvrent les portes restées fermées ailleurs : celle des Hauts quartiers et celle de la terrasse du marché. La troisième, vers la Grande Porte, n'obéit qu'au Voile.
 
+Entre la place et les Archives, **l'esplanade des lecteurs** : un kiosque, un grand livre ouvert, des mâts et des guirlandes. Pour repartir vers les Faubourgs, le pont se rejoue aussi de ce côté-ci.
+
 ### Les Archives
 
 À l'ouest de la place. C'est là que la troisième clé était rangée, et la Main Noire est déjà passée.
@@ -1371,6 +1373,7 @@ Pierre sombre, bleue ; or chaud des lanternes ; lune froide. L'or reste la coule
 - `outils/sons_ville.py` : la cloche, le tic, la lanterne, les syllabes des Oumé, les grands tuyaux et la Mémoire, calculés.
 - `outils/ville_rue.py` : tout ce qu'il faut pour un quartier d'extérieur (maisons, murs de fermeture, lanternes, routes). `outils/ville_salle.py` : tout ce qu'il faut pour un intérieur. `outils/ville_ricochet.py` : les miroirs de bronze et les cachettes de timbres.
 - La couleur du passé : la fin de `fragment` dans `shaders/ville.gdshader`, et `soir` dans `shaders/ciel_nuit.gdshader`. La couleur des lanternes d'une zone : `feu_lampe`.
+- **Le poids de l'image** : environ 300 000 triangles au plus dans la ville haute. Vues de loin, les maisons des Faubourgs sont refaites en version simple (`autour`, dans `outils/ville_rue.py`), et les ornements des murs de quartier ne se dessinent que de près.
 - Un quartier haut perché a besoin d'une autre échelle dans les deux images de lumière : `C.ech` (bas et étendue, lanternes puis ombres) dans le fichier de la zone. Sans elle, les lanternes n'éclairent plus au-dessus de quarante mètres.
 
 ```

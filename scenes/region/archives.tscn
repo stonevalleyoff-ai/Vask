@@ -133,6 +133,7 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_0_0.res" id="x_tiroirs_v-15_0_0"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_1_-1.res" id="x_tiroirs_v-15_1_-1"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_1_0.res" id="x_tiroirs_v-15_1_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_1_1.res" id="x_tiroirs_v-15_1_1"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_palier_16_17.res" id="x_tiroirs_palier_16_17"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_ouverts.res" id="x_tiroirs_ouverts"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_palier_15_17.res" id="x_tiroirs_palier_15_17"]
@@ -767,6 +768,12 @@ material_override = SubResource("mdedans")
 layers = 2
 cast_shadow = 0
 mesh = ExtResource("x_tiroirs_v-15_1_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-15_1_1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-15_1_1")
 material_override = SubResource("mdedans")
 
 [node name="tiroirs_palier_16_17" type="MeshInstance3D" parent="Ville"]

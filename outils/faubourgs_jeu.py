@@ -60,7 +60,7 @@ VO.porche_solide(co,xg,zg-28.9,y)
 C.lampe(xg,y+3.4,zg-31.6,1.25,11.,True);C.lampe(xg,y+3.0,zg-35.,.8,9.,False)
 C.bati(VO.rond(27.,24,(xg,zg)),y+20)
 # ------------------------------------------------------------------ la ville au loin, et son sol
-n=VZ.loin(T,A,lambda b:id(b) not in ids);print('au loin :',n)
+n=VZ.loin(T,A,lambda b:id(b) not in ids);json.dump([i for i,b in enumerate(A.B) if id(b) in ids],open('outils/ville_fb.json','w'));print('au loin :',n)
 g_=box(-420,-420,440,560).difference(unary_union([quartier.buffer(-.5),plan['fosse'].buffer(.3),canal.buffer(1.),plan['falaise']]))
 for i in range(4):
     for j in range(4):VZ.surface(T(f'plaine_{i}{j}'),g_.intersection(box(-420+215*i,-420+245*j,-205+215*i,-175+245*j)),sol,16.,'#454e6c',MAT)

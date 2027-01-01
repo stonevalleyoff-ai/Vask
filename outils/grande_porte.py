@@ -89,6 +89,8 @@ for k in range(210):
     else:FO.tour(m,(c,X_,UP,D_*s),0,0,[(.5*e,-.1),(.55*e,.0),(.5*e,.1),(.2*e,.05),(0,.08)],'#2c3038',MAT,14)
 for s in(-1,1):P=[B(x,y,s*1.27) for x,y in((-1.7,4.9),(1.7,4.9),(1.6,2.2),(.4,2.0),(-1.5,2.3))];m.add(P,D_*s,'#a8522c',MAT,[(0,1,2),(0,2,3),(0,3,4)],None,None,False);FO.main_noire(m,(B(0,3.5,s*1.31),X_*-s,UP,D_*s),0,0,1.25,'#14141c')
 S.C.bati([(B(x,0,z)[0],B(x,0,z)[2]) for x,z in((-lB,-.9),(lB,-.9),(lB,.9),(-lB,.9))],yB+HBA,True)
+for s_,f_ in((3.5,1.),(9.,.8)):                                                                        # de l'autre côté, deux de leurs lampes
+    q=np.array(av.interpolate(sB+s_).coords[0])+xB*(2.6 if s_<5 else -2.4);q=V(q[0],sol1(*q),q[1]);d_=D_;[FO.tube(m,[q+VM.axes(a_)[0]*.45,q+UP*1.9],.03,'#5b6470',NU,5) for a_ in(0,2.1,4.2)];FO.bloc(m,q+UP*2.0,(np.cross(UP,d_),UP,d_),(.26,.18,.14),'#2c3550',MAT,.02);FO.disque(m,(q+UP*2.0+d_*.15,np.cross(UP,d_),UP,d_),0,0,.13,'#fff0c8',LUEUR,12,.02);C.lampe(*(q+UP*2.1+d_*.8),f_,11.,True)
 # ------------------------------------------------------------------ le toit du veilleur : il rangeait ses lanternes de rechange ici
 yG=bG['sol']+bG['H'];m=T('veilleur');cV_=V(bG['c'][0],yG,bG['c'][1]);rv=np.random.default_rng(3);iG=Polygon(VB.ferme(bG['p'].buffer(-1.5)) if bG['p'].buffer(-1.5).area>4 else bG['P']);dans=lambda x,z:iG.contains(Point(cV_[0]+x,cV_[2]+z))
 for f,x,z,l in((VM.lunette,-2.6,-2.2,.6),(VM.table,2.4,1.6,.3),(VM.banc,2.4,3.1,PI),(VM.jarres,-3.2,1.8,.2),(VM.coussins,-1.2,2.6,.8),(VM.caisses,3.6,-2.4,1.2)):dans(x,z) and f(m,co,cV_+V(x,0,z),l,rv)
@@ -100,7 +102,7 @@ C.lampe(*(cV_+V(.6,1.4,-2.2)),1.3,9.,True);C.lampe(*(cV_+V(1.5,1.6,2.)),.8,7.,Tr
 m=T('marches_rue');sM0,sM1=av.project(Point(122,-127)),av.length-1.
 for k in range(int((sM1-sM0)/1.25)):
     s_=sM0+k*1.25;p=np.array(av.interpolate(s_).coords[0]);q=np.array(av.interpolate(min(av.length,s_+.4)).coords[0]);d=(q-p)/max(1e-6,np.hypot(*(q-p)));x=np.array([-d[1],d[0]]);l=LineString([p-x*9,p+x*9]).difference(S.bloc.buffer(.25));sg=min(getattr(l,'geoms',[l]),key=lambda g_:g_.distance(Point(*p)));e_0,e_1=np.array(sg.coords[0]),np.array(sg.coords[-1]);c=(e_0+e_1)/2;n_=max(1,int(sg.length/2.4))
-    for i in range(n_):u=e_0+(e_1-e_0)*(i+.5)/n_;FO.bloc(m,V(u[0],sol1(*u)+.02,u[1]),(V(x[0],0,x[1]),UP,V(d[0],0,d[1])),(sg.length/n_/2-.03,.10,.26),['#9a9cb0','#8b8ea2','#a7a9bc'][(i+k)%3],PIERRE,.04)
+    for i in range(n_):u=e_0+(e_1-e_0)*(i+.5)/n_;FO.bloc(m,V(u[0],sol1(*u)-.16,u[1]),(V(x[0],0,x[1]),UP,V(d[0],0,d[1])),(sg.length/n_/2-.02,.24,.34),['#9a9cb0','#8b8ea2','#a7a9bc'][(i+k)%3],PIERRE,.04)
 # ------------------------------------------------------------------ les murs, les portes, le sol
 QG=(47.,-38.5);BAR=S.fermer(5.4,[(QG[0],QG[1],13.),(PO[0],PO[1],12.)]);oG=[b for b in BAR if d2(b[0],QG)<13];print('portes :',[(P_(b[0]),round(b[3],1)) for b in oG])
 region=S.aire.buffer(12.,join_style=2).difference(shapely.Polygon([c_(x,z) for x,z in((-60,-.55),(60,-.55),(60,-40),(-60,-40))]));S.paver(region,percees=unary_union([Polygon(b['I']) for b in DED.values()]))

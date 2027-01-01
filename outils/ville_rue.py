@@ -11,7 +11,7 @@ teinte=lambda p:CS[int(abs(math.sin(math.floor(p[0]/9)*12.9+math.floor(p[1]/9)*7
 class Quartier:
     def __init__(s,zone,anneau,dedans,cadre,autour=16.,lisiere=26.,sans=lambda b:False):
         """anneau : les coins du quartier, au milieu des îlots ; dedans(b) : d'autres maisons solides ; autour : jusqu'où les maisons sont solides ; lisiere : jusqu'où elles sont dessinées de près"""
-        s.zone=zone;s.T=VZ.Tas();s.plan=VZ.plan();s.A=VB.Ville(s.plan);s.otees=[b for b in s.A.B if sans(b)];s.A.B=[b for b in s.A.B if not sans(b)];s.aire=Polygon(anneau);s.coll=[];s.co=[];s.portee={};s.pris=[];s.lanternes=[];s.LAMPES=[]
+        s.zone=zone;s.T=VZ.Tas();s.plan=VZ.plan();s.A=VB.Ville(s.plan);[b.__setitem__('no',i) for i,b in enumerate(s.A.B)];s.otees=[b for b in s.A.B if sans(b)];s.A.B=[b for b in s.A.B if not sans(b)];s.aire=Polygon(anneau);s.coll=[];s.co=[];s.portee={};s.pris=[];s.lanternes=[];s.LAMPES=[]
         s.maisons=[b for b in s.A.B if b['p'].distance(s.aire)<autour and not b['fb'] or dedans(b)];k={id(b) for b in s.maisons};s.voisines=[b for b in s.A.B if id(b) not in k and not b['fb'] and b['p'].distance(s.aire)<lisiere];s.ids=k|{id(b) for b in s.voisines+s.otees};s.C=VZ.Cartes(*cadre,sol);s.BA=s.maisons+s.voisines;s.bat=STRtree([b['p'] for b in s.BA]);s.tous=STRtree([b['p'].buffer(-.4) for b in s.BA]);s.bloc=unary_union([b['p'] for b in s.BA]);s.lamp=[];s.kios=[];s.x0,s.z0=cadre[0],cadre[1]
         s.arcs=[]
     def coin(s,p,pas=42):return f'{int((p[0]-s.x0)//pas)}_{int((p[2]-s.z0)//pas)}'
@@ -90,7 +90,7 @@ class Quartier:
         print(len(s.lanternes),'lanternes')
     def fermer(s,h=5.2,portes=()):
         """le mur du quartier : il barre chaque rue qui en sort. portes : les endroits qui restent ouverts (x, z, rayon). Rend le milieu de chaque barrage"""
-        R=list(s.aire.exterior.coords);m=s.T('murs_quartier');out=[]
+        R=list(s.aire.exterior.coords);out=[]
         for a,b in zip(R[:-1],R[1:]):
             l=LineString([a,b]).difference(s.bloc)
             for g in getattr(l,'geoms',[l]):
@@ -101,11 +101,11 @@ class Quartier:
                 if any(d2(mil,o[:2])<o[2] for o in portes):out.append((mil,d,n,L));continue
                 N3=V(n[0],0,n[1]);D3=V(d[0],0,d[1])
                 for j in range(k):
-                    u,v=p+(q-p)*j/k,p+(q-p)*(j+1)/k;c=(u+v)/2;y=min(sol1(*u),sol1(*v),sol1(*c));w=L/k/2;FO.bloc(m,V(c[0],y+h/2-.4,c[1]),(D3,UP,N3),(w,h/2+.4,.42),'#5b6888',PIERRE,.04);FO.bloc(m,V(c[0],y+h+.12,c[1]),(D3,UP,N3),(w+.04,.16,.60),'#9a9cb0',PIERRE,.05);VM.cube(s.co,V(c[0],y+h/2+1.,c[1]),D3,N3,(w,h/2+1.6,.42))
+                    u,v=p+(q-p)*j/k,p+(q-p)*(j+1)/k;c=(u+v)/2;y=min(sol1(*u),sol1(*v),sol1(*c));w=L/k/2;ou=s.coin((c[0],0,c[1]),84);m=s.T('mursq_'+ou);mo=s.T('mursd_'+ou);s.portee['mursd_'+ou]=(0,95);FO.bloc(m,V(c[0],y+h/2-.4,c[1]),(D3,UP,N3),(w,h/2+.4,.42),'#5b6888',PIERRE,.04);FO.bloc(m,V(c[0],y+h+.12,c[1]),(D3,UP,N3),(w+.04,.16,.60),'#9a9cb0',PIERRE,.05);VM.cube(s.co,V(c[0],y+h/2+1.,c[1]),D3,N3,(w,h/2+1.6,.42))
                     for e in(-1,1):
                         R_=(V(c[0],y+2.3,c[1])+N3*e*.42,D3*e,UP,N3*e);r=min(1.7,w-.25)
-                        if r>.8:FO.anneau(m,R_,0,0,r-.18,r,.12,'#9a9cb0',PIERRE,24);FO.disque(m,R_,0,0,r-.18,'#2e3a5c',MAT,24,.03);FO.anneau(m,R_,0,0,r*.5,r*.56,.05,OR,NU,20);[FO.plaque(m,FO.dep(R_,math.cos(t)*r*.7,math.sin(t)*r*.7,.04,t),0,0,r*.13,.035,OR,NU,.0) for t in np.arange(8)*PI/4]
-                    if j%2==0:p_=V(c[0],y+h+.9,c[1]);FO.tour(m,H(p_-UP*.65),0,0,[(.24,0),(.16,.12),(.12,.3)],'#9a9cb0',PIERRE,8);VZ.lanterne(m,None,p_,None,.9);s.C.lampe(*p_,.8,10.,True)
+                        if r>.8:FO.anneau(mo,R_,0,0,r-.18,r,.12,'#9a9cb0',PIERRE,24);FO.disque(mo,R_,0,0,r-.18,'#2e3a5c',MAT,24,.03);FO.anneau(mo,R_,0,0,r*.5,r*.56,.05,OR,NU,20);[FO.plaque(mo,FO.dep(R_,math.cos(t)*r*.7,math.sin(t)*r*.7,.04,t),0,0,r*.13,.035,OR,NU,.0) for t in np.arange(8)*PI/4]
+                    if j%2==0:p_=V(c[0],y+h+.9,c[1]);FO.tour(mo,H(p_-UP*.65),0,0,[(.24,0),(.16,.12),(.12,.3)],'#9a9cb0',PIERRE,8);VZ.lanterne(m,None,p_,None,.9);s.C.lampe(*p_,.8,10.,True)
                 out.append((mil,d,n,L));P=[p-n*.42,q-n*.42,q+n*.42,p+n*.42];s.C.bati(P,sol1(*mil)+h)
         return out
     def paver(s,region,pas=3.5,tuile=56,percees=None):
@@ -146,15 +146,21 @@ class Quartier:
             while c[-1]!=a:c.append(pr[c[-1]])
             out+=c[::-1][:-1]
         p=np.array([G[i] for i in out+[N[-1]]]);k=np.ones(7)/7;p=np.stack([np.convolve(np.r_[[p[0,i]]*3,p[:,i],[p[-1,i]]*3],k,'valid') for i in(0,1)],1);return p[::4].tolist()+[p[-1].tolist()]
-    def autour(s,voir=('mi','loin','monument','plaine','sol','tour','rosaces','pont','quais','ravin'),sans=(),region=None):
+    def autour(s,voir=('mi','loin','monument','plaine','sol','tour','rosaces','pont','quais','ravin'),sans=(),region=None,pres=70.):
         """le reste de la ville : ce que les Faubourgs ont déjà fabriqué, sauf les morceaux où se trouvent nos maisons, refaits sans elles"""
-        t=open('scenes/region/faubourgs.tscn').read();D={};tu={f"loin_{int((b['c'][0]+500)//80)}_{int((b['c'][1]+500)//80)}" for b in s.BA};n=0
+        import json
+        t=open('scenes/region/faubourgs.tscn').read();D={};tuile=lambda b:f"loin_{int((b['c'][0]+500)//80)}_{int((b['c'][1]+500)//80)}";tu={tuile(b) for b in s.BA+s.otees};n=0;fb=set(json.load(open('outils/ville_fb.json')));IL={};refaire=[]
+        for b in s.A.B+s.otees:
+            if b['no'] in fb:IL.setdefault(b['ilot'],[]).append(b)
+        # les maisons des Faubourgs : telles quelles si elles sont proches et qu'aucune n'est à nous ; sinon, en version lointaine
+        entier={i for i,L in IL.items() if all(id(b) not in s.ids for b in L) and min(b['p'].distance(s.aire) for b in L)<pres};refaire+=[b for i,L in IL.items() if i not in entier for b in L if id(b) not in s.ids]
         for q in re.finditer(r'\[node name="([^"]+)" type="MeshInstance3D" parent="Ville"\]',t):
-            k=q[1]
-            if k.split('_')[0] in voir and k not in tu and k not in sans and k not in s.T and not(k.startswith('plaine') and region is not None):D[k]=f'res://scenes/region/faubourgs/{k}.res'
+            k=q[1];f=k.split('_')[0]
+            if f=='mi' and int(k[3:].strip('v')) not in entier:continue
+            if f in voir and k not in tu and k not in sans and k not in s.T and not(k.startswith('plaine') and region is not None):D[k]=f'res://scenes/region/faubourgs/{k}.res'
         for b in s.A.B:
-            k=f"loin_{int((b['c'][0]+500)//80)}_{int((b['c'][1]+500)//80)}"
-            if k in tu and id(b) not in s.ids and not b['fb'] and 'mi_v'+str(b['ilot']) not in D:VZ.loin.__wrapped__ if False else s._loin(b,k);n+=1
+            if b['no'] not in fb and tuile(b) in tu and id(b) not in s.ids:s._loin(b,tuile(b));n+=1
+        for b in refaire:s._loin(b,'f'+tuile(b));n+=1
         if region is not None:                                                    # la plaine : partout où il n'y a pas nos rues
             g_=box(-420,-420,440,560).difference(unary_union([region.buffer(-.3),s.plan['fosse'].buffer(.3),s.plan['falaise'],VP.FAUBOURGS.buffer(8.),LineString(VP.CANAL).buffer(VP.CANAL_L+1.)]))
             for i in range(4):

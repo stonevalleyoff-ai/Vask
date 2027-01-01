@@ -39,17 +39,19 @@ for k,(u,v) in enumerate(((-9.,-12.9),(6.,-12.9),(13.9,-5.),(13.9,2.6))):       
     l=0. if k<2 else -PI/2;x,z=VM.axes(l);p=L(u,YG,v);FO.bloc(m,p+UP*.5,(x,UP,z),(.07,.5,.07),BOIS,MAT,.01);FO.bloc(m,p+UP*1.05,(x,FO.unit(UP+z*.0-z*.45),FO.unit(z+UP*.45)),(.38,.03,.26),BOI3,MAT,.01);VM.cube(co,p+UP*.5,x,z,(.3,.5,.25))
 # ------------------------------------------------------------------ le puits du catalogue : des tiroirs, des tiroirs, des tiroirs
 def tiroirs(m,R,l,y0,y1,r,w=.98,h=.62):
-    nx=max(1,int(2*l/w));w=2*l/nx;ny=int((y1-y0)/h);h=(y1-y0)/ny;VB.quad(m,*[R[0]+R[1]*x+UP*y+R[3]*.02 for x,y in((-l,y0),(l,y0),(l,y1),(-l,y1))],R[3],BOI2,MAT)
+    nx=max(1,int(2*l/w));w=2*l/nx;ny=max(1,int((y1-y0)/h));h=(y1-y0)/ny;VB.quad(m,*[R[0]+R[1]*x+UP*y+R[3]*.02 for x,y in((-l,y0),(l,y0),(l,y1),(-l,y1))],R[3],BOI2,MAT)
     for i in range(nx):
         for j in range(ny):
             x,y=-l+w*(i+.5),y0+h*(j+.5);s=.03+(.34 if r.random()<.05 else 0.);p=R[0]+R[1]*x+UP*y;c=[BOIS,'#714530','#84543a','#6a4434'][int(r.integers(4))];FO.bloc(m,p+R[3]*(s/2+.02),(R[1],UP,R[3]),(w/2-.035,h/2-.03,s/2),c,MAT,.0);FO.plaque(m,(p+R[3]*(s+.03),R[1],UP,R[3]),0,.07,.16,.10,'#d8c8a4',MAT,.0);FO.plaque(m,(p+R[3]*(s+.035),R[1],UP,R[3]),0,-.10,.09,.035,OR,NU,.0)
             if s>.1:VB.quad(m,*[p+R[1]*a+UP*(h/2-.05)+R[3]*b for a,b in((-w/2+.06,.03),(w/2-.06,.03),(w/2-.06,s),(-w/2+.06,s))],UP,'#e0d4b8',MAT)
-rt=np.random.default_rng(12);trous=[ap(-15.6,-6.5,-15.6,-3.5),ap(-24.6,-12,-21.4,-12),ap(-27.5,-8.2,-27.5,-5.2)]
+rt=np.random.default_rng(12)
+PO_={('v',-15.6):(-6.3,-3.7,YG,YG+3.4),('u',-12.):(-24.4,-21.6,HB,HB+3.2),('v',-27.5):(-8.,-5.4,10.6,13.5)}                      # les portes, dans chaque mur : de, à, bas, haut
 for (a0,a1,fix,ax,nn) in((-27.5,-15.6,-12.,'u',Z1),(-27.5,-15.6,0.,'u',-Z1),(-12.,0.,-27.5,'v',X1),(-12.,0.,-15.6,'v',-X1)):
-    k=4
-    for i in range(k):
-        b0,b1=a0+(a1-a0)*i/k,a0+(a1-a0)*(i+1)/k;c=(b0+b1)/2;p=(c,fix) if ax=='u' else (fix,c);W=(b0,fix,b1,fix) if ax=='u' else (fix,b0,fix,b1);tr_=[t for t in range(3) if trous[t].intersects(ap(*W).buffer(-.12)) and trous[t].intersection(ap(*W).buffer(-.11)).area>.002];bandes=[(HB+.1,14.-.1)]
-        for t in tr_:lo,hi=[(YG,YG+3.5),(HB,HB+3.3),(10.6,13.5)][t];bandes=[z for a_,b_ in bandes for z in((a_,min(b_,lo)),(max(a_,hi),b_)) if z[1]-z[0]>.3]
+    po=PO_.get((ax,fix));B_=[a0,a1]+([po[0],po[1]] if po else [])
+    for q in np.linspace(a0,a1,5)[1:-1]:all(abs(q-w)>1.2 for w in B_) and not(po and po[0]<q<po[1]) and B_.append(float(q))
+    B_=sorted(B_)
+    for i,(b0,b1) in enumerate(zip(B_[:-1],B_[1:])):
+        c=(b0+b1)/2;p=(c,fix) if ax=='u' else (fix,c);bandes=[(HB+.1,14.-.1)] if not(po and po[0]-.01<b0 and b1<po[1]+.01) else [z for z in((HB+.1,po[2]-.02),(po[3]+.02,13.9)) if z[1]-z[0]>.7]
         for a_,b_ in bandes:
             c_=(a_+b_)/2
             for lo,hi in([(a_,c_),(c_,b_)] if b_-a_>8 else [(a_,b_)]):tiroirs(T(f'tiroirs_{ax}{int(fix)}_{i//2}_{int(lo)//8}'),(L(p[0],0,p[1]),np.cross(UP,nn),UP,nn),(b1-b0)/2-.02,lo,hi,rt)

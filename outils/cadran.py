@@ -67,7 +67,9 @@ for a,b in zip(r[:-1],r[1:]):
     if min(abs(a[0]),abs(b[0]))<5.6 or a[0]*b[0]<0:continue
     S.garde(m,V(a[0],sol1(a[0],a[1]-1.),a[1]),V(b[0],sol1(b[0],b[1]-1.),b[1]))
 for s in(-1,1):FO.bloc(m,V(s*5.4,9+2.2,ZN-1.),(X1,UP,Z1),(.9,2.4,.9),'#5b6888',PIERRE,.08);VM.cube(co,V(s*5.4,11.2,ZN-1.),X1,Z1,(.9,2.4,.9));VZ.lanterne(m,None,V(s*5.4,14.4,ZN-1.),None,1.3);C.lampe(s*5.4,14.4,ZN-1.,1.2,13.,True);S.garde(m,V(s*4.4,9.,ZN+.6),V(s*4.4,9.,ZN-1.))
-VM.cube(co,V(0,11.5,ZN+.9),X1,Z1,(4.6,3.,.2))
+mq=T('present_quai');cq=[];VM.cube(cq,V(0,11.5,ZN+.9),X1,Z1,(4.6,3.,.2));Q=VB.triangles(cq);T('present_quai_solide').add(Q,UP,'#ffffff',0,np.arange(len(Q)).reshape(-1,3),None,None,False)       # aujourd'hui : une corde, et le vide
+for x in(-4.,-1.4,1.3,4.):FO.tour(mq,H(V(x,8.9,ZN+.5)),0,0,[(.16,0),(.16,.1),(.06,.16),(.05,1.05),(.09,1.1),(0,1.16)],'#5b6470',NU,8)
+for a,b in((-4.,-1.4),(-1.4,1.3),(1.3,4.)):FO.tube(mq,[V(a+(b-a)*t,9.9-.34*math.sin(PI*t),ZN+.5) for t in np.linspace(0,1,8)],.045,'#a8322e',MAT,5)
 # ------------------------------------------------------------------ la barricade de la Main Noire, en travers de l'avenue
 ZB=52.;m=T('barricade');lb=LineString([(-22,ZB),(22,ZB)]).difference(S.bloc);seg=min(getattr(lb,'geoms',[lb]),key=lambda g:g.distance(Point(0,ZB)));xa,xb=seg.coords[0][0]-.4,seg.coords[-1][0]+.4;yb=sol1(0,ZB);HBA=5.0;print('barricade :',round(xa,1),round(xb,1),'sol',round(yb,1));g=np.random.default_rng(77);BUT=['#2c3550','#c9bda0','#a8522c','#3a4560','#7a5a42']
 VM.cube(co,V((xa+xb)/2,yb+HBA/2-.5,ZB),X1,Z1,((xb-xa)/2,HBA/2+.5,.9))
@@ -86,4 +88,32 @@ for x,z,l in((xa+1.5,ZB+9,.3),(xb-1.6,ZB+14,2.6),(xa+1.4,ZB-10,.2)):            
 PJ=(53.5,.5);PG=(46.,-39.);BAR=S.fermer(5.4,[(PJ[0],PJ[1],13.),(PG[0],PG[1],13.)]);oJ=[b for b in BAR if d2(b[0],PJ)<13];oG=[b for b in BAR if d2(b[0],PG)<13];print('portes :',[(P_(b[0]),round(b[3],1)) for b in oJ],[(P_(b[0]),round(b[3],1)) for b in oG])
 ruelles=S.aire.buffer(12.,join_style=2);qn=Polygon([(x,float(VP.ravin(x))-VP.RL) for x in np.linspace(-240,140,90)]+[(140,-120),(-240,-120)]);region=ruelles.intersection(qn).difference(shapely.box(u0,v0,u1,v1));S.paver(region,percees=unary_union([Polygon(b['I']) for b in DED.values()]) if DED else None)
 OB=[(DI[0],DI[1],21.5),(0,-34,15.),(-15.5,-33,6.),(15.5,-33,6.),((u0+u1)/2,(v0+v1)/2,11.),(ARC[0]-5.5,fA[1]+1,4.2),(ARC[0]+5.5,fA[1]+1,4.2)];R1=S.route([(0,ZN-5),(0,40)],obst=OB);R2=S.route([(-22,-8),(ARC[0],ARC[1]+24.)],obst=OB);S.libre=[((0,z),8.) for z in(28,36,44)]+[(tuple(p),2.6) for r_ in(R1,R2) for p in r_[::2]]+[((0,z),6.) for z in range(40,66,4)];[S.ligne(r_) for r_ in(R1,R2)];print('routes',[round(LineString(r_).length) for r_ in(R1,R2)]);S.rosace(-70.,20.,12.)
+# ------------------------------------------------------------------ l'esplanade des lecteurs : on sortait des Archives avec son livre, et on ne rentrait plus
+KI=(-87.,9.);yK=sol1(*KI);m=T('kiosque');gk=np.random.default_rng(23);ch=LineString(R2);ok=lambda x,z,e=1.6:S.bloc.distance(Point(x,z))>e+1. and ch.distance(Point(x,z))>e+1.3 and not(TER[0]-e-1<x<TER[1]+e+1 and TER[2]-e-4<z<TER[3]+e+1)
+pK=lambda r,a,y=0.:V(KI[0]+r*math.cos(a),yK+y,KI[1]+r*math.sin(a))
+FO.tour(m,H(V(KI[0],yK,KI[1])),0,0,[(5.6,0),(5.6,.18),(5.1,.2),(5.1,.38),(4.7,.4),(0,.41)],'#8b8ea2',PIERRE,32);co.append(('m',VO.rond(5.0,20,KI),yK,.40,((1,0),(1,.99),(0,1))));FO.tour(m,H(V(KI[0],yK+.42,KI[1])),0,0,[(3.6,0),(3.45,.006)],OR,NU,32)
+for k in range(8):
+    a=k*PI/4+PI/8;p=pK(4.5,a,.4);FO.tour(m,H(p),0,0,[(.26,0),(.26,.14),(.15,.3),(.12,2.9),(.24,3.2),(.26,3.4)],'#9a9cb0',PIERRE,10);VM.cube(co,p+UP*1.7,X1,Z1,(.15,1.7,.15))
+    if k not in(1,5):a2=a+PI/4;q=pK(4.5,a2,.4);FO.tube(m,[p+UP*.95,q+UP*.95],.05,OR,NU,5,False);[FO.tube(m,[p+(q-p)*t,p+(q-p)*t+UP*.93],.03,'#9a9cb0',PIERRE,4) for t in(.25,.5,.75)];co.append([p,q,q+UP*1.,p+UP*1.])
+    VZ.lanterne(m,None,pK(4.5,a+PI/8,3.3),None,.8)
+VO.coupole(m,KI,yK+3.8,5.1,2.6,'#2c5f6a',24,8);FO.tour(m,H(V(KI[0],yK+3.7,KI[1])),0,0,[(0,0),(5.0,.0),(5.3,.05),(5.3,.25),(5.0,.3)],'#9a9cb0',PIERRE,24);C.lampe(KI[0],yK+3.3,KI[1],1.5,14.,True)
+pL=V(KI[0],yK+.4,KI[1]);FO.tour(m,H(pL),0,0,[(.5,0),(.5,.12),(.2,.25),(.16,.8),(.34,1.)],'#7c4c34',MAT,12);VM.cube(co,pL+UP*.5,X1,Z1,(.35,.5,.35))                                # un pupitre, et un livre grand ouvert
+for s_ in(-1,1):q=pL+UP*1.06;VB.quad(m,q-Z1*.62,q+Z1*.62,q+X1*s_*.8+Z1*.62+UP*.22,q+X1*s_*.8-Z1*.62+UP*.22,UP,'#efe6d2',MAT);[VB.quad(m,q+X1*s_*(.14+0)+Z1*(-.46+.15*j)+UP*.055,q+X1*s_*.14+Z1*(-.42+.15*j)+UP*.055,q+X1*s_*(.66-.1*(j%3))+Z1*(-.42+.15*j)+UP*(.20-.03*(j%3)),q+X1*s_*(.66-.1*(j%3))+Z1*(-.46+.15*j)+UP*(.20-.03*(j%3)),UP,'#8a6a5a',MAT) for j in range(6)]
+MATS=[]
+for k in range(12):                                                                                    # des mâts et des guirlandes, du kiosque jusqu'aux bords de l'esplanade
+    a=k*PI/6+.2;r=15.5 if k%2 else 11.;x,z=KI[0]+r*math.cos(a),KI[1]+r*math.sin(a)*.85
+    if not ok(x,z,.4):MATS.append(None);continue
+    p=V(x,sol1(x,z),z);FO.tour(m,H(p),0,0,[(.22,0),(.22,.2),(.07,.4),(.05,4.4),(.12,4.5),(0,4.7)],'#4c5878',PIERRE,8);VM.cube(co,p+UP*2.2,X1,Z1,(.09,2.2,.09));MATS.append(p+UP*4.4)
+for k,p in enumerate(MATS):
+    if p is None:continue
+    VM.guirlande(m,pK(4.9,math.atan2(p[2]-KI[1],p[0]-KI[0]),3.9),p,gk);q=MATS[(k+1)%12];q is not None and VM.guirlande(m,p,q,gk);C.lampe(p[0],p[1]-.8,p[2],.55,9.,True)
+POSES=[(KI[0],KI[1],6.6)]+[(p[0],p[2],.6) for p in MATS if p is not None];nE=0
+for essai in range(900):
+    x,z=gk.uniform(-142,-50),gk.uniform(-26,40)
+    if not ok(x,z,1.) or d2((x,z),DI)<34 or any(math.hypot(x-a,z-b)<c+1.9 for a,b,c in POSES):continue
+    p=V(x,sol1(x,z),z);f=[VM.arbre,VM.potager,VM.banc,VM.arbre,VM.table,VM.potager,VM.etal,VM.charrette,VM.arbre,VM.banc][nE%10];l=math.atan2(KI[0]-x,KI[1]-z)+(0 if f in(VM.banc,VM.table,VM.etal) else gk.uniform(0,3));f(S.de_pres(p,72),co,p,l,gk);POSES.append((x,z,1.1));nE+=1
+    if nE%5==0:S.lanternes.append((V(x+1.7,sol1(x+1.7,z)+3.5,z),None,sol1(x+1.7,z),None))
+    if nE>=64:break
+print('esplanade :',nE,'meubles,',sum(p is not None for p in MATS),'mâts')
+for sx,sz in((-108.,-2.),(-64.,-1.)):ok(sx,sz,1.2) and VM.statue(m,co,V(sx,sol1(sx,sz),sz),math.atan2(KI[0]-sx,KI[1]-sz),gk)
 exec(open('outils/cadran_jeu.py').read())

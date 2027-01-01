@@ -158,3 +158,16 @@ func _gonfler(r: float) -> void:
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("souvenir", Vector4.ZERO)
+
+
+## La troisième clé : Maar n'attendait que celle-là.
+func _pris(o: Objet) -> void:
+	super(o)
+	if String(o.name) != "CleCoeur3":
+		return
+	for l in [[6.5, "Maar : « Trois. C'est la bonne. Enfin, c'est la dernière. »", 4.2], [4.8, "Maar : « La Grande Porte est tout en haut de la ville. Ne t'attarde pas, Soren. Il n'y a rien à voir. »", 5.4]]:
+		await get_tree().create_timer(l[0]).timeout
+		if not is_inside_tree():
+			return
+		Sons.jouer("scan", -14.0, 0.6)
+		hud.dire(l[1], l[2])

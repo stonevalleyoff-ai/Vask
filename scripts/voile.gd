@@ -1033,15 +1033,39 @@ func _laisser() -> void:
 	v.name = "LeVoile"
 	v.genre = Objet.Genre.VOILE
 	v.texte = "Le Voile. Sous lui, on ne te voit plus, tant que tu te tais. Il sent un peu le lieutenant. Il servira le jour où il faudra entrer chez la Main Noire sans frapper."
-	var d := _plat(global_position - c)
-	d = d.normalized() if d.length() > 0.5 else Vector3.RIGHT
-	for e in [[o, c + d * 2.0], [v, c + d.cross(Vector3.UP) * 1.9]]:
+	var places := _places(c)
+	for e in [[o, places[0]], [v, places[1]]]:
 		if String(e[0].name) in _region._pris_noms:
 			e[0].free()
 			continue
 		_region.get_node("Objets").add_child(e[0])
 		e[0].global_position = _sol(e[1]) + Vector3(0, 0.1, 0)
 		e[0].pris.connect(_region._pris)
+
+
+## Deux endroits dégagés près de lui : ni sur le moyeu, ni sous une aiguille.
+func _places(c: Vector3) -> Array:
+	var l := []
+	for r in [2.2, 3.4, 5.0, 7.0, 9.0]:
+		for i in 12:
+			var p := _sol(c + Vector3(cos(TAU * i / 12.0), 0, sin(TAU * i / 12.0)) * r)
+			var q := to_local(p)
+			var loin := Vector2(q.x, q.z).length()
+			if loin < 4.0 or loin > 16.0 or _pres_aiguille(q):
+				continue
+			if l.is_empty() or (l[0] as Vector3).distance_to(p) > 1.9:
+				l.append(p)
+			if l.size() == 2:
+				return l
+	return [_sol(global_position + Vector3(0, 0, 9.0)), _sol(global_position + Vector3(2.5, 0, 9.0))]
+
+
+func _pres_aiguille(p: Vector3) -> bool:
+	for i in 2:
+		var d := Vector2(p.x, p.z).rotated(-_angles[i])
+		if d.x > -4.0 and d.x < LONG[i] + 1.0 and absf(d.y) < LARGE[i] + 1.1:
+			return true
+	return false
 
 
 func _exit_tree() -> void:
