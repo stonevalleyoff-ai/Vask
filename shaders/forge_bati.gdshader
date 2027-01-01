@@ -6,6 +6,7 @@ render_mode unshaded, shadows_disabled;
 #include "res://shaders/roche.gdshaderinc"
 uniform bool mobile = false;
 uniform float braise_y = -36.0;
+uniform float chauffe = 0.0;          // 1 : le métal sort du four
 varying vec3 pm;
 varying vec3 nm;
 varying vec3 pl;
@@ -101,6 +102,12 @@ void fragment() {
 			c += fond * vec3(0.85, 0.27, 0.07) * smoothstep(0.18, 0.24, -r + (t1 - 0.5) * 0.3) * (0.25 + 0.75 * min(force, 1.0));
 		}
 		c = mix(vec3(dot(c, vec3(0.30, 0.55, 0.15))), c, 0.88);
+		if (chauffe > 0.0) {
+			float ch = tache(uv * 1.7 + 4.0) * 0.5 + chauffe * 1.25 - 0.62;
+			c = mix(c, vec3(0.70, 0.105, 0.040), smoothstep(0.02, 0.06, ch));
+			c = mix(c, vec3(0.985, 0.365, 0.060), smoothstep(0.25, 0.29, ch));
+			c = mix(c, vec3(1.0, 0.775, 0.330), smoothstep(0.92, 0.96, ch));
+		}
 		vec3 vl = lueur.xyz - pm;
 		float dl = length(vl);
 		float al = max(0.0, 1.0 - dl / 11.0);

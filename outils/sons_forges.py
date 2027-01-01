@@ -24,3 +24,19 @@ ecrire('marteau_loin',x*np.clip((3.2-t)/.6,0,1),.6)
 t=np.arange(int(5.6*S))/S;a=np.clip(t/1.7,0,1)*np.clip((2.0-t)/.3,0,1);z=np.clip((t-2.5)/.35,0,1)*np.exp(-np.maximum(t-2.8,0)/.95);n=R.normal(size=len(t))
 g=np.abs(np.sin(np.pi*np.cumsum(17+5*np.sin(t*1.9))/S))**4
 x=fi(n,110,330)*a*(.5+1.2*g)+fi(n,45,150)*z*3.4*(.7+.5*g)+fi(n,260,700)*z*.35;ecrire('couveuse',x*np.clip((5.6-t)/.8,0,1),.62)
+# les braisins : un cri de pierre qui frotte, une boule qui roule, un choc, et la carapace qui éclate
+t=np.arange(int(.55*S))/S;f=420-260*t+60*np.sin(2*np.pi*23*t);x=np.sign(np.sin(2*np.pi*np.cumsum(f)/S))*.35+fi(R.normal(size=len(t)),700,2600)*(.6+.6*np.sin(2*np.pi*31*t));ecrire('braisin_cri',fi(x,250,3200)*np.minimum(t/.03,1)*np.clip((.55-t)/.2,0,1)**1.3,.5)
+n=int(1.2*S);t=np.arange(n)/S;x=fi(R.normal(size=n),70,500)
+for i in range(30):k=int((i/30+.008*R.normal())%1*(n-900));x[k:k+900]+=fi(R.normal(size=900),150,1400)*np.exp(-np.arange(900)/S/.006)*R.uniform(1.,2.2)
+b=int(.1*S);r=np.linspace(0,1,b);x[:b]=x[:b]*r+x[-b:]*(1-r);ecrire('braisin_roule',x[:-b],.5)
+t=np.arange(int(.5*S))/S;ecrire('braisin_choc',fi(R.normal(size=len(t)),80,900)*np.exp(-t/.05)*1.5+np.sin(2*np.pi*(95*t+4*np.exp(-t/.03)))*np.exp(-t/.10),.65)
+t=np.arange(int(.9*S))/S;x=fi(R.normal(size=len(t)),200,3800)*np.exp(-t/.07)*1.4+np.sin(2*np.pi*(60*t+8*np.exp(-t/.04)))*np.exp(-t/.16)
+for i in range(16):k=int(R.uniform(.05,.7)*S);l=int(.03*S);x[k:k+l]+=fi(R.normal(size=l),900,4200)*np.exp(-np.arange(l)/S/.006)*R.uniform(.3,1.)*(1-k/S)
+ecrire('braisin_eclate',x,.65)
+# la Couveuse appelle, très grave, puis elle plonge
+t=np.arange(int(4.2*S))/S;f=46+22*np.exp(-((t-1.3)/.6)**2)-5*t/4;ph=2*np.pi*np.cumsum(f)/S;x=sum(np.sin(k*ph+.4*k)/k**.75*(1+.5*np.sin(2*np.pi*(6+k*.3)*t)) for k in range(1,14))+fi(R.normal(size=len(t)),90,420)*2.2
+for de,g_ in((.35,.4),(.9,.25)):k=int(de*S);y=np.zeros_like(x);y[k:]=x[:-k];x=x+g_*fi(y,420)
+ecrire('couveuse_cri',x*np.minimum(t/.5,1)*np.clip((4.2-t)/1.6,0,1)**1.2,.78)
+t=np.arange(int(3.6*S))/S;x=fi(R.normal(size=len(t)),120)*6*np.exp(-t/.7)+fi(R.normal(size=len(t)),150,900)*(np.exp(-((t-.5)/.45)**2)+.35*np.exp(-t/1.1))
+for i in range(38):k=int(R.uniform(.4,3.2)*S);l=int(R.uniform(.05,.16)*S);u=np.arange(l)/S;f0=R.uniform(60,170);x[k:k+l]+=np.sin(2*np.pi*(f0*u+f0*2.5*u*u))*np.exp(-u/.05)*R.uniform(.2,.7)
+ecrire('braise_plonge',x*np.clip((3.6-t)/1.2,0,1),.72)

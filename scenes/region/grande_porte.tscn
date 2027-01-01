@@ -2911,6 +2911,18 @@ entree = "grande_porte"
 transform = Transform3D(0.772, -0, -0.6356, 0, 1, -0, 0.6356, 0, 0.772, 50.070, 43.792, -41.790)
 metadata/lacet = -0.689
 
+[node name="VersLesForges" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 163.020, 77.400, -213.360)
+script = ExtResource("passage")
+taille = Vector3(3.2, 4.4, 3.2)
+vers = "forges"
+code = "fd1"
+entree = "grande_porte"
+
+[node name="Arrivee_forges" type="Marker3D" parent="."]
+transform = Transform3D(-0.8, 0, 0.6, 0, 1, -0, -0.6, -0, -0.8, 160.800, 75.500, -210.400)
+metadata/lacet = 2.498
+
 [node name="PetitePorte" type="Node3D" parent="Portes"]
 transform = Transform3D(0.8, -0, -0.6, 0, 1, -0, 0.6, 0, 0.8, 149.190, 84.000, -194.920)
 script = ExtResource("porte_pont")
@@ -2964,10 +2976,10 @@ lanternes = PackedVector3Array(106.6, 70.1, -139.2, 98.3, 66.1, -130.6, 182.7, 8
 [node name="Indices" type="Node3D" parent="."]
 
 [node name="Panneau" type="Marker3D" parent="Indices"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 161.160, 76.400, -210.880)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 155.310, 80.270, -203.080)
 script = ExtResource("panneau")
-texte = "Il fait chaud, et ça sent le métal. L'escalier continue vers les Forges, sous la ville. Cette partie du voyage n'est pas encore construite : à très bientôt."
-rayon = 4
+texte = "Il fait chaud, et ça sent le métal. Plus bas, quelque chose bat, régulier comme une horloge."
+rayon = 3
 
 [node name="Panneau2" type="Marker3D" parent="Indices"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 140.840, 85.000, -199.620)

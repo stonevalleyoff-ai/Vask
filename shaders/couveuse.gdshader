@@ -7,6 +7,8 @@ uniform float braise_y = -36.0;
 uniform float ouvert = 0.0;           // l'œil : 0 fermé, 1 grand ouvert
 uniform float souffle = 0.0;          // où elle en est de sa respiration, de -1 à 1
 uniform float colere = 0.0;           // le feu sous la peau monte
+uniform float petit = 1.0;            // pour ses petits : le dessin de la peau est autant de fois plus fin
+uniform float gel = 0.0;              // pris par le Frein
 varying vec3 pm;
 varying vec3 nm;
 varying vec3 pl;
@@ -21,7 +23,7 @@ void vertex() {
 }
 
 vec3 trois(vec3 a, float e, float o) {
-	return texture(grain, pl.zy * e + o).rgb * a.x + texture(grain, pl.xz * e + o).rgb * a.y + texture(grain, pl.xy * e + o).rgb * a.z;
+	return texture(grain, pl.zy * e * petit + o).rgb * a.x + texture(grain, pl.xz * e * petit + o).rgb * a.y + texture(grain, pl.xy * e * petit + o).rgb * a.z;
 }
 
 void fragment() {
@@ -77,5 +79,6 @@ void fragment() {
 		float bord = 0.95 * ouvert * (1.0 - UV.x * UV.x * 0.9) - abs(UV.y + 0.05);
 		p = mix(p * 0.8, ALBEDO, smoothstep(0.0, 0.03, bord));
 	}
+	p = mix(p, vec3(0.45, 0.80, 0.90) * (0.25 + dot(p, vec3(0.4))), gel * 0.55);
 	ALBEDO = p;
 }

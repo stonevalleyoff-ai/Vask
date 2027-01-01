@@ -1,9 +1,9 @@
 extends SceneTree
 ## Sort ce qu'il faut pour la carte holographique (outils/plan.py) : les solides de chaque zone, ses salles et ses passages.
 ## godot --headless -s outils/plan.gd     écrit /tmp/plan_<zone>.json et .bin
-const ZONES := ["dunes_region", "grottes", "aqueduc", "temple", "arene", "chutes", "cite", "chantier", "nids", "vide", "prise", "trone", "observatoire", "profondeurs", "gare", "faubourgs", "marche", "jardins", "conservatoire", "memoire", "cadran", "archives", "grande_porte"]
+const ZONES := ["dunes_region", "grottes", "aqueduc", "temple", "arene", "chutes", "cite", "chantier", "nids", "vide", "prise", "trone", "observatoire", "profondeurs", "gare", "faubourgs", "marche", "jardins", "conservatoire", "memoire", "cadran", "archives", "grande_porte", "forges", "marteaux"]
 ## Ce qui s'ouvre, tombe ou bouge n'est pas un mur : la carte passe au travers.
-const PASSANTS := ["Porte", "Barriere", "Raccourci", "Battants", "BlocChute", "PorteOumee", "Rideau", "Effondrement", "Illusion", "Descente", "Hangar", "PortePont", "PorteTimbres"]
+const PASSANTS := ["Porte", "Barriere", "Raccourci", "Battants", "BlocChute", "PorteOumee", "Rideau", "Effondrement", "Illusion", "Descente", "Hangar", "PortePont", "PorteTimbres", "PorteForge", "HerseForge", "MarteauOume", "CreusetMobile", "Braisin", "ClocheForge"]
 var _i := 0
 var _t := 0
 var _n: Node
