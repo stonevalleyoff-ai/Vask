@@ -32,7 +32,7 @@ var _copie: MeshInstance3D
 static var _fuseau: ArrayMesh
 static var _plasmas := {}
 static var _halos := {}
-const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0), "percuteur": Color(1.0, 0.44, 0.16), "percuteur_fort": Color(1.0, 0.36, 0.12), "ricochet": Color(0.34, 1.0, 0.60), "ricochet_fort": Color(0.46, 1.0, 0.56), "pirate": Color(1.0, 0.30, 0.12)}
+const TEINTES := {"normal": Color(1.0, 0.74, 0.28), "charge": Color(1.0, 0.70, 0.24), "eclats": Color(0.66, 0.46, 1.0), "eclats_forts": Color(0.72, 0.50, 1.0), "frein": Color(0.36, 0.86, 1.0), "percuteur": Color(1.0, 0.44, 0.16), "percuteur_fort": Color(1.0, 0.36, 0.12), "fusion": Color(1.0, 0.90, 0.62), "fusion_forte": Color(1.0, 0.90, 0.62), "ricochet": Color(0.34, 1.0, 0.60), "ricochet_fort": Color(0.46, 1.0, 0.56), "pirate": Color(1.0, 0.30, 0.12)}
 
 
 ## Un fuseau d'un mètre, dressé sur Y : fin à l'arrière, renflé vers la tête. Rayon 1.
@@ -84,16 +84,18 @@ static func _materiau_halo(g: String) -> ShaderMaterial:
 func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	genre = g
 	add_to_group("tirs")
-	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0, "eclats": 70.0, "eclats_forts": 74.0, "percuteur": 54.0, "percuteur_fort": 54.0, "ricochet": 44.0, "ricochet_fort": 48.0}[g]
+	_v = dir * {"normal": 78.0, "charge": 60.0, "frein": 52.0, "eclats": 70.0, "eclats_forts": 74.0, "percuteur": 54.0, "percuteur_fort": 54.0, "ricochet": 44.0, "ricochet_fort": 48.0, "fusion": 34.0, "fusion_forte": 30.0}[g]
 	global_position = o
 	_depart = o
 	look_at(o + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
 	reset_physics_interpolation()
-	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6, "eclats": 0.7, "eclats_forts": 0.9, "percuteur": 2.4, "percuteur_fort": 3.6, "ricochet": 1.5, "ricochet_fort": 2.6}[g]
+	_taille = {"normal": 1.0, "charge": 3.0, "frein": 2.6, "eclats": 0.7, "eclats_forts": 0.9, "percuteur": 2.4, "percuteur_fort": 3.6, "ricochet": 1.5, "ricochet_fort": 2.6, "fusion": 1.7, "fusion_forte": 3.2}[g]
 	if g.begins_with("eclats"):
 		_vie = 0.2 if g == "eclats" else 0.26
 	elif g.begins_with("percuteur"):
 		_vie = 0.42                     # lourd : il ne va pas loin
+	elif g.begins_with("fusion"):
+		_vie = 1.6
 	elif g.begins_with("ricochet"):
 		_vie = 2.4
 		_bonds = 4 if g == "ricochet" else 7
@@ -102,13 +104,13 @@ func lancer(o: Vector3, dir: Vector3, g: String) -> void:
 	_halo = MeshInstance3D.new()
 	_halo.mesh = QuadMesh.new()
 	_halo.material_override = _materiau_halo(g)
-	_halo.scale = Vector3.ONE * {"normal": 0.42, "charge": 1.5, "frein": 1.2, "eclats": 0.26, "eclats_forts": 0.34, "percuteur": 1.1, "percuteur_fort": 1.8, "ricochet": 0.7, "ricochet_fort": 1.3}[g]
+	_halo.scale = Vector3.ONE * {"normal": 0.42, "charge": 1.5, "frein": 1.2, "eclats": 0.26, "eclats_forts": 0.34, "percuteur": 1.1, "percuteur_fort": 1.8, "ricochet": 0.7, "ricochet_fort": 1.3, "fusion": 0.8, "fusion_forte": 1.5}[g]
 	_halo.top_level = true
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_halo.visible = false
 	add_child(_halo)
-	if g in ["charge", "frein"] or g.begins_with("percuteur") or g.begins_with("ricochet"):
+	if g in ["charge", "frein"] or g.begins_with("percuteur") or g.begins_with("ricochet") or g.begins_with("fusion"):
 		_grosse_boule(g)
 
 
@@ -117,7 +119,7 @@ func _grosse_boule(g: String) -> void:
 	var c: Color = TEINTES[g]
 	_boule = MeshInstance3D.new()
 	_boule.mesh = SphereMesh.new()
-	_boule.mesh.radius = {"charge": 0.17, "percuteur": 0.15, "percuteur_fort": 0.23, "ricochet": 0.10, "ricochet_fort": 0.16}.get(g, 0.13)
+	_boule.mesh.radius = {"charge": 0.17, "percuteur": 0.15, "percuteur_fort": 0.23, "ricochet": 0.10, "ricochet_fort": 0.16, "fusion": 0.11, "fusion_forte": 0.20}.get(g, 0.13)
 	_boule.mesh.height = _boule.mesh.radius * 2.0
 	_boule.mesh.radial_segments = 24
 	_boule.mesh.rings = 12
@@ -250,6 +252,9 @@ func _physics_process(dt: float) -> void:
 	if genre.begins_with("eclats"):
 		# des éclats de matière : ils retombent
 		_v.y -= 26.0 * dt
+	elif genre.begins_with("fusion"):
+		# du métal liquide : ça retombe en cloche
+		_v.y -= 17.0 * dt
 	var a := global_position
 	var b := a
 	var r := {}
@@ -293,11 +298,11 @@ func _physics_process(dt: float) -> void:
 	elif not r.is_empty() and r.collider is Cassables:
 		r.collider.frapper(r.rid, {"eclats": 0.75, "eclats_forts": 1.1}.get(genre, 1.0), p, _v.normalized())
 	elif not r.is_empty() and r.collider is Barriere and genre != "frein":
-		r.collider.frapper("eclats" if genre.begins_with("eclats") else "percuteur" if genre.begins_with("percuteur") else genre, p)
+		r.collider.frapper("eclats" if genre.begins_with("eclats") else "percuteur" if genre.begins_with("percuteur") else "fusion" if genre.begins_with("fusion") else genre, p)
 	elif not r.is_empty() and r.collider is Timbre and genre != "frein":
 		r.collider.recevoir(_faits)
 	elif not r.is_empty() and r.collider.has_method("toucher") and genre != "frein":
-		r.collider.toucher({"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.75, "eclats_forts": 1.1, "ricochet": 1.2 + 0.6 * _faits, "ricochet_fort": 3.5 + 0.8 * _faits}.get(genre, 1.0), p)
+		r.collider.toucher({"charge": 5.0, "percuteur": 3.0, "percuteur_fort": 8.0, "eclats": 0.75, "eclats_forts": 1.1, "ricochet": 1.2 + 0.6 * _faits, "ricochet_fort": 3.5 + 0.8 * _faits, "fusion": 1.3, "fusion_forte": 4.0}.get(genre, 1.0), p)
 	elif not r.is_empty() and _bonds > 0 and not r.collider is ObjetLibre:
 		_bondir(p, r.normal)
 		return
@@ -321,8 +326,10 @@ func _physics_process(dt: float) -> void:
 		e.impact(p, r.normal, TEINTES[genre], gros, _matiere(r.collider) if dur else Color(0, 0, 0, 0), dur and genre != "frein")
 		if r.collider is RigidBody3D:
 			r.collider.apply_impulse(_v.normalized() * (9.0 if genre == "charge" else 13.0 if genre.begins_with("percuteur") else 2.6) * minf(1.0, r.collider.mass), p - r.collider.global_position)
+	if genre.begins_with("fusion") and not r.is_empty():
+		FlaqueFusion.poser(get_parent(), p, r.normal, genre == "fusion_forte", r.collider)
 	if not r.is_empty() and not _ricoche:
-		Ouie.faire(self, p, {"charge": 0.85, "frein": 0.5, "percuteur": 0.9, "percuteur_fort": 1.0}.get(genre, 0.3))
+		Ouie.faire(self, p, {"fusion": 0.06, "fusion_forte": 0.10, "charge": 0.85, "frein": 0.5, "percuteur": 0.9, "percuteur_fort": 1.0}.get(genre, 0.3))
 	if genre.begins_with("percuteur"):
 		_onde_de_choc(p, r.collider if not r.is_empty() else null)
 	if _traine:

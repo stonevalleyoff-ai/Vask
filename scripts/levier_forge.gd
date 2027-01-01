@@ -3,6 +3,8 @@ extends Node3D
 ## Un levier des Forges : quand Soren est devant, il le tire. L'origine est au pivot ; le dessin est le nœud Dessin.
 @export var cle := ""
 @export_multiline var texte := ""
+## Il claque si fort que la Couveuse vient voir.
+@export var bruyant := false
 var _k := 0.0
 var _tire := false
 var _region: Region
@@ -41,5 +43,8 @@ func _physics_process(dt: float) -> void:
 		if _k >= 1.0:
 			_region.faire(cle)
 			Sons.jouer("marteau_loin", -6.0, 0.7)
+			if bruyant:
+				Sons.jouer_ici("presse", global_position, 6.0, 0.8)
+				get_tree().call_group("traqueuse", "appeler", global_position)
 			if texte != "":
 				_region.hud.dire(texte, 5.0)

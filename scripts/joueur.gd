@@ -46,6 +46,7 @@ signal touche(part: float, ou: Vector2)
 @export var chauffe_eclats := 0.15
 @export var chauffe_percuteur := 0.30
 @export var chauffe_ricochet := 0.10
+@export var chauffe_fusion := 0.12
 ## Sous la bascule, le canon refroidit tout seul (par seconde) ; au-dessus, il s'emballe tout seul.
 @export var refroidit := 0.30
 @export var emballe := 0.06
@@ -102,6 +103,7 @@ var a_eclats := false             # tir en éclats trouvé
 var a_impulsion := false
 var a_blindage := false            # les bottes des Forges : la croûte de la braise le porte
 var _impulse := false                 # déjà servie depuis le dernier appui
+var a_fusion := false             # la Fusion, un crachat de métal blanc, pris dans la base de la Main Noire
 var a_ricochet := false           # le Ricochet, un jeu des Oumé, pris au marché couvert
 var a_percuteur := false          # le Percuteur, pris au Boutefeu
 var ecoute := false               # scan audio : la visière entend la langue des Oumé
@@ -1097,6 +1099,9 @@ func presser() -> void:
 		elif arme == "ricochet":
 			_cadence = 0.35
 			_tirer("ricochet_fort")
+		elif arme == "fusion":
+			_cadence = 0.5
+			_tirer("fusion_forte")
 		else:
 			_cadence = 0.2
 			_tirer("charge")
@@ -1114,6 +1119,10 @@ func presser() -> void:
 			_cadence = 0.34
 			chaleur += chauffe_ricochet
 			_tirer("ricochet")
+		elif arme == "fusion":
+			_cadence = 0.30
+			chaleur += chauffe_fusion
+			_tirer("fusion")
 		else:
 			_cadence = 0.13
 			chaleur += chauffe_tir
@@ -1210,12 +1219,14 @@ func changer_arme() -> void:
 		l.append("percuteur")
 	if a_ricochet:
 		l.append("ricochet")
+	if a_fusion:
+		l.append("fusion")
 	if l.size() < 2:
 		return
 	arme = l[(l.find(arme) + 1) % l.size()]
 	_tenu = false
 	Sons.jouer("pince", -10.0, 1.4)
-	message.emit({"eclats": "Tir en éclats", "percuteur": "Percuteur", "ricochet": "Ricochet"}.get(arme, "Tir précis"), 1.2)
+	message.emit({"eclats": "Tir en éclats", "percuteur": "Percuteur", "ricochet": "Ricochet", "fusion": "Fusion"}.get(arme, "Tir précis"), 1.2)
 
 
 ## Tir en éclats : une gerbe large et courte.
@@ -1241,7 +1252,7 @@ func _gerbe(forte: bool) -> void:
 
 func _tirer(genre: String) -> void:
 	bruit = 0.4
-	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4, "percuteur": 0.8, "percuteur_fort": 0.9, "ricochet": 0.35, "ricochet_fort": 0.55}[genre])
+	Ouie.faire(self, global_position, {"normal": 0.5, "charge": 0.75, "frein": 0.4, "percuteur": 0.8, "percuteur_fort": 0.9, "ricochet": 0.35, "ricochet_fort": 0.55, "fusion": 0.10, "fusion_forte": 0.16}[genre])
 	var l := _ligne_de_tir(0.17 if DisplayServer.is_touchscreen_available() else 0.045)
 	var o: Vector3 = l[0]
 	var but: Vector3 = l[1]
@@ -1251,7 +1262,10 @@ func _tirer(genre: String) -> void:
 	tire.emit(genre, o, (but - o).normalized())
 	p.depuis(camera, camera.global_transform.affine_inverse() * noyau.global_position)
 	canon.tir(genre)
-	if genre.begins_with("percuteur"):
+	if genre.begins_with("fusion"):
+		# presque rien : un chuintement
+		Sons.jouer("fusion", -11.0 if genre == "fusion" else -7.0, randf_range(0.95, 1.08) * (1.0 if genre == "fusion" else 0.75))
+	elif genre.begins_with("percuteur"):
 		# un coup de piston : sourd, avec le claquement du métal, et Soren recule d'un demi-pas
 		Sons.jouer("tir_charge", -5.0, 0.62)
 		Sons.jouer("claque", -9.0, 0.7)

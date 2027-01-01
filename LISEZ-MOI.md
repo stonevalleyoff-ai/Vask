@@ -1390,7 +1390,7 @@ G=<godot> bash outils/ville.sh grande_porte
 
 ## Les Forges du soir (région 4)
 
-**L'idée, celle de Romain :** une fournaise infernale, où l'on a creusé trop profondément et réveillé ce qu'il ne fallait pas. L'ambiance et la bête sont validées (1er janvier). Romain a aussi tranché : **la Couveuse est un monstre qu'on ne peut pas vaincre.** Trois zones sur neuf sont construites. On y entre par l'escalier de la Grande Porte, ou depuis l'écran de départ, onglet **Les Forges** (Soren a alors tous ses outils).
+**L'idée, celle de Romain :** une fournaise infernale, où l'on a creusé trop profondément et réveillé ce qu'il ne fallait pas. L'ambiance et la bête sont validées (1er janvier). Romain a aussi tranché : **la Couveuse est un monstre qu'on ne peut pas vaincre.** Quatre zones sur neuf sont construites. On y entre par l'escalier de la Grande Porte, ou depuis l'écran de départ, onglet **Les Forges** (Soren a alors tous ses outils).
 
 ### La Descente
 
@@ -1433,7 +1433,7 @@ Un lac, trois gongs avec chacun leur banc, puis un long canyon. C'est chez la Co
 3. Trois îles, neuf dalles, jusqu'à la rive sud.
 4. **L'atelier** donne **le Blindage** : des bottes de pierre et d'or. La croûte de la braise porte Soren pendant quatre secondes et demie. Deux semelles rougissent sous le viseur ; pleines, elles brûlent et le rejettent. Sur la pierre, elles refroidissent en deux secondes.
 5. **Le canyon** : elle sort derrière lui, il n'y a qu'à courir. Les orgues basses servent à refroidir les bottes, et coulent derrière lui.
-6. **La porte étroite** : elle n'y passe pas. Elle cogne, elle regarde par la fente, et elle renonce. Derrière, le retour vers la Descente, et la porte de la base de la Main Noire (pas encore construite).
+6. **La porte étroite** : elle n'y passe pas. Elle cogne, elle regarde par la fente, et elle renonce. Derrière, le retour vers la Descente, et la porte de la base de la Main Noire : sa cloche pend au plafond, emmaillotée de chiffons.
 
 **Ce que le lieu raconte (validé par Romain le 1er janvier) :** les marteaux étaient sa berceuse. Les Oumé venaient s'asseoir ici et chanter pour elle. Soren en a fait taire deux.
 
@@ -1441,20 +1441,37 @@ Un lac, trois gongs avec chacun leur banc, puis un long canyon. C'est chez la Co
 
 Réglages, dans `scripts/traqueuse.gd` : `LENT` et `VITE` (sa nage), `ALLONGE` (la portée de la morsure), et la fonction `_ecouter` (combien pèse chaque bruit). `TIENT` et `FROIDIT`, dans `scripts/forges.gd`, règlent les bottes.
 
+### La base de la Main Noire
+
+**L'idée, validée par Romain :** les pirates font du bruit eux aussi, alors on attire la Couveuse sur eux. Ils le savent. Toute la base marche sur la pointe des pieds : bottes emballées de chiffon, cornes bâillonnées, pancartes « cloche barrée ».
+
+- **Le lieu.** Une darse de braise, et des pontons reliés par des planches qui flottent. Au sud, le quai et le poste de garde. À l'ouest, la fonderie. À l'est, les baraques, sur deux étages. Au milieu, l'arme, avec sa cage vide. Au nord, une porte ronde oumée, et la cheminée qui monte au Relais.
+- **Les cornes de brume.** Il y en a cinq. Un tir fait sauter le chiffon, la corne hurle, et la Couveuse vient la faire taire. Ceux qui sont à moins de six mètres de la morsure y restent. La corne aussi.
+- **Ce que font les pirates.** Quand elle sort, les durs ne bougent plus, et elle passe à côté. Les autres courent, et elle les entend. Leurs tirs l'attirent aussi. Un pirate qui tombe dans la braise n'en ressort pas.
+- **Les planches** coulent là où elle passe, et remontent neuf secondes plus tard.
+- **Le chemin.** Deux leviers, un aux baraques (à l'étage), un à la fonderie, ouvrent la porte du Relais. Ils claquent fort : elle vient voir. Dans la cheminée, une corniche monte en tournant, avec trois trous à sauter.
+- **Le Relais.** Soren entend l'ordre du chef : « Si Delk échoue, remplacez-la. » Maar l'entend aussi. Puis les cinq cornes se mettent à hurler, et la Couveuse les fait taire une par une. Il faut ressortir.
+- **Après,** la base est vide, et le lac du Fleuve aussi : elle est restée ici.
+- **La Fusion,** à la fonderie : un crachat de métal blanc qui retombe en cloche. Elle colle et brûle, perce un bouclier en deux coups, et fait fondre les portes soudées (fissures blanches). Elle ne fait presque pas de bruit. Chargée, elle laisse une grande flaque.
+- **Recoins :** la cabine de la grue (on grimpe par les marches autour du mât), la baraque soudée en dessous (avec la Fusion), et le guet, sur le toit des baraques.
+- **La porte du nord-ouest** mène au Grand forage, pas encore construit.
+
+Réglages : `HURLE` et `REPOS` dans `corne_brume.gd`, `fuir_la_bete` dans `pirate.gd` (qui court, qui se fige), `_entendre_courir` dans `traqueuse.gd`.
+
 ### Les braisins
 
 Les petits de la Couveuse. Endormi, un braisin est un bout de basalte qui dépasse du sol. Il se lève quand on approche, se roule en boule et fonce tout droit. En boule, sa carapace renvoie les tirs. Contre un mur il se retourne, le ventre à l'air : deux tirs suffisent. Le Frein le ralentit. Tombé dans la braise, il y reste, il est chez lui. Réglages sur le nœud : `vie`, `degats`, `portee`.
 
 ### Comment c'est fait
 
-- `outils/forges.py` fabrique la Descente, `outils/marteaux.py` les Halles, `outils/fleuve.py` et `fleuve_scene.py` le Fleuve. Ils partagent `forges_base.py` (sculpter la roche), `forges_formes.py` (orgues, pierre oumée, récup des pirates) et `forges_cuire.py` (la lumière, les maillages, la scène). Ensuite : `godot --headless -s outils/vers_godot.gd -- /tmp/<zone>.json /tmp/<zone>.bin scenes/region/<zone>/`.
+- `outils/forges.py` fabrique la Descente, `outils/marteaux.py` les Halles, `outils/fleuve.py` et `fleuve_scene.py` le Fleuve, `outils/repaire.py`, `repaire_bati.py` et `repaire_scene.py` la base. Ils partagent `forges_base.py` (sculpter la roche), `forges_formes.py` (orgues, pierre oumée, récup des pirates) et `forges_cuire.py` (la lumière, les maillages, la scène). Ensuite : `godot --headless -s outils/vers_godot.gd -- /tmp/<zone>.json /tmp/<zone>.bin scenes/region/<zone>/`.
 - `outils/forges_bete.py` : la Couveuse. Sa tête, sa mâchoire et ses pattes bougent dans le shader (`tete`, `gueule`, `pattes`) ; `couveuse.gd` l'anime dans la Descente, `traqueuse.gd` dans le Fleuve. `outils/braisin.py` : le braisin, en quatre pièces montées par `scripts/braisin.gd`.
 - La lumière de la braise est calculée point par point, avec un rebond, et rangée dans les maillages : aucune lampe à calculer sur le téléphone. Ce qui bouge devine la sienne (`mobile`, dans `shaders/forge_bati.gdshader`).
 - `shaders/braise.gdshader` : le lac, les coulées, les fours. `couveuse.gdshader` : la peau des bêtes. `eau_trempe.gdshader`, `vapeur.gdshader` : le bassin. Le sol en pans de basalte est le réglage `hexa` de la roche dessinée.
-- Les machines : `marteau_oume.gd`, `tapis_forge.gd`, `carrousel_trempe.gd`, `creuset_mobile.gd`, `coulee_vive.gd`, `herse_forge.gd`, `levier_forge.gd`, `cloche_forge.gd`, `porte_forge.gd`, `dalle_braise.gd`, `gong_lac.gd`.
+- Les machines : `marteau_oume.gd`, `tapis_forge.gd`, `carrousel_trempe.gd`, `creuset_mobile.gd`, `coulee_vive.gd`, `herse_forge.gd`, `levier_forge.gd`, `cloche_forge.gd`, `porte_forge.gd`, `dalle_braise.gd`, `gong_lac.gd`, `corne_brume.gd`, `relais.gd`. L'arme : `flaque_fusion.gd`.
 - `outils/sons_forges.py` : tous les sons de la région.
 
-**Reste à construire :** la base de la Main Noire, le Grand forage, les Plafonds, le temple de l'Écho, la salle du Double, et le Seuil du refuge.
+**Reste à construire :** le Grand forage, les Plafonds, le temple de l'Écho, la salle du Double, et le Seuil du refuge.
 
 ## Les salles d'épreuve oumées
 
@@ -1522,7 +1539,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **La Cité muette se parcourt de bout en bout**, de la gare à la Grande Porte, avec la troisième clé et la première révélation. Restent, plus tard : la porte des nuées et le palais des horlogers.
 
-**Les Forges du soir** sont ouvertes : la Descente, les Halles des marteaux et le Fleuve de braise, derrière la petite porte de la Grande Porte.
+**Les Forges du soir** sont ouvertes : la Descente, les Halles des marteaux, le Fleuve de braise et la base de la Main Noire, derrière la petite porte de la Grande Porte.
 
 **Ensuite :** les Forges, sous la ville ; les événements et les énigmes, les autres améliorations et la faune.
 

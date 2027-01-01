@@ -30,7 +30,8 @@ func _ready() -> void:
 		langue = true
 		donner_memoire()
 		joueur.a_impulsion = true
-		joueur.a_blindage = lieu == "Canyon" or nom_zone == "forges" and lieu == "Lac"
+		joueur.a_fusion = nom_zone == "repaire" and lieu == "Relais"
+		joueur.a_blindage = nom_zone == "repaire" or lieu == "Canyon" or nom_zone == "forges" and lieu == "Lac"
 		if lieu != "" and has_node("Reprises/" + lieu):
 			var m: Marker3D = $Reprises.get_node(lieu)
 			joueur.global_position = m.global_position
@@ -38,6 +39,13 @@ func _ready() -> void:
 			joueur.orienter(float(m.get_meta("lacet", 0.0)))
 			joueur.reset_physics_interpolation()
 	lieu = ""
+	if nom_zone == "repaire" and fait("fb_alerte"):
+		# plus personne : ceux qui n'ont pas couru assez vite, et ceux qui ont couru
+		avec_pirates = false
+		for p in get_tree().get_nodes_in_group("pirates"):
+			if is_ancestor_of(p):
+				p.queue_free()
+		hud.dire.call_deferred("La base est vide. On n'entend plus que la braise.", 5.0)
 	if has_node("Cloches"):
 		for c: ClocheForge in $Cloches.get_children():
 			c.frappe.connect(_sonner_cloche)
@@ -50,11 +58,16 @@ func _arriver(entree: String) -> void:
 		faire("fm_porte")
 	if nom_zone == "forges" and entree == "fleuve":
 		faire("fl_retour")
+	if nom_zone == "fleuve" and entree == "repaire":
+		faire("cloche_5")
+		faire("fl_base")
 	super(entree)
 
 
 func _physics_process(dt: float) -> void:
 	super(dt)
+	if Engine.get_physics_frames() % 12 == 0:
+		_noyer()
 	if joueur.a_blindage and _croute == null and not croutes.is_empty():
 		_poser_croute()
 	if _croute == null:
@@ -75,6 +88,20 @@ func _physics_process(dt: float) -> void:
 		joueur.blesser(9.0)
 		joueur.velocity.y = 8.5
 		Sons.jouer("aspire", -4.0, 1.6)
+
+
+## Un pirate qui tombe dans la braise n'en ressort pas.
+func _noyer() -> void:
+	for p in get_tree().get_nodes_in_group("pirates"):
+		if not p is Pirate or not is_ancestor_of(p):
+			continue
+		var q: Vector3 = p.global_position
+		for i in croutes.size() / 5:
+			if q.y < croutes[i * 5 + 4] + 0.35 and q.x > croutes[i * 5] and q.x < croutes[i * 5 + 1] and q.z > croutes[i * 5 + 2] and q.z < croutes[i * 5 + 3]:
+				Etincelles.creer(self, q, Color("ff8a2c"), 30, 9.0, 0.22)
+				Sons.jouer_ici("braisin_choc", q, 2.0, 0.7)
+				p.toucher(99.0, q - Vector3(0, 1, 0))
+				break
 
 
 ## Une croûte solide sur toute la braise, et plus de reprise au dernier repère quand on y tombe.

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/traqueuse.gd" id="traqueuse"]
 [ext_resource type="Script" path="res://scripts/dalle_braise.gd" id="dalle_braise"]
 [ext_resource type="Script" path="res://scripts/gong_lac.gd" id="gong_lac"]
+[ext_resource type="Script" path="res://scripts/cloche_forge.gd" id="cloche_forge"]
 [ext_resource type="Script" path="res://scripts/porte_forge.gd" id="porte_forge"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
@@ -25,6 +26,7 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/gong.res" id="x_gong"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/battant.res" id="x_battant"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/herse.res" id="x_herse"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/cloche.res" id="x_cloche"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/couveuse.res" id="x_couveuse"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_0.res" id="x_roche_fleuve_0"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_1.res" id="x_roche_fleuve_1"]
@@ -689,11 +691,38 @@ metadata/lacet = 1.571
 [node name="PorteDeLaBase" type="Node3D" parent="Portes"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -214.200, -31.500, -95.500)
 script = ExtResource("porte_forge")
-refus = "La base de la Main Noire est derrière. Cette partie du voyage n'est pas encore construite : à très bientôt."
+cles = PackedStringArray("cloche_5")
+fait = "fl_base"
+refus = "Une seule lampe, éteinte. Au plafond de la salle, une cloche, emmaillotée de chiffons."
 
 [node name="Dessin" type="MeshInstance3D" parent="Portes/PorteDeLaBase"]
 cast_shadow = 0
 mesh = ExtResource("x_battant")
+material_override = SubResource("mmobile")
+
+[node name="VersLaBase" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -214.100, -32.000, -98.700)
+script = ExtResource("passage")
+taille = Vector3(5, 5, 1.4)
+vers = "repaire"
+code = "fb0"
+entree = "fleuve"
+
+[node name="Arrivee_repaire" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -215.300, -34.300, -92.600)
+metadata/lacet = 3.142
+
+[node name="Cloches" type="Node3D" parent="."]
+
+[node name="Cloche5" type="StaticBody3D" parent="Cloches"]
+transform = Transform3D(0.9211, 0, 0.3894, 0, 1, -0, -0.3894, 0, 0.9211, -228.400, -25.000, -79.600)
+script = ExtResource("cloche_forge")
+cle = "cloche_5"
+note = 0.8
+
+[node name="Dessin" type="MeshInstance3D" parent="Cloches/Cloche5"]
+cast_shadow = 0
+mesh = ExtResource("x_cloche")
 material_override = SubResource("mmobile")
 
 [node name="Indices" type="Node3D" parent="."]

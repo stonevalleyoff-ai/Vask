@@ -47,3 +47,8 @@ t=np.arange(int(1.6*S))/S;x=fi(R.normal(size=len(t)),80,500)*1.4*np.clip(t/.10,0
 x[k:]+=np.sin(2*np.pi*(52*u+9*np.exp(-u/.03)))*np.exp(-u/.22)*1.5+fi(R.normal(size=len(u)),200,2600)*np.exp(-u/.035)*1.3
 for i in range(9):q=int((.16+R.uniform(0,.5))*S);l=int(.05*S);x[q:q+l]+=fi(R.normal(size=l),400,2200)*np.exp(-np.arange(l)/S/.012)*R.uniform(.2,.6)
 ecrire('couveuse_mord',x*np.clip((1.6-t)/.5,0,1),.78)
+# la corne de brume : deux anches qui se battent ; elle boucle sans qu'on l'entende
+n=int(2.*S);t=np.arange(n)/S;x=sum(a*np.sign(np.sin(2*np.pi*f*t+p))*.5+a*np.sin(2*np.pi*f*t+p) for f,a,p in((87,1.,0),(88,.8,1.),(130.5,.55,.4),(174,.35,2.)))
+k=np.fft.rfft(x);f=np.fft.rfftfreq(n,1/S);x=np.fft.irfft(k*np.exp(-(f/620.)**1.3)*(f>40),n);x*=1+.10*np.sin(2*np.pi*3*t);x+=.04*np.fft.irfft(np.fft.rfft(R.normal(size=n))*np.exp(-((f-900)/500)**2),n);ecrire('corne',x,.62)
+# la Fusion : un crachat, puis ça grésille
+t=np.arange(int(.5*S))/S;ecrire('fusion',(fi(R.normal(size=len(t)),500,3800)*np.clip(t/.02,0,1)*np.exp(-t/.09)+fi(R.normal(size=len(t)),2500,8000)*np.exp(-t/.16)*.35*(R.random(len(t))>.6)+np.sin(2*np.pi*(210-160*t)*t)*np.exp(-t/.07)*.6)*np.clip((.5-t)/.12,0,1),.5)

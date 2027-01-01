@@ -10,6 +10,7 @@ signal vaincu(p: Pirate)
 enum Etat { GARDE, DOUTE, COMBAT, CHERCHE, SIRENE, PEUR, RENDU, MESSAGER, POSTE }
 enum Acte { SURPRIS, COURT, COUVERT, SORT, LIBRE, LAME, GRENADE, ESQUIVE, A_TERRE, RECHARGE, GESTE }
 
+var _bete := false                 # il fuit la Couveuse, pas Soren
 @export var ferrailleur := false
 @export var vie := 7.5
 @export var vitesse := 4.6
@@ -290,6 +291,25 @@ func _craquer(dist: float) -> void:
 	_but = _loin_de(_joueur().global_position)
 	corps.arreter_haut()
 	escouade.dire(self, "fuite" if randf() < 0.5 else "peur", true)
+
+
+## La Couveuse est là. La règle dit : pas un geste. Les durs s'y tiennent, et elle passe à côté. Les autres courent, et elle les entend.
+func fuir_la_bete(ou: Vector3) -> void:
+	if mort or fixe or etat in [Etat.PEUR, Etat.RENDU] or corps == null:
+		return
+	if etat == Etat.GARDE and (ferrailleur or cran > 0.7 and randf() < 0.7 or randf() < 0.2):
+		corps.jouer("tremble", 1.0, 0.25)
+		return
+	_bete = etat != Etat.COMBAT
+	peur = maxf(peur, 1.1)
+	etat = Etat.PEUR
+	abri = {}
+	viseur.visible = false
+	_coups = 0
+	_a_n = 0
+	_a_t = randf_range(3.5, 6.0)
+	_but = _loin_de(ou)
+	corps.arreter_haut()
 
 
 func _se_rendre() -> void:
@@ -1228,7 +1248,13 @@ func _paniquer(dt: float, j: Joueur, vers: Vector3, dist: float) -> float:
 		_se_rendre()
 	elif _a_t <= 0.0:
 		corps.arreter(0.3)
-		if peur < 0.5 + cran * 0.4:
+		if _bete:
+			# il n'a jamais vu Soren : il retourne à son poste, les jambes molles
+			_bete = false
+			peur = 0.3
+			etat = Etat.GARDE
+			reprendre_poste()
+		elif peur < 0.5 + cran * 0.4:
 			etat = Etat.COMBAT
 			_nouvel_acte()
 		else:
@@ -1757,6 +1783,7 @@ func _tirer(dt: float, j: Joueur) -> void:
 	var p: Orbe = ORBE.instantiate()
 	get_parent().add_child(p)
 	p.lancer(o, d * v, degats_tir)
+	get_tree().call_group("traqueuse", "entendre_autre", global_position, 0.30)
 	p.tireur = self
 	corps.recul(0.55 if ferrailleur else 0.4)
 	var e := Effets.ici(self)

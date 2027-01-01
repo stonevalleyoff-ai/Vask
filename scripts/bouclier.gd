@@ -6,6 +6,7 @@ extends Area3D
 signal casse
 
 const TOLE := preload("res://scenes/region/pirates/bouclier.res")
+var _fondu := 0
 var porteur: Pirate
 var _ouvert := 0.0                   # secondes pendant lesquelles il reste écarté
 var _k := 0.0                        # 0 : devant, 1 : sur le côté
@@ -52,6 +53,12 @@ func toucher_tir(genre: String, p: Vector3, dir: Vector3) -> Vector3:
 		return Vector3.ZERO
 	if genre.begins_with("percuteur"):
 		_casser(p, dir)
+		return Vector3.ZERO
+	if genre.begins_with("fusion"):
+		# la tôle coule : deux crachats, ou un gros
+		_fondu += 1 if genre == "fusion" else 2
+		if _fondu >= 2:
+			_casser(p, dir)
 		return Vector3.ZERO
 	porteur.reperer()
 	_secoue = 1.0

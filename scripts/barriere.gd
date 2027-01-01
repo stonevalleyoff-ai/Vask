@@ -2,18 +2,19 @@
 class_name Barriere
 extends StaticBody3D
 ## Obstacle qu'une seule arme peut briser. La couleur des fissures dit laquelle :
-## jaune = tir chargé, violet = tir en éclats, rouge = Percuteur.
+## jaune = tir chargé, violet = tir en éclats, rouge = Percuteur, blanc = Fusion.
 
 @export var taille := Vector3(1.6, 3.4, 0.8)
-@export_enum("charge", "eclats", "percuteur") var besoin := "charge"
+@export_enum("charge", "eclats", "percuteur", "fusion") var besoin := "charge"
 @export var transparent := false
 ## Vrai : la pierre claire des carrières, au lieu de la roche sombre.
 @export var claire := false
 var _refus := 0
-const TEINTES := {"charge": Color("f4e26a"), "eclats": Color("c9b6ff"), "percuteur": Color("ff5a3c")}
+const TEINTES := {"charge": Color("f4e26a"), "eclats": Color("c9b6ff"), "percuteur": Color("ff5a3c"), "fusion": Color("fff0c0")}
 const REFUS := {
 	"charge": "La paroi est fissurée. Un tir chargé la briserait.",
 	"eclats": "Des cristaux trop serrés. Il faudrait une arme qui tire large.",
+	"fusion": "Une porte de tôles, soudée tout autour. Il faudrait de quoi refaire fondre la soudure.",
 	"percuteur": "Un blindage de la Main Noire. Il faudra une arme bien plus lourde.",
 }
 var _repos := 0.0
@@ -35,7 +36,7 @@ func _ready() -> void:
 		m.material_override = v
 	else:
 		m.material_override = Bloc.materiau(Bloc.Matiere.PALE if claire else Bloc.Matiere.ROCHE)
-	if besoin == "percuteur":
+	if besoin in ["percuteur", "fusion"]:
 		# une vraie porte de tôles, étirée à la taille demandée
 		m.mesh = load("res://scenes/region/pirates/blindage.res")
 		m.material_override = Bloc.peint()

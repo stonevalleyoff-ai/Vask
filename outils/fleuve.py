@@ -153,6 +153,7 @@ for c,r,n in((PL1,4.6,26),(I1,5.6,34),(I3,5.,28),(RS,5.4,30),(IO,4.,18),(AT,5.8,
 for c,a,l in(((-271.,-32.7,-34.4),.7,.6),((-274.2,-32.7,-38.5),2.,.5),((-242.4,-34.3,-76.2),1.1,.7)):os_(c,a,l)
 # la porte ronde de la base, au fond, au nord
 PW=V(-214.2,-31.5,-95.5);cadre_rond(PW,Z1);BATTANT=T_();disque_rond(BATTANT,V(0,0,0),X1)
+ht=next((y for y in np.arange(-32.,0.,.25) if champ([(-228.4,y,-79.6)])[0]>0),-20.);CLO5=V(-228.4,min(ht-1.2,-25.),-79.6);poutre(CHN,CLO5+UP*.1,V(CLO5[0],ht+.6,CLO5[2]),.12,FER,NU);CLOC=cloche_();FO.tour(OU,RY(CLO5-UP*1.5),0,0,[(1.02,0),(1.06,.12),(.94,.30)],CR,MAT,10)
 # ------------------------------------------------------------------ ce qui bouge, à part
 DAL=T_();prisme(DAL,(0,-1.5,0),UP,2.45,1.5,PO2,PIERRE,8,.39,2.3,.14,toit=FO.ton(PO,1.05));FO.anneau(DAL,RY(V(0,-.03,0)),0,0,1.65,1.82,.05,OR,NU,20);prisme(DAL,(0,-4.,0),UP,1.1,2.6,PO2,PIERRE,8,.2,3.)
 ORG=T_();g=np.random.default_rng(7)
@@ -166,7 +167,7 @@ PR,tn=couleur_roche(14.,(-14,20));L_=nappe(-352,-172,-100,88,LAVE,6.);m=NAGE[np.
 lib=(champ(L_[0]+UP*.3)<1.);L_=(*L_[:3],L_[3][lib[L_[3]].any(1)]);u_,j_=np.unique(L_[3],return_inverse=True);FEU['lac']=(L_[0][u_],L_[1][u_],L_[2][u_],j_.reshape(-1,3));dans(FEU['lac'][0],FEU['lac'][3],EL)
 c0=V(-237.,-9.,49.);co=V(-.2,0,-1.);COTE=co;co=FO.unit(co);Lc=[c0-co*4,c0,c0+co*2.+UP*-.3]+[c0+co*(2.+1.7*math.sqrt(t))-UP*(.3+t*27) for t in np.linspace(.08,1.02,12)];FEU['coulee']=joindre([ruban(Lc,[1.6]*3+[1.3+.9*t for t in np.linspace(0,1,12)],4)]);dans(FEU['coulee'][0],FEU['coulee'][3],V(4.6,1.55,.32))
 cuire(None,2.3,8.,52.)
-for n,t in(('dalle',DAL),('orgue_bas',ORG),('gong',GON),('battant',BATTANT),('herse',HER)):libre(n,endroit(t.fini()))
+for n,t in(('dalle',DAL),('orgue_bas',ORG),('gong',GON),('battant',BATTANT),('herse',HER),('cloche',CLOC)):libre(n,endroit(t.fini()))
 import forges_bete;B_=forges_bete.faire(FO,prisme,MAT);P,N,C,U,W,F=B_;maille('couveuse',P,N,C,U,np.c_[forges_bete.POIDS,W],F)
 ranger('fleuve',48)
 exec(open('outils/fleuve_scene.py').read())

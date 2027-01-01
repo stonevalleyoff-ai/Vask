@@ -258,6 +258,7 @@ var _coin_pts: Array[PackedVector2Array] = []
 var _coin_taille := Vector2.ZERO
 var _coin_v := [0.0, 0.0, 0.0]
 var _visible := 0.5
+var _oreille := false
 var _t_visible := 0.0
 
 
@@ -290,9 +291,10 @@ func _coin(dt: float) -> void:
 		_t_visible = 0.05
 		_visible = Regard.visibilite(joueur, _vus.keys().filter(func(p): return is_instance_valid(p) and _vus[p][4] < 8.0))
 	var but := [clampf(joueur.vitesse_kmh() / 80.0, 0.0, 1.0), _visible, clampf(joueur.chaleur, 0.0, 1.0)]
-	# dans les Forges, ce n'est pas un œil qui le cherche, c'est une oreille
+	# dans les Forges, une oreille le cherche aussi : on montre le plus pressant des deux
 	var oreille := get_tree().get_first_node_in_group("traqueuse")
-	if oreille:
+	_oreille = oreille != null and (oreille.alerte() >= _visible or not oreille.reveillee)
+	if _oreille:
 		but[1] = oreille.alerte()
 	for i in 3:
 		_coin_v[i] = lerpf(_coin_v[i], but[i], 1.0 - exp(-dt * [14.0, 7.0, 20.0][i]))
@@ -324,7 +326,7 @@ func _coin(dt: float) -> void:
 
 ## Un petit signe par filet : un chevron double, un œil, un thermomètre.
 func _signe(i: int, o: Vector2, e: float, c: Color) -> void:
-	if i == 1 and get_tree().get_first_node_in_group("traqueuse"):
+	if i == 1 and _oreille:
 		# un point, et trois ondes
 		draw_circle(o - Vector2(5.0, 0) * e, 1.7 * e, c)
 		for k in 3:

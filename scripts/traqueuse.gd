@@ -24,6 +24,8 @@ const VITE := 15.0
 @export var debut_fuite := Vector3.ZERO
 @export var porte := Vector3.ZERO
 @export var abri := Vector3.ZERO
+## Dans la base des pirates, elle est déjà réveillée.
+@export var reveillee := false
 var etat := Etat.DORT
 var _t := 0.0
 var _p := Vector2.ZERO
@@ -51,6 +53,11 @@ var _vy := 0.0
 var _dit_tir := false
 var _prete := false
 var _sent := false
+var _soren := true                 # le dernier bruit venait de lui
+var _corne := false                # un gong, elle l'écoute ; une corne, elle la fait taire
+var _suivante := Vector3.ZERO
+var _festin := 0                   # combien de fois elle a remordu sans replonger
+var _rage := []                    # les cornes qui hurlent, à faire taire une par une
 var _lit := Transform3D.IDENTITY
 var _grille := AStarGrid2D.new()
 var _dos: StaticBody3D
@@ -112,6 +119,10 @@ func _ready() -> void:
 	_poser_lit()
 
 
+func _eveillee() -> bool:
+	return reveillee or _region.fait(EVEIL)
+
+
 func _poser_lit() -> void:
 	_p = Vector2(_lit.origin.x, _lit.origin.z)
 	_lacet = _lit.basis.get_euler().y
@@ -142,7 +153,7 @@ func _partir() -> void:
 
 func _apres_mort() -> void:
 	_ouie = 0.0
-	if not _region.fait(EVEIL):
+	if not _eveillee():
 		if etat != Etat.DORT:
 			_poser_lit()
 	elif etat != Etat.DORT:
@@ -165,14 +176,32 @@ func entendre(p: Vector3, force: float) -> void:
 	if force >= 0.95 or p.distance_to(global_position) > 110.0:
 		return
 	_ouie += force * 0.95
-	_cible = p if not _pour_gong else _cible
+	if not _pour_gong:
+		_cible = p
+		_soren = p.distance_to(_region.joueur.global_position) < 3.0
+
+
+## Un pirate qui tire, qui court ou qui crie : elle s'en moque, de savoir qui c'est.
+func entendre_autre(p: Vector3, force: float) -> void:
+	if etat == Etat.DORT or _pour_gong or p.distance_to(global_position) > 110.0:
+		return
+	_ouie += force
+	_cible = p
+	_soren = false
+
+
+## Toutes les cornes en même temps : elle va les faire taire, l'une après l'autre, et casse tout sur son passage.
+func rager(l: Array) -> void:
+	_rage = l.duplicate()
+	_ouie = 0.0
 
 
 ## Un gong : elle laisse tout.
-func appeler(p: Vector3) -> void:
+func appeler(p: Vector3, mord := false) -> void:
 	if etat in [Etat.DORT, Etat.SECOUE, Etat.REVEIL, Etat.FUITE, Etat.COINCE, Etat.MORD]:
 		return
 	_pour_gong = true
+	_corne = mord
 	_cible = p
 	_ouie = 0.0
 	_aller(p)
@@ -180,6 +209,7 @@ func appeler(p: Vector3) -> void:
 
 func _ecouter(dt: float) -> void:
 	var j := _region.joueur
+	_entendre_courir(dt)
 	_ouie = clampf(_ouie - dt * 0.15, 0.0, 1.5)
 	if not j.actif or j.invulnerable > 0.6:
 		return
@@ -194,6 +224,7 @@ func _ecouter(dt: float) -> void:
 	var croute: bool = j.global_position.y < niveau + 0.6
 	if j.au_sol():
 		if _air and _vy < -5.0:
+			_soren = true
 			_ouie += 0.26 * (1.6 if croute else 1.0) * (0.35 if etat == Etat.DORT and not _sent else 1.0)
 			_cible = j.global_position
 		if v > 8.6:
@@ -202,10 +233,42 @@ func _ecouter(dt: float) -> void:
 			_ouie += dt * (0.55 if croute else 0.17)
 		if v > 5.2 and not _pour_gong:
 			_cible = j.global_position
+			_soren = true
 		_air = false
 	else:
 		_air = true
 		_vy = j.velocity.y
+
+
+## Les pirates marchent sans bruit. Ceux qui courent, non.
+func _entendre_courir(dt: float) -> void:
+	if etat == Etat.DORT or _pour_gong and etat != Etat.MORD:
+		return
+	for p in get_tree().get_nodes_in_group("pirates"):
+		if p is Pirate and Vector2(p.velocity.x, p.velocity.z).length() > 3.1 and p.global_position.distance_to(global_position) < 70.0:
+			_ouie += dt * 0.34
+			_suivante = p.global_position
+			if etat != Etat.MORD:
+				_cible = _suivante
+				_soren = false
+
+
+## Elle sort : ceux qui la voient perdent la tête, et les planches autour d'elle coulent.
+func _surgir() -> void:
+	for p in get_tree().get_nodes_in_group("pirates"):
+		if p is Pirate and p.global_position.distance_to(gueule()) < 32.0:
+			p.fuir_la_bete(gueule())
+	_ecraser(11.0)
+
+
+func _ecraser(r: float) -> void:
+	var a := to_global(Vector3(0, 0, -9))
+	var b := to_global(Vector3(0, 0, 17))
+	for q: DalleBraise in get_tree().get_nodes_in_group("dalles_braise"):
+		if q.boite != Vector3.ZERO:
+			var c := Geometry3D.get_closest_point_to_segment(q.global_position, a, b)
+			if Vector2(c.x - q.global_position.x, c.z - q.global_position.z).length() < r * 0.72:
+				q.couler()
 
 
 # ------------------------------------------------------------------ nager
@@ -305,7 +368,13 @@ func _physics_process(dt: float) -> void:
 	if not _prete:
 		# la partie vient d'être relue : dort-elle encore ?
 		_prete = true
-		if _region.fait(EVEIL):
+		if not reveillee and _region.fait("fb_alerte"):
+			# elle a suivi les cornes : le lac est vide
+			_dos.collision_layer = 0
+			_lac.set_shader_parameter("bete", Vector3.ZERO)
+			queue_free()
+			return
+		if _eveillee():
 			_partir()
 	_frein -= dt
 	var d := dt * (0.3 if _frein > 0.0 else 1.0)
@@ -365,6 +434,13 @@ func _physics_process(dt: float) -> void:
 				_region.hud.dire("Le rocher est parti. Il t'écoute, maintenant.", 5.0)
 				_passer(Etat.NAGE, 0.0)
 		Etat.NAGE:
+			if not _rage.is_empty():
+				var c: Vector3 = _rage.pop_front()
+				_pour_gong = true
+				_corne = true
+				_cible = c
+				_ouie = 0.0
+				_aller(c)
 			if _t <= 0.0 or _nager(_poste, LENT, 0.55, d) < 5.0:
 				_t = randf_range(12.0, 20.0)
 				_poste = _libre(Vector2(jp.x, jp.z) + Vector2.from_angle(randf() * TAU) * randf_range(26.0, 48.0))
@@ -394,6 +470,8 @@ func _physics_process(dt: float) -> void:
 			if _t <= 0.0:
 				_ouie = 0.0
 				_mordu = false
+				_festin = 0
+				_surgir()
 				_passer(Etat.ECOUTE, 9.0 if _pour_gong else 4.6)
 				Sons.jouer_ici("couveuse", gueule(), 8.0, 0.9)
 		Etat.ECOUTE:
@@ -406,10 +484,16 @@ func _physics_process(dt: float) -> void:
 				oeil = 0.45
 				colere = 0.1
 			elif _ouie > 0.16:
-				_cible = jp
+				if _soren:
+					_cible = jp
 				_passer(Etat.MORD, 1.55)
 				Sons.jouer_ici("couveuse_cri", gueule(), 6.0, 1.25)
-			if _t <= 0.0:
+			if _pour_gong and _corne and _t < 6.6:
+				# cette corne-là, elle la fait taire
+				_soren = false
+				_passer(Etat.MORD, 1.55)
+				Sons.jouer_ici("couveuse_cri", gueule(), 6.0, 1.1)
+			elif _t <= 0.0:
 				_pour_gong = false
 				_ouie = 0.0
 				_passer(Etat.PLONGE, 1.8)
@@ -424,8 +508,18 @@ func _physics_process(dt: float) -> void:
 			colere = 1.5
 			tete = vise
 			_mordre(jp, d, 1.55, 0.95, 0.72)
-			if _t <= 0.0:
+			if _t <= 0.0 and not _soren and _festin < 3 and _ouie > 0.25 and Vector2(_suivante.x - _p.x, _suivante.z - _p.y).length() < 36.0:
+				# ça court encore autour d'elle : elle remord
+				_festin += 1
+				_cible = _suivante
 				_ouie = 0.0
+				_mordu = false
+				_pour_gong = false
+				_passer(Etat.MORD, 1.75)
+				Sons.jouer_ici("couveuse_cri", gueule(), 4.0, 1.35)
+			elif _t <= 0.0:
+				_ouie = 0.0
+				_pour_gong = false
 				_passer(Etat.PLONGE, 2.0)
 				_plouf()
 		Etat.PLONGE:
@@ -433,7 +527,7 @@ func _physics_process(dt: float) -> void:
 			_recul = move_toward(_recul, 0.0, d * 6.0)
 			_p -= Vector2(sin(_lacet), cos(_lacet)) * d * 3.0
 			if _t <= 0.0:
-				if _region.fait(EVEIL):
+				if _eveillee():
 					_passer(Etat.NAGE, 0.0)
 				elif jp.distance_to(_lit.origin) > 30.0 or jp.y > niveau + 2.5 and absf(jp.x - _lit.origin.x) > 19.0:
 					_p = Vector2(_lit.origin.x, _lit.origin.z)
@@ -530,8 +624,9 @@ func _mordre(jp: Vector3, d: float, duree: float, part: float, ferme: float) -> 
 		_recul = move_toward(_recul, -2.2, d * 7.0)
 		_pattes = _pattes.move_toward(Vector2(0.9, 0.9), d * 4.0)
 		if etat == Etat.MORD:
-			_cible = _cible.lerp(jp, minf(1.0, d * 3.0))
-			_tourner(_cible, 0.8, d)
+			if _soren:
+				_cible = _cible.lerp(jp, minf(1.0, d * 3.0))
+			_tourner(_cible, 0.8 if _soren else 1.7, d)
 	elif _t > ferme:
 		_recul = move_toward(_recul, 7.5, d * 46.0)
 		_pattes = _pattes.move_toward(Vector2(-0.15, -0.15), d * 12.0)
@@ -552,6 +647,13 @@ func _claquer(jp: Vector3) -> void:
 	for q: DalleBraise in get_tree().get_nodes_in_group("dalles_braise"):
 		if Vector2(q.global_position.x - g.x, q.global_position.z - g.z).length() < 6.0:
 			q.couler()
+	_ecraser(9.0)
+	for c: CorneBrume in get_tree().get_nodes_in_group("cornes"):
+		if c.global_position.distance_to(g) < 7.0:
+			c.casser()
+	for p in get_tree().get_nodes_in_group("pirates"):
+		if p is Pirate and p.global_position.distance_to(g) < 6.0:
+			p.toucher(60.0, g)
 	if jp.distance_to(g) < ALLONGE and _region.joueur.actif:
 		_region.joueur.invulnerable = 0.0
 		_region.joueur.blesser(30.0)
@@ -568,7 +670,7 @@ func _plouf() -> void:
 
 ## Le long canyon : elle sort derrière lui, et la course commence.
 func _fuite(jp: Vector3) -> void:
-	if _region.fait(FUI) or not _region.joueur.a_blindage or Vector2(jp.x - debut_fuite.x, jp.z - debut_fuite.z).length() > 9.0:
+	if debut_fuite == Vector3.ZERO or _region.fait(FUI) or not _region.joueur.a_blindage or Vector2(jp.x - debut_fuite.x, jp.z - debut_fuite.z).length() > 9.0:
 		return
 	_p = _libre(Vector2(debut_fuite.x + 34.0, debut_fuite.z - 4.0))
 	_lacet = atan2(jp.x - _p.x, jp.z - _p.y)
