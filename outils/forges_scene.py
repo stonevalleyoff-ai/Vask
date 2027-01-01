@@ -11,7 +11,7 @@ def jour(P,N):
     """ce qui tombe du puits : un jour froid, tout droit"""
     o=np.zeros((len(P),3),'f4');d=np.hypot(P[:,0]-FOR[0],P[:,2]-FOR[2]);k=np.nonzero((d<8.5)&(N[:,1]>-.2))[0];up=np.repeat(V(0,1,0)[None],len(k),0).astype('f4');t=sc.run((P[k]+N[k]*.08+up*.05).astype('f4'),up,query='INTERSECT',output=1);lib=(t['primID']<0)|(P[k,1]+t['tfar']>20)
     o[k]+=(V(1.05,1.55,2.15)*((1-lis(3.6,8.2,d[k]))*lib*np.clip(N[k,1]*.85+.15,0,1))[:,None]);return o
-cuire(jour);libre('roue',rw);libre('couveuse',B_);libre('battant',endroit(BATTANT.fini()));libre('creuset',endroit(CREU.fini()));libre('cloche',endroit(CLOC.fini()));ranger('forges')
+cuire(jour);libre('roue',rw);P,N,C,U,W,F=B_;maille('couveuse',P,N,C,U,np.c_[forges_bete.POIDS,W],F);libre('battant',endroit(BATTANT.fini()));libre('creuset',endroit(CREU.fini()));libre('cloche',endroit(CLOC.fini()));libre('herse',endroit(HER.fini()));ranger('forges')
 # ------------------------------------------------------------------ la scène
 SC_.append(f'[node name="Roue" type="Node3D" parent="Decor"]\ntransform = {tr(*RO)}\nscript = ExtResource("roue")\n');mi('roue','mmobile','Decor/Roue')
 SC_.append(f'[node name="Couveuse" type="Node3D" parent="Decor"]\ntransform = Transform3D({", ".join("%.5f"%v for v in (Rb*ECH).ravel())}, {BP[0]:.3f}, {BP[1]:.3f}, {BP[2]:.3f})\nscript = ExtResource("couveuse")\n');mi('couveuse','mbete','Decor/Couveuse')
@@ -21,6 +21,8 @@ def dessin(par,mesh):O.append(f'[node name="Dessin" type="MeshInstance3D" parent
 BL.groupe('Portes');noeud('Portes','PorteRonde',PW,'porte_forge','cles = PackedStringArray("cloche_1", "cloche_2", "cloche_3")\nfait = "fd_porte"\nrefus = "Trois lampes éteintes. Sous chacune, une cloche gravée."',lacet=PI/2);dessin('Portes/PorteRonde','battant')
 noeud('Portes','VersLesHalles',(-51.5,-19.2,8.4),'passage','taille = Vector3(1.6, 5, 5)\nvers = "marteaux"\ncode = "fm1"\nentree = "forges"');noeud('Portes','VersLaCite',(0,HE+2.,49.5),'passage','taille = Vector3(5, 5, 1.6)\nvers = "grande_porte"\ncode = "gp3"\nentree = "forges"')
 repere('Arrivee_grande_porte',(0,HE+.1,45.8),0.);repere('Arrivee_marteaux',(-46.9,-21.3,8.4),-PI/2)
+noeud('Portes','VersLeFleuve',(-41.,-19.2,23.5),'passage','taille = Vector3(4.4, 5, 1.6)\nvers = "fleuve"\ncode = "fl5"\nentree = "forges"');repere('Arrivee_fleuve',(-40.9,-21.3,20.4),0.)
+noeud('Portes','GrilleDuRetour',(-40.6,-21.4,15.2),'herse_forge','cle = "fl_retour"\nrefus = "Une grille, et de l\'air chaud derrière. Elle s\'ouvre de l\'autre côté."\nlevee = 4.3',lacet=PI/2);dessin('Portes/GrilleDuRetour','herse')
 BL.groupe('Cloches')
 for i,(c,h) in enumerate(zip(CLO,(1.,.84,1.19))):noeud('Cloches',f'Cloche{i+1}',c,'cloche_forge',f'cle = "cloche_{i+1}"\nnote = {h}','StaticBody3D',lacet=(.9,0.,.6)[i]);dessin(f'Cloches/Cloche{i+1}','cloche')
 noeud('.','Creuset',RC0,'creuset_mobile',f'vers = Vector3({", ".join("%.3f"%v for v in RC1-RC0)})','AnimatableBody3D');dessin('Creuset','creuset')
@@ -41,5 +43,8 @@ BL.objet('CarnetBivouac',*(CAMP+V(-1.2,.1,1.)),7,'Un carnet taché de café : «
 BL.objet('ReserveCoulee',-41.5,-18.95,-49.5,0,'Réserve d\'énergie : 20 points de plus, pour toujours. Derrière la coulée, les Oumé avaient installé un banc. Pour regarder.')
 BL.objet('EclatBalcon',*(CAMP+V(2.4,.1,-2.2)),6,'Éclat de mémoire oumé : un plan des Forges. Le bas de la feuille est laissé blanc, avec un mot : « non ».')
 BL.objet('MotChauffeur',*(CF+V(-2.4,.1,-2.6)),4,'Un mot oumé, brodé sur l\'oreiller : « doucement ».')
+BL.objet('EclatLac',28.4,LAVE+2.2,-34.,6,'Éclat de mémoire oumé : une partition. Sur une ligne, les marteaux. Sur l\'autre, des respirations.')
 mats='[ext_resource type="Shader" path="res://shaders/couveuse.gdshader" id="sbete"]\n@@[sub_resource type="ShaderMaterial" id="mbete"]\nshader = ExtResource("sbete")\nshader_parameter/grain = ExtResource("grain")\nshader_parameter/braise_y = %s\n\n[sub_resource type="ShaderMaterial" id="mrai"]\nshader = ExtResource("srai")\nshader_parameter/grain = ExtResource("grain")\nshader_parameter/teinte = Vector3(0.45, 0.66, 0.95)\nshader_parameter/force = 0.34\nshader_parameter/hauteur = 52.0\n\n[sub_resource type="CylinderMesh" id="cone"]\ntop_radius = 3.6\nbottom_radius = 6.2\nheight = 52.0\nradial_segments = 32\nrings = 1\ncap_top = false\ncap_bottom = false\n'%LAVE
-ecrire_scene('forges','Forges','forges',(0,HE+.1,43.),0.,dict(roue='roue_braise',couveuse='couveuse',porte_forge='porte_forge',cloche_forge='cloche_forge',creuset_mobile='creuset_mobile',coulee_vive='coulee_vive',braisin='braisin'),dict(lac='mlac',coulee='mcoulee',four='mfour'),(bete[0],bete[2],21.),mats)
+ecrire_scene('forges','Forges','forges',(0,HE+.1,43.),0.,dict(roue='roue_braise',couveuse='couveuse',porte_forge='porte_forge',cloche_forge='cloche_forge',creuset_mobile='creuset_mobile',coulee_vive='coulee_vive',braisin='braisin',herse_forge='herse_forge'),dict(lac='mlac',coulee='mcoulee',four='mfour'),(bete[0],bete[2],21.),mats)
+
+s=open('scenes/region/forges.tscn').read().replace('mines_attente = 9999.0',f'mines_attente = 9999.0\ncroutes = PackedFloat32Array(-66, 66, -72, 66, {LAVE})',1);open('scenes/region/forges.tscn','w').write(s)

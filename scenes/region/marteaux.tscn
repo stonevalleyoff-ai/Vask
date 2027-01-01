@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/levier_forge.gd" id="levier_forge"]
 [ext_resource type="Script" path="res://scripts/porte_forge.gd" id="porte_forge"]
 [ext_resource type="Script" path="res://scripts/braisin.gd" id="braisin"]
+[ext_resource type="Script" path="res://scripts/cloche_forge.gd" id="cloche_forge"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
@@ -32,6 +33,7 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/marteaux/levier.res" id="x_levier"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/marteaux/arbre.res" id="x_arbre"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/marteaux/battant.res" id="x_battant"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/marteaux/cloche.res" id="x_cloche"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/marteaux/eau.res" id="x_eau"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/marteaux/roche_marteaux_0.res" id="x_roche_marteaux_0"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/marteaux/roche_marteaux_1.res" id="x_roche_marteaux_1"]
@@ -120,6 +122,7 @@ niveau_eau = -200.0
 vent = -34.0
 mines_attente = 9999.0
 marteau = 0.0
+croutes = PackedFloat32Array(-124.5, -55.5, -6, 23, -28.0, -121, -59, -48, -20, -19.3)
 bassins = PackedFloat32Array(-149.0, 8.4, 17.5, 17.5, -25.2)
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
@@ -514,11 +517,38 @@ metadata/lacet = 1.571
 [node name="PorteOuest" type="Node3D" parent="Portes"]
 transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -170.000, -10.600, 8.400)
 script = ExtResource("porte_forge")
-refus = "Elle descend vers la base de la Main Noire. Cette partie du voyage n'est pas encore construite : à très bientôt."
+cles = PackedStringArray("cloche_4")
+fait = "fm_porte"
+refus = "Une seule lampe, éteinte. Et une cloche, quelque part au-dessus de l'eau."
 
 [node name="Dessin" type="MeshInstance3D" parent="Portes/PorteOuest"]
 cast_shadow = 0
 mesh = ExtResource("x_battant")
+material_override = SubResource("mmobile")
+
+[node name="VersLeFleuve" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -175.400, -11.400, 8.400)
+script = ExtResource("passage")
+taille = Vector3(1.6, 5, 5)
+vers = "fleuve"
+code = "fl1"
+entree = "marteaux"
+
+[node name="Arrivee_fleuve" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -172.400, -13.400, 8.400)
+metadata/lacet = -1.571
+
+[node name="Cloches" type="Node3D" parent="."]
+
+[node name="Cloche4" type="StaticBody3D" parent="Cloches"]
+transform = Transform3D(0.8253, 0, 0.5646, 0, 1, -0, -0.5646, 0, 0.8253, -158.500, -5.200, 17.600)
+script = ExtResource("cloche_forge")
+cle = "cloche_4"
+note = 0.92
+
+[node name="Dessin" type="MeshInstance3D" parent="Cloches/Cloche4"]
+cast_shadow = 0
+mesh = ExtResource("x_cloche")
 material_override = SubResource("mmobile")
 
 [node name="Braisins" type="Node3D" parent="."]

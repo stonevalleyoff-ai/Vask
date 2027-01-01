@@ -290,6 +290,10 @@ func _coin(dt: float) -> void:
 		_t_visible = 0.05
 		_visible = Regard.visibilite(joueur, _vus.keys().filter(func(p): return is_instance_valid(p) and _vus[p][4] < 8.0))
 	var but := [clampf(joueur.vitesse_kmh() / 80.0, 0.0, 1.0), _visible, clampf(joueur.chaleur, 0.0, 1.0)]
+	# dans les Forges, ce n'est pas un œil qui le cherche, c'est une oreille
+	var oreille := get_tree().get_first_node_in_group("traqueuse")
+	if oreille:
+		but[1] = oreille.alerte()
 	for i in 3:
 		_coin_v[i] = lerpf(_coin_v[i], but[i], 1.0 - exp(-dt * [14.0, 7.0, 20.0][i]))
 	var chaud := OR.lerp(Color("ff5a3c"), smoothstep(0.45, 0.9, _coin_v[2]))
@@ -320,6 +324,12 @@ func _coin(dt: float) -> void:
 
 ## Un petit signe par filet : un chevron double, un œil, un thermomètre.
 func _signe(i: int, o: Vector2, e: float, c: Color) -> void:
+	if i == 1 and get_tree().get_first_node_in_group("traqueuse"):
+		# un point, et trois ondes
+		draw_circle(o - Vector2(5.0, 0) * e, 1.7 * e, c)
+		for k in 3:
+			draw_arc(o - Vector2(5.0, 0) * e, (4.0 + k * 3.2) * e, -0.85, 0.85, 8, c, 1.5 * e, true)
+		return
 	match i:
 		0:
 			for x in [-3.5, 1.0]:

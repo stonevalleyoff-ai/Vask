@@ -9,15 +9,39 @@ uniform float souffle = 0.0;          // où elle en est de sa respiration, de -
 uniform float colere = 0.0;           // le feu sous la peau monte
 uniform float petit = 1.0;            // pour ses petits : le dessin de la peau est autant de fois plus fin
 uniform float gel = 0.0;              // pris par le Frein
+// CUSTOM0 : ce qui suit la tête, la mâchoire, la patte droite, la gauche.
+uniform vec2 tete = vec2(0.0);        // vers où elle la tourne : de côté, puis vers le haut
+uniform float gueule = 0.0;           // de combien elle l'ouvre, en radians
+uniform vec2 pattes = vec2(0.0);      // de combien elle lève la droite et la gauche
 varying vec3 pm;
 varying vec3 nm;
 varying vec3 pl;
 varying vec3 nl;
 
+void tourner_x(inout vec3 v, inout vec3 n, vec3 c, float a) {
+	vec3 d = v - c;
+	float s = sin(a);
+	float k = cos(a);
+	v = c + vec3(d.x, d.y * k - d.z * s, d.y * s + d.z * k);
+	n = vec3(n.x, n.y * k - n.z * s, n.y * s + n.z * k);
+}
+
 void vertex() {
 	pl = VERTEX;
 	nl = NORMAL;
 	VERTEX += NORMAL * UV2.x * souffle * 0.34 + vec3(0.0, UV2.x * souffle * 0.22, 0.0);
+	vec4 q = CUSTOM0;
+	if (q.r + q.g + q.b + q.a > 0.002 && petit < 1.5) {
+		// la mâchoire tombe, le crâne se relève un peu
+		tourner_x(VERTEX, NORMAL, vec3(0.0, 1.5, 10.0), gueule * q.g);
+		tourner_x(VERTEX, NORMAL, vec3(0.0, 2.7, 6.5), -(tete.y + gueule * 0.28) * q.r);
+		float a = tete.x * q.r;
+		vec3 d = VERTEX - vec3(0.0, 0.0, 6.0);
+		VERTEX.x = d.x * cos(a) + d.z * sin(a);
+		VERTEX.z = 6.0 - d.x * sin(a) + d.z * cos(a);
+		NORMAL = vec3(NORMAL.x * cos(a) + NORMAL.z * sin(a), NORMAL.y, -NORMAL.x * sin(a) + NORMAL.z * cos(a));
+		tourner_x(VERTEX, NORMAL, vec3(0.0, 3.0, 3.6), -pattes.x * q.b - pattes.y * q.a);
+	}
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	nm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
@@ -44,7 +68,12 @@ void fragment() {
 		vec3 oeil = mix(ORANGE, JAUNE, smoothstep(0.10, 0.16, bord));
 		oeil = mix(oeil, vec3(1.0, 0.95, 0.74), smoothstep(0.30, 0.36, bord));
 		oeil = mix(oeil, vec3(0.11, 0.035, 0.045), smoothstep(-0.02, 0.02, 0.15 + 0.10 * ouvert - length(vec2(UV.x * 0.55, y * 1.6))));
-		c = mix(c * 0.55, oeil, smoothstep(0.0, 0.05, bord));
+		// fermée, la paupière a la couleur du cuir : deux plis au-dessus, et un fil de braise dans la fente
+		vec3 paup = vec3(0.36, 0.29, 0.34) * mix(0.80, 1.10, step(y + 0.05, 0.0));
+		float cils = y + 0.05 + 0.10 * UV.x * UV.x;
+		paup *= 1.0 - 0.55 * (smoothstep(0.045, 0.02, abs(cils - 0.34)) + smoothstep(0.035, 0.015, abs(cils - 0.56))) * step(abs(UV.x), 0.9);
+		paup = mix(paup, vec3(0.10, 0.05, 0.07), smoothstep(0.10, 0.06, abs(cils)));
+		c = mix(paup, oeil, smoothstep(0.0, 0.05, bord));
 		if (bord > 0.0) {
 			ALBEDO = c;
 		}
@@ -77,7 +106,8 @@ void fragment() {
 	p = mix(p, JAUNE, smoothstep(-px, px, fente - 0.14));
 	if (UV2.y > 0.5) {
 		float bord = 0.95 * ouvert * (1.0 - UV.x * UV.x * 0.9) - abs(UV.y + 0.05);
-		p = mix(p * 0.8, ALBEDO, smoothstep(0.0, 0.03, bord));
+		p = mix(p, ROUGE * 1.2, smoothstep(0.035, 0.015, abs(UV.y + 0.05 + 0.10 * UV.x * UV.x)) * (1.0 - smoothstep(0.0, 0.1, ouvert)) * step(abs(UV.x), 0.8));
+		p = mix(p, ALBEDO, smoothstep(0.0, 0.03, bord));
 	}
 	p = mix(p, vec3(0.45, 0.80, 0.90) * (0.25 + dot(p, vec3(0.4))), gel * 0.55);
 	ALBEDO = p;

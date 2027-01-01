@@ -5,6 +5,14 @@ extends Canyon
 
 ## Depuis l'écran de départ : le nom d'un repère du groupe Reprises.
 static var lieu := ""
+## Les lacs de braise, cinq nombres chacun : x de, x à, z de, z à, niveau. Avec le Blindage, leur croûte porte Soren.
+@export var croutes := PackedFloat32Array()
+## Combien de temps les bottes tiennent sur la croûte, et combien il leur faut pour refroidir.
+const TIENT := 4.6
+const FROIDIT := 2.2
+var _croute: StaticBody3D
+var _pieds := 0.0
+var _jauge: JaugePieds
 ## Combien de secondes entre deux coups de marteau lointains. 0 : aucun.
 @export var marteau := 7.5
 var _marteau := 5.0
@@ -22,6 +30,7 @@ func _ready() -> void:
 		langue = true
 		donner_memoire()
 		joueur.a_impulsion = true
+		joueur.a_blindage = lieu == "Canyon" or nom_zone == "forges" and lieu == "Lac"
 		if lieu != "" and has_node("Reprises/" + lieu):
 			var m: Marker3D = $Reprises.get_node(lieu)
 			joueur.global_position = m.global_position
@@ -32,6 +41,57 @@ func _ready() -> void:
 	if has_node("Cloches"):
 		for c: ClocheForge in $Cloches.get_children():
 			c.frappe.connect(_sonner_cloche)
+
+
+func _arriver(entree: String) -> void:
+	# la porte par laquelle on sort est forcément ouverte
+	if nom_zone == "marteaux" and entree == "fleuve":
+		faire("cloche_4")
+		faire("fm_porte")
+	if nom_zone == "forges" and entree == "fleuve":
+		faire("fl_retour")
+	super(entree)
+
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if joueur.a_blindage and _croute == null and not croutes.is_empty():
+		_poser_croute()
+	if _croute == null:
+		return
+	var p := joueur.global_position
+	var dessus := false
+	if joueur.au_sol():
+		for i in croutes.size() / 5:
+			if absf(p.y - croutes[i * 5 + 4]) < 0.16 and p.x > croutes[i * 5] and p.x < croutes[i * 5 + 1] and p.z > croutes[i * 5 + 2] and p.z < croutes[i * 5 + 3]:
+				dessus = true
+	_pieds = clampf(_pieds + (dt / TIENT if dessus else -dt / FROIDIT), 0.0, 1.0)
+	_jauge.montrer(_pieds, dessus)
+	if dessus and Engine.get_physics_frames() % 9 == 0 and Vector2(joueur.velocity.x, joueur.velocity.z).length() > 2.0:
+		Etincelles.creer(self, p + Vector3(0, 0.1, 0), Color("ff8a2c").lerp(Color("ffe08a"), _pieds), 5, 3.0, 0.07)
+	if _pieds >= 1.0 and dessus:
+		# les bottes rougissent : elle le rejette, à lui de trouver une pierre
+		_pieds = 0.86
+		joueur.blesser(9.0)
+		joueur.velocity.y = 8.5
+		Sons.jouer("aspire", -4.0, 1.6)
+
+
+## Une croûte solide sur toute la braise, et plus de reprise au dernier repère quand on y tombe.
+func _poser_croute() -> void:
+	_croute = StaticBody3D.new()
+	for i in croutes.size() / 5:
+		var f := CollisionShape3D.new()
+		f.shape = BoxShape3D.new()
+		f.shape.size = Vector3(croutes[i * 5 + 1] - croutes[i * 5], 2.0, croutes[i * 5 + 3] - croutes[i * 5 + 2])
+		f.position = Vector3((croutes[i * 5] + croutes[i * 5 + 1]) * 0.5, croutes[i * 5 + 4] - 1.0, (croutes[i * 5 + 2] + croutes[i * 5 + 3]) * 0.5)
+		_croute.add_child(f)
+		for s: Salle in $Salles.get_children():
+			if absf(s.fond - croutes[i * 5 + 4]) < 2.5:
+				s.fond = croutes[i * 5 + 4] - 12.0
+	add_child(_croute)
+	_jauge = JaugePieds.new()
+	hud.add_child(_jauge)
 
 
 func _fond() -> Array:
@@ -51,7 +111,9 @@ func _sonner_cloche(_c: ClocheForge) -> void:
 	var n := 0
 	for c: ClocheForge in $Cloches.get_children():
 		n += 1 if c.sonnee else 0
-	var b: Couveuse = $Decor/Couveuse
+	var b := get_node_or_null("Decor/Couveuse") as Couveuse
+	if b == null:
+		return
 	if n < 3:
 		b.sursauter(n)
 	else:

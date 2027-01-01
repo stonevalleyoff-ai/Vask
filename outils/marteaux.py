@@ -168,7 +168,8 @@ for q in range(4):a=math.radians(28+q*27);orgue(OP,CT[0]+math.cos(a)*16.6,CT[2]+
 # des marches noyées pour ressortir de l'eau, côté sud et côté est
 for a0 in(8.,112.):
     for k in range(4):a=math.radians(a0+k*6.5);d=V(math.cos(a),0,math.sin(a));bl(OUS,CT*V(1,0,1)+d*12.3+UP*(-26.3+k*1.15),(1.,1.,1.),[PO,PO2][k%2],PIERRE,(d,UP,np.cross(d,UP)),.08)
-# la porte ronde de l'ouest : la suite, plus tard
+# la porte ronde de l'ouest, et la cloche qui l'ouvre, au-dessus du vide
+CLO4=V(CT[0]-9.5,-5.2,ZC+9.2);poutre(CHN,CLO4+UP*.1,CLO4+UP*6.,.12,FER,NU);CLOC=cloche_()
 PW=V(-170.,-10.6,ZC);cadre_rond(PW,X1);BATTANT=T_();disque_rond(BATTANT,V(0,0,0),X1)
 # ------------------------------------------------------------------ les petits lieux, et ce que les pirates ont laissé
 CO=V(-99.,GAL,31.3);bl(OUS,CO+V(2.6,.42,1.2),(.8,.08,1.2),PO,PIERRE,ch=.04);prisme(OUS,CO+V(2.6,-.1,1.2),UP,.3,.5,PO2,PIERRE,6);bl(OUS,CO+V(1.1,.24,1.2),(.35,.24,.35),PO2,PIERRE,ch=.05)
@@ -210,7 +211,7 @@ FEU['lac']=joindre([nappe(-124.5,-55.5,ZC-13.4,ZC-5.3,LAVE),nappe(-124.5,-55.5,Z
 for k,e in(('lac',EL*1.15),('four',V(5.2,2.1,.50))):dans(FEU[k][0],FEU[k][3],e)
 a=np.arange(33)*2*PI/32;EAU_=(np.vstack([CT*V(1,0,1)+UP*-25.2,[CT*V(1,0,1)+V(math.cos(t)*18,-25.2,math.sin(t)*18) for t in a]]),np.array([(0,i+2,i+1) for i in range(32)]));dans(EAU_[0],EAU_[1],V(.30,.95,1.25)*1.15)
 cuire(None,2.5,9.,60.);libre('marteau',MA);libre('petit_marteau',MP)
-for n,t in(('plaque',PLQ),('moyeu',MOY),('herse',HER),('levier',LEV),('arbre',ARB),('battant',BATTANT)):libre(n,endroit(t.fini()))
+for n,t in(('plaque',PLQ),('moyeu',MOY),('herse',HER),('levier',LEV),('arbre',ARB),('battant',BATTANT),('cloche',CLOC)):libre(n,endroit(t.fini()))
 maille('eau',EAU_[0],np.repeat(UP[None],len(EAU_[0]),0),np.ones((len(EAU_[0]),4)),EAU_[0][:,[0,2]],np.ones((len(EAU_[0]),6)),EAU_[1]);ranger('marteaux')
 # ------------------------------------------------------------------ la scène
 import blocs as BL                                          # BL n'est plus la couleur, à partir d'ici
@@ -226,7 +227,8 @@ noeud('Machines','Carrousel',(CT[0],0,CT[2]),'carrousel_trempe','');dessin('Mach
 noeud('Machines','Herse',(-122.6,SOL,ZC),'herse_forge','cle = "fm_levier"\nrefus = "Une herse. Sa chaîne part dans le mur, vers le nord."');dessin('Machines/Herse','herse')
 noeud('Machines','Levier',tuple(LV+UP*.7),'levier_forge','cle = "fm_levier"\ntexte = "Un verrou a lâché, loin au sud. Et deux marteaux se sont tus."');dessin('Machines/Levier','levier')
 BL.groupe('Portes');noeud('Portes','VersLaDescente',(-46.6,SOL+2.2,ZC),'passage','taille = Vector3(1.6, 5, 5)\nvers = "forges"\ncode = "fd1"\nentree = "marteaux"');repere('Arrivee_forges',(-50.6,SOL+.1,ZC),PI/2)
-noeud('Portes','PorteOuest',PW,'porte_forge','refus = "Elle descend vers la base de la Main Noire. Cette partie du voyage n\'est pas encore construite : à très bientôt."',lacet=PI/2);dessin('Portes/PorteOuest','battant')
+noeud('Portes','PorteOuest',PW,'porte_forge','cles = PackedStringArray("cloche_4")\nfait = "fm_porte"\nrefus = "Une seule lampe, éteinte. Et une cloche, quelque part au-dessus de l\'eau."',lacet=PI/2);dessin('Portes/PorteOuest','battant');noeud('Portes','VersLeFleuve',(-175.4,-11.4,ZC),'passage','taille = Vector3(1.6, 5, 5)\nvers = "fleuve"\ncode = "fl1"\nentree = "marteaux"');repere('Arrivee_fleuve',(-172.4,-13.4,ZC),-PI/2)
+BL.groupe('Cloches');noeud('Cloches','Cloche4',CLO4,'cloche_forge','cle = "cloche_4"\nnote = 0.92','StaticBody3D',lacet=.6);dessin('Cloches/Cloche4','cloche')
 BL.groupe('Braisins')
 for i,(p,l) in enumerate((((-118.5,SOL,ZC+.6),1.5),((-113.5,SOL,ZC-2.8),1.5),((-117.,LAM,-32.),0.),((-109.,GAL,zs+.2),1.),((-137.5,SOL,ZC+11.5),-2.),((-134.2,SOL,ZC+4.),-2.))):noeud('Braisins',f'B{i+1}',p,'braisin','','CharacterBody3D',lacet=l)
 BL.groupe('Indices');BL.panneau('Indices',-60.2,SOL+.1,ZC,'Cinq marteaux. Les deux premiers prennent leur temps : on peut passer dessous. Le troisième, non.',4.)
@@ -245,5 +247,5 @@ BL.objet('EclatAllumeur',*(AL+V(1.2,.1,-1.4)),6,'Éclat de mémoire oumé : une 
 BL.objet('CarnetPirate',-118.6,SOL+.1,ZC+1.6,7,'Un carnet de la Main Noire : « On a perdu Brasq au deuxième marteau. Il voulait le chronométrer. Le reste du groupe passe par les galeries, maintenant. »')
 BL.objet('MotTrempe',CT[0]+6.,-28.9,CT[2]+5.,4,'Un mot oumé, gravé au fond du bassin : « respire ».')
 mats='[ext_resource type="Shader" path="res://shaders/eau_trempe.gdshader" id="seau"]\n@@[sub_resource type="ShaderMaterial" id="meau"]\nshader = ExtResource("seau")\nshader_parameter/centre = Vector3(%s, %s, 18.0)\n'%(CT[0],CT[2])
-ecrire_scene('marteaux','Marteaux','forges',(-51.,SOL+.1,ZC),PI/2,dict(marteau_oume='marteau_oume',tourne='tourne',tapis_forge='tapis_forge',carrousel_trempe='carrousel_trempe',herse_forge='herse_forge',levier_forge='levier_forge',porte_forge='porte_forge',braisin='braisin'),dict(lac='mlac',four='mfour'),(0,0,.01),mats,dens=.0042)
-s=open('scenes/region/marteaux.tscn').read().replace('mines_attente = 9999.0','mines_attente = 9999.0\nmarteau = 0.0\nbassins = PackedFloat32Array(%s, %s, 17.5, 17.5, -25.2)'%(CT[0],CT[2]),1);open('scenes/region/marteaux.tscn','w').write(s)
+ecrire_scene('marteaux','Marteaux','forges',(-51.,SOL+.1,ZC),PI/2,dict(marteau_oume='marteau_oume',tourne='tourne',tapis_forge='tapis_forge',carrousel_trempe='carrousel_trempe',herse_forge='herse_forge',levier_forge='levier_forge',porte_forge='porte_forge',braisin='braisin',cloche_forge='cloche_forge'),dict(lac='mlac',four='mfour'),(0,0,.01),mats,dens=.0042)
+s=open('scenes/region/marteaux.tscn').read().replace('mines_attente = 9999.0',f'mines_attente = 9999.0\nmarteau = 0.0\ncroutes = PackedFloat32Array(-124.5, -55.5, -6, 23, {LAVE}, -121, -59, -48, -20, -19.3)\nbassins = PackedFloat32Array(%s, %s, 17.5, 17.5, -25.2)'%(CT[0],CT[2]),1);open('scenes/region/marteaux.tscn','w').write(s)

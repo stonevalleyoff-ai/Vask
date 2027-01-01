@@ -100,6 +100,7 @@ var bruit := 0.0                  # un tir vient de partir : les pirates l'enten
 var a_eclats := false             # tir en éclats trouvé
 ## La double impulsion : un second saut, en l'air. Prise dans la grande serre des jardins des toits.
 var a_impulsion := false
+var a_blindage := false            # les bottes des Forges : la croûte de la braise le porte
 var _impulse := false                 # déjà servie depuis le dernier appui
 var a_ricochet := false           # le Ricochet, un jeu des Oumé, pris au marché couvert
 var a_percuteur := false          # le Percuteur, pris au Boutefeu

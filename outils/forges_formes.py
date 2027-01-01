@@ -71,7 +71,7 @@ def paroi_(a,y,r0=24.,r1=66.):
     d=V(math.cos(a),0,math.sin(a));return next((r for r in np.arange(r0,r1,.4) if champ([(d[0]*r,y,-4+d[2]*r)])[0]>.3),None),d
 def niche_(a,y,w,h):
     r_,d=paroi_(a,y)
-    if r_ is None or any(np.hypot(*(d*r_+V(0,0,-4)-c)[[0,2]])<r+4.5 and abs(y-c[1])<r+5 for c,n,r in FOURS) or abs(d[2]*r_-4-CH[2])<9 and d[0]<-.3 and y<2:return
+    if r_ is None or any(np.hypot(*(d*r_+V(0,0,-4)-c)[[0,2]])<r+4.5 and abs(y-c[1])<r+5 for c,n,r in FOURS) or abs(d[2]*r_-4-CH[2])<9 and d[0]<-.3 and y<2 or math.hypot(d[0]*r_+40.6,d[2]*r_-4-15)<6 and -26<y<-15:return
     n=-d;s=np.cross(UP,n);o=V(0,y,-4)+d*(r_-.2)
     for sg in(-1,1):FO.bloc(OU,o+s*sg*(w+.45)+n*.3,(s,UP,n),(.45,h+.3,1.3),PO,PIERRE,.12)
     for j in range(5):t=PI*(j+.5)/5;q=s*math.cos(t)+UP*math.sin(t);FO.bloc(OU,o+UP*h+q*(w+.45)+n*.35,(q,-s*math.sin(t)+UP*math.cos(t),n),(.45,(w+.45)*.33,1.4),[PO2,PO][j%2],PIERRE,.1)
@@ -151,3 +151,6 @@ def disque_rond(m,o,n):
     """le battant d'une porte ronde, à part : il roule"""
     Rw=FO.rep(o,np.cross(UP,n),UP);s=Rw[1];FO.tour(m,Rw,0,0,[(2.75,-.3),(2.75,.12),(2.5,.22),(1.5,.22),(1.4,.14),(0,.14)],PO2,PIERRE,24,net=True);FO.tour(m,(o-n*.3,s,-UP,-n),0,0,[(2.75,0),(0,0)],PO2,PIERRE,24);FO.anneau(m,Rw,0,0,1.95,2.2,.30,OR,NU,24);FO.disque(m,Rw,0,0,.34,OR,NU,12,.2)
     for j in range(8):t=j*PI/4+.39;FO.bloc(m,o+(s*math.cos(t)+UP*math.sin(t))*1.25+n*.2,(s*math.cos(t)+UP*math.sin(t),s*-math.sin(t)+UP*math.cos(t),n),(.42,.07,.05),OR,NU,.02)
+def cloche_():
+    """la cloche de quart : l'origine est à l'attache"""
+    CLOC=T_();R=RY(V(0,-1.75,0));FO.tour(CLOC,R,0,0,[(.95,0),(.98,.10),(.80,.34),(.66,.85),(.56,1.25),(.34,1.5),(0,1.56)],'#a8743a',NU,16);FO.tour(CLOC,R,0,0,[(.86,0),(.72,.3),(.58,.85),(0,1.4)],ENCRE,MAT,12);FO.anneau(CLOC,R,0,0,.60,.70,.09,OR,NU,16,.80);FO.tube(CLOC,[(0,0,0),(0,-.3,0)],.09,FER,NU,6);FO.tour(CLOC,RY(V(0,-1.95,0)),0,0,[(0,0),(.17,.1),(.17,.24),(0,.36)],FER,NU,8);FO.tube(CLOC,[(0,-1.6,0),(0,-.4,0)],.04,FER,NU,5);return CLOC

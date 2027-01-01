@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/creuset_mobile.gd" id="creuset_mobile"]
 [ext_resource type="Script" path="res://scripts/coulee_vive.gd" id="coulee_vive"]
 [ext_resource type="Script" path="res://scripts/braisin.gd" id="braisin"]
+[ext_resource type="Script" path="res://scripts/herse_forge.gd" id="herse_forge"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
@@ -28,6 +29,7 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/forges/battant.res" id="x_battant"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/forges/creuset.res" id="x_creuset"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/forges/cloche.res" id="x_cloche"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/forges/herse.res" id="x_herse"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/forges/roche_forges_0.res" id="x_roche_forges_0"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/forges/roche_forges_1.res" id="x_roche_forges_1"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/forges/roche_forges_2.res" id="x_roche_forges_2"]
@@ -138,6 +140,7 @@ nom_zone = "forges"
 niveau_eau = -200.0
 vent = -34.0
 mines_attente = 9999.0
+croutes = PackedFloat32Array(-66, 66, -72, 66, -36.0)
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
@@ -404,6 +407,30 @@ metadata/lacet = 0.000
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -46.900, -21.300, 8.400)
 metadata/lacet = -1.571
 
+[node name="VersLeFleuve" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -41.000, -19.200, 23.500)
+script = ExtResource("passage")
+taille = Vector3(4.4, 5, 1.6)
+vers = "fleuve"
+code = "fl5"
+entree = "forges"
+
+[node name="Arrivee_fleuve" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -40.900, -21.300, 20.400)
+metadata/lacet = 0.000
+
+[node name="GrilleDuRetour" type="Node3D" parent="Portes"]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -40.600, -21.400, 15.200)
+script = ExtResource("herse_forge")
+cle = "fl_retour"
+refus = "Une grille, et de l'air chaud derrière. Elle s'ouvre de l'autre côté."
+levee = 4.3
+
+[node name="Dessin" type="MeshInstance3D" parent="Portes/GrilleDuRetour"]
+cast_shadow = 0
+mesh = ExtResource("x_herse")
+material_override = SubResource("mmobile")
+
 [node name="Cloches" type="Node3D" parent="."]
 
 [node name="Cloche1" type="StaticBody3D" parent="Cloches"]
@@ -641,6 +668,11 @@ texte = "Éclat de mémoire oumé : un plan des Forges. Le bas de la feuille est
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.200, -23.800, -61.900)
 genre = 4
 texte = "Un mot oumé, brodé sur l'oreiller : « doucement »."
+
+[node name="EclatLac" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 28.400, -33.800, -34.000)
+genre = 6
+texte = "Éclat de mémoire oumé : une partition. Sur une ligne, les marteaux. Sur l'autre, des respirations."
 
 [node name="Joueur" parent="." instance=ExtResource("joueur")]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 3.700, 43.000)

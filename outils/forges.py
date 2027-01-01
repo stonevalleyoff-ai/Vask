@@ -45,6 +45,8 @@ R2=[(-11,-18,-6),(-18,-18.6,-3),(-26,-20,1),tuple(OUE)];plateau(OUE,7.,9.,10.);s
 def couloir_(P,l,h,arr=.16):
     for p in trace_(P,1.1):sl=coin(p,(l+.8,h+1.,l+.8));r_=np.hypot(X[sl]-p[0],Z[sl]-p[2]);D[sl]=np.minimum(D[sl],-np.minimum(l-r_,np.minimum(Y[sl]-p[1],h-arr*r_**2-(Y[sl]-p[1]))))
 couloir_([(-43,-21.4,8.4),(-50,-21.4,8.4),(-58,-21.4,8.4)],2.5,5.2)
+# le retour du Fleuve : un boyau qui sort à côté de la porte ronde
+roc((-41.5,-17,21.5),(6.5,9.5,7.5),1.,0,0,3.5);sentier([(-40.8,-21.4,9.),(-40.7,-21.4,12),(-40.6,-21.4,14.5),(-41,-21.4,19)],2.2,5.,5.);couloir_([(-40.4,-21.4,10.),(-40.6,-21.4,14),(-41.,-21.4,20),(-41.,-21.4,27)],1.9,4.8)
 # la corniche cachée : à l'ouest, à travers le pilier, jusque derrière la coulée
 roc((-46.,-12.6,-21.),(5.,2.4,3.),.6,0,0,3.);sentier([(-36,-21,0),(-42.5,-21,-6),(-46,-20.6,-14),(-46,-20.2,-22),(-43.5,-19.6,-32),(-40.5,-19.1,-40),(-41,-19,-45)],1.9,7.,5.2);creuse((-41.5,-16.,-48),(6.,4.4,5.6),1.);plateau(V(-41.,-19.,-47.5),4.6,4.,6.5)
 # la chambre du chauffeur, entre les deux grands fours

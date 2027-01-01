@@ -40,3 +40,10 @@ ecrire('couveuse_cri',x*np.minimum(t/.5,1)*np.clip((4.2-t)/1.6,0,1)**1.2,.78)
 t=np.arange(int(3.6*S))/S;x=fi(R.normal(size=len(t)),120)*6*np.exp(-t/.7)+fi(R.normal(size=len(t)),150,900)*(np.exp(-((t-.5)/.45)**2)+.35*np.exp(-t/1.1))
 for i in range(38):k=int(R.uniform(.4,3.2)*S);l=int(R.uniform(.05,.16)*S);u=np.arange(l)/S;f0=R.uniform(60,170);x[k:k+l]+=np.sin(2*np.pi*(f0*u+f0*2.5*u*u))*np.exp(-u/.05)*R.uniform(.2,.7)
 ecrire('braise_plonge',x*np.clip((3.6-t)/1.2,0,1),.72)
+# un gong : une note grave qui s'ouvre, et qui bat
+t=np.arange(int(6.*S))/S;x=sum(a*np.sin(2*np.pi*f*t*(1+.004*np.exp(-t/.4)))*(1-np.exp(-t/at))*np.exp(-t/de) for f,a,at,de in((98,1.,.004,2.6),(147.5,.7,.03,2.1),(196.8,.45,.06,1.9),(263,.5,.12,1.5),(311,.35,.18,1.2),(409,.30,.22,.9),(552,.18,.25,.7)))*(1+.18*np.sin(2*np.pi*2.3*t))+fi(R.normal(size=len(t)),300,1800)*.35*np.exp(-t/.05);ecrire('gong',x*np.clip((6-t)/1.5,0,1),.7)
+# elle referme la gueule : un souffle, puis la pierre contre la pierre
+t=np.arange(int(1.6*S))/S;x=fi(R.normal(size=len(t)),80,500)*1.4*np.clip(t/.10,0,1)*np.exp(-((t-.10)/.07)**2);k=int(.14*S);u=t[:-k]
+x[k:]+=np.sin(2*np.pi*(52*u+9*np.exp(-u/.03)))*np.exp(-u/.22)*1.5+fi(R.normal(size=len(u)),200,2600)*np.exp(-u/.035)*1.3
+for i in range(9):q=int((.16+R.uniform(0,.5))*S);l=int(.05*S);x[q:q+l]+=fi(R.normal(size=l),400,2200)*np.exp(-np.arange(l)/S/.012)*R.uniform(.2,.6)
+ecrire('couveuse_mord',x*np.clip((1.6-t)/.5,0,1),.78)

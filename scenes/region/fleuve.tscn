@@ -1,0 +1,939 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/forges.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/panneau.gd" id="panneau"]
+[ext_resource type="Script" path="res://scripts/salle.gd" id="salle"]
+[ext_resource type="Script" path="res://scripts/roche.gd" id="roche"]
+[ext_resource type="Script" path="res://scripts/solide.gd" id="solide"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/flammeches.gd" id="flammeches"]
+[ext_resource type="Script" path="res://scripts/traqueuse.gd" id="traqueuse"]
+[ext_resource type="Script" path="res://scripts/dalle_braise.gd" id="dalle_braise"]
+[ext_resource type="Script" path="res://scripts/gong_lac.gd" id="gong_lac"]
+[ext_resource type="Script" path="res://scripts/porte_forge.gd" id="porte_forge"]
+[ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="Shader" path="res://shaders/grotte_dessin.gdshader" id="sroche"]
+[ext_resource type="Shader" path="res://shaders/forge_bati.gdshader" id="sbati"]
+[ext_resource type="Shader" path="res://shaders/braise.gdshader" id="sbraise"]
+[ext_resource type="Shader" path="res://shaders/etincelles.gdshader" id="sflam"]
+[ext_resource type="Shader" path="res://shaders/rai.gdshader" id="srai"]
+[ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/dalle.res" id="x_dalle"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/orgue_bas.res" id="x_orgue_bas"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/gong.res" id="x_gong"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/battant.res" id="x_battant"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/herse.res" id="x_herse"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/couveuse.res" id="x_couveuse"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_0.res" id="x_roche_fleuve_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_1.res" id="x_roche_fleuve_1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_2.res" id="x_roche_fleuve_2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_3.res" id="x_roche_fleuve_3"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_4.res" id="x_roche_fleuve_4"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_5.res" id="x_roche_fleuve_5"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_6.res" id="x_roche_fleuve_6"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_7.res" id="x_roche_fleuve_7"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_8.res" id="x_roche_fleuve_8"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_9.res" id="x_roche_fleuve_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_10.res" id="x_roche_fleuve_10"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_11.res" id="x_roche_fleuve_11"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_12.res" id="x_roche_fleuve_12"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_13.res" id="x_roche_fleuve_13"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_14.res" id="x_roche_fleuve_14"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_15.res" id="x_roche_fleuve_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/roche_fleuve_16.res" id="x_roche_fleuve_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/orgues_loin.res" id="x_orgues_loin"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/orgues_pres.res" id="x_orgues_pres"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/oume.res" id="x_oume"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/oume_sol.res" id="x_oume_sol"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/pirate.res" id="x_pirate"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/pirate_sol.res" id="x_pirate_sol"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/chaines.res" id="x_chaines"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/menu.res" id="x_menu"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/feu_lac.res" id="x_feu_lac"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/fleuve/feu_coulee.res" id="x_feu_coulee"]
+[ext_resource type="Shader" path="res://shaders/couveuse.gdshader" id="sbete"]
+
+[sub_resource type="ShaderMaterial" id="mroche"]
+shader = ExtResource("sroche")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/dessus_a = Vector3(0.235, 0.205, 0.230)
+shader_parameter/dessus_b = Vector3(0.325, 0.282, 0.300)
+shader_parameter/plaque_a = Vector3(0.170, 0.130, 0.160)
+shader_parameter/plaque_b = Vector3(0.215, 0.160, 0.175)
+shader_parameter/monte = 0.62
+shader_parameter/touffes = 0.0
+shader_parameter/hexa = 1.15
+shader_parameter/plaques = 2.0
+shader_parameter/filon = Vector3(0.98, 0.40, 0.07)
+shader_parameter/energie = 1.0
+shader_parameter/neutre = 0.16
+shader_parameter/fissures = 0.55
+shader_parameter/penombre = 1.35
+
+[sub_resource type="ShaderMaterial" id="mbati"]
+shader = ExtResource("sbati")
+shader_parameter/grain = ExtResource("grain")
+
+[sub_resource type="ShaderMaterial" id="mmobile"]
+shader = ExtResource("sbati")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/mobile = true
+shader_parameter/braise_y = -36.0
+
+[sub_resource type="ShaderMaterial" id="mlac"]
+shader = ExtResource("sbraise")
+shader_parameter/mode = 0
+shader_parameter/bete = Vector3(-241.5, -37.0, 18.0)
+
+[sub_resource type="ShaderMaterial" id="mcoulee"]
+shader = ExtResource("sbraise")
+shader_parameter/mode = 1
+
+[sub_resource type="ShaderMaterial" id="mfour"]
+shader = ExtResource("sbraise")
+shader_parameter/mode = 2
+
+[sub_resource type="ShaderMaterial" id="mflam"]
+shader = ExtResource("sflam")
+
+[sub_resource type="ShaderMaterial" id="mbete"]
+shader = ExtResource("sbete")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/braise_y = -36.0
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.10, 0.035, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.40, 0.44, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.36, 0.095, 0.080, 1)
+fog_density = 0.0034
+fog_sky_affect = 0.0
+
+[node name="Fleuve" type="Node3D"]
+script = ExtResource("region")
+nom_zone = "fleuve"
+niveau_eau = -200.0
+vent = -34.0
+mines_attente = 9999.0
+marteau = 7.5
+croutes = PackedFloat32Array(-352.0, -170.0, -100.0, 90.0, -36.0)
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Braise" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.3, -0.954, 0, 0.954, 0.3, 0, -60, 0)
+light_color = Color(1, 0.46, 0.18, 1)
+light_energy = 0.9
+
+[node name="Roche_0" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_0"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_0")
+material_override = SubResource("mroche")
+
+[node name="Roche_1" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_1"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_1")
+material_override = SubResource("mroche")
+
+[node name="Roche_2" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_2"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_2")
+material_override = SubResource("mroche")
+
+[node name="Roche_3" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_3"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_3")
+material_override = SubResource("mroche")
+
+[node name="Roche_4" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_4"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_4")
+material_override = SubResource("mroche")
+
+[node name="Roche_5" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_5"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_5")
+material_override = SubResource("mroche")
+
+[node name="Roche_6" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_6"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_6")
+material_override = SubResource("mroche")
+
+[node name="Roche_7" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_7"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_7")
+material_override = SubResource("mroche")
+
+[node name="Roche_8" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_8"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_8")
+material_override = SubResource("mroche")
+
+[node name="Roche_9" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_9"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_9")
+material_override = SubResource("mroche")
+
+[node name="Roche_10" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_10"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_10")
+material_override = SubResource("mroche")
+
+[node name="Roche_11" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_11"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_11")
+material_override = SubResource("mroche")
+
+[node name="Roche_12" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_12"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_12")
+material_override = SubResource("mroche")
+
+[node name="Roche_13" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_13"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_13")
+material_override = SubResource("mroche")
+
+[node name="Roche_14" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_14"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_14")
+material_override = SubResource("mroche")
+
+[node name="Roche_15" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_15"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_15")
+material_override = SubResource("mroche")
+
+[node name="Roche_16" type="StaticBody3D" parent="."]
+script = ExtResource("roche")
+
+[node name="Dessin" type="MeshInstance3D" parent="Roche_16"]
+cast_shadow = 0
+mesh = ExtResource("x_roche_fleuve_16")
+material_override = SubResource("mroche")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="orgues_loin" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_orgues_loin")
+material_override = SubResource("mbati")
+
+[node name="orgues_pres" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_orgues_pres")
+material_override = SubResource("mbati")
+
+[node name="Solide_orgues_pres" type="StaticBody3D" parent="Decor"]
+script = ExtResource("solide")
+choc = ExtResource("x_orgues_pres")
+
+[node name="oume" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_oume")
+material_override = SubResource("mbati")
+
+[node name="oume_sol" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_oume_sol")
+material_override = SubResource("mbati")
+
+[node name="Solide_oume_sol" type="StaticBody3D" parent="Decor"]
+script = ExtResource("solide")
+choc = ExtResource("x_oume_sol")
+
+[node name="pirate" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_pirate")
+material_override = SubResource("mbati")
+
+[node name="pirate_sol" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_pirate_sol")
+material_override = SubResource("mbati")
+
+[node name="Solide_pirate_sol" type="StaticBody3D" parent="Decor"]
+script = ExtResource("solide")
+choc = ExtResource("x_pirate_sol")
+
+[node name="chaines" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_chaines")
+material_override = SubResource("mbati")
+
+[node name="menu" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_menu")
+material_override = SubResource("mbati")
+visibility_range_end = 44.0
+
+[node name="feu_lac" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_feu_lac")
+material_override = SubResource("mlac")
+
+[node name="feu_coulee" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_feu_coulee")
+material_override = SubResource("mcoulee")
+
+[node name="Flammeches" type="MultiMeshInstance3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -246.000, -36.000, 4.000)
+script = ExtResource("flammeches")
+nombre = 620
+material_override = SubResource("mflam")
+
+[node name="Traqueuse" type="AnimatableBody3D" parent="."]
+transform = Transform3D(6.123e-17, -0, -1, 0, 1, -0, 1, 0, 6.123e-17, -241.500, -37.100, -37.000)
+script = ExtResource("traqueuse")
+niveau = -36.0
+origine = Vector2(-352.0, -100.0)
+grille = Vector2i(60, 63)
+pas = 3.0
+cases = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+ilot = Vector3(-274.0, -32.8, -37.0)
+debut_fuite = Vector3(-300.45, -36.0, 56.96)
+porte = Vector3(-243.0, -34.4, -77.0)
+abri = Vector3(-226.0, -34.4, -78.0)
+
+[node name="couveuse" type="MeshInstance3D" parent="Traqueuse"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+cast_shadow = 0
+extra_cull_margin = 30.0
+mesh = ExtResource("x_couveuse")
+material_override = SubResource("mbete")
+
+[node name="Dalles" type="Node3D" parent="."]
+
+[node name="D1" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -271.000, -32.800, -26.600)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D1"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D2" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.7648, 0, 0.6442, 0, 1, -0, -0.6442, 0, 0.7648, -269.500, -32.800, -20.400)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D2"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D3" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.17, 0, 0.9854, 0, 1, -0, -0.9854, 0, 0.17, -267.000, -32.800, -14.200)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D3"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D4" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.5048, 0, 0.8632, 0, 1, -0, -0.8632, -0, -0.5048, -256.700, -32.800, 0.450)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D4"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D5" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.9422, 0, 0.335, 0, 1, -0, -0.335, -0, -0.9422, -250.800, -32.800, 4.300)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D5"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D6" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.9365, -0, -0.3508, 0, 1, -0, 0.3508, -0, -0.9365, -245.000, -32.800, 8.100)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D6"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D7" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.4903, -0, -0.8716, 0, 1, -0, 0.8716, -0, -0.4903, -240.200, -32.800, 23.300)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D7"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D8" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.1865, -0, -0.9825, 0, 1, -0, 0.9825, 0, 0.1865, -242.900, -32.800, 29.300)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D8"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="D9" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.7756, -0, -0.6313, 0, 1, -0, 0.6313, 0, 0.7756, -245.600, -32.800, 35.300)
+script = ExtResource("dalle_braise")
+rayon = 2.35
+haut = 1.5
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/D9"]
+cast_shadow = 0
+mesh = ExtResource("x_dalle")
+material_override = SubResource("mmobile")
+
+[node name="C1" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.9931, -0, -0.1172, 0, 1, -0, 0.1172, -0, -0.9931, -302.451, -34.450, 61.333)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C1"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C2" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.8614, 0, 0.508, 0, 1, -0, -0.508, -0, -0.8614, -309.094, -34.450, 46.896)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C2"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C3" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.9426, 0, 0.334, 0, 1, -0, -0.334, 0, 0.9426, -324.008, -34.450, 43.083)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C3"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C4" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.8782, 0, 0.4783, 0, 1, -0, -0.4783, -0, -0.8782, -323.005, -34.450, 25.800)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C4"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C5" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.9807, 0, 0.1953, 0, 1, -0, -0.1953, 0, 0.9807, -334.889, -34.450, 15.442)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C5"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C6" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.9593, -0, -0.2822, 0, 1, -0, 0.2822, 0, 0.9593, -326.276, -34.450, 1.635)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C6"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C7" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.5211, -0, -0.8535, 0, 1, -0, 0.8535, -0, -0.5211, -332.777, -34.450, -13.201)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C7"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C8" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.7829, -0, -0.6222, 0, 1, -0, 0.6222, 0, 0.7829, -321.254, -34.450, -22.974)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C8"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C9" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.4065, 0, 0.9136, 0, 1, -0, -0.9136, 0, 0.4065, -322.440, -34.450, -39.276)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C9"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C10" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.9634, 0, 0.2682, 0, 1, -0, -0.2682, 0, 0.9634, -308.207, -34.450, -44.882)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C10"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C11" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.1021, -0, -0.9948, 0, 1, -0, 0.9948, 0, 0.1021, -304.734, -34.450, -59.701)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C11"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C12" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.8833, -0, -0.4688, 0, 1, -0, 0.4688, 0, 0.8833, -288.618, -34.450, -61.407)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C12"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C13" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(-0.9398, -0, -0.3418, 0, 1, -0, 0.3418, -0, -0.9398, -279.872, -34.450, -74.536)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C13"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="C14" type="AnimatableBody3D" parent="Dalles"]
+transform = Transform3D(0.6008, 0, 0.7994, 0, 1, -0, -0.7994, 0, 0.6008, -264.128, -34.450, -70.017)
+script = ExtResource("dalle_braise")
+rayon = 1.95
+haut = 2.4
+casse = true
+
+[node name="Dessin" type="MeshInstance3D" parent="Dalles/C14"]
+cast_shadow = 0
+mesh = ExtResource("x_orgue_bas")
+material_override = SubResource("mmobile")
+
+[node name="Gongs" type="Node3D" parent="."]
+
+[node name="Gong1" type="StaticBody3D" parent="Gongs"]
+transform = Transform3D(-0.1483, -0, -0.9889, 0, 1, -0, 0.9889, -0, -0.1483, -207.600, -26.300, 20.500)
+script = ExtResource("gong_lac")
+note = 0.62
+
+[node name="Dessin" type="MeshInstance3D" parent="Gongs/Gong1"]
+cast_shadow = 0
+mesh = ExtResource("x_gong")
+material_override = SubResource("mmobile")
+
+[node name="Gong2" type="StaticBody3D" parent="Gongs"]
+transform = Transform3D(0.2425, 0, 0.9701, 0, 1, -0, -0.9701, 0, 0.2425, -285.000, -26.300, -18.500)
+script = ExtResource("gong_lac")
+note = 0.55
+
+[node name="Dessin" type="MeshInstance3D" parent="Gongs/Gong2"]
+cast_shadow = 0
+mesh = ExtResource("x_gong")
+material_override = SubResource("mmobile")
+
+[node name="Gong3" type="StaticBody3D" parent="Gongs"]
+transform = Transform3D(-0.6606, -0, -0.7507, 0, 1, -0, 0.7507, -0, -0.6606, -214.400, -26.300, 45.500)
+script = ExtResource("gong_lac")
+note = 0.7
+
+[node name="Dessin" type="MeshInstance3D" parent="Gongs/Gong3"]
+cast_shadow = 0
+mesh = ExtResource("x_gong")
+material_override = SubResource("mmobile")
+
+[node name="Portes" type="Node3D" parent="."]
+
+[node name="VersLesHalles" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -173.600, -11.400, 8.400)
+script = ExtResource("passage")
+taille = Vector3(1.6, 5, 5)
+vers = "marteaux"
+code = "fm3"
+entree = "fleuve"
+
+[node name="Arrivee_marteaux" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -178.000, -13.500, 8.400)
+metadata/lacet = 1.571
+
+[node name="VersLaDescente" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -197.000, -32.000, -62.200)
+script = ExtResource("passage")
+taille = Vector3(1.6, 5, 5)
+vers = "forges"
+code = "fd1"
+entree = "fleuve"
+
+[node name="Arrivee_forges" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -202.000, -34.000, -63.200)
+metadata/lacet = 1.571
+
+[node name="PorteDeLaBase" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -214.200, -31.500, -95.500)
+script = ExtResource("porte_forge")
+refus = "La base de la Main Noire est derrière. Cette partie du voyage n'est pas encore construite : à très bientôt."
+
+[node name="Dessin" type="MeshInstance3D" parent="Portes/PorteDeLaBase"]
+cast_shadow = 0
+mesh = ExtResource("x_battant")
+material_override = SubResource("mmobile")
+
+[node name="Indices" type="Node3D" parent="."]
+
+[node name="Panneau" type="Marker3D" parent="Indices"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -199.600, -13.900, 7.400)
+script = ExtResource("panneau")
+texte = "Un lac, et personne. Trois gongs au bord de l'eau de feu, chacun avec son banc. On venait s'asseoir ici."
+rayon = 3
+
+[node name="Panneau2" type="Marker3D" parent="Indices"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -213.000, -32.500, -36.500)
+script = ExtResource("panneau")
+texte = "Des rochers affleurent jusqu'à l'île d'en face. Ils sont tièdes, et ils montent et descendent, très lentement. Marche. Ne cours pas, ne saute pas."
+rayon = 4
+
+[node name="Panneau3" type="Marker3D" parent="Indices"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -266.200, -32.700, -4.000)
+script = ExtResource("panneau")
+texte = "Le banc est usé au milieu. Une phrase est gravée devant, pour les mains froides : « Elle vient toujours au gong. Elle n'y voit presque rien. Elle attend la suite. »"
+rayon = 3
+
+[node name="Panneau4" type="Marker3D" parent="Indices"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -255.800, -32.500, 69.600)
+script = ExtResource("panneau")
+texte = "Une fresque. Un marteau, une bête roulée en boule, et des traits d'or de l'un à l'autre. Dessous : « Tant que les marteaux battent, elle dort. » Tu en as fait taire deux."
+rayon = 2.6
+
+[node name="Panneau5" type="Marker3D" parent="Indices"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -250.500, -32.500, 45.500)
+script = ExtResource("panneau")
+texte = "Sur la pierre du seuil : « Ôte tes bottes. Mets les nôtres. »"
+rayon = 3
+
+[node name="Salles" type="Node3D" parent="."]
+
+[node name="FLS1" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -201.450, -7.750, 25.950)
+script = ExtResource("salle")
+code = "fls1"
+nom = "La loge du guetteur"
+taille = Vector3(10.1, 7.5, 11.1)
+depart = Vector3(-200.0, -10.300, 25.0)
+lacet = 0.0
+fond = -60.0
+conseil = ""
+secret = true
+
+[node name="FLS2" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -342.700, -30.000, -6.000)
+script = ExtResource("salle")
+code = "fls2"
+nom = "L'alcôve du canyon"
+taille = Vector3(10.6, 10, 12)
+depart = Vector3(-341.0, -33.300, -6.0)
+lacet = -1.5707963267948966
+fond = -60.0
+conseil = ""
+secret = true
+
+[node name="FLS3" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -298.000, -28.800, 10.000)
+script = ExtResource("salle")
+code = "fls3"
+nom = "L'île du bout du lac"
+taille = Vector3(11, 9.6, 11.2)
+depart = Vector3(-298.0, -31.900, 10.0)
+lacet = 0.0
+fond = -60.0
+conseil = ""
+secret = true
+
+[node name="FL3" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -257.750, -28.500, 65.000)
+script = ExtResource("salle")
+code = "fl3"
+nom = "L'atelier des bottes"
+taille = Vector3(18.5, 13, 26)
+depart = Vector3(-256.0, -32.500, 62.0)
+lacet = 3.141592653589793
+fond = -35.0
+conseil = "Une forge éteinte, et des bottes de pierre"
+
+[node name="FL5" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -206.250, -29.000, -80.000)
+script = ExtResource("salle")
+code = "fl5"
+nom = "La porte étroite"
+taille = Vector3(72.5, 18, 40)
+depart = Vector3(-232.0, -34.300, -78.0)
+lacet = 0.0
+fond = -35.2
+conseil = "Deux chemins : la base, ou le retour"
+
+[node name="FL4" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -309.500, -18.000, 67.000)
+script = ExtResource("salle")
+code = "fl4"
+nom = "Le canyon"
+taille = Vector3(85, 64, 46)
+depart = Vector3(-275.0, -33.300, 62.5)
+lacet = 1.5707963267948966
+fond = -35.0
+conseil = "Cours"
+
+[node name="FL4B" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -327.750, -18.000, -28.000)
+script = ExtResource("salle")
+code = "fl4b"
+nom = "Le canyon"
+taille = Vector3(48.5, 64, 144)
+depart = Vector3(-275.0, -33.300, 62.5)
+lacet = 1.5707963267948966
+fond = -35.0
+conseil = "Cours"
+
+[node name="FL4C" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -273.000, -18.000, -76.000)
+script = ExtResource("salle")
+code = "fl4c"
+nom = "Le canyon"
+taille = Vector3(61, 64, 48)
+depart = Vector3(-275.0, -33.300, 62.5)
+lacet = 1.5707963267948966
+fond = -35.0
+conseil = "Cours"
+
+[node name="FL1" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -236.750, -18.000, 15.000)
+script = ExtResource("salle")
+code = "fl1"
+nom = "Le lac qui écoute"
+taille = Vector3(133.5, 64, 150)
+depart = Vector3(-181.0, -13.500, 8.4)
+lacet = 1.5707963267948966
+fond = -35.0
+conseil = "Elle entend tout"
+
+[node name="Reprises" type="Node3D" parent="."]
+
+[node name="Entree" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -181.000, -13.500, 8.400)
+metadata/lacet = 1.571
+metadata/rayon = 4.0
+
+[node name="Balcon" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -197.000, -13.900, 8.400)
+metadata/lacet = 1.571
+metadata/rayon = 5.0
+
+[node name="Rive" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -212.000, -32.500, -36.000)
+metadata/lacet = 1.571
+metadata/rayon = 4.0
+
+[node name="Ile1" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -273.000, -32.700, -37.000)
+metadata/lacet = 3.142
+metadata/rayon = 5.0
+
+[node name="Ile2" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -265.000, -32.700, -5.000)
+metadata/lacet = -2.200
+metadata/rayon = 4.5
+
+[node name="Ile3" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -236.000, -32.700, 14.000)
+metadata/lacet = 2.600
+metadata/rayon = 5.0
+
+[node name="RiveSud" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -250.000, -32.500, 45.000)
+metadata/lacet = 3.142
+metadata/rayon = 5.5
+
+[node name="Atelier" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -257.000, -32.500, 66.000)
+metadata/lacet = 3.142
+metadata/rayon = 5.0
+
+[node name="Canyon" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -275.000, -33.300, 62.500)
+metadata/lacet = 1.571
+metadata/rayon = 3.2
+
+[node name="Alcove" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -341.000, -33.300, -6.000)
+metadata/lacet = -1.571
+metadata/rayon = 3.0
+
+[node name="Bout" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -226.000, -34.300, -78.000)
+metadata/lacet = -1.571
+metadata/rayon = 7.0
+
+[node name="Guetteur" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -200.000, -10.300, 25.000)
+metadata/lacet = 0.000
+metadata/rayon = 3.0
+
+[node name="IleOuest" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -298.000, -31.900, 10.000)
+metadata/lacet = -1.571
+metadata/rayon = 4.0
+
+[node name="Pirates" type="Node3D" parent="."]
+
+[node name="Objets" type="Node3D" parent="."]
+
+[node name="Blindage" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -259.400, -31.450, 69.400)
+genre = 24
+texte = "Le Blindage : des bottes de pierre et d'or. La croûte de la braise te porte. Pas longtemps : surveille tes pieds, et remonte avant que ça rougisse."
+
+[node name="CarnetFilin" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -211.000, -32.500, -34.400)
+genre = 7
+texte = "Un carnet de la Main Noire : « On tend un filin jusqu'à l'île. Ennor est passé le premier, sur les rochers. Il a couru, il était content. »"
+
+[node name="CarnetPorte" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -229.400, -34.300, -75.400)
+genre = 7
+texte = "Un carnet de la Main Noire : « Le capitaine dit que tout se tue. Il n'est pas venu voir. »"
+
+[node name="EclatGuetteur" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -199.200, -10.350, 28.000)
+genre = 6
+texte = "Éclat de mémoire oumé : un registre de veille. Vingt-trois traits, un par nuit. Sous le dernier : « elle a souri. Je crois. »"
+
+[node name="ReserveAlcove" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -342.600, -33.350, -6.000)
+genre = 0
+texte = "Réserve d'énergie : 20 points de plus, pour toujours. Quelqu'un l'avait cachée là en courant."
+
+[node name="MotIle" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -297.400, -31.900, 8.800)
+genre = 4
+texte = "Un mot oumé, gravé sous le banc : « chut »."
+
+[node name="Joueur" parent="." instance=ExtResource("joueur")]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -181.000, -13.500, 8.400)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
