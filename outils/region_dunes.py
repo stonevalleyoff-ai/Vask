@@ -1,6 +1,6 @@
 """Fabrique la région des Dunes en blocs simples : relief du désert et scène Godot.
 Usage : python3 outils/region_dunes.py   (depuis la racine du projet), puis  godot --headless -s outils/habits.gd -- dunes
-Attention : relancer ce script remplace scenes/region/dunes_region.tscn."""
+Attention : relancer ce script remplace scenes/region/dunes_region.tscn. Ensuite, python3 outils/trappe.py y repose la sortie du Grand forage."""
 import blocs
 from blocs import *
 def hauteur(x,z):

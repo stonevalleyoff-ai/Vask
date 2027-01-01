@@ -529,14 +529,6 @@ theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La Descente"
 
-[node name="Ile" type="Button" parent="Boite/LesForges"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
-text = "Le forage"
-
 [node name="Halles" type="Button" parent="Boite/LesForges"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -584,6 +576,14 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
 text = "La base"
+
+[node name="Forage" type="Button" parent="Boite/LesForges"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.992, 0.973, 0.863, 1)
+text = "Le forage"
 
 [node name="LeCadran" type="HBoxContainer" parent="Boite"]
 layout_mode = 2

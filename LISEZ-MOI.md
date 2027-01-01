@@ -1390,7 +1390,7 @@ G=<godot> bash outils/ville.sh grande_porte
 
 ## Les Forges du soir (région 4)
 
-**L'idée, celle de Romain :** une fournaise infernale, où l'on a creusé trop profondément et réveillé ce qu'il ne fallait pas. L'ambiance et la bête sont validées (1er janvier). Romain a aussi tranché : **la Couveuse est un monstre qu'on ne peut pas vaincre.** Quatre zones sur neuf sont construites. On y entre par l'escalier de la Grande Porte, ou depuis l'écran de départ, onglet **Les Forges** (Soren a alors tous ses outils).
+**L'idée, celle de Romain :** une fournaise infernale, où l'on a creusé trop profondément et réveillé ce qu'il ne fallait pas. L'ambiance et la bête sont validées (1er janvier). Romain a aussi tranché : **la Couveuse est un monstre qu'on ne peut pas vaincre.** Cinq zones sur neuf sont construites. On y entre par l'escalier de la Grande Porte, ou depuis l'écran de départ, onglet **Les Forges** (Soren a alors tous ses outils).
 
 ### La Descente
 
@@ -1454,9 +1454,37 @@ Réglages, dans `scripts/traqueuse.gd` : `LENT` et `VITE` (sa nage), `ALLONGE` (
 - **Après,** la base est vide, et le lac du Fleuve aussi : elle est restée ici.
 - **La Fusion,** à la fonderie : un crachat de métal blanc qui retombe en cloche. Elle colle et brûle, perce un bouclier en deux coups, et fait fondre les portes soudées (fissures blanches). Elle ne fait presque pas de bruit. Chargée, elle laisse une grande flaque.
 - **Recoins :** la cabine de la grue (on grimpe par les marches autour du mât), la baraque soudée en dessous (avec la Fusion), et le guet, sur le toit des baraques.
-- **La porte du nord-ouest** mène au Grand forage, pas encore construit.
+- **La porte du nord-ouest** mène au Grand forage. Elle reste baissée tant que les cinq cornes n'ont pas hurlé (`fb_alerte`) : ce sont les derniers pirates qui l'ont ouverte, en fuyant par là.
 
 Réglages : `HURLE` et `REPOS` dans `corne_brume.gd`, `fuir_la_bete` dans `pirate.gd` (qui court, qui se fige), `_entendre_courir` dans `traqueuse.gd`.
+
+### Le Grand forage
+Le puits que la Main Noire a creusé depuis le camp des Dunes : 120 m de haut, il traverse toutes les couches de la planète. On le remonte, de la fournaise jusqu'au jour. Accès direct : « Le forage ». Zone `forage`, même repère et même niveau de braise que la base. L'axe est en x = -252, z = -229.
+
+| Couche | Ce qu'on y fait |
+|---|---|
+| **Le carreau** (rouge) | Dès les premières marches, la Couveuse arrive par en dessous : elle pousse la braise devant elle, la gueule ouverte. Plus Soren a d'avance, plus elle se dépêche ; tout près de lui, elle ralentit. Rattrapé, il reprend à la dernière marche sûre et elle lui laisse quelques mètres. Au premier palier, elle mord le trépan, le recrache et redescend. Une seule fois (`fo_montee`) |
+| **La Vis** (basalte violet) | La mèche de la foreuse, arrêtée depuis trois jours, tourne toujours. On marche dessus, on saute ses trois trous, et on descend quand elle passe devant le palier. Le Frein la ralentit |
+| **La maison coupée** (terre brune) | La foreuse a traversé une maison oumée : la cuisine, la table mise pour cinq, la chambre des enfants, l'atelier. Deux pirates s'y cachent ; ils se rendent. Entre la chambre et l'atelier, deux pierres qui tombent, à figer avec l'Ancre |
+| **La nappe** (bleu) | L'eau d'avant le désert. Un torrent à figer avec l'Ancre (ou à sauter avec de l'élan), puis les seaux d'une vieille noria |
+| **Le verre noir** (bleu nuit, puis le jour) | Un géant pris dans le verre : on monte sur ses côtes. Tout en haut, le levier du treuil ouvre la trappe du camp, une fois pour toutes (`fo_trappe`). La cage sert ensuite dans les deux sens |
+
+**Trois passages cachés** tournent autour du puits, dans l'épaisseur de la roche :
+- **La galerie des mineurs** part du carreau, à mi-hauteur, et ressort dans la cabine du foreur : elle évite la moitié de la Vis. Un éboulement, à passer baissé.
+- **L'escalier de la maison** part derrière la tenture de la cuisine, et relie les trois pièces par l'arrière, avec des fenêtres sur le vide.
+- **Le cou du géant** : on entre entre ses dents, on marche dans ses vertèbres, on ressort entre ses côtes.
+
+Sept recoins, trois éclats, deux mots, trois carnets, une réserve d'énergie et une réserve de secours. Pas de combat.
+
+- **Les chutes** : on peut descendre à pied ou en sautant. Au-delà de 24 m, on reprend au dernier endroit sûr (`chute`, dans `scripts/puits_forage.gd`).
+- **La vitesse de la bête** : la ligne `var v := clampf(...)` de `_monter`, dans le même script : ce qu'elle gagne par mètre d'avance, sa vitesse la plus lente, la plus rapide.
+- **La Vis** : `allure`, dans `scripts/vis_forage.gd`. Ses trous et ses rochers : `TROUS_V` et la boucle qui suit, dans `outils/forage_bati.py`.
+- **Côté camp** : `scripts/trappe_camp.gd`, deux battants sous un portique marqué II, près de la foreuse. `python3 outils/trappe.py` la pose dans la scène des Dunes ; à relancer si on refait le camp.
+- **La lumière d'une braise qui monte** : le réglage `maree` des matières de la roche et du bâti.
+- **Un passage fermé** : `besoin`, sur n'importe quel `Passage`, dit quel fait l'ouvre.
+- **Un pirate déjà rendu** : `activite = "rendu"`, avec `fixe` pour qu'il ne s'enfuie pas.
+
+**Pour le téléphone.** Le pire des points de vue mesurés fait 215 000 triangles : moins que la base.
 
 ### Les braisins
 
@@ -1464,14 +1492,14 @@ Les petits de la Couveuse. Endormi, un braisin est un bout de basalte qui dépas
 
 ### Comment c'est fait
 
-- `outils/forges.py` fabrique la Descente, `outils/marteaux.py` les Halles, `outils/fleuve.py` et `fleuve_scene.py` le Fleuve, `outils/repaire.py`, `repaire_bati.py` et `repaire_scene.py` la base. Ils partagent `forges_base.py` (sculpter la roche), `forges_formes.py` (orgues, pierre oumée, récup des pirates) et `forges_cuire.py` (la lumière, les maillages, la scène). Ensuite : `godot --headless -s outils/vers_godot.gd -- /tmp/<zone>.json /tmp/<zone>.bin scenes/region/<zone>/`.
+- `outils/forges.py` fabrique la Descente, `outils/marteaux.py` les Halles, `outils/fleuve.py` et `fleuve_scene.py` le Fleuve, `outils/repaire.py`, `repaire_bati.py` et `repaire_scene.py` la base, `outils/forage.py`, `forage_bati.py` et `forage_scene.py` le Grand forage. Ils partagent `forges_base.py` (sculpter la roche), `forges_formes.py` (orgues, pierre oumée, récup des pirates) et `forges_cuire.py` (la lumière, les maillages, la scène). Ensuite : `godot --headless -s outils/vers_godot.gd -- /tmp/<zone>.json /tmp/<zone>.bin scenes/region/<zone>/`.
 - `outils/forges_bete.py` : la Couveuse. Sa tête, sa mâchoire et ses pattes bougent dans le shader (`tete`, `gueule`, `pattes`) ; `couveuse.gd` l'anime dans la Descente, `traqueuse.gd` dans le Fleuve. `outils/braisin.py` : le braisin, en quatre pièces montées par `scripts/braisin.gd`.
 - La lumière de la braise est calculée point par point, avec un rebond, et rangée dans les maillages : aucune lampe à calculer sur le téléphone. Ce qui bouge devine la sienne (`mobile`, dans `shaders/forge_bati.gdshader`).
 - `shaders/braise.gdshader` : le lac, les coulées, les fours. `couveuse.gdshader` : la peau des bêtes. `eau_trempe.gdshader`, `vapeur.gdshader` : le bassin. Le sol en pans de basalte est le réglage `hexa` de la roche dessinée.
 - Les machines : `marteau_oume.gd`, `tapis_forge.gd`, `carrousel_trempe.gd`, `creuset_mobile.gd`, `coulee_vive.gd`, `herse_forge.gd`, `levier_forge.gd`, `cloche_forge.gd`, `porte_forge.gd`, `dalle_braise.gd`, `gong_lac.gd`, `corne_brume.gd`, `relais.gd`. L'arme : `flaque_fusion.gd`.
 - `outils/sons_forges.py` : tous les sons de la région.
 
-**Reste à construire :** le Grand forage, les Plafonds, le temple de l'Écho, la salle du Double, et le Seuil du refuge.
+**Reste à construire :** les Plafonds, le temple de l'Écho, la salle du Double, et le Seuil du refuge.
 
 ## Les salles d'épreuve oumées
 
@@ -1539,7 +1567,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **La Cité muette se parcourt de bout en bout**, de la gare à la Grande Porte, avec la troisième clé et la première révélation. Restent, plus tard : la porte des nuées et le palais des horlogers.
 
-**Les Forges du soir** sont ouvertes : la Descente, les Halles des marteaux, le Fleuve de braise et la base de la Main Noire, derrière la petite porte de la Grande Porte.
+**Les Forges du soir** sont ouvertes : la Descente, les Halles des marteaux, le Fleuve de braise, la base de la Main Noire et le Grand forage, qui remonte au camp des Dunes. On y entre par la petite porte de la Grande Porte.
 
 **Ensuite :** les Forges, sous la ville ; les événements et les énigmes, les autres améliorations et la faune.
 

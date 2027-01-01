@@ -138,7 +138,7 @@ FO.bloc(PI_,(-211.,-30.9,-113.3),(FO.unit(V(1,0,-.25)),UP,FO.unit(V(.25,0,1))),(
 for k in range(9):
     R=(V(-211.,-30.9,-113.3)+FO.unit(V(.25,0,1))*.065,FO.unit(V(1,0,-.25)),UP,FO.unit(V(.25,0,1)));y=.78-k*.19;FO.plat(PI_,R,[(-.55,y),(.05+.3*g.random(),y),(.05+.3*g.random(),y+.07),(-.55,y+.07)],ENCRE)
     if k<7:FO.plat(PI_,R,[(-.6,y+.0),(.5,y+.05),(.5,y+.09),(-.6,y+.04)],ORA,z=.01)
-mur_((XO[0]-3.6,XO[1],-206.8),(XO[0]+3.6,XO[1],-206.8),4.6,ROU,ep=.2);mur_((XO[0]-1.9,XO[1]+.2,-206.5),(XO[0]+1.9,XO[1]+.2,-206.5),3.4,BL2,ep=.14);[poutre(PI_,(XO[0]+q*2.1,XO[1],-206.3),(XO[0]+q*2.1,XO[1]+3.9,-206.3),.4,ORA) for q in(-1,1)];poutre(PI_,(XO[0]-2.3,XO[1]+3.9,-206.3),(XO[0]+2.3,XO[1]+3.9,-206.3),.4,ORA)
+mur_((XO[0]-3.6,XO[1],-206.8),(XO[0]+3.6,XO[1],-206.8),4.6,ROU,ouv=[(1.5,5.7,0.,3.7)],ep=.2);[poutre(PI_,(XO[0]+q*2.1,XO[1],-206.3),(XO[0]+q*2.1,XO[1]+3.9,-206.3),.4,ORA) for q in(-1,1)];poutre(PI_,(XO[0]-2.3,XO[1]+3.9,-206.3),(XO[0]+2.3,XO[1]+3.9,-206.3),.4,ORA)
 # ------------------------------------------------------------------ le Relais : des postes, un siège, une antenne qui sort par la cheminée
 YR=-10.6;bl(PIS,(-214.,YR+.45,-211.6),(2.6,.45,.55),BL2,PEINT);bl(PI_,(-214.,YR+.94,-211.5),(2.5,.04,.5),CR,PEINT)
 for k,(x,h) in enumerate(((-215.8,.75),(-214.5,1.),(-213.2,.7),(-212.1,.9))):bl(PI_,(x,YR+.96+h/2,-211.85),(.52,h/2,.28),[BL,ORA,BL2,ROU][k],PEINT);[FO.plat(PI_,(V(x-.28+.28*q,YR+1.15+.25*(k%2),-211.56),X1,UP,Z1),[(.09*math.cos(t),.09*math.sin(t)) for t in np.linspace(0,2*PI,9)[:-1]],BR if (k+q)%3==0 else ENCRE,LUEUR if (k+q)%3==0 else MAT) for q in range(3)]
@@ -151,6 +151,12 @@ for c,r,n in((QU,6.,26),(CE,9.,34),(FON,8.6,34),(NO,7.4,26),(XO,5.6,20)):eclats(
 # des lampes sans pied, dedans
 for c,r in((V(-185.6,YP+2.2,-154.5),6.),(V(-173.6,YP+2.2,-165.4),6.),(V(-185.6,YP+2.2,-165.4),6.),(V(-179.6,YU+2.1,-169.4),7.),(V(-267.,Y+4.2,-173.),12.),(V(-214.,YR+3.,-208.),9.),(V(-214.,-28.,-219.),9.),(V(-214.,-18.,-219.),9.),(V(-203.,YP+2.,-152.),5.)):FO.tour(PI_,RY(c),0,0,[(.10,0),(.14,.12),(.06,.2)],BR,LUEUR,7);LAMPES.append((c-UP*.15,V(1.,.68,.34),r))
 # ------------------------------------------------------------------ ce qui bouge, à part
+# la porte du forage : une grande tôle qui monte ; l'origine est au sol, elle ferme le long de x
+PFO=T_()
+for k in range(4):FO.bloc(PFO,V(0,1.85,-1.56+1.04*k),(X1,UP,Z1),(.09,1.85,.51),[BL2,ROU,BL,BL2][k],PEINT,.03)
+for h in(.35,1.85,3.35):
+    for s_ in(-1,1):FO.bloc(PFO,V(s_*.13,h,0),(X1,UP,Z1),(.05,.14,2.05),FER,NU,.02)
+for s_ in(-1,1):FO.bloc(PFO,V(s_*.17,1.1,0),(X1,UP,Z1),(.05,.10,1.0),ORA,PEINT,.02)
 PLA=T_()
 for i in range(4):FO.bloc(PLA,V(-1.5+i,-.10,0),(X1,UP,Z1),(.47,.10,1.3),[BL2,FER,ROU,BL][i],NU if i==1 else PEINT,.03)
 for q in(-1,1):FO.bloc(PLA,V(0,-.32,q*.85),(X1,UP,Z1),(1.95,.13,.11),ORA,PEINT,.02)

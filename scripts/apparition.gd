@@ -10,7 +10,7 @@ extends Marker3D
 @export var fixe := false
 ## Son tempérament : il fixe son courage, et ce qu'il fait quand ça tourne mal.
 @export_enum("gars", "bleu", "dur", "fou", "meneur") var caractere := "gars"
-## Ce qu'il fait tant que tout est calme : garde, parle, ecoute, radio, bras_croises, appuye, repare, assis, dort, essouffle.
+## Ce qu'il fait tant que tout est calme : garde, parle, ecoute, radio, bras_croises, appuye, repare, assis, dort, essouffle, rendu.
 @export var activite := "garde"
 ## Il se cache derrière un bouclier de tôle, que seul le Percuteur casse.
 @export var bouclier := false

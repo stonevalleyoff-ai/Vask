@@ -22,8 +22,8 @@ const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "r
 	"observatoire": "res://scenes/region/observatoire.tscn",
 	"gare": "res://scenes/region/gare.tscn", "faubourgs": "res://scenes/region/faubourgs.tscn", "marche": "res://scenes/region/marche.tscn",
 	"jardins": "res://scenes/region/jardins.tscn", "conservatoire": "res://scenes/region/conservatoire.tscn", "memoire": "res://scenes/region/memoire.tscn", "cadran": "res://scenes/region/cadran.tscn", "archives": "res://scenes/region/archives.tscn", "grande_porte": "res://scenes/region/grande_porte.tscn",
-	"forges": "res://scenes/region/forges.tscn", "marteaux": "res://scenes/region/marteaux.tscn", "fleuve": "res://scenes/region/fleuve.tscn", "repaire": "res://scenes/region/repaire.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé", "profondeurs": "les Profondeurs", "gare": "la Gare des Seuils", "faubourgs": "les Faubourgs bas", "marche": "le Marché couvert", "jardins": "les Hauts quartiers", "conservatoire": "le Conservatoire des voix", "memoire": "le temple de la Mémoire", "cadran": "la place du Cadran", "archives": "les Archives", "grande_porte": "la Grande Porte", "forges": "la Descente", "marteaux": "les Halles des marteaux", "fleuve": "le Fleuve de braise", "repaire": "la base de la Main Noire"}
+	"forges": "res://scenes/region/forges.tscn", "marteaux": "res://scenes/region/marteaux.tscn", "fleuve": "res://scenes/region/fleuve.tscn", "repaire": "res://scenes/region/repaire.tscn", "forage": "res://scenes/region/forage.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé", "profondeurs": "les Profondeurs", "gare": "la Gare des Seuils", "faubourgs": "les Faubourgs bas", "marche": "le Marché couvert", "jardins": "les Hauts quartiers", "conservatoire": "le Conservatoire des voix", "memoire": "le temple de la Mémoire", "cadran": "la place du Cadran", "archives": "les Archives", "grande_porte": "la Grande Porte", "forges": "la Descente", "marteaux": "les Halles des marteaux", "fleuve": "le Fleuve de braise", "repaire": "la base de la Main Noire", "forage": "le Grand forage"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -206,6 +206,14 @@ func _arriver(entree: String) -> void:
 		joueur.reprise = joueur.global_position
 		joueur.orienter(PI)
 		joueur.reset_physics_interpolation()
+	elif entree == "forage" and has_node("TrappeForage"):
+		joueur.global_position = $TrappeForage.arrivee()
+		joueur.reprise = joueur.global_position
+		joueur.orienter(-PI / 2.0)
+		joueur.reset_physics_interpolation()
+		if not fait("fo_sorti"):
+			faire("fo_sorti")
+			hud.dire.call_deferred("Le ciel. Après tout ce noir, il a l'air trop grand.", 5.0)
 	elif entree == "profondeurs" and has_node("G5_Cascade"):
 		joueur.global_position = Vector3(204, -63.6, -70)
 		joueur.reprise = joueur.global_position

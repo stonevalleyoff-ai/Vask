@@ -45,7 +45,7 @@ def cuire(jour=None,gain=2.3,bas=8.,portee=58.,voute=V(.105,.052,.068)):
     global S_T,S_E,S_A,sc,TP,TN,un,LIT,ou,LU,BATI
     LIT={n:endroit(TAS[n].fini()) for n in TAS if TAS[n].P};BATI=list(LIT);dans(vv,ff,None,PR[ff].mean(1))
     for n in BATI:
-        P,N,C,U,W,F=LIT[n];lu=np.round(C[F[:,0],3]*5)==5;S_T.append(P[F]);S_E.append(np.where(lu[:,None],V(5.,1.9,.42),0.));S_A.append(C[F][:,:,:3].mean(1)*.8)
+        P,N,C,U,W,F=LIT[n];lu=np.round(C[F[:,0],3]*5);S_T.append(P[F]);S_E.append(np.where((lu==5)[:,None],V(5.,1.9,.42),np.where((lu==3)[:,None],C[F[:,0],:3]*4.,0.)));S_A.append(C[F][:,:,:3].mean(1)*.8)
     S_T,S_E,S_A=[np.concatenate(a).astype('f4') for a in(S_T,S_E,S_A)];sc=rs.EmbreeScene();TriangleMesh(sc,S_T);print('scène de lumière',len(S_T),round(time.time()-t0,1))
     TP=[vv]+[LIT[n][0] for n in BATI];TN=[nr]+[LIT[n][1] for n in BATI];ou=np.cumsum([0]+[len(a) for a in TP]);TP=np.concatenate(TP).astype('f4');TN=np.concatenate(TN).astype('f4');TN/=np.maximum(np.linalg.norm(TN,axis=1,keepdims=True),1e-9)
     cl,iv=np.unique(np.round(np.c_[TP*8,TN*6]).astype('i2'),axis=0,return_inverse=True);iv=iv.ravel();un=np.zeros(len(cl),int);un[iv]=np.arange(len(iv));RAD[0]=S_E;CO=[(i,min(i+12000,len(un))) for i in range(0,len(un),12000)]
@@ -56,7 +56,7 @@ def cuire(jour=None,gain=2.3,bas=8.,portee=58.,voute=V(.105,.052,.068)):
     with mp.get_context('fork').Pool(2) as po:L1=np.concatenate(po.map(_t,[(i,j,1) for i,j in CO],1))+DI
     LU=L1[iv];print('lumière',len(un),'points',round(time.time()-t0,1),np.round(np.quantile(LU.mean(1),[.05,.25,.5,.75,.95]),3))
     # l'air absorbe : ce qui est haut au-dessus du lac reçoit moins ; et la voûte rougeoie un peu partout, aucun sol n'est jamais noir
-    LU=LU*np.exp(-np.maximum(TP[:,1]-LAVE-bas,0)/portee)[:,None]*gain+voute*(np.clip(TN[:,1],0,1)*.8+.2)[:,None]
+    LU=LU*np.exp(-np.maximum(TP[:,1]-LAVE-bas,0)/portee)[:,None]*gain+(voute(TP,TN) if callable(voute) else voute*(np.clip(TN[:,1],0,1)*.8+.2)[:,None])
 DO={};tampon=[];pos=0
 def ecrit(a):
     global pos
@@ -66,10 +66,10 @@ def libre(n,t):
     """une pièce qui bouge : pas de lumière rangée, sa matière la devine"""
     P,N,C,U,W,F=t;maille(n,P,N,C,U,np.c_[np.ones((len(P),4)),W],F)
 ROC=[]
-def ranger(zone,carre=44,fissures=1.1):
+def ranger(zone,carre=44,fissures=1.1,couches=None):
     """découpe la roche, range le bâti et le feu, écrit /tmp/<zone>.json et .bin"""
     GROS=gaussian_filter(D,2.6);con=map_coordinates(GROS,((vv-LO)/PAS).T,order=1,mode='nearest');creux_d=cKDTree(vv[con>np.quantile(con,.86)]).query(vv)[0];lr=LU[:len(vv)];CC=np.c_[np.sqrt(np.clip(lr*np.maximum(PR,.03)*1.5/4,0,1)),np.zeros(len(vv))];ve=np.clip(nr[:,1]*1.6-.35,0,1)
-    fis=np.clip((1-(vv[:,1]-LAVE)/15)*fissures+tn[:,0]*2.6-.35,0,1)*(nr[:,1]<.55);UU=np.c_[-fis,creux_d/3.];WW=np.c_[PR,np.zeros(len(vv)),np.zeros(len(vv)),ve];ca=(vv[ff].mean(1)[:,[0,2]]//carre).astype(int)
+    fis=np.clip((1-(vv[:,1]-LAVE)/15)*fissures+tn[:,0]*2.6-.35,0,1)*(nr[:,1]<.55);UU=np.c_[-fis,creux_d/3.];WW=np.c_[PR,np.zeros(len(vv)),np.zeros(len(vv)),ve];ca=(vv[ff].mean(1)[:,[0,2]]//carre).astype(int) if couches is None else np.searchsorted(couches,vv[ff].mean(1)[:,1])[:,None]
     for i,c in enumerate(np.unique(ca,axis=0)):m=(ca==c).all(1);f=ff[m];u_,j=np.unique(f,return_inverse=True);ROC.append(f'roche_{zone}_{i}');maille(ROC[-1],vv[u_],nr[u_],CC[u_],UU[u_],WW[u_],j.reshape(-1,3))
     for i,n in enumerate(BATI):P,N,C,U,W,F=LIT[n];l=np.sqrt(np.clip(LU[ou[i+1]:ou[i+2]]/4,0,1));maille(n,P,N,C,U,np.c_[l,np.ones(len(P)),W],F)
     for n,(P,N,U,F) in FEU.items():maille('feu_'+n,P,N,np.ones((len(P),4)),U,np.ones((len(P),6)),F)
@@ -82,10 +82,11 @@ def mi(n,mat,par='Decor',plus=''):SC_.append(f'[node name="{n}" type="MeshInstan
 def noeud(par,n,p,script,plus='',genre='Node3D',lacet=0.):O.append(f'[node name="{n}" type="{genre}" parent="{par}"]\ntransform = {tr(*p,lacet)}\nscript = ExtResource("{script}")\n{plus}\n')
 def repere(n,p,lacet=0.,par='.',rayon=None):O.append(f'[node name="{n}" type="Marker3D" parent="{par}"]\ntransform = {tr(*p)}\nmetadata/lacet = {lacet:.3f}\n'+(f'metadata/rayon = {rayon}\n' if rayon else ''))
 va=lambda P:'PackedVector3Array('+', '.join(f'{v:.3f}' for p in P for v in p)+')'
-def ecrire_scene(zone,nom,script,depart,lacet,ext,feux,bete=(0,0,0),materiaux='',brume='Color(0.36, 0.095, 0.080, 1)',dens=.003,ambiance='Color(0.62, 0.40, 0.44, 1)',montre=()):
+def ecrire_scene(zone,nom,script,depart,lacet,ext,feux,bete=(0,0,0),materiaux='',brume='Color(0.36, 0.095, 0.080, 1)',dens=.003,ambiance='Color(0.62, 0.40, 0.44, 1)',montre=(),roches=None):
+    roches=roches or ['mroche']*len(ROC)
     """feux : nom de la nappe -> matière (mlac, mcoulee, mfour)"""
     S=[]
-    for i,n in enumerate(ROC):S.append(f'[node name="Roche_{i}" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Roche_{i}"]\ncast_shadow = 0\nmesh = ExtResource("x_{n}")\nmaterial_override = SubResource("mroche")\n')
+    for i,n in enumerate(ROC):S.append(f'[node name="Roche_{i}" type="StaticBody3D" parent="."]\nscript = ExtResource("roche")\n\n[node name="Dessin" type="MeshInstance3D" parent="Roche_{i}"]\ncast_shadow = 0\nmesh = ExtResource("x_{n}")\nmaterial_override = SubResource("{roches[i]}")\n')
     S.append('[node name="Decor" type="Node3D" parent="."]\n');avant=list(SC_);SC_.clear()
     for n in BATI:
         mi(n,'mbati','Decor',(f'visibility_range_end = {TAS[n].proche:.1f}\n' if TAS[n].proche else ''))

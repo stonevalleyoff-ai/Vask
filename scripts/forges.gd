@@ -30,8 +30,8 @@ func _ready() -> void:
 		langue = true
 		donner_memoire()
 		joueur.a_impulsion = true
-		joueur.a_fusion = nom_zone == "repaire" and lieu == "Relais"
-		joueur.a_blindage = nom_zone == "repaire" or lieu == "Canyon" or nom_zone == "forges" and lieu == "Lac"
+		joueur.a_fusion = nom_zone == "forage" or nom_zone == "repaire" and lieu == "Relais"
+		joueur.a_blindage = nom_zone in ["repaire", "forage"] or lieu == "Canyon" or nom_zone == "forges" and lieu == "Lac"
 		if lieu != "" and has_node("Reprises/" + lieu):
 			var m: Marker3D = $Reprises.get_node(lieu)
 			joueur.global_position = m.global_position
@@ -61,6 +61,10 @@ func _arriver(entree: String) -> void:
 	if nom_zone == "fleuve" and entree == "repaire":
 		faire("cloche_5")
 		faire("fl_base")
+	if nom_zone == "repaire" and entree == "forage":
+		faire("fb_alerte")
+	if nom_zone == "forage" and entree == "dunes":
+		faire("fo_trappe")
 	super(entree)
 
 

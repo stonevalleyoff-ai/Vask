@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/trappe_camp.gd" id="trappe_camp"]
 [ext_resource type="Script" path="res://scripts/region.gd" id="region"]
 [ext_resource type="Script" path="res://scripts/bloc.gd" id="bloc"]
 [ext_resource type="Script" path="res://scripts/aiguille.gd" id="aiguille"]
@@ -8302,3 +8303,7 @@ nu = true
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 0.300, -2.000)
 
 [node name="HUD" parent="." instance=ExtResource("hud")]
+
+[node name="TrappeForage" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 308.6, 0, -161)
+script = ExtResource("trappe_camp")

@@ -34,6 +34,7 @@ uniform float pale = 1.0;           // clarté générale de la pierre taillée
 uniform float module = 1.0;         // taille des blocs : plus grand au temple
 uniform float fissures = 1.0;       // combien de lézardes
 uniform float hexa = 0.0;           // un sol d'orgues de basalte : la largeur d'un pan, en mètres (0 : pas de pans)
+uniform float maree = -9999.0;      // Forges : le niveau d'une braise qui monte ; elle éclaire ce qui est juste au-dessus
 uniform float ouvert = 1.0;         // part du jour qui entre : la grande porte du temple peut être fermée
 const float PALIERS = 0.95;         // nombre de paliers chaque fois que la lumière double
 
@@ -97,6 +98,9 @@ void fragment() {
 	float plaque = 0.35 + 1.25 * smoothstep(0.42, 0.56, ciel.r);
 	lum *= mix(1.0, plaque, smoothstep(0.25, 0.85, jour_part) * (0.25 + 0.75 * smoothstep(0.1, 0.7, nm.y)));
 	// la lumière par paliers : le bord de chaque palier est posé au pinceau
+	if (maree > -9000.0) {
+		lum += vec3(1.9, 0.56, 0.12) * exp(-max(pm.y - maree, 0.0) * 0.30) * (0.30 + 0.70 * smoothstep(-0.8, 0.9, -nm.y));
+	}
 	float force = dot(lum, vec3(0.30, 0.50, 0.20));
 	vec3 teinte = lum / max(force, 0.001);
 	float e = log2(force + 0.02) * PALIERS + touche * 0.9;

@@ -6,6 +6,7 @@ render_mode unshaded, shadows_disabled;
 #include "res://shaders/roche.gdshaderinc"
 uniform bool mobile = false;
 uniform float braise_y = -36.0;
+uniform float maree = -9999.0;       // le niveau d'une braise qui monte
 uniform float chauffe = 0.0;          // 1 : le métal sort du four
 varying vec3 pm;
 varying vec3 nm;
@@ -37,6 +38,10 @@ void fragment() {
 		// de la braise dans un creuset : deux tons qui tournent
 		float t = tache(uv * 2.3 + vec2(TIME * 0.12, sin(TIME * 0.2)));
 		ALBEDO = mix(vec3(0.985, 0.365, 0.060), vec3(1.0, 0.775, 0.330), smoothstep(0.52, 0.56, t));
+	} else if (k == 3) {
+		// une lueur qui a sa propre couleur : l'eau derrière la pierre, le jour entre deux planches
+		float t = tache(uv * 1.9 + vec2(sin(TIME * 0.3), TIME * 0.25));
+		ALBEDO = c * mix(0.86, 1.22, smoothstep(0.52, 0.56, t));
 	} else {
 		float t1 = tache(uv * (k == 0 ? 0.55 : 0.42));
 		c *= mix(vec3(0.84, 0.85, 0.98), vec3(1.08, 1.05, 1.0), smoothstep(0.49, 0.515, t1));
@@ -85,6 +90,9 @@ void fragment() {
 		if (mobile) {
 			float pres = exp(-max(pm.y - braise_y, 0.0) * 0.045);
 			lum = vec3(2.3, 0.72, 0.17) * (0.10 + 0.90 * smoothstep(-0.75, 1.0, -n.y)) * pres + vec3(0.10, 0.085, 0.13);
+		}
+		if (maree > -9000.0) {
+			lum += vec3(1.9, 0.56, 0.12) * exp(-max(pm.y - maree, 0.0) * 0.30) * (0.30 + 0.70 * smoothstep(-0.8, 0.9, -n.y));
 		}
 		float touche = (t1 - 0.5) * 0.8;
 		float force = dot(lum, vec3(0.30, 0.50, 0.20));

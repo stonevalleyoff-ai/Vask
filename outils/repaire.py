@@ -75,7 +75,7 @@ PR,tn=couleur_roche(12.,(-14,20));L_=nappe(-286,-158,-238,-98,LAVE,6.);lib=(cham
 c0=V(-262.,-7.,-139.);co=FO.unit(V(.9,0,-.5));COTE=co;Lc=[c0-co*4,c0,c0+co*2.-UP*.3]+[c0+co*(2.+1.7*math.sqrt(t))-UP*(.3+t*29) for t in np.linspace(.08,1.02,12)];FEU['coulee']=joindre([ruban(Lc,[1.4]*3+[1.2+.8*t for t in np.linspace(0,1,12)],4)]);dans(FEU['coulee'][0],FEU['coulee'][3],V(4.6,1.55,.32))
 FEU['four']=joindre([disque_(V(-279.9,-27.6,-176.1),FO.unit(V(1.,0,.12)),3.1)]);dans(FEU['four'][0],FEU['four'][3],V(5.2,2.1,.50))
 cuire(None,2.1,8.,52.)
-for n,t in(('planche',PLA),('corne',COR),('battant',BATTANT),('levier',LEV),('cloche',CLOC)):libre(n,endroit(t.fini()))
+for n,t in(('porte_forage',PFO),('planche',PLA),('corne',COR),('battant',BATTANT),('levier',LEV),('cloche',CLOC)):libre(n,endroit(t.fini()))
 import forges_bete;B_=forges_bete.faire(FO,prisme,MAT);P,N,C,U,W,F=B_;maille('couveuse',P,N,C,U,np.c_[forges_bete.POIDS,W],F)
 ranger('repaire',48)
 exec(open('outils/repaire_scene.py').read()) if os.path.exists('outils/repaire_scene.py') else None

@@ -4,6 +4,8 @@ extends Node3D
 @export var cle := ""
 @export_multiline var refus := ""
 @export var levee := 5.0
+## Dit quelques secondes après qu'elle s'est mise à monter, si Soren est encore là.
+@export_multiline var annonce := ""
 var _k := 0.0
 var _dit := 0.0
 var _region: Region
@@ -32,6 +34,13 @@ func _physics_process(dt: float) -> void:
 	if _k < 1.0 and _region.fait(cle):
 		if _k == 0.0:
 			Sons.jouer_ici("chaine", global_position, 6.0, 0.5)
+			if annonce != "":
+				var t := Timer.new()
+				t.one_shot = true
+				t.wait_time = 6.5
+				t.autostart = true
+				t.timeout.connect(func(): _region.hud.dire(annonce, 5.0))
+				add_child(t)
 		_k = minf(1.0, _k + dt * 0.45)
 		$Dessin.position.y = smoothstep(0.0, 1.0, _k) * levee
 		if _k >= 1.0:

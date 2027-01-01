@@ -157,6 +157,9 @@ func _ready() -> void:
 	corps = CorpsPirate.new(modele, ferrailleur)
 	_habiller()
 	corps.pose = _pose_calme()
+	if activite == "rendu":
+		# celui-là n'a plus envie de se battre avant même qu'on arrive
+		_se_rendre.call_deferred()
 	if activite == "dort":
 		corps.pose = "dort"
 	if escouade == null:
@@ -1274,7 +1277,7 @@ func _supplier(dt: float, j: Joueur, vers: Vector3, dist: float) -> float:
 		escouade.dire(self, "don", true)
 		Goutte.creer(get_parent(), global_position + Vector3(0, 0.6, 0) + basis.z, 2, 8.0)
 	var dos := (-j.camera.global_basis.z).dot(-vers.normalized()) < 0.1
-	if _don and _a_t < -5.0 and (dos or dist > 13.0):
+	if _don and not fixe and _a_t < -5.0 and (dos or dist > 13.0):
 		_relever_rendu()
 		if cran > 0.45 and dos and dist < 14.0 and randf() < 0.4:
 			peur = 0.2

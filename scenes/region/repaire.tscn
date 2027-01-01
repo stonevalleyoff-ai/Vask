@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/solide.gd" id="solide"]
 [ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
 [ext_resource type="Script" path="res://scripts/flammeches.gd" id="flammeches"]
+[ext_resource type="Script" path="res://scripts/herse_forge.gd" id="herse"]
 [ext_resource type="Script" path="res://scripts/traqueuse.gd" id="traqueuse"]
 [ext_resource type="Script" path="res://scripts/dalle_braise.gd" id="dalle_braise"]
 [ext_resource type="Script" path="res://scripts/corne_brume.gd" id="corne_brume"]
@@ -25,6 +26,7 @@
 [ext_resource type="Shader" path="res://shaders/etincelles.gdshader" id="sflam"]
 [ext_resource type="Shader" path="res://shaders/rai.gdshader" id="srai"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/repaire/porte_forage.res" id="x_porte_forage"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/planche.res" id="x_planche"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/corne.res" id="x_corne"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/battant.res" id="x_battant"]
@@ -858,6 +860,32 @@ refus = "Deux lampes éteintes. Deux câbles : l'un part vers les baraques, l'au
 cast_shadow = 0
 mesh = ExtResource("x_battant")
 material_override = SubResource("mmobile")
+
+[node name="PorteDuForage" type="Node3D" parent="Portes"]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -251.000, -32.300, -206.800)
+script = ExtResource("herse")
+cle = "fb_alerte"
+levee = 3.9
+refus = "La porte du forage. Fermée, et ça gronde derrière. Les pirates passent devant sans la regarder."
+annonce = "Au nord-ouest, une grande porte se lève. Les derniers pirates fuient par là."
+
+[node name="Dessin" type="MeshInstance3D" parent="Portes/PorteDuForage"]
+cast_shadow = 0
+mesh = ExtResource("x_porte_forage")
+material_override = SubResource("mmobile")
+
+[node name="VersLeForage" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -251.000, -30.300, -208.600)
+script = ExtResource("passage")
+taille = Vector3(4.4, 5, 1.6)
+vers = "forage"
+code = "fo0"
+entree = "repaire"
+besoin = "fb_alerte"
+
+[node name="Arrivee_forage" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -251.000, -32.200, -203.600)
+metadata/lacet = 3.142
 
 [node name="Machines" type="Node3D" parent="."]
 
