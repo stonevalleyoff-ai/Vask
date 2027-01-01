@@ -1435,7 +1435,7 @@ Un lac, trois gongs avec chacun leur banc, puis un long canyon. C'est chez la Co
 5. **Le canyon** : elle sort derrière lui, il n'y a qu'à courir. Les orgues basses servent à refroidir les bottes, et coulent derrière lui.
 6. **La porte étroite** : elle n'y passe pas. Elle cogne, elle regarde par la fente, et elle renonce. Derrière, le retour vers la Descente, et la porte de la base de la Main Noire (pas encore construite).
 
-**Ce que le lieu raconte :** les marteaux étaient sa berceuse. Les Oumé venaient s'asseoir ici et chanter pour elle. Soren en a fait taire deux.
+**Ce que le lieu raconte (validé par Romain le 1er janvier) :** les marteaux étaient sa berceuse. Les Oumé venaient s'asseoir ici et chanter pour elle. Soren en a fait taire deux.
 
 **Recoins :** la loge du guetteur (au-dessus du balcon), une alcôve dans le canyon, et l'île du bout du lac, qu'on n'atteint qu'avec le Blindage.
 
