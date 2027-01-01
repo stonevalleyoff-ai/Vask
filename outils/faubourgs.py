@@ -153,6 +153,11 @@ def pont(x,w,z0,z1,y0,y1,nom,fin=None):
     return f
 XM=-104.;zs=float(VP.ravin(XM))+RL;f_=pont(XM,3.0,zs+1.,zs-2*RL-1.,sol1(XM,zs+3),9.,'pont_marche');PM=(XM,zs)
 f0=pont(0.,4.2,float(VP.ravin(0))+RL+1.,float(VP.ravin(0))-RL-1.,sol1(0,float(VP.ravin(0))+RL+3),9.,'pont_casse',.30);zc=float(VP.ravin(0))
+mp=T('passe_pont');cpp=[];n_=22;t0_=3.6/14                                          # le même, entier : il n'existe que dans la Mémoire
+for k in range(n_):
+    a_,b_=t0_+(1-t0_)*k/n_,t0_+(1-t0_)*(k+1)/n_;(za,ya),(zb,yb_)=f0(a_),f0(b_);q=[V(-4.1,ya+.03,za),V(4.1,ya+.03,za),V(4.1,yb_+.03,zb),V(-4.1,yb_+.03,zb)];VB.quad(mp,*q,UP,'#ffffff',MAT);cpp.append(q);e=lambda t:.7+5.5*abs(2*t-1)**2.2
+    for s in(-1,1):w=[V(s*4.1,ya-e(a_),za),V(s*4.1,yb_-e(b_),zb),V(s*4.1,yb_,zb),V(s*4.1,ya,za)];VB.quad(mp,*w,X1*s,'#ffffff',MAT);FO.tube(mp,[V(s*3.95,ya+.95,za),V(s*3.95,yb_+.95,zb)],.09,'#ffffff',MAT,5,False);FO.tour(mp,H(V(s*3.95,ya,za)),0,0,[(.12,0),(.15,.35),(.07,.7),(.12,.95)],'#ffffff',MAT,6);cpp.append([V(s*4.,ya,za),V(s*4.,yb_,zb),V(s*4.,yb_+1.,zb),V(s*4.,ya+1.,za)])
+Qp=VB.triangles(cpp);T('passe_pont_solide').add(Qp,UP,'#ffffff',0,np.arange(len(Qp)).reshape(-1,3),None,None,False)
 g=np.random.default_rng(8);m=T('pont_casse');z_,y_=f0(4/14)
 for k in range(9):FO.bloc(m,V(g.uniform(-4,4),y_-.5-.3*g.random(),z_-.1-.5*g.random()),(FO.unit(V(1,g.normal()*.3,g.normal()*.3)),UP,Z1),(g.uniform(.4,.9),g.uniform(.3,.6),g.uniform(.3,.7)),['#6c7490','#56618a'][k%2],PIERRE,.06)
 for k in range(26):t=g.uniform(.34,.92);z,y=f0(t);p=V(g.uniform(-4.,4.),y-.4+g.normal()*.5+2.5*max(0,g.normal())*.4,z);FO.bloc(m,p,(FO.unit(g.normal(size=3)*.35+X1),FO.unit(UP+g.normal(size=3)*.3),Z1),(g.uniform(.3,1.1),g.uniform(.25,.5),g.uniform(.3,.9)),['#6c7490','#56618a','#7a819c'][k%3],PIERRE,.06)     # ce qui en restait, arrêté en l'air

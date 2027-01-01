@@ -10,6 +10,8 @@ extends StaticBody3D
 @export var lisse := false
 ## Quand ce fait est arrivé, le morceau d'aujourd'hui a disparu pour de bon.
 @export var fini := ""
+## Vrai : s'il revient là où se tient Soren, il le pousse sur le côté au lieu de l'avaler.
+@export var pousse := false
 var _la := false
 var _corps: CollisionShape3D
 var _dedans: MeshInstance3D
@@ -43,4 +45,24 @@ func epoque(passe: bool) -> void:
 		if p and (p as Region).fait(fini):
 			_la = false
 	_dedans.visible = _la
+	if _la and pousse:
+		_ecarter()
 	_corps.set_deferred("disabled", not _la)
+
+
+func _ecarter() -> void:
+	var j: Joueur = get_tree().get_first_node_in_group("joueur")
+	if j == null or not j.is_inside_tree():
+		return
+	var b := (choc if choc else dessin).get_aabb().grow(0.42)
+	var q := to_local(j.global_position)
+	if not b.has_point(q + Vector3(0, 0.5, 0)):
+		return
+	var c := b.get_center()
+	# du côté le plus proche, en travers du rang
+	if b.size.z < b.size.x:
+		q.z = b.end.z + 0.05 if q.z > c.z else b.position.z - 0.05
+	else:
+		q.x = b.end.x + 0.05 if q.x > c.x else b.position.x - 0.05
+	j.global_position = to_global(q)
+	j.reset_physics_interpolation()

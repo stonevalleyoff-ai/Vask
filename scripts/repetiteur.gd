@@ -73,7 +73,13 @@ func fiche() -> Array:
 static func syllabes(ici: Node3D, t: String, haut := 1.0, db := 0.0) -> void:
 	var n := t.replace(" ", "-").split("-", false)
 	for i in n.size():
-		ici.get_tree().create_timer(i * 0.20).timeout.connect(func(): Sons.jouer_ici("syllabe", ici.global_position + Vector3(0, 1.5, 0), db, haut * (0.80 + 0.13 * (absi(n[i].hash()) % 5))))
+		ici.get_tree().create_timer(i * 0.20).timeout.connect(_dire_syllabe.bind(weakref(ici), db, haut * (0.80 + 0.13 * (absi(n[i].hash()) % 5))))
+
+
+static func _dire_syllabe(qui: WeakRef, db: float, haut: float) -> void:
+	var ici: Node3D = qui.get_ref()
+	if ici and ici.is_inside_tree():
+		Sons.jouer_ici("syllabe", ici.global_position + Vector3(0, 1.5, 0), db, haut)
 
 
 func _physics_process(dt: float) -> void:

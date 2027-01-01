@@ -1,0 +1,1484 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ville.gd" id="region"]
+[ext_resource type="Script" path="res://scripts/bloc.gd" id="bloc"]
+[ext_resource type="Script" path="res://scripts/panneau.gd" id="panneau"]
+[ext_resource type="Script" path="res://scripts/salle.gd" id="salle"]
+[ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
+[ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/porte_pont.gd" id="porte_pont"]
+[ext_resource type="Script" path="res://scripts/souvenir_ville.gd" id="souvenir_ville"]
+[ext_resource type="Script" path="res://scripts/lieu_memoire.gd" id="lieu_memoire"]
+[ext_resource type="Script" path="res://scripts/petit_oume.gd" id="petit_oume"]
+[ext_resource type="Script" path="res://scripts/vol.gd" id="vol"]
+[ext_resource type="Script" path="res://scripts/solide.gd" id="solide"]
+[ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
+
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="Shader" path="res://shaders/ville.gdshader" id="sville"]
+[ext_resource type="Shader" path="res://shaders/eau_nuit.gdshader" id="seau"]
+[ext_resource type="Shader" path="res://shaders/ciel_nuit.gdshader" id="sciel"]
+[ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
+[ext_resource type="Texture2D" path="res://scenes/region/archives/lumiere.res" id="lumiere"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang0.res" id="x_present_rang0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang0_solide.res" id="x_present_rang0_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang0.res" id="x_passe_rang0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang0_solide.res" id="x_passe_rang0_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang1.res" id="x_present_rang1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang1_solide.res" id="x_present_rang1_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang1.res" id="x_passe_rang1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang1_solide.res" id="x_passe_rang1_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang2.res" id="x_present_rang2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang2_solide.res" id="x_present_rang2_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang2.res" id="x_passe_rang2"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang2_solide.res" id="x_passe_rang2_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang3.res" id="x_present_rang3"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang3_solide.res" id="x_present_rang3_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang3.res" id="x_passe_rang3"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang3_solide.res" id="x_passe_rang3_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang4.res" id="x_present_rang4"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/present_rang4_solide.res" id="x_present_rang4_solide"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang5.res" id="x_passe_rang5"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/passe_rang5_solide.res" id="x_passe_rang5_solide"]
+[ext_resource type="Texture2D" path="res://scenes/region/archives/ombre.res" id="ombre"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_17_18.res" id="x_salle_17_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_17_19.res" id="x_salle_17_19"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_18_18.res" id="x_salle_18_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_18_19.res" id="x_salle_18_19"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_16_16.res" id="x_salle_16_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_16_17.res" id="x_salle_16_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_16_18.res" id="x_salle_16_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_17_16.res" id="x_salle_17_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_17_17.res" id="x_salle_17_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_18_16.res" id="x_salle_18_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_18_17.res" id="x_salle_18_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_19_16.res" id="x_salle_19_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_19_17.res" id="x_salle_19_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_19_18.res" id="x_salle_19_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_19_19.res" id="x_salle_19_19"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_15_16.res" id="x_salle_15_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_15_17.res" id="x_salle_15_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_15_18.res" id="x_salle_15_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_15_14.res" id="x_salle_15_14"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_15_15.res" id="x_salle_15_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_16_14.res" id="x_salle_16_14"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_16_15.res" id="x_salle_16_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_17_14.res" id="x_salle_17_14"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_17_15.res" id="x_salle_17_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_18_14.res" id="x_salle_18_14"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_18_15.res" id="x_salle_18_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_19_14.res" id="x_salle_19_14"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_19_15.res" id="x_salle_19_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/salle_14_15.res" id="x_salle_14_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/rayon_17_17.res" id="x_rayon_17_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/rayon_17_18.res" id="x_rayon_17_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/rayon_18_17.res" id="x_rayon_18_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/rayon_18_18.res" id="x_rayon_18_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/rayon_19_18.res" id="x_rayon_19_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/rayon_19_17.res" id="x_rayon_19_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_16_16.res" id="x_galerie_16_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_16_17.res" id="x_galerie_16_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_16_18.res" id="x_galerie_16_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_17_16.res" id="x_galerie_17_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_18_16.res" id="x_galerie_18_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_19_16.res" id="x_galerie_19_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_19_17.res" id="x_galerie_19_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_19_18.res" id="x_galerie_19_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_17_17.res" id="x_galerie_17_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_18_17.res" id="x_galerie_18_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/galerie_17_18.res" id="x_galerie_17_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_18_19.res" id="x_pan_18_19"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_17_19.res" id="x_pan_17_19"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_19_17.res" id="x_pan_19_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_19_17.res" id="x_haut_19_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_19_18.res" id="x_pan_19_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_19_18.res" id="x_haut_19_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_19_19.res" id="x_pan_19_19"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_16_19.res" id="x_pan_16_19"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_16_18.res" id="x_pan_16_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_16_18.res" id="x_haut_16_18"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_16_17.res" id="x_pan_16_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_16_17.res" id="x_haut_16_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_16_16.res" id="x_pan_16_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_16_16.res" id="x_haut_16_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_17_16.res" id="x_pan_17_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_17_16.res" id="x_haut_17_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_18_16.res" id="x_pan_18_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_18_16.res" id="x_haut_18_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_19_16.res" id="x_pan_19_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_19_16.res" id="x_haut_19_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_15_17.res" id="x_pan_15_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_17_17.res" id="x_pan_17_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/haut_17_17.res" id="x_haut_17_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_15_16.res" id="x_pan_15_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pan_15_15.res" id="x_pan_15_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/meubles_vest.res" id="x_meubles_vest"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/globe.res" id="x_globe"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lustre.res" id="x_lustre"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/pillage.res" id="x_pillage"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u-12_0_-1.res" id="x_tiroirs_u-12_0_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u-12_0_0.res" id="x_tiroirs_u-12_0_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u-12_1_-1.res" id="x_tiroirs_u-12_1_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u-12_1_0.res" id="x_tiroirs_u-12_1_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u0_0_-1.res" id="x_tiroirs_u0_0_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u0_0_0.res" id="x_tiroirs_u0_0_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u0_1_-1.res" id="x_tiroirs_u0_1_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_u0_1_0.res" id="x_tiroirs_u0_1_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-27_0_-1.res" id="x_tiroirs_v-27_0_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-27_0_0.res" id="x_tiroirs_v-27_0_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-27_1_-1.res" id="x_tiroirs_v-27_1_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-27_1_0.res" id="x_tiroirs_v-27_1_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_0_-1.res" id="x_tiroirs_v-15_0_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_0_0.res" id="x_tiroirs_v-15_0_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_1_-1.res" id="x_tiroirs_v-15_1_-1"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_v-15_1_0.res" id="x_tiroirs_v-15_1_0"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_palier_16_17.res" id="x_tiroirs_palier_16_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_ouverts.res" id="x_tiroirs_ouverts"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/tiroirs_palier_15_17.res" id="x_tiroirs_palier_15_17"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/fond_puits.res" id="x_fond_puits"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/roule_15_16.res" id="x_roule_15_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/roule_16_16.res" id="x_roule_16_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/roule_17_16.res" id="x_roule_17_16"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/rails.res" id="x_rails"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/roule_15_15.res" id="x_roule_15_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/roule_16_15.res" id="x_roule_16_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/roule_17_15.res" id="x_roule_17_15"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/fond_roule.res" id="x_fond_roule"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/chambre.res" id="x_chambre"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/recoins.res" id="x_recoins"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_8_9.res" id="x_lanternes_8_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_9_9.res" id="x_lanternes_9_9"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_8_8.res" id="x_lanternes_8_8"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_9_8.res" id="x_lanternes_9_8"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_7_8.res" id="x_lanternes_7_8"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_7_7.res" id="x_lanternes_7_7"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_8_7.res" id="x_lanternes_8_7"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/lanternes_9_7.res" id="x_lanternes_9_7"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/portes.res" id="x_portes"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/archives/solide.res" id="x_solide"]
+
+[sub_resource type="ShaderMaterial" id="mville"]
+shader = ExtResource("sville")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/lumiere = ExtResource("lumiere")
+shader_parameter/ombre = ExtResource("ombre")
+shader_parameter/cadre = Vector4(-204.0, -81.0, 0.0188964, 0.0169895)
+shader_parameter/lune = Vector3(-0.4602, 0.6002, 0.6542)
+
+[sub_resource type="ShaderMaterial" id="mdedans"]
+shader = ExtResource("sville")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/lumiere = ExtResource("lumiere")
+shader_parameter/ombre = ExtResource("ombre")
+shader_parameter/cadre = Vector4(-204.0, -81.0, 0.0188964, 0.0169895)
+shader_parameter/interieur = 1.0
+shader_parameter/feu_lampe = Vector3(1.16, 0.98, 0.8)
+shader_parameter/lune = Vector3(-0.4602, 0.6002, 0.6542)
+
+[sub_resource type="ShaderMaterial" id="meau"]
+shader = ExtResource("seau")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/lumiere = ExtResource("lumiere")
+shader_parameter/cadre = Vector4(-204.0, -81.0, 0.0188964, 0.0169895)
+
+[sub_resource type="ShaderMaterial" id="mciel"]
+shader = ExtResource("sciel")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/lune = Vector3(-0.4602, 0.6002, 0.6542)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("mciel")
+radiance_size = 2
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.52, 0.66, 1)
+ambient_light_energy = 0.46
+tonemap_mode = 0
+fog_enabled = true
+fog_light_color = Color(0.115, 0.150, 0.300, 1)
+fog_density = 0.0024
+fog_sky_affect = 0.0
+
+[node name="Archives" type="Node3D"]
+script = ExtResource("region")
+nom_zone = "archives"
+vent = -60.0
+mines_attente = 9999.0
+niveau_eau = -900.0
+ravin = false
+haut_de_vue = -999.0
+
+[node name="Environnement" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Lune" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.817937, 0.345303, -0.460157, -0, 0.799846, 0.600205, 0.575308, -0.49093, 0.654224, 0, 80, 0)
+light_color = Color(0.62, 0.76, 1, 1)
+light_energy = 0.0
+light_cull_mask = 4294967293
+
+[node name="Ville" type="Node3D" parent="."]
+
+[node name="salle_17_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_17_18")
+material_override = SubResource("mdedans")
+
+[node name="salle_17_19" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_17_19")
+material_override = SubResource("mdedans")
+
+[node name="salle_18_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_18_18")
+material_override = SubResource("mdedans")
+
+[node name="salle_18_19" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_18_19")
+material_override = SubResource("mdedans")
+
+[node name="salle_16_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_16_16")
+material_override = SubResource("mdedans")
+
+[node name="salle_16_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_16_17")
+material_override = SubResource("mdedans")
+
+[node name="salle_16_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_16_18")
+material_override = SubResource("mdedans")
+
+[node name="salle_17_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_17_16")
+material_override = SubResource("mdedans")
+
+[node name="salle_17_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_17_17")
+material_override = SubResource("mdedans")
+
+[node name="salle_18_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_18_16")
+material_override = SubResource("mdedans")
+
+[node name="salle_18_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_18_17")
+material_override = SubResource("mdedans")
+
+[node name="salle_19_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_19_16")
+material_override = SubResource("mdedans")
+
+[node name="salle_19_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_19_17")
+material_override = SubResource("mdedans")
+
+[node name="salle_19_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_19_18")
+material_override = SubResource("mdedans")
+
+[node name="salle_19_19" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_19_19")
+material_override = SubResource("mdedans")
+
+[node name="salle_15_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_15_16")
+material_override = SubResource("mdedans")
+
+[node name="salle_15_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_15_17")
+material_override = SubResource("mdedans")
+
+[node name="salle_15_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_15_18")
+material_override = SubResource("mdedans")
+
+[node name="salle_15_14" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_15_14")
+material_override = SubResource("mdedans")
+
+[node name="salle_15_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_15_15")
+material_override = SubResource("mdedans")
+
+[node name="salle_16_14" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_16_14")
+material_override = SubResource("mdedans")
+
+[node name="salle_16_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_16_15")
+material_override = SubResource("mdedans")
+
+[node name="salle_17_14" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_17_14")
+material_override = SubResource("mdedans")
+
+[node name="salle_17_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_17_15")
+material_override = SubResource("mdedans")
+
+[node name="salle_18_14" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_18_14")
+material_override = SubResource("mdedans")
+
+[node name="salle_18_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_18_15")
+material_override = SubResource("mdedans")
+
+[node name="salle_19_14" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_19_14")
+material_override = SubResource("mdedans")
+
+[node name="salle_19_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_19_15")
+material_override = SubResource("mdedans")
+
+[node name="salle_14_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_salle_14_15")
+material_override = SubResource("mdedans")
+
+[node name="rayon_17_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_rayon_17_17")
+material_override = SubResource("mdedans")
+
+[node name="rayon_17_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_rayon_17_18")
+material_override = SubResource("mdedans")
+
+[node name="rayon_18_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_rayon_18_17")
+material_override = SubResource("mdedans")
+
+[node name="rayon_18_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_rayon_18_18")
+material_override = SubResource("mdedans")
+
+[node name="rayon_19_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_rayon_19_18")
+material_override = SubResource("mdedans")
+
+[node name="rayon_19_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_rayon_19_17")
+material_override = SubResource("mdedans")
+
+[node name="galerie_16_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_16_16")
+material_override = SubResource("mdedans")
+
+[node name="galerie_16_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_16_17")
+material_override = SubResource("mdedans")
+
+[node name="galerie_16_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_16_18")
+material_override = SubResource("mdedans")
+
+[node name="galerie_17_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_17_16")
+material_override = SubResource("mdedans")
+
+[node name="galerie_18_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_18_16")
+material_override = SubResource("mdedans")
+
+[node name="galerie_19_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_19_16")
+material_override = SubResource("mdedans")
+
+[node name="galerie_19_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_19_17")
+material_override = SubResource("mdedans")
+
+[node name="galerie_19_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_19_18")
+material_override = SubResource("mdedans")
+
+[node name="galerie_17_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_17_17")
+material_override = SubResource("mdedans")
+
+[node name="galerie_18_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_18_17")
+material_override = SubResource("mdedans")
+
+[node name="galerie_17_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_galerie_17_18")
+material_override = SubResource("mdedans")
+
+[node name="pan_18_19" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_18_19")
+material_override = SubResource("mdedans")
+
+[node name="pan_17_19" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_17_19")
+material_override = SubResource("mdedans")
+
+[node name="pan_19_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_19_17")
+material_override = SubResource("mdedans")
+
+[node name="haut_19_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_19_17")
+material_override = SubResource("mdedans")
+
+[node name="pan_19_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_19_18")
+material_override = SubResource("mdedans")
+
+[node name="haut_19_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_19_18")
+material_override = SubResource("mdedans")
+
+[node name="pan_19_19" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_19_19")
+material_override = SubResource("mdedans")
+
+[node name="pan_16_19" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_16_19")
+material_override = SubResource("mdedans")
+
+[node name="pan_16_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_16_18")
+material_override = SubResource("mdedans")
+
+[node name="haut_16_18" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_16_18")
+material_override = SubResource("mdedans")
+
+[node name="pan_16_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_16_17")
+material_override = SubResource("mdedans")
+
+[node name="haut_16_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_16_17")
+material_override = SubResource("mdedans")
+
+[node name="pan_16_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_16_16")
+material_override = SubResource("mdedans")
+
+[node name="haut_16_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_16_16")
+material_override = SubResource("mdedans")
+
+[node name="pan_17_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_17_16")
+material_override = SubResource("mdedans")
+
+[node name="haut_17_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_17_16")
+material_override = SubResource("mdedans")
+
+[node name="pan_18_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_18_16")
+material_override = SubResource("mdedans")
+
+[node name="haut_18_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_18_16")
+material_override = SubResource("mdedans")
+
+[node name="pan_19_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_19_16")
+material_override = SubResource("mdedans")
+
+[node name="haut_19_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_19_16")
+material_override = SubResource("mdedans")
+
+[node name="pan_15_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_15_17")
+material_override = SubResource("mdedans")
+
+[node name="pan_17_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_17_17")
+material_override = SubResource("mdedans")
+
+[node name="haut_17_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_haut_17_17")
+material_override = SubResource("mdedans")
+
+[node name="pan_15_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_15_16")
+material_override = SubResource("mdedans")
+
+[node name="pan_15_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pan_15_15")
+material_override = SubResource("mdedans")
+
+[node name="meubles_vest" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_meubles_vest")
+material_override = SubResource("mdedans")
+
+[node name="globe" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_globe")
+material_override = SubResource("mdedans")
+
+[node name="lustre" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lustre")
+material_override = SubResource("mdedans")
+
+[node name="pillage" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_pillage")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u-12_0_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u-12_0_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u-12_0_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u-12_0_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u-12_1_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u-12_1_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u-12_1_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u-12_1_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u0_0_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u0_0_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u0_0_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u0_0_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u0_1_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u0_1_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_u0_1_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_u0_1_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-27_0_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-27_0_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-27_0_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-27_0_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-27_1_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-27_1_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-27_1_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-27_1_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-15_0_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-15_0_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-15_0_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-15_0_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-15_1_-1" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-15_1_-1")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_v-15_1_0" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_v-15_1_0")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_palier_16_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_palier_16_17")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_ouverts" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_ouverts")
+material_override = SubResource("mdedans")
+
+[node name="tiroirs_palier_15_17" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_tiroirs_palier_15_17")
+material_override = SubResource("mdedans")
+
+[node name="fond_puits" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_fond_puits")
+material_override = SubResource("mdedans")
+
+[node name="roule_15_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_roule_15_16")
+material_override = SubResource("mdedans")
+
+[node name="roule_16_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_roule_16_16")
+material_override = SubResource("mdedans")
+
+[node name="roule_17_16" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_roule_17_16")
+material_override = SubResource("mdedans")
+
+[node name="rails" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_rails")
+material_override = SubResource("mdedans")
+
+[node name="roule_15_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_roule_15_15")
+material_override = SubResource("mdedans")
+
+[node name="roule_16_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_roule_16_15")
+material_override = SubResource("mdedans")
+
+[node name="roule_17_15" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_roule_17_15")
+material_override = SubResource("mdedans")
+
+[node name="fond_roule" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_fond_roule")
+material_override = SubResource("mdedans")
+
+[node name="chambre" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_chambre")
+material_override = SubResource("mdedans")
+
+[node name="recoins" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_recoins")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_8_9" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_8_9")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_9_9" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_9_9")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_8_8" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_8_8")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_9_8" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_9_8")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_7_8" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_7_8")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_7_7" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_7_7")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_8_7" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_8_7")
+material_override = SubResource("mdedans")
+
+[node name="lanternes_9_7" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_lanternes_9_7")
+material_override = SubResource("mdedans")
+
+[node name="portes" type="MeshInstance3D" parent="Ville"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("x_portes")
+material_override = SubResource("mdedans")
+
+[node name="solide" type="StaticBody3D" parent="Ville"]
+script = ExtResource("solide")
+choc = ExtResource("x_solide")
+
+[node name="Portes" type="Node3D" parent="."]
+
+[node name="VersLaPlace" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 32.100, -23.800)
+script = ExtResource("passage")
+taille = Vector3(4, 4.4, 1.0)
+vers = "cadran"
+code = "cd3"
+entree = "archives"
+
+[node name="Arrivee_cadran" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 30.100, -26.800)
+metadata/lacet = 0.000
+
+[node name="PorteChambre" type="Node3D" parent="Portes"]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -160.100, 22.000, -72.600)
+script = ExtResource("porte_pont")
+besoin = 1
+attend = "vol"
+taille = 0.64
+refus = "La porte de la chambre. Elle s'est refermée derrière quelqu'un. Il y a un anneau pâle au sol, autour du socle vide."
+
+[node name="PorteRayons" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -156.500, 30.000, -53.900)
+script = ExtResource("porte_pont")
+besoin = 1
+verrou = true
+cote = -1
+attend = "verrou_archives"
+taille = 0.64
+refus = "Une porte ronde, verrouillée de l'autre côté. Derrière, de l'air froid, et un escalier."
+
+[node name="Heures" type="Node3D" parent="."]
+
+[node name="Rang0" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_present_rang0")
+choc = ExtResource("x_present_rang0_solide")
+du_passe = false
+lisse = true
+pousse = true
+
+[node name="Rang1" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_present_rang1")
+choc = ExtResource("x_present_rang1_solide")
+du_passe = false
+lisse = true
+pousse = true
+
+[node name="Rang2" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_present_rang2")
+choc = ExtResource("x_present_rang2_solide")
+du_passe = false
+lisse = true
+pousse = true
+
+[node name="Rang3" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_present_rang3")
+choc = ExtResource("x_present_rang3_solide")
+du_passe = false
+lisse = true
+pousse = true
+
+[node name="Rang4" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_present_rang4")
+choc = ExtResource("x_present_rang4_solide")
+du_passe = false
+lisse = true
+pousse = true
+
+[node name="RangHier0" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_passe_rang0")
+choc = ExtResource("x_passe_rang0_solide")
+du_passe = true
+lisse = true
+pousse = true
+
+[node name="RangHier1" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_passe_rang1")
+choc = ExtResource("x_passe_rang1_solide")
+du_passe = true
+lisse = true
+pousse = true
+
+[node name="RangHier2" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_passe_rang2")
+choc = ExtResource("x_passe_rang2_solide")
+du_passe = true
+lisse = true
+pousse = true
+
+[node name="RangHier3" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_passe_rang3")
+choc = ExtResource("x_passe_rang3_solide")
+du_passe = true
+lisse = true
+pousse = true
+
+[node name="RangHier5" type="StaticBody3D" parent="Heures"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_passe_rang5")
+choc = ExtResource("x_passe_rang5_solide")
+du_passe = true
+lisse = true
+pousse = true
+
+[node name="LieuRoule" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -190.000, 22.000, -54.450)
+script = ExtResource("lieu_memoire")
+rayon = 6.6
+duree = 15.0
+phrase = "Ces rayons roulent. Ils n'ont pas toujours été rangés comme ça."
+
+[node name="LieuRoule2" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -192.500, 22.000, -57.500)
+script = ExtResource("lieu_memoire")
+rayon = 4.5
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule3" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -191.500, 22.000, -60.500)
+script = ExtResource("lieu_memoire")
+rayon = 7.0
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule4" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -180.000, 22.000, -60.500)
+script = ExtResource("lieu_memoire")
+rayon = 4.0
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule5" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -189.000, 22.000, -63.500)
+script = ExtResource("lieu_memoire")
+rayon = 6.0
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule6" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -180.000, 22.000, -63.500)
+script = ExtResource("lieu_memoire")
+rayon = 4.0
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule7" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -190.000, 22.000, -66.500)
+script = ExtResource("lieu_memoire")
+rayon = 6.0
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule8" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -188.000, 22.000, -69.500)
+script = ExtResource("lieu_memoire")
+rayon = 7.5
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule9" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -179.500, 22.000, -69.500)
+script = ExtResource("lieu_memoire")
+rayon = 6.0
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule10" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -186.000, 22.000, -72.500)
+script = ExtResource("lieu_memoire")
+rayon = 9.5
+duree = 15.0
+phrase = ""
+
+[node name="LieuRoule11" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -179.000, 22.000, -57.500)
+script = ExtResource("lieu_memoire")
+rayon = 7.0
+duree = 15.0
+phrase = ""
+
+[node name="LieuChambre" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -166.500, 22.000, -72.600)
+script = ExtResource("lieu_memoire")
+rayon = 6.4
+duree = 16.0
+phrase = "Le socle est vide. Il ne l'était pas hier."
+
+[node name="LieuLecture" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 30.000, -42.500)
+script = ExtResource("lieu_memoire")
+rayon = 11.0
+duree = 16.0
+phrase = "On lisait, ici. Surtout, on se faisait taire."
+
+[node name="Vol" type="Node3D" parent="Heures"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -166.500, 22.000, -72.600)
+script = ExtResource("vol")
+entree = Vector3(-6.600, 0.000, 0.000)
+sortie = Vector3(7.400, 0.000, 0.000)
+
+[node name="Fantomes" type="Node3D" parent="."]
+
+[node name="Chut" type="Node3D" parent="Fantomes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -181.500, 30.000, -32.000)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-181.500, 30.000, -32.000, -154.500, 30.000, -32.000, -154.500, 30.000, -52.600, -181.500, 30.000, -52.600)
+vitesse = 2.6
+pause = 0.0
+boucle = true
+paroles = PackedStringArray("Chut.", "Chut, j'ai dit.", "Je vous entends penser, au fond.")
+
+[node name="Lecteur" type="Node3D" parent="Fantomes"]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, -170.600, 30.000, -40.200)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-170.600, 30.000, -40.200)
+vitesse = 1.0
+pause = 0.0
+boucle = true
+paroles = PackedStringArray("Quelqu'un a le tome trois ?", "Le tome trois. Le vert.", "Alors je relis le tome deux.")
+
+[node name="Lectrice" type="Node3D" parent="Fantomes"]
+transform = Transform3D(0.9211, 0, 0.3894, 0, 1, -0, -0.3894, 0, 0.9211, -165.300, 30.000, -44.600)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-165.300, 30.000, -44.600)
+vitesse = 1.0
+pause = 0.0
+boucle = true
+paroles = PackedStringArray("C'est moi qui ai le tome trois. Ne le dites pas.")
+
+[node name="Rangeur" type="Node3D" parent="Fantomes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -194.500, 22.000, -54.500)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-194.500, 22.000, -54.500, -178.000, 22.000, -54.500)
+vitesse = 1.7
+pause = 1.4
+boucle = true
+paroles = PackedStringArray("Attention, la lettre M arrive.", "Poussez-vous, c'est lourd, le siècle dernier.")
+
+[node name="Rangeur2" type="Node3D" parent="Fantomes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -194.500, 22.000, -63.500)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-194.500, 22.000, -63.500, -185.500, 22.000, -63.500)
+vitesse = 1.5
+pause = 1.4
+boucle = true
+paroles = PackedStringArray("Qui a rangé la géographie dans les recettes ?", "C'est peut-être un bon endroit.")
+
+[node name="Rangeur3" type="Node3D" parent="Fantomes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -194.000, 22.000, -69.500)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-194.000, 22.000, -69.500, -178.000, 22.000, -69.500)
+vitesse = 1.9
+pause = 1.0
+boucle = true
+paroles = PackedStringArray("On ferme à la cloche.", "Il n'y a plus de cloche.")
+
+[node name="Garde" type="Node3D" parent="Fantomes"]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, -167.900, 22.000, -76.200)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-167.900, 22.000, -76.200)
+vitesse = 1.0
+pause = 0.0
+boucle = true
+paroles = PackedStringArray("La troisième clé. Elle ne se prête pas.", "Non, même avec une carte.")
+
+[node name="Indices" type="Node3D" parent="."]
+
+[node name="Panneau" type="Marker3D" parent="Indices"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 31.000, -32.000)
+script = ExtResource("panneau")
+texte = "Le silence est tellement vieux, ici, qu'on a envie de s'excuser."
+rayon = 4
+
+[node name="Panneau2" type="Marker3D" parent="Indices"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -184.800, 38.600, -45.000)
+script = ExtResource("panneau")
+texte = "Un puits de tiroirs. Quelqu'un a rangé toute la ville là-dedans, par ordre alphabétique."
+rayon = 4
+
+[node name="Salles" type="Node3D" parent="."]
+
+[node name="ACS1" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -198.400, 42.100, -46.750)
+script = ExtResource("salle")
+code = "acs1"
+nom = "Le tiroir du haut"
+taille = Vector3(5.6, 4.2, 5.9)
+depart = Vector3(-196.6, 40.700, -46.7)
+lacet = 1.5707963267948966
+fond = -10.0
+conseil = ""
+secret = true
+
+[node name="ACS2" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -198.900, 23.300, -63.500)
+script = ExtResource("salle")
+code = "acs2"
+nom = "Chez l'archiviste"
+taille = Vector3(6.6, 3.8, 3.4)
+depart = Vector3(-196.6, 22.100, -63.4)
+lacet = 1.5707963267948966
+fond = -10.0
+conseil = ""
+secret = true
+
+[node name="AC5" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -165.600, 27.600, -66.800)
+script = ExtResource("salle")
+code = "ac5"
+nom = "La chambre de la clé"
+taille = Vector3(21.6, 12.8, 25.2)
+depart = Vector3(-174.6, 22.100, -72.6)
+lacet = -1.5707963267948966
+fond = -10.0
+conseil = "Regarde ce qui s'est passé ici. Ensuite, l'escalier remonte"
+
+[node name="AC4" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -186.000, 24.300, -63.150)
+script = ExtResource("salle")
+code = "ac4"
+nom = "Les rayonnages qui roulent"
+taille = Vector3(19.2, 6.2, 22.1)
+depart = Vector3(-191.0, 22.100, -54.5)
+lacet = 3.141592653589793
+fond = -10.0
+conseil = "Un rang s'ouvre aujourd'hui, le suivant s'ouvrait hier. Ouvre la Mémoire, passe, referme-la"
+
+[node name="AC3" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -189.450, 32.600, -45.950)
+script = ExtResource("salle")
+code = "ac3"
+nom = "Le puits du catalogue"
+taille = Vector3(12.3, 22.8, 12.3)
+depart = Vector3(-184.8, 37.700, -45.0)
+lacet = 1.5707963267948966
+fond = -10.0
+conseil = "En bas, une porte au nord. En haut, des tiroirs ouverts"
+
+[node name="AC2" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.050, 36.700, -42.300)
+script = ExtResource("salle")
+code = "ac2"
+nom = "La salle de lecture"
+taille = Vector3(30.5, 15, 23.6)
+depart = Vector3(-168.0, 30.100, -31.8)
+lacet = 0.0
+fond = -10.0
+conseil = "Les tapis rouges pendent de la galerie. On les atteint du haut des rayons"
+
+[node name="AC1" type="Marker3D" parent="Salles"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 32.300, -26.850)
+script = ExtResource("salle")
+code = "ac1"
+nom = "Le comptoir des retards"
+taille = Vector3(8.4, 6.2, 7.3)
+depart = Vector3(-168.0, 30.100, -26.8)
+lacet = 0.0
+fond = -10.0
+conseil = "La salle de lecture est au nord"
+
+[node name="Reprises" type="Node3D" parent="."]
+
+[node name="Entree" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 30.100, -26.800)
+metadata/lacet = -0.000
+metadata/rayon = 5.0
+
+[node name="Lecture" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 30.100, -31.800)
+metadata/lacet = -0.000
+metadata/rayon = 3.5
+
+[node name="Lecture2" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -154.400, 30.100, -48.000)
+metadata/lacet = -3.142
+metadata/rayon = 4.0
+
+[node name="Lecture3" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -181.600, 30.100, -48.000)
+metadata/lacet = -3.142
+metadata/rayon = 4.0
+
+[node name="Galerie" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -181.600, 37.700, -45.000)
+metadata/lacet = 1.571
+metadata/rayon = 5.0
+
+[node name="Galerie2" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -154.400, 37.700, -42.000)
+metadata/lacet = 1.571
+metadata/rayon = 7.0
+
+[node name="Puits" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -184.800, 37.700, -45.000)
+metadata/lacet = 1.571
+metadata/rayon = 2.5
+
+[node name="FondPuits" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -189.500, 22.100, -44.000)
+metadata/lacet = 0.185
+metadata/rayon = 6.0
+
+[node name="Roule" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -191.000, 22.100, -54.500)
+metadata/lacet = -0.000
+metadata/rayon = 4.0
+
+[node name="Roule2" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -193.000, 22.100, -57.500)
+metadata/lacet = -1.571
+metadata/rayon = 4.0
+
+[node name="Roule3" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -193.400, 22.100, -60.500)
+metadata/lacet = -1.571
+metadata/rayon = 5.0
+
+[node name="Roule4" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -193.400, 22.100, -66.500)
+metadata/lacet = -1.571
+metadata/rayon = 5.0
+
+[node name="Roule5" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -188.000, 22.100, -69.500)
+metadata/lacet = -1.571
+metadata/rayon = 6.0
+
+[node name="Chambre" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -174.600, 22.100, -72.600)
+metadata/lacet = -1.571
+metadata/rayon = 4.0
+
+[node name="Escalier" type="Marker3D" parent="Reprises"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -156.500, 30.100, -55.000)
+metadata/lacet = -3.142
+metadata/rayon = 3.0
+
+[node name="Pirates" type="Node3D" parent="."]
+
+[node name="Trieur1" type="Marker3D" parent="Pirates"]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, -154.500, 30.100, -35.800)
+script = ExtResource("apparition")
+salle = "ac2"
+genre = "rodeur"
+caractere = "bleu"
+activite = "repare"
+
+[node name="Trieur2" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -181.500, 30.100, -50.000)
+script = ExtResource("apparition")
+salle = "ac2"
+genre = "rodeur"
+caractere = "gars"
+activite = "garde"
+ronde = PackedVector3Array(-181.50, 30.00, -50.00, -181.50, 30.00, -34.00, -174.00, 30.00, -32.00, -181.50, 30.00, -34.00)
+
+[node name="Balcon1" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -154.400, 37.700, -49.000)
+script = ExtResource("apparition")
+salle = "ac2"
+genre = "rodeur"
+caractere = "dur"
+activite = "garde"
+ronde = PackedVector3Array(-154.40, 37.60, -49.00, -154.40, 37.60, -34.00)
+
+[node name="Balcon2" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -171.000, 37.700, -52.600)
+script = ExtResource("apparition")
+salle = "ac2"
+genre = "rodeur"
+caractere = "gars"
+activite = "garde"
+ronde = PackedVector3Array(-176.00, 37.60, -52.30, -159.00, 37.60, -52.30)
+
+[node name="Gros" type="Marker3D" parent="Pirates"]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, -168.000, 30.100, -47.000)
+script = ExtResource("apparition")
+salle = "ac2"
+genre = "ferrailleur"
+caractere = "dur"
+activite = "garde"
+
+[node name="Perdu1" type="Marker3D" parent="Pirates"]
+transform = Transform3D(6.123e-17, 0, 1, 0, 1, -0, -1, 0, 6.123e-17, -193.000, 22.100, -66.500)
+script = ExtResource("apparition")
+salle = "ac4"
+genre = "rodeur"
+caractere = "bleu"
+activite = "garde"
+
+[node name="Perdu2" type="Marker3D" parent="Pirates"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -182.000, 22.100, -72.500)
+script = ExtResource("apparition")
+salle = "ac4"
+genre = "rodeur"
+caractere = "dur"
+activite = "garde"
+ronde = PackedVector3Array(-193.00, 22.00, -72.50, -180.00, 22.00, -72.50)
+
+[node name="Objets" type="Node3D" parent="."]
+
+[node name="CarnetRetards" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -166.100, 31.220, -28.800)
+genre = 7
+texte = "Le registre des prêts : « Petit traité de la patience. Retard : mille ans et quatre jours. Amende à calculer. »"
+
+[node name="CarnetBottes" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -155.600, 30.050, -31.700)
+genre = 7
+texte = "Un ordre, punaisé sur une caisse : « Le lieutenant entre seul. Si vous voyez un vieil Oumé avec des bottes, c'est lui. Ne tirez pas. Ne riez pas non plus. »"
+
+[node name="EclatRayons" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -178.500, 30.050, -50.000)
+genre = 6
+texte = "Éclat de mémoire oumé, au rayon des cartes : toutes celles des environs sont sorties, et aucune n'est revenue."
+
+[node name="MotRayons" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -166.500, 30.050, -47.000)
+genre = 4
+texte = "Un mot oumé, sur une tranche de livre : « suite »."
+
+[node name="EclatGalerie" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -154.400, 37.650, -31.800)
+genre = 6
+texte = "Éclat de mémoire oumé. Il servait de marque-page à un livre de mille pages, page trois."
+
+[node name="ReserveArchiviste" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -199.000, 22.050, -62.600)
+genre = 0
+texte = "Réserve d'énergie : 20 points de plus, pour toujours. L'archiviste dormait ici, entre deux rangs. Il avait demandé qu'on ne le range pas."
+
+[node name="CarnetArchiviste" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -197.200, 22.800, -64.500)
+genre = 7
+texte = "La dernière fiche, écrite très petit : « On m'a dit de descendre avec les autres. J'ai répondu que je finissais la lettre Z. Il me restait la lettre Z. »"
+
+[node name="EclatTiroir" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -200.200, 40.650, -48.600)
+genre = 6
+texte = "Éclat de mémoire oumé, rangé au tiroir des choses perdues."
+
+[node name="CarnetTiroir" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -199.000, 41.060, -46.300)
+genre = 7
+texte = "Une fiche, toute seule dans son tiroir : « Ciel. Voir : dehors. »"
+
+[node name="CarnetCulRoule" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -177.600, 22.050, -63.500)
+genre = 7
+texte = "Le carnet d'un pirate perdu : « Jour 1. Les étagères ont bougé. Jour 1 encore. Elles n'ont pas bougé, c'est moi qui tourne en rond. J'ai faim. »"
+
+[node name="EclatRoule" parent="Objets" instance=ExtResource("objet")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -177.600, 22.050, -66.500)
+genre = 6
+texte = "Éclat de mémoire oumé, derrière la lettre M."
+
+[node name="Joueur" parent="." instance=ExtResource("joueur")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -168.000, 30.100, -26.800)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

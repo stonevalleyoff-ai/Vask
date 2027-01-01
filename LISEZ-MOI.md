@@ -50,7 +50,7 @@ Le modèle : `outils/blender/canon_body.py` (sculpture) et `outils/blender/g_can
 
 ## Où trouver quoi
 
-- `scenes/titre.tscn` : l'écran de départ, avec le choix de la zone.
+- `scenes/titre.tscn` : l'écran de départ. Les accès directs y sont rangés par région, une à la fois (`REGIONS`, dans `scripts/titre.gd`).
 - `scenes/region/dunes_region.tscn` : la vraie première région, en blocs simples. Un groupe par salle (`D2_MerDeVerre`, `C3_SalleDesMoteurs`...).
 - `scenes/region/grottes.tscn` : les grottes sous le verre, chargées à part.
 - `scenes/region/aqueduc.tscn` : l'aqueduc oumé, chargé à part lui aussi.
@@ -1321,6 +1321,45 @@ Réglages : `vie_max`, `_cadence`, et les durées de `_regarder` dans `scripts/d
 
 **Pour fabriquer un endroit qui se souvient**, dans n'importe quelle zone : un nœud `scripts/lieu_memoire.gd` (`rayon`, `duree`, `phrase`), des morceaux du passé ou du présent avec `scripts/souvenir_ville.gd` (`du_passe`, `lisse`, `fini`), et des fantômes avec `scripts/petit_oume.gd` (`chemin`, `paroles`).
 
+### La place du Cadran
+
+On y arrive par **le grand pont des Faubourgs**, tombé depuis mille ans : la Mémoire le rejoue, quinze secondes, avec les passants dessus. Derrière, la grande avenue, et une barricade de la Main Noire : cinq mètres, il faut la double impulsion. Puis la place : un cadran couché, grand comme un jardin, douze bornes et deux aiguilles arrêtées à onze heures quatre.
+
+Trois verrous se tirent depuis la place et ouvrent les portes restées fermées ailleurs : celle des Hauts quartiers et celle de la terrasse du marché. La troisième, vers la Grande Porte, n'obéit qu'au Voile.
+
+### Les Archives
+
+À l'ouest de la place. C'est là que la troisième clé était rangée, et la Main Noire est déjà passée.
+
+| Salle | Ce qu'on y fait |
+|---|---|
+| La salle de lecture | un labyrinthe de rayons de 4,4 m. On le traverse, ou on monte dessus (double impulsion) et on rejoint la galerie par une brèche, là où pend un tapis rouge |
+| Le puits du catalogue | vingt-deux mètres de tiroirs. En bas, la suite ; en haut, de tiroir ouvert en tiroir ouvert, un recoin |
+| Les rayonnages qui roulent | six rangs. Un rang s'ouvre aujourd'hui, le suivant s'ouvrait hier : on ouvre la Mémoire, on passe, on la referme. Un rayon qui revient pousse Soren au lieu de l'avaler |
+| La chambre de la clé | la Mémoire y rejoue le vol (`scripts/vol.gd`) : un grand voile oumé, avec des bottes de pirate |
+
+Recoins : le tiroir du haut, et la chambre de l'archiviste (au milieu des rayonnages). L'escalier de la chambre remonte à la salle de lecture, par une porte qui s'ouvre de ce côté-là.
+
+### Le Voilé
+
+Le lieutenant, sur la place du Cadran, une fois le vol revu. Il est sous un voile de cérémonie qui le rend invisible, et il répète qu'il n'y a personne. `scripts/voile.gd`, `shaders/voile_oume.gdshader`.
+
+1. **Sur les bornes**, invisible. Un fil rouge le trahit, puis il tire. Assez touché, il tombe. Si Soren grimpe le rejoindre, il tombe aussi.
+2. **Six voiles** tournent autour de la place, et un seul a des pieds. Un anneau d'or est là : avec la Mémoire, les draps vides disparaissent, et les aiguilles d'autrefois tournent. Elles font mal à tout le monde, lui compris.
+3. **Il remet le Cadran en marche.** Il faut sauter par-dessus les aiguilles, et s'écarter de la bande rouge où il va foncer. Après trois charges, il retourne sur une borne.
+
+Il laisse **la troisième clé** et **le Voile**, qui servira plus tard, chez la Main Noire. Réglages : `vie_max`, `VITESSE` (les aiguilles), les durées de `_affut` et de `_charger`.
+
+### La Grande Porte
+
+L'avenue monte de quarante mètres. Une barricade trop haute se passe par le toit de la maison d'à côté, puis c'est la rue aux marches, et la porte : un anneau grand comme une colline, qui ne s'est jamais ouvert. Tout le monde passait par la petite porte, en bas.
+
+**Le Grand départ** (`scripts/grand_depart.gd`) : l'anneau d'or devant la porte rejoue le dernier soir. Trente-quatre Oumé font la queue et discutent pour savoir qui passe en premier. C'est la première révélation : ils dorment sous la ville, et c'est le Cœur qui les garde en vie. La réponse de Maar est écrite, pas encore jouée (les voix sont en attente).
+
+Ensuite les trois clés ouvrent la petite porte. L'escalier descend jusqu'à une porte rouge : les Forges, qui restent à construire. Un message le dit.
+
+Recoin : le toit du veilleur, celui qui n'a rien éteint.
+
 ### Le style, et où régler quoi
 
 Pierre sombre, bleue ; or chaud des lanternes ; lune froide. L'or reste la couleur du chemin et de l'énergie, le rouge celle d'une porte fermée, le rose celle du rebond.
@@ -1332,14 +1371,18 @@ Pierre sombre, bleue ; or chaud des lanternes ; lune froide. L'or reste la coule
 - `outils/sons_ville.py` : la cloche, le tic, la lanterne, les syllabes des Oumé, les grands tuyaux et la Mémoire, calculés.
 - `outils/ville_rue.py` : tout ce qu'il faut pour un quartier d'extérieur (maisons, murs de fermeture, lanternes, routes). `outils/ville_salle.py` : tout ce qu'il faut pour un intérieur. `outils/ville_ricochet.py` : les miroirs de bronze et les cachettes de timbres.
 - La couleur du passé : la fin de `fragment` dans `shaders/ville.gdshader`, et `soir` dans `shaders/ciel_nuit.gdshader`. La couleur des lanternes d'une zone : `feu_lampe`.
+- Un quartier haut perché a besoin d'une autre échelle dans les deux images de lumière : `C.ech` (bas et étendue, lanternes puis ombres) dans le fichier de la zone. Sans elle, les lanternes n'éclairent plus au-dessus de quarante mètres.
 
 ```
-G=<godot> bash outils/ville.sh faubourgs      (toujours en premier : les deux autres lui empruntent la ville)
+G=<godot> bash outils/ville.sh faubourgs      (toujours en premier : les autres lui empruntent la ville)
 G=<godot> bash outils/ville.sh gare
 G=<godot> bash outils/ville.sh marche
 G=<godot> bash outils/ville.sh jardins
 G=<godot> bash outils/ville.sh conservatoire
 G=<godot> bash outils/ville.sh memoire
+G=<godot> bash outils/ville.sh cadran
+G=<godot> bash outils/ville.sh archives
+G=<godot> bash outils/ville.sh grande_porte
 ```
 
 ## Les salles d'épreuve oumées
@@ -1406,9 +1449,9 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Commencée :** la Cité muette. En place : la gare, les faubourgs, le marché couvert et le Ricochet, les Hauts quartiers, le Conservatoire et la langue, le temple de la Mémoire et la Doyenne, les jardins des toits et la double impulsion.
+**La Cité muette se parcourt de bout en bout**, de la gare à la Grande Porte, avec la troisième clé et la première révélation. Restent, plus tard : la porte des nuées et le palais des horlogers.
 
-**Ensuite :** les Archives, la place du Cadran et le Voilé, la Grande Porte ; les événements et les énigmes, les autres améliorations et la faune.
+**Ensuite :** les Forges, sous la ville ; les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 

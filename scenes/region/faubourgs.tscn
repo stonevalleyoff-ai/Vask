@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scripts/salle.gd" id="salle"]
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
 [ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/souvenir_ville.gd" id="souvenir_ville"]
+[ext_resource type="Script" path="res://scripts/lieu_memoire.gd" id="lieu_memoire"]
+[ext_resource type="Script" path="res://scripts/petit_oume.gd" id="petit_oume"]
 [ext_resource type="Script" path="res://scripts/timbre.gd" id="timbre"]
 [ext_resource type="Script" path="res://scripts/horloge_ville.gd" id="horloge"]
 [ext_resource type="Script" path="res://scripts/porte_pont.gd" id="porte_pont"]
@@ -23,6 +26,8 @@
 [ext_resource type="Shader" path="res://shaders/ciel_nuit.gdshader" id="sciel"]
 [ext_resource type="Texture2D" path="res://modeles/grain_grotte.png" id="grain"]
 [ext_resource type="Texture2D" path="res://scenes/region/faubourgs/lumiere.res" id="lumiere"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/passe_pont.res" id="x_passe_pont"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/passe_pont_solide.res" id="x_passe_pont_solide"]
 [ext_resource type="Texture2D" path="res://scenes/region/faubourgs/ombre.res" id="ombre"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/pres_258.res" id="x_pres_258"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/faubourgs/mi_258.res" id="x_mi_258"]
@@ -5400,6 +5405,65 @@ taille = Vector3(6.4, 5, 1.6)
 vers = "gare"
 code = "ga1"
 entree = "faubourgs"
+
+[node name="Passe" type="Node3D" parent="."]
+
+[node name="GrandPont" type="StaticBody3D" parent="Passe"]
+script = ExtResource("souvenir_ville")
+dessin = ExtResource("x_passe_pont")
+choc = ExtResource("x_passe_pont_solide")
+
+[node name="LieuPont" type="Node3D" parent="Passe"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 1.600, 175.625)
+script = ExtResource("lieu_memoire")
+rayon = 9.0
+duree = 15.0
+phrase = "Le grand pont. Toute la ville passait ici."
+
+[node name="Passant1" type="Node3D" parent="Passe"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2.200, 1.600, 179.125)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-2.20, 1.60, 179.12, -2.20, 1.65, 172.12, -2.20, 4.42, 164.12, -2.20, 6.65, 156.12, -2.20, 8.12, 148.12, -2.20, 9.05, 140.12)
+vitesse = 1.7
+
+[node name="Passant2" type="Node3D" parent="Passe"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.300, 1.600, 180.125)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(0.30, 1.60, 180.12, 0.30, 1.65, 172.12, 0.30, 4.42, 164.12, 0.30, 6.65, 156.12, 0.30, 8.12, 148.12, 0.30, 9.05, 140.12)
+vitesse = 2.1
+paroles = PackedStringArray("On arrive. Non, pas encore. Là, on arrive.")
+
+[node name="Passant3" type="Node3D" parent="Passe"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.000, 1.600, 181.125)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(2.00, 1.60, 181.12, 2.00, 1.65, 172.12, 2.00, 4.42, 164.12, 2.00, 6.65, 156.12, 2.00, 8.12, 148.12, 2.00, 9.05, 140.12)
+vitesse = 1.5
+
+[node name="Passant4" type="Node3D" parent="Passe"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -1.000, 1.600, 182.125)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(-1.00, 1.60, 182.12, -1.00, 1.65, 172.12, -1.00, 4.42, 164.12, -1.00, 6.65, 156.12, -1.00, 8.12, 148.12, -1.00, 9.05, 140.12)
+vitesse = 1.9
+paroles = PackedStringArray("Vous avez fermé le gaz ?")
+
+[node name="Passant5" type="Node3D" parent="Passe"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 1.200, 1.600, 183.125)
+script = ExtResource("petit_oume")
+chemin = PackedVector3Array(1.20, 1.60, 183.12, 1.20, 1.65, 172.12, 1.20, 4.42, 164.12, 1.20, 6.65, 156.12, 1.20, 8.12, 148.12, 1.20, 9.05, 140.12)
+vitesse = 2.3
+paroles = PackedStringArray("J'ai oublié quelque chose. Je ne sais plus quoi. Tant pis.")
+
+[node name="VersLeCadran" type="Node3D" parent="Ponts"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 10.600, 138.925)
+script = ExtResource("passage")
+taille = Vector3(8.4, 4.6, 1.8)
+vers = "cadran"
+code = "cd1"
+entree = "faubourgs"
+
+[node name="Arrivee_cadran" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, 0.000, 1.700, 177.125)
+metadata/lacet = 3.142
 
 [node name="Arrivee_gare" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.000, 0.100, 356.500)

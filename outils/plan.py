@@ -13,7 +13,7 @@ VI=(-330.,95.,-640.);vi=lambda x,y,z:(x+VI[0],y+VI[1],z+VI[2])                  
 ZONES=[('dunes','dunes_region',(0,0,0)),('grottes','grottes',(0,0,0)),('aqueduc','aqueduc',(0,0,0)),('temple','temple',(0,0,0)),('arene','arene',(0,0,0)),('chutes','chutes',(-363,-9.5,-117)),('cite','cite',CH),
     ('chantier','chantier',ch(-7.2,9,91)),('nids','nids',ch(1.3,18,-99.9)),('vide','vide',ch(-85,4.75,-46)),('prise','prise',ch(118,-11,-32)),('trone','trone',ch(-141,66,-98)),
     ('observatoire','observatoire',(335.5,12.,-189.)),('profondeurs','profondeurs',(196.,-109.,-99.)),
-    ('gare','gare',VI),('faubourgs','faubourgs',VI),('marche','marche',VI),('jardins','jardins',VI),('conservatoire','conservatoire',VI),('memoire','memoire',VI)]          # au-dessus du camp, dans sa falaise
+    ('gare','gare',VI),('faubourgs','faubourgs',VI),('marche','marche',VI),('jardins','jardins',VI),('conservatoire','conservatoire',VI),('memoire','memoire',VI),('cadran','cadran',VI),('archives','archives',VI),('grande_porte','grande_porte',VI)]          # au-dessus du camp, dans sa falaise
 # ce qui relie deux zones : salle, salle, haut, bas (coordonnées de la région) ; pour une porte coulissante, sa clé (scripts/porte.gd)
 LIAISONS=[('k7','g1',(322.5,-1,-160),(322.5,-20,-160)),('e2','g10',(16.5,0,8.5),(16.5,-40,8.5)),('d1','q9',(-35.6,1.5,-55),(-35.6,-20,-55)),
     ('g10','q1',(-2.5,-63,5),(-2.5,-63,5),'aqueduc'),('q10','t5',(-117.2,-71,-104),(-117.2,-71,-104),'cellier'),('t1','d1',(-121,3,-112),(-121,3,-112),'grande'),('t1','t2',(-163,2,-112),(-163,2,-112),'terrasse'),
@@ -23,7 +23,8 @@ LIAISONS=[('k7','g1',(322.5,-1,-160),(322.5,-20,-160)),('e2','g10',(16.5,0,8.5),
     ('ci4','gv0',ch(-23.9,5.2,-32.),ch(-26.3,5.2,-33.2)),('gv3','nd1',ch(-52.,28.8,-62.),ch(16.7,30.5,-53.8)),('ci11','pe0',ch(55.2,-10.5,-39.4),ch(57.,-10.5,-46.6)),('pe5','q3',ch(82.4,-35.,-11.7),(-116.,-49.,-12.6)),
     ('gv5','tr0',ch(-137.6,33.5,-23.4),ch(-137.6,40.,-23.)),
     ('k8','ob1',(322.5,1.,-186.),(319.6,12.,-186.4)),('k8','ob6',(327.,1.,-181.),(366.5,2.,-170.)),('g5','pr1',(196.,-78.,-60.),(196.,-84.,-60.)),
-    ('ob5','ga1',(374.,49.,-223.),vi(0,3,420)),('ci12','ga1',ch(17.2,-34.,-7.8),vi(-14,3,416)),('ga1','fb1',vi(0,2,364),vi(0,2,359)),('fb5','mc1',vi(-104,4,143),vi(-104,10,106)),('fb5','jt1',vi(100,4,190),vi(100,10,156)),('jt2','cv1',vi(122,24,92),vi(122,24,98)),('jt4','tm1',vi(236,32,43),vi(236,32,34))]
+    ('ob5','ga1',(374.,49.,-223.),vi(0,3,420)),('ci12','ga1',ch(17.2,-34.,-7.8),vi(-14,3,416)),('ga1','fb1',vi(0,2,364),vi(0,2,359)),('fb5','mc1',vi(-104,4,143),vi(-104,10,106)),('fb5','jt1',vi(100,4,190),vi(100,10,156)),('jt2','cv1',vi(122,24,92),vi(122,24,98)),('jt4','tm1',vi(236,32,43),vi(236,32,34)),
+    ('fb5','cd1',vi(0,11,168),vi(0,11,134)),('cd2','jt3',vi(44,31,-3),vi(58,31,2)),('cd3','mc5',vi(-126,31,1),vi(-126,31,9)),('cd3','ac1',vi(-168,32,-19),vi(-168,32,-26)),('cd2','gp1',vi(44,42,-34),vi(51,45,-43))]
 P=1.                                # pas des colonnes, en mètres
 def lire(z):
     d=json.load(open(f'/tmp/plan_{z}.json'));return d,np.fromfile(f'/tmp/plan_{z}.bin','f4').reshape(-1,3,3).astype(float)
@@ -42,7 +43,7 @@ def sols(T,R,double=False):
             q=np.c_[o[f,0],y[f]+.06,o[f,2]];j,u=R(q,np.array([0.,1,0]));ok=(j<0)|((double|(R.N[np.maximum(j,0),1]<0))&(u>1.15));L.append(np.c_[c[f],y[f],np.where(j<0,60.,np.minimum(u,60))][ok])
     return lo,(nx,nz),np.vstack(L)
 def zone(nom,fichier,dec):
-    t0=time.time();d,T=lire(fichier);R=Rayons(T);lo,(nx,nz),S=sols(T,R,nom in('gare','faubourgs','marche','jardins','conservatoire','memoire'));ouvert=nom in('dunes','arene');X=lo[0]+S[:,0]+.5;Z=lo[2]+S[:,1]+.5;Y=S[:,2];H=S[:,3];Q=np.stack([X,Y,Z],1);SA=sorted(d['salles'],key=lambda s:not s['secret'])
+    t0=time.time();d,T=lire(fichier);R=Rayons(T);lo,(nx,nz),S=sols(T,R,nom in('gare','faubourgs','marche','jardins','conservatoire','memoire','cadran','archives','grande_porte'));ouvert=nom in('dunes','arene');X=lo[0]+S[:,0]+.5;Z=lo[2]+S[:,1]+.5;Y=S[:,2];H=S[:,3];Q=np.stack([X,Y,Z],1);SA=sorted(d['salles'],key=lambda s:not s['secret'])
     qui=np.full(len(S),-1)
     for k,s in enumerate(SA):i=np.all(np.abs(Q+(0,.5,0)-s['o'])<np.array(s['t'])/2,1)&(qui<0);qui[i]=k
     # ce que Soren peut atteindre : marcher, tomber, grimper, sauter
@@ -146,7 +147,7 @@ if __name__=='__main__':
             N=nappes(z,k);L=[]
             grand=max([len(a) for a,_ in N] or [0])
             for a,h in N:
-                f=forme(a,h,nom!='grottes' and not(nom=='dunes' and s['code'][0] in 'eds'),min(5,grand) if s['secret'] else 420 if nom in('faubourgs','jardins') else 60 if nom in('gare','marche','conservatoire','memoire') else max(9,min(24,grand*.02)))
+                f=forme(a,h,nom!='grottes' and not(nom=='dunes' and s['code'][0] in 'eds'),min(5,grand) if s['secret'] else 420 if nom in('faubourgs','jardins','cadran','grande_porte') else 60 if nom in('gare','marche','conservatoire','memoire') else 30 if nom=='archives' else max(9,min(24,grand*.02)))
                 if f:L.append(f)
             if not L:
                 # un recoin minuscule : une dalle à six côtés, là où l'on se tient

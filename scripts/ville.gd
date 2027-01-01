@@ -17,6 +17,7 @@ var _en_haut := false
 
 
 func _enter_tree() -> void:
+	super()
 	var v := get_node_or_null("Ville")
 	if v:
 		for m in v.get_children():
@@ -39,12 +40,21 @@ func _ready() -> void:
 			joueur.reprise = m.global_position
 			joueur.orienter(float(m.get_meta("lacet", 0.0)))
 			joueur.reset_physics_interpolation()
-		if nom_zone == "marche" and lieu == "Terrasse" or nom_zone in ["jardins", "conservatoire", "memoire"]:
+		if nom_zone == "marche" and lieu == "Terrasse" or nom_zone in ["jardins", "conservatoire", "memoire", "cadran", "archives", "grande_porte"]:
 			joueur.donner_ricochet()
 		if nom_zone == "memoire" or nom_zone == "jardins" and lieu in ["Temple", "Place", "Jardins", "Serre"]:
 			langue = true
 		if nom_zone == "memoire" and not lieu in ["", "Entree", "Rotonde", "Ouest", "Relique"] or nom_zone == "jardins" and lieu in ["Place", "Jardins", "Serre"]:
 			donner_memoire()
+		if nom_zone in ["cadran", "archives", "grande_porte"]:
+			langue = true
+			donner_memoire()
+			joueur.a_impulsion = true
+		if nom_zone == "cadran" and lieu == "Duel":
+			faire("vol")
+		if nom_zone == "grande_porte":
+			for i in 3:
+				_pris_noms.append("CleCoeur%d" % (i + 1))
 		if nom_zone == "jardins" and lieu == "Cadran":
 			joueur.a_impulsion = true
 	lieu = ""

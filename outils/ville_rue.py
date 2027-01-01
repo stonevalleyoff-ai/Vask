@@ -9,10 +9,10 @@ d2=lambda a,b:math.hypot(a[0]-b[0],a[1]-b[1]);H=lambda p:(np.array(p,float),X1,-
 sol=VP.hauteur;sol1=lambda x,z:float(sol(x,z))
 teinte=lambda p:CS[int(abs(math.sin(math.floor(p[0]/9)*12.9+math.floor(p[1]/9)*78.2)*43758.5)%3)]
 class Quartier:
-    def __init__(s,zone,anneau,dedans,cadre,autour=16.,lisiere=26.):
+    def __init__(s,zone,anneau,dedans,cadre,autour=16.,lisiere=26.,sans=lambda b:False):
         """anneau : les coins du quartier, au milieu des îlots ; dedans(b) : d'autres maisons solides ; autour : jusqu'où les maisons sont solides ; lisiere : jusqu'où elles sont dessinées de près"""
-        s.zone=zone;s.T=VZ.Tas();s.plan=VZ.plan();s.A=VB.Ville(s.plan);s.aire=Polygon(anneau);s.coll=[];s.co=[];s.portee={};s.pris=[];s.lanternes=[];s.LAMPES=[]
-        s.maisons=[b for b in s.A.B if b['p'].distance(s.aire)<autour and not b['fb'] or dedans(b)];k={id(b) for b in s.maisons};s.voisines=[b for b in s.A.B if id(b) not in k and not b['fb'] and b['p'].distance(s.aire)<lisiere];s.ids=k|{id(b) for b in s.voisines};s.C=VZ.Cartes(*cadre,sol);s.BA=s.maisons+s.voisines;s.bat=STRtree([b['p'] for b in s.BA]);s.tous=STRtree([b['p'].buffer(-.4) for b in s.BA]);s.bloc=unary_union([b['p'] for b in s.BA]);s.lamp=[];s.kios=[];s.x0,s.z0=cadre[0],cadre[1]
+        s.zone=zone;s.T=VZ.Tas();s.plan=VZ.plan();s.A=VB.Ville(s.plan);s.otees=[b for b in s.A.B if sans(b)];s.A.B=[b for b in s.A.B if not sans(b)];s.aire=Polygon(anneau);s.coll=[];s.co=[];s.portee={};s.pris=[];s.lanternes=[];s.LAMPES=[]
+        s.maisons=[b for b in s.A.B if b['p'].distance(s.aire)<autour and not b['fb'] or dedans(b)];k={id(b) for b in s.maisons};s.voisines=[b for b in s.A.B if id(b) not in k and not b['fb'] and b['p'].distance(s.aire)<lisiere];s.ids=k|{id(b) for b in s.voisines+s.otees};s.C=VZ.Cartes(*cadre,sol);s.BA=s.maisons+s.voisines;s.bat=STRtree([b['p'] for b in s.BA]);s.tous=STRtree([b['p'].buffer(-.4) for b in s.BA]);s.bloc=unary_union([b['p'] for b in s.BA]);s.lamp=[];s.kios=[];s.x0,s.z0=cadre[0],cadre[1]
         s.arcs=[]
     def coin(s,p,pas=42):return f'{int((p[0]-s.x0)//pas)}_{int((p[2]-s.z0)//pas)}'
     def de_pres(s,p,f=58):n='rue_'+s.coin(p);s.portee[n]=(0,f);return s.T(n)

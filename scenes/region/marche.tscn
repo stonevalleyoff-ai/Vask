@@ -2955,8 +2955,21 @@ metadata/lacet = 0.000
 [node name="PorteCadran" type="Node3D" parent="Portes"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -125.900, 29.012, 5.000)
 script = ExtResource("porte_pont")
-besoin = 0
+besoin = 1
+attend = "verrou_marche"
 refus = "Elle mène à la place du Cadran. Elle est verrouillée, et ce verrou-là est récent : quelqu'un l'a posé cette semaine."
+
+[node name="VersLeCadran" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -125.900, 31.212, 3.500)
+script = ExtResource("passage")
+taille = Vector3(4, 4.4, 2.0)
+vers = "cadran"
+code = "cd3"
+entree = "marche"
+
+[node name="Arrivee_cadran" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, -125.900, 29.112, 9.000)
+metadata/lacet = 3.142
 
 [node name="Indices" type="Node3D" parent="."]
 

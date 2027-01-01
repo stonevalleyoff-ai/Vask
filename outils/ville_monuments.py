@@ -69,9 +69,15 @@ def marche(m,x,z,y):
         for j in range(9):zz=z-L+j*L/4;FO.tube(m,[(xc+math.cos(t)*(r+.2),h+math.sin(t)*(r+.2),zz) for t in a],.42,C2,PIERRE,5,False)
         for s in(-1,1):VB.quad(m,V(xc+s*r,y-3,z-L),V(xc+s*r,y-3,z+L),V(xc+s*r,h,z+L),V(xc+s*r,h,z-L),V(s,0,0),C1,FAC,[(0,0),(L//1.4,0),(L//1.4,h-y+3),(0,h-y+3)],(2.8,.4))
         for s in(-1,1):m.add([V(xc,h,z+s*L)]+[V(xc+math.cos(t)*r,h+math.sin(t)*r,z+s*L) for t in a],V(0,0,s),C1,PIERRE,[(0,i,i+1) for i in range(1,11)],None,None,False);VB.quad(m,V(xc-r,y-3,z+s*L),V(xc+r,y-3,z+s*L),V(xc+r,h,z+s*L),V(xc-r,h,z+s*L),V(0,0,s),C1,PIERRE);anneau(m,V(xc,h+r*.25,z+s*(L+.2)),r*.52,.35,OR,NU,20);m.add([V(xc,h+r*.25,z+s*(L+.1))]+[V(xc+math.cos(t)*r*.5,h+r*.25+math.sin(t)*r*.5,z+s*(L+.1)) for t in np.linspace(0,2*PI,17)],V(0,0,s),'#e09a50',LUEUR,[(0,i,i+1) for i in range(1,17)],None,None,False)
-def grande_porte(m,x,z,y):
+def grande_porte(m,x,z,y,trou=None):
+    """trou : (demi-largeur, hauteur), pour percer le disque au ras du sol, là où s'ouvre la petite porte"""
     d=V(-.6,0,.8);p=V(x,y+17,z);anneau(m,p,19.,2.6,C2,PIERRE,34,d);anneau(m,p+d*2.,17.2,.5,FEU,LUEUR,34,d);anneau(m,p+d*2.,20.8,.4,OR,NU,34,d)
-    x_=FO.unit(np.cross(UP,d));m.add([p]+[p+x_*math.cos(t)*17+UP*math.sin(t)*17 for t in np.linspace(0,2*PI,25)],d,C4,PIERRE,[(0,i,i+1) for i in range(1,25)],None,None,False)
+    x_=FO.unit(np.cross(UP,d))
+    if trou is None:m.add([p]+[p+x_*math.cos(t)*17+UP*math.sin(t)*17 for t in np.linspace(0,2*PI,25)],d,C4,PIERRE,[(0,i,i+1) for i in range(1,25)],None,None,False)
+    else:
+        import shapely
+        q=shapely.Polygon([(math.cos(t)*17,math.sin(t)*17) for t in np.arange(36)*2*PI/36]).difference(shapely.box(-trou[0],-19,trou[0],-17+trou[1]))
+        for t in shapely.constrained_delaunay_triangles(q).geoms:m.add([p+x_*u+UP*v for u,v in list(t.exterior.coords)[:3]],d,C4,PIERRE,[(0,1,2)],None,None,True)
     for s in(-1,1):q=p+x_*s*25;fut(m,(q[0],q[2]),y-3,40,5.6,4.6,12);corniche(m,(q[0],q[2]),y+37,4.7,12);coupole(m,(q[0],q[2]),y+37,5.,6.5,T1,12,6)
 def nuees(m,x,z,y):anneau(m,V(x,y+13,z),14,1.5,C2,PIERRE,28,X);anneau(m,V(x,y+13,z),12.2,.35,TUR,LUEUR,28,X);[fut(m,(x+4,z+s*19),y-3,24,3.6,3.,10) or coupole(m,(x+4,z+s*19),y+21,3.3,4.4,T2,10,6) for s in(-1,1)]
 def porche(m,x,z,y,r=3.1,h=2.2,l=3.6,f=(0,-1),horloge=True,feu=('#d98a3e','#eba851','#f7c678'),pierre='#8f6f60',escaliers=True):

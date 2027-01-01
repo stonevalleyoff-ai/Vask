@@ -21,8 +21,8 @@ const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "r
 	"profondeurs": "res://scenes/region/profondeurs.tscn",
 	"observatoire": "res://scenes/region/observatoire.tscn",
 	"gare": "res://scenes/region/gare.tscn", "faubourgs": "res://scenes/region/faubourgs.tscn", "marche": "res://scenes/region/marche.tscn",
-	"jardins": "res://scenes/region/jardins.tscn", "conservatoire": "res://scenes/region/conservatoire.tscn", "memoire": "res://scenes/region/memoire.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé", "profondeurs": "les Profondeurs", "gare": "la Gare des Seuils", "faubourgs": "les Faubourgs bas", "marche": "le Marché couvert", "jardins": "les Hauts quartiers", "conservatoire": "le Conservatoire des voix", "memoire": "le temple de la Mémoire"}
+	"jardins": "res://scenes/region/jardins.tscn", "conservatoire": "res://scenes/region/conservatoire.tscn", "memoire": "res://scenes/region/memoire.tscn", "cadran": "res://scenes/region/cadran.tscn", "archives": "res://scenes/region/archives.tscn", "grande_porte": "res://scenes/region/grande_porte.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé", "profondeurs": "les Profondeurs", "gare": "la Gare des Seuils", "faubourgs": "les Faubourgs bas", "marche": "le Marché couvert", "jardins": "les Hauts quartiers", "conservatoire": "le Conservatoire des voix", "memoire": "le temple de la Mémoire", "cadran": "la place du Cadran", "archives": "les Archives", "grande_porte": "la Grande Porte"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -86,6 +86,20 @@ const RETOUR_ENNEMIS := 240.0
 var _salles: Array[Salle] = []
 @onready var joueur: Joueur = $Joueur
 @onready var hud: CanvasLayer = $HUD
+
+
+## Avant que les pièces de la zone se préparent : elles ont besoin de savoir ce qui est déjà arrivé.
+func _enter_tree() -> void:
+	if essai != "" or sans_partie:
+		return
+	if not passage.is_empty():
+		faits = passage.etat.get("faits", [])
+		_pris_noms = passage.etat.get("objets", [])
+		return
+	var c := ConfigFile.new()
+	if sauvegarde != "" and c.load(chemin(sauvegarde)) == OK:
+		faits = c.get_value("partie", "faits", [])
+		_pris_noms = c.get_value("partie", "objets", [])
 
 
 func _ready() -> void:
@@ -776,6 +790,8 @@ func _pris(o: Objet) -> void:
 				joueur.message.emit("Éclat de réserve : %d sur 4." % (eclats % 4), 4.0)
 		Objet.Genre.MOT:
 			mots += 1
+		Objet.Genre.VOILE:
+			faire("voile")
 	_sauver()
 
 

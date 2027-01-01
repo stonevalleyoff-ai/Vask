@@ -904,6 +904,10 @@ func _tenter_escalade(n: Vector3, avant: Vector3) -> void:
 				break
 	if r.is_empty() or (r.collider.is_in_group("lisse") and not (_surf and r.collider.is_in_group("piste"))):
 		return
+	# un mur qui continue au-dessus, ou un plafond entre les deux : ce rebord-là est de l'autre côté
+	var haut := Vector3(global_position.x, but.y + 1.25, global_position.z)
+	if monte > 0.5 and (not _rayon(haut, but + Vector3(0, 1.25, 0)).is_empty() or not _rayon(global_position + Vector3(0, 0.9, 0), haut).is_empty()):
+		return
 	if monte < 0.05 or monte > (1.25 if _au_sol else 2.35) or (not _au_sol and velocity.y > 5.5 and monte > 0.5):
 		return
 	var vit := avant.length()

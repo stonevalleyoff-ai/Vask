@@ -7,7 +7,7 @@ ZONE='jardins';P_=lambda p:tuple(round(float(v),3) for v in p);vers=lambda p,q:m
 XE=100.;ZE=float(VP.ravin(XE))-VP.RL                                                                # le bout nord du pont de l'est
 ANNEAU=[(66,176),(79,142),(95,110),(88,82),(97,73),(87,50),(70,33),(48,18),(56,-8),(91,-14),(126,-10),(157,-15),(184,-13),(214,-12),(254,-12),(264,18),(254,48),(213,46),(186,46),(159,41),(131,42),(149,70),(147,104),(138,150),(140,176)]
 JD=lambda b:VP.JARDINS.contains(Point(*b['c']))
-S=Quartier(ZONE,ANNEAU,JD,(36,-72,290,176));T,A,C,co=S.T,S.A,S.C,S.co;IL={}
+S=Quartier(ZONE,ANNEAU,JD,(36,-72,290,176));T,A,C,co=S.T,S.A,S.C,S.co;IL={};C.ech=(0.,64.,-4.,84.)
 for b in S.BA:IL.setdefault(b['ilot'],[]).append(b)
 toits={};G=np.random.default_rng(4)
 CONS=(122.,72.);MEM=(236.,18.);PLA=(70.,10.);yC,yM,yP=sol1(*CONS),sol1(*MEM),sol1(*PLA);print('sols',yC,yM,yP)

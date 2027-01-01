@@ -9,6 +9,7 @@ uniform sampler2D lumiere : repeat_disable, filter_linear;
 uniform sampler2D ombre : repeat_disable, filter_linear;
 uniform vec4 cadre = vec4(0.0, 0.0, 0.0, 0.0);        // coin et inverse de la taille de la carte ; zéro : pas de carte
 uniform vec3 lune = vec3(-0.46, 0.60, 0.654);         // vers la lune
+uniform vec4 echelle = vec4(-8.0, 48.0, -8.0, 64.0);   // dans les cartes : le bas et l'étendue des hauteurs (lanternes, puis ombres)
 uniform float interieur = 0.0;                        // 1 : une grande salle, la nuit n'y entre que par les verrières
 uniform float reveil = 0.0;                            // 1 : les horloges sont reparties, la ville respire un peu plus fort
 // la Mémoire : une bulle de passé (centre, rayon) où la ville est encore habitée, au dernier soir
@@ -129,11 +130,11 @@ void fragment() {
 		float f = 0.0;
 		vec2 u = (pm.xz + n.xz * 0.75 - cadre.xy) * cadre.zw;
 		if (cadre.z > 0.0 && all(greaterThan(u, vec2(0.0))) && all(lessThan(u, vec2(1.0)))) {
-			float hs = texture(ombre, (pm.xz + n.xz * 0.35 - cadre.xy) * cadre.zw).r * 64.0 - 8.0;
+			float hs = texture(ombre, (pm.xz + n.xz * 0.35 - cadre.xy) * cadre.zw).r * echelle.w + echelle.z;
 			jl *= smoothstep(-0.22, 0.22, pm.y - hs + touche * 1.6);
 			vec4 m = texture(lumiere, u);
 			vec2 di = m.gb * 2.0 - 1.0;
-			float dy = pm.y - (m.a * 48.0 - 8.0);
+			float dy = pm.y - (m.a * echelle.y + echelle.x);
 			f = m.r * 2.0 * (dy < 0.0 ? 1.0 : exp(-dy * dy * 0.12));
 			f *= mix(0.42 + 0.75 * max(dot(n.xz, di), 0.0), 1.0, smoothstep(0.3, 0.8, a.y));
 			f *= n.y > 0.5 && dy > 0.4 ? 0.35 : 1.0;

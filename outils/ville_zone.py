@@ -79,14 +79,15 @@ class Cartes:
             k=np.arctan2(-dz,-dx)/(2*math.pi)*n%n;k0=k.astype(int)%n;fr=k-np.floor(k);vu=1-VP.lis(-.3,.5,d-(f[k0]*(1-fr)+f[(k0+1)%n]*fr))
         q=force*np.clip(1-(d/R)**2,0,1)**2*vu;s.I[j0:j1,i0:i1]+=q;s.dx[j0:j1,i0:i1]+=q*dx/np.maximum(d,.8);s.dz[j0:j1,i0:i1]+=q*dz/np.maximum(d,.8);s.y[j0:j1,i0:i1]+=q*y
     def finir(s,dossier):
-        I=np.maximum(s.I,1e-6);y=np.where(s.I>.002,s.y/I,s.sol+3.);a=np.clip((y+8)/48,0,1);os.makedirs(dossier,exist_ok=True)
+        I=np.maximum(s.I,1e-6);y=np.where(s.I>.002,s.y/I,s.sol+3.);a=np.clip((y-s.ech[0])/s.ech[1],0,1);os.makedirs(dossier,exist_ok=True)
         L=np.stack([np.clip(s.I/2,0,1),np.clip(s.dx/I*.5+.5,0,1),np.clip(s.dz/I*.5+.5,0,1),a],-1);Image.fromarray((L*255+.5).astype('u1'),'RGBA').save('/tmp/lumiere.png')
         from scipy.ndimage import map_coordinates
         c=np.full_like(s.H,-99.);l=LUNE[[0,2]];tan=LUNE[1]/np.hypot(*l);u=l/np.hypot(*l);J,K=np.mgrid[0:s.h,0:s.w].astype(float)
         for t in np.arange(1.,70.,.5):c=np.maximum(c,map_coordinates(s.H,[J+u[1]*t/s.e,K+u[0]*t/s.e],order=1,mode='nearest')-tan*t)
         from scipy.ndimage import gaussian_filter;c=gaussian_filter(c,1.3)
-        Image.fromarray((np.clip((c+8)/64,0,1)*255+.5).astype('u1'),'L').save('/tmp/ombre.png');s.ombre=c
-    def cadre(s):return f'Vector4({s.x0}, {s.z0}, {1/(s.w*s.e):.7f}, {1/(s.h*s.e):.7f})'
+        Image.fromarray((np.clip((c-s.ech[2])/s.ech[3],0,1)*255+.5).astype('u1'),'L').save('/tmp/ombre.png');s.ombre=c
+    ech=(-8.,48.,-8.,64.)                                                       # le bas et l'étendue des hauteurs, dans les deux cartes : à changer pour un quartier haut perché
+    def cadre(s):return f'Vector4({s.x0}, {s.z0}, {1/(s.w*s.e):.7f}, {1/(s.h*s.e):.7f})'+('' if s.ech==(-8.,48.,-8.,64.) else f'\nshader_parameter/echelle = Vector4({s.ech[0]}, {s.ech[1]}, {s.ech[2]}, {s.ech[3]})')
 def loin(T,A,garder,nom='loin',pas=80.,pres=45.):
     """la ville au loin, par morceaux"""
     n=0

@@ -47,6 +47,7 @@ static func forme(nom: String) -> Mesh:
 
 
 func _enter_tree() -> void:
+	super()
 	# les pièces mobiles se dessinent avant la région : on repart d'une liste vide
 	_mats = _mats.filter(func(_m): return false)
 

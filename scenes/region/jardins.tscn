@@ -620,6 +620,7 @@ shader_parameter/grain = ExtResource("grain")
 shader_parameter/lumiere = ExtResource("lumiere")
 shader_parameter/ombre = ExtResource("ombre")
 shader_parameter/cadre = Vector4(36, -72, 0.0039370, 0.0040323)
+shader_parameter/echelle = Vector4(0.0, 64.0, -4.0, 84.0)
 shader_parameter/lune = Vector3(-0.4602, 0.6002, 0.6542)
 
 [sub_resource type="ShaderMaterial" id="meau"]
@@ -627,6 +628,7 @@ shader = ExtResource("seau")
 shader_parameter/grain = ExtResource("grain")
 shader_parameter/lumiere = ExtResource("lumiere")
 shader_parameter/cadre = Vector4(36, -72, 0.0039370, 0.0040323)
+shader_parameter/echelle = Vector4(0.0, 64.0, -4.0, 84.0)
 
 [sub_resource type="ShaderMaterial" id="mciel"]
 shader = ExtResource("sciel")
@@ -4585,8 +4587,21 @@ script = ExtResource("porte_parole")
 [node name="PorteCadran" type="Node3D" parent="Portes"]
 transform = Transform3D(0.2941, 0, 0.9558, 0, 1, -0, -0.9558, 0, 0.2941, 53.318, 30.222, 0.717)
 script = ExtResource("porte_pont")
-besoin = 0
+besoin = 1
+attend = "verrou_jardins"
 refus = "La place du Cadran est derrière. Même verrou qu'au marché : récent, et posé de l'autre côté."
+
+[node name="VersLeCadran" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 51.502, 32.422, 0.159)
+script = ExtResource("passage")
+taille = Vector3(3.6, 4.4, 3.6)
+vers = "cadran"
+code = "cd2"
+entree = "jardins"
+
+[node name="Arrivee_cadran" type="Marker3D" parent="."]
+transform = Transform3D(-0.5333, -0, -0.8459, 0, 1, -0, 0.8459, -0, -0.5333, 57.141, 30.274, 1.894)
+metadata/lacet = -2.133
 
 [node name="Passe" type="Node3D" parent="."]
 

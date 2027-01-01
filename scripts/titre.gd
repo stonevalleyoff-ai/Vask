@@ -49,6 +49,9 @@ func _ready() -> void:
 	var haute := {"Hauts": ["jardins", ""], "Conservatoire": ["conservatoire", ""], "Memoire": ["memoire", ""], "Doyenne": ["memoire", "Rotonde2"], "JardinsToits": ["jardins", "Jardins"], "Serre": ["jardins", "Serre"]}
 	for b in haute:
 		$Boite/LaVilleHaute.get_node(b).pressed.connect(func(): Ville.lieu = haute[b][1]; Region.essai = haute[b][0]; _aller("res://scenes/region/%s.tscn" % haute[b][0]))
+	var fin := {"Avenue": ["cadran", ""], "Archives": ["archives", ""], "Voile": ["cadran", "Duel"], "Porte": ["grande_porte", ""], "Depart": ["grande_porte", "Porte"]}
+	for b in fin:
+		$Boite/LeCadran.get_node(b).pressed.connect(func(): Ville.lieu = fin[b][1]; Region.essai = fin[b][0]; _aller("res://scenes/region/%s.tscn" % fin[b][0]))
 	$Boite/Combats/Geant.pressed.connect(func(): Trone.lieu = "geant"; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))
@@ -59,6 +62,7 @@ func _ready() -> void:
 		b.text = {"frein": "Frein", "portail": "Portail", "ancre": "Ancre", "memoire": "Mémoire", "echo": "Écho", "moteur": "Temps"}[p]
 		b.pressed.connect(func(): Epreuve.retour = {}; _aller(Epreuve.scene(p)))
 		$Boite/Salles.add_child(b)
+	_onglets()
 	$Boite/Autres/Epreuves.pressed.connect(func():
 		$Boite/Salles.visible = not $Boite/Salles.visible
 		$Boite/Combats.visible = not $Boite/Salles.visible)
@@ -73,6 +77,52 @@ func _ready() -> void:
 	_afficher()
 	if bouton.visible:
 		maj.chercher()
+
+
+## Les accès directs, rangés par région : une seule à la fois, avec de gros boutons.
+const REGIONS := {
+	"Les Dunes": ["Combats", "Betes", "Autres"],
+	"Les Chutes": ["LesChutes", "Sommets", "Gardiens", "LeRetour"],
+	"La Cité muette": ["LaCite", "LaVilleHaute", "LeCadran"],
+}
+var _barre: HBoxContainer
+
+
+func _onglets() -> void:
+	var g := HBoxContainer.new()
+	g.name = "Gardiens"
+	g.add_theme_constant_override("separation", 12)
+	$Boite.add_child(g)
+	$Boite.move_child(g, $Boite/Sommets.get_index() + 1)
+	for b in ["Agrippe", "Boutefeu", "Geant"]:
+		$Boite/Combats.get_node(b).reparent(g, false)
+	_barre = HBoxContainer.new()
+	_barre.name = "Onglets"
+	_barre.add_theme_constant_override("separation", 12)
+	$Boite.add_child(_barre)
+	$Boite.move_child(_barre, $Boite/Direct.get_index() + 1)
+	for r in REGIONS:
+		var b := Button.new()
+		b.text = r
+		b.custom_minimum_size = Vector2(0, 54)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 25)
+		b.pressed.connect(_ouvrir_onglet.bind(r))
+		_barre.add_child(b)
+		for n in REGIONS[r]:
+			for c in $Boite.get_node(n).get_children():
+				(c as Button).custom_minimum_size.y = 58.0
+	var z: String = Region.zone_reprise() if Region.existe() else "gare"
+	_ouvrir_onglet("Les Dunes" if z in ["dunes", "grottes", "aqueduc", "temple", "arene"] else ("Les Chutes" if z in ["chutes", "cite", "chantier", "nids", "vide", "prise", "trone", "observatoire", "profondeurs"] else "La Cité muette"))
+
+
+func _ouvrir_onglet(choix: String) -> void:
+	$Boite/Salles.visible = false
+	for r in REGIONS:
+		for n in REGIONS[r]:
+			$Boite.get_node(n).visible = r == choix
+	for b: Button in _barre.get_children():
+		b.add_theme_color_override("font_color", Color("f4e26a") if b.text == choix else Color("bfd9d9"))
 
 
 func _jouer() -> void:
