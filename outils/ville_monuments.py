@@ -36,12 +36,21 @@ def palais(m,x,z,y):
     for k,(a,r,h) in enumerate(((.35,38,40),(1.0,40,52),(2.14,40,46),(2.8,38,36),(3.9,34,58),(5.5,34,50),(4.71,38,66))):q=(x+math.cos(a)*r,z+math.sin(a)*r);fut(m,q,y-4,h,5.4,4.2,12);corniche(m,q,y+h-4,4.3,12);fut(m,q,y+h-4,6,3.2,3.,10,C2);coupole(m,q,y+h+2,3.5,5.,[T1,T2][k%2],12,6)
     anneau(m,V(x,y+70,z),9.,.55,FEU,LUEUR,32);anneau(m,V(x,y+70,z),11.4,.3,OR,NU,32,X);FO.eclat(m,V(x,y+65,z),UP,10.,1.5,'#ffe2a8',np.random.default_rng(1),LUEUR,6,.02)
 def memoire(m,x,z,y):
-    c=(x,z);fut(m,c,y-2,16,20,18,24,C1);corniche(m,c,y+14,18,24);coupole(m,c,y+14,16,17,T2,24,12,False)
+    c=(x,z);fut(m,c,y-2,16,20,18,24,C1,False);corniche(m,c,y+14,18,24);porche(m,x,z+19.8,y,2.9,2.1,3.6,(0,1),False,('#2f8f8c','#4fc0b6','#9fe6da'),'#4f7480',False);coupole(m,c,y+14,16,17,T2,24,12,False)
+    for k in range(24):                                                                             # le grand mur : des pilastres, des arcs aveugles, et des vitraux d'où vient une lumière turquoise
+        a=(k+.5)*PI/12;d=V(math.cos(a),0,math.sin(a));b_=V(d[2],0,-d[0]);r0=lambda h:20-.125*(h+2)+.02
+        if abs(a-PI/2)<.30:continue
+        R=(V(x,y+6.,z)+d*(r0(6.)*math.cos(PI/24)),b_,FO.unit(UP*16-d*2.),FO.unit(d*16+UP*2.));FO.plaque(m,FO.dep(R,-2.55,0,.18),0,0,.34,7.4,C2,PIERRE,.06)
+        P=[(-1.35,-4.6),(1.35,-4.6),(1.35,1.6)]+[(math.cos(t)*1.35,1.6+math.sin(t)*1.35) for t in np.linspace(.2,PI-.2,7)]+[(-1.35,1.6)];FO.plat(m,R,P,C4,MAT,.05)
+        if k%2:[FO.plat(m,R,[(q[0]*.34+u_,q[1]*.34+v_) for q in P],['#2f8f8c','#58c8bc','#3a6f9a'][(k+j)%3],LUEUR,.09) for j,(u_,v_) in enumerate(((0,1.3),(-.62,-1.6),(.62,-1.6)))]
+        else:FO.anneau(m,R,0,.6,.72,.90,.10,OR,NU,20);FO.disque(m,R,0,.6,.34,'#2f8f8c',LUEUR,14,.08)
+        FO.tube(m,[FO.pt(R,p[0]*1.08,p[1]+.02,.1) for p in P+P[:1]],.11,C2,PIERRE,5,False)
+    for h_,c_,k_ in((.9,C2,PIERRE),(12.6,OR,NU)):VO_r=20-.125*(h_+2);FO.tour(m,H((x,y,z)),0,0,[(VO_r,h_-.2),(VO_r+.35,h_-.12),(VO_r+.35,h_+.12),(VO_r-.1,h_+.2)],c_,k_,24)
     for k in range(3):t=np.linspace(0,1.6*PI,18);FO.tube(m,[(x+math.cos(a+k*2.09)*(13-5*u),y+17+26*u,z+math.sin(a+k*2.09)*(13-5*u)) for a,u in zip(t,np.linspace(0,1,18))],np.linspace(1.3,.35,18),C2,PIERRE,6)
     FO.tour(m,H((x,y+44,z)),0,0,[(0,-3.4),(2.4,-1.8),(3.,0),(2.4,1.8),(0,3.4)],TUR,LUEUR,12);anneau(m,V(x,y+44,z),5.4,.32,OR,NU,28)
 def conservatoire(m,x,z,y):
-    for k in range(17):a=PI+k*PI/16;h=16+22*math.sin((k+.5)/17*PI)**1.4+4*math.sin(k*2.1);r=19;q=(x+math.cos(a)*r,z+math.sin(a)*r*.8+4);FO.tour(m,H((q[0],y-2,q[1])),0,0,[(1.9,0),(1.9,h*.86),(2.5,h*.93),(2.5,h),(1.7,h+.2),(1.5,h-3.)],[C1,C2][k%2],PIERRE,9);FO.tour(m,H((q[0],y+h-2.6,q[1])),0,0,[(1.6,0),(0,.1)],FEU,LUEUR,8)
-    fut(m,(x,z+2),y-2,12,15,14,22);coupole(m,(x,z+2),y+10,14,9,T1,22,10)
+    for k in range(17):a=PI+k*PI/16;h=16+22*math.sin((k+.5)/17*PI)**1.4+4*math.sin(k*2.1);r=17.5;q=(x+math.cos(a)*r,z+math.sin(a)*r*.8+4);FO.tour(m,H((q[0],y-2,q[1])),0,0,[(1.9,0),(1.9,h*.86),(2.5,h*.93),(2.5,h),(1.7,h+.2),(1.5,h-3.)],[C1,C2][k%2],PIERRE,9);FO.tour(m,H((q[0],y+h-2.6,q[1])),0,0,[(1.6,0),(0,.1)],FEU,LUEUR,8)
+    fut(m,(x,z+2),y-2,12,15,14,22);corniche(m,(x,z+2),y+10,14,22);coupole(m,(x,z+2),y+10,14,9,T1,22,10);porche(m,x,z+16.8,y,2.7,2.0,3.2,(0,1),False)
 def archives(m,x,z,y):
     for k in range(5):e=22-3.6*k;P=np.array([(x-e,z-e*.7),(x+e,z-e*.7),(x+e,z+e*.7),(x-e,z+e*.7)]);
     for k in range(5):
@@ -65,22 +74,29 @@ def grande_porte(m,x,z,y):
     x_=FO.unit(np.cross(UP,d));m.add([p]+[p+x_*math.cos(t)*17+UP*math.sin(t)*17 for t in np.linspace(0,2*PI,25)],d,C4,PIERRE,[(0,i,i+1) for i in range(1,25)],None,None,False)
     for s in(-1,1):q=p+x_*s*25;fut(m,(q[0],q[2]),y-3,40,5.6,4.6,12);corniche(m,(q[0],q[2]),y+37,4.7,12);coupole(m,(q[0],q[2]),y+37,5.,6.5,T1,12,6)
 def nuees(m,x,z,y):anneau(m,V(x,y+13,z),14,1.5,C2,PIERRE,28,X);anneau(m,V(x,y+13,z),12.2,.35,TUR,LUEUR,28,X);[fut(m,(x+4,z+s*19),y-3,24,3.6,3.,10) or coupole(m,(x+4,z+s*19),y+21,3.3,4.4,T2,10,6) for s in(-1,1)]
-def porche(m,x,z,y,r=3.1,h=2.2,l=3.6):
-    """l'entrée de la gare : un porche rond, tout allumé, qui avance sur la place. (x, y, z) : le pied du mur ; il s'ouvre vers -z"""
-    a=np.linspace(-.72,PI+.72,23);n=len(a);A_=lambda q,zz:[V(x+math.cos(t)*q,y+h+math.sin(t)*q,zz) for t in a];N_=lambda s_:[V(math.cos(t)*s_,math.sin(t)*s_,0) for t in a];z1=z-l
+def porche(m,x,z,y,r=3.1,h=2.2,l=3.6,f=(0,-1),horloge=True,feu=('#d98a3e','#eba851','#f7c678'),pierre='#8f6f60',escaliers=True):
+    """l'entrée d'un monument : un porche rond, tout allumé, qui avance sur la place. (x, y, z) : le pied du mur ; f : vers où il s'ouvre, en plan"""
+    F_=FO.unit(V(f[0],0,f[1]));X_=FO.unit(np.cross(F_,UP));W=lambda u,v,w:V(x,y,z)+X_*u+UP*v+F_*w
+    a=np.linspace(-.72,PI+.72,23);n=len(a);A_=lambda q,w:[W(math.cos(t)*q,h+math.sin(t)*q,w) for t in a];N_=lambda s_:[(X_*math.cos(t)+UP*math.sin(t))*s_ for t in a]
     F=[(i,i+1,n+i+1) for i in range(n-1)]+[(i,n+i+1,n+i) for i in range(n-1)];u=np.arange(n)*.36
-    m.add(A_(r,z+1.)+A_(r,z1),N_(-1)*2,'#8f6f60',PIERRE,F,[(t,0) for t in u]+[(t,l) for t in u],None,False);m.add(A_(r+.75,z+1.)+A_(r+.75,z1),N_(1)*2,C1,PIERRE,F,[(t,0) for t in u]+[(t,l) for t in u],None,False)
-    m.add(A_(r,z1)+A_(r+.75,z1),V(0,0,-1),C2,PIERRE,F,[(t,0) for t in u]+[(t,.75) for t in u],None,False)
-    FO.tube(m,A_(r+.04,z1-.06),.13,OR,NU,5,False);FO.tube(m,A_(r+.78,z1-.02),.2,C2,PIERRE,6,False)
-    for zz in(z-.9,z-2.2):FO.tube(m,A_(r-.06,zz),.12,OR,NU,5,False)
-    zf=z-.12;m.add([V(x,y+h,zf)]+A_(r,zf),V(0,0,-1),'#d98a3e',LUEUR,[(0,i,i+1) for i in range(1,n)],None,None,False)      # la lumière du hall
-    for q,c,e in((2.35,'#eba851',.02),(1.55,'#f7c678',.04)):m.add([V(x,y+h*.86,zf-e)]+[V(x+math.cos(t)*q,y+h*.86+math.sin(t)*q,zf-e) for t in np.linspace(0,2*PI,25)],V(0,0,-1),c,LUEUR,[(0,i,i+1) for i in range(1,25)],None,None,False)
-    for s_ in(-1,1):                                                            # les deux escaliers et la rampe de la galerie, à contre-jour
-        t=np.linspace(0,1,8);H_=[V(x+s_*(1.0+1.75*q),y+.1+2.1*q**.8,zf-.07) for q in t];B_=[p_-UP*.42 for p_ in H_];m.add(H_+B_,V(0,0,-1),'#7a4426',LUEUR,[(i,i+1,8+i+1) for i in range(7)]+[(i,8+i+1,8+i) for i in range(7)],None,None,False)
-    m.add([V(x-2.3,y+.02,zf-.08),V(x+2.3,y+.02,zf-.08),V(x+1.5,y+.62,zf-.08),V(x-1.5,y+.62,zf-.08)],V(0,0,-1),'#6b3f28',LUEUR,[(0,1,2),(0,2,3)],None,None,False)
-    p=V(x,y+h+r+2.15,z1+1.2);FO.tour(m,(p,X,UP,V(0,0,-1)),0,0,[(1.62,-1.),(1.7,-.1),(1.55,.12),(1.3,.14),(1.26,.04),(0,.04)],C2,PIERRE,20);m.add([p+V(0,0,-.07)]+[p+V(math.cos(t)*1.24,math.sin(t)*1.24,-.07) for t in np.linspace(0,2*PI,21)],V(0,0,-1),'#ffdca6',LUEUR,[(0,i,i+1) for i in range(1,21)],None,None,False)
-    for t,q in((2.05,.7),(.62,1.0)):d=V(-math.cos(t),math.sin(t),0);FO.tube(m,[p-d*.15+V(0,0,-.12),p+d*q+V(0,0,-.12)],.06,'#2a3358',MAT,4)
-    for s_ in(-1,1):FO.bloc(m,V(x+s_*(r+1.25),y+.55,z1+.35),(X,UP,Z),(.42,.75,.42),C2,PIERRE,.08);FO.tour(m,H((x+s_*(r+1.25),y+1.3,z1+.35)),0,0,[(0,0),(.34,.1),(.4,.42),(.26,.72),(0,.8)],FEU,LUEUR,8);FO.tour(m,H((x+s_*(r+1.25),y+2.05,z1+.35)),0,0,[(.44,0),(.12,.2),(0,.5)],OR,NU,8)
+    m.add(A_(r,-1.)+A_(r,l),N_(-1)*2,pierre,PIERRE,F,[(t,0) for t in u]+[(t,l) for t in u],None,False);m.add(A_(r+.75,-1.)+A_(r+.75,l),N_(1)*2,C1,PIERRE,F,[(t,0) for t in u]+[(t,l) for t in u],None,False)
+    m.add(A_(r,l)+A_(r+.75,l),F_,C2,PIERRE,F,[(t,0) for t in u]+[(t,.75) for t in u],None,False)
+    FO.tube(m,A_(r+.04,l+.06),.13,OR,NU,5,False);FO.tube(m,A_(r+.78,l+.02),.2,C2,PIERRE,6,False)
+    for w in np.arange(.9,l-.6,1.3):FO.tube(m,A_(r-.06,w),.12,OR,NU,5,False)
+    m.add([W(0,h,.12)]+A_(r,.12),F_,feu[0],LUEUR,[(0,i,i+1) for i in range(1,n)],None,None,False)      # la lumière du dedans
+    for q,c,e in((2.35,feu[1],.14),(1.55,feu[2],.16)):m.add([W(0,h*.86,e)]+[W(math.cos(t)*q*r/3.1,h*.86+math.sin(t)*q*r/3.1,e) for t in np.linspace(0,2*PI,25)],F_,c,LUEUR,[(0,i,i+1) for i in range(1,25)],None,None,False)
+    if escaliers:                                                               # deux escaliers, à contre-jour
+        for s_ in(-1,1):t=np.linspace(0,1,8);H_=[W(s_*(1.0+1.75*q),.1+2.1*q**.8,.19) for q in t];m.add(H_+[p_-UP*.42 for p_ in H_],F_,'#7a4426',LUEUR,[(i,i+1,8+i+1) for i in range(7)]+[(i,8+i+1,8+i) for i in range(7)],None,None,False)
+    m.add([W(-.74*r,.02,.2),W(.74*r,.02,.2),W(.48*r,.62,.2),W(-.48*r,.62,.2)],F_,'#6b3f28',LUEUR,[(0,1,2),(0,2,3)],None,None,False)
+    if horloge:
+        p=W(0,h+r+2.15,l-1.2);R=(p,X_,UP,F_);FO.tour(m,R,0,0,[(1.62,-1.),(1.7,-.1),(1.55,.12),(1.3,.14),(1.26,.04),(0,.04)],C2,PIERRE,20);m.add([FO.pt(R,0,0,.07)]+[FO.pt(R,math.cos(t)*1.24,math.sin(t)*1.24,.07) for t in np.linspace(0,2*PI,21)],F_,'#ffdca6',LUEUR,[(0,i,i+1) for i in range(1,21)],None,None,False)
+        for t,q in((2.05,.7),(.62,1.0)):FO.tube(m,[FO.pt(R,-math.cos(t)*.15*-1*-1,-math.sin(t)*.15,.12),FO.pt(R,math.cos(t)*q,math.sin(t)*q,.12)],.06,'#2a3358',MAT,4)
+    for s_ in(-1,1):FO.bloc(m,W(s_*(r+1.25),.55,l-.35),(X_,UP,F_),(.42,.75,.42),C2,PIERRE,.08);q=W(s_*(r+1.25),1.3,l-.35);FO.tour(m,H(q),0,0,[(0,0),(.34,.1),(.4,.42),(.26,.72),(0,.8)],FEU,LUEUR,8);FO.tour(m,H(q+UP*.75),0,0,[(.44,0),(.12,.2),(0,.5)],OR,NU,8)
+def porche_solide(co,x,z,y,r=3.1,h=2.2,l=3.6,f=(0,-1)):
+    import ville_meubles as VM
+    F_=FO.unit(V(f[0],0,f[1]));X_=FO.unit(np.cross(F_,UP));o=V(x,y,z)+F_*(l/2)
+    for s_ in(-1,1):VM.cube(co,o+X_*s_*(r-.15)+UP*3.,X_,F_,(.62,3.2,l/2))
+    VM.cube(co,o+UP*(h+r+.6),X_,F_,(r+.3,.5,l/2));VM.cube(co,o-F_*(l/2+.3)+UP*3.,X_,F_,(r+.3,3.2,.3))
 def gare(m,x,z,y,pres=False):
     """la gare : une grande coupole de verre et de pierre, douze arches rondes"""
     c=(x,z);n=36 if pres else 24;FO.tour(m,H((x,y-1.2,z)),0,0,[(31,0),(31,1.22),(30.2,1.26)],C3,PIERRE,n);FO.tour(m,H((x,y,z)),0,0,[(29,0),(28.6,9.4),(29.6,9.8),(29.6,10.4),(27,10.6)],C1,PIERRE,n)

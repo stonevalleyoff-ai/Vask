@@ -46,6 +46,9 @@ func _ready() -> void:
 	var ville := {"Gare": ["gare", ""], "Faubourgs": ["faubourgs", ""], "Toits": ["faubourgs", "Toits"], "Marche": ["marche", ""], "Jeu": ["marche", "Jeu"], "Terrasse": ["marche", "Terrasse"]}
 	for b in ville:
 		$Boite/LaCite.get_node(b).pressed.connect(func(): Ville.lieu = ville[b][1]; Region.essai = ville[b][0]; _aller("res://scenes/region/%s.tscn" % ville[b][0]))
+	var haute := {"Hauts": ["jardins", ""], "Conservatoire": ["conservatoire", ""], "Memoire": ["memoire", ""], "Doyenne": ["memoire", "Rotonde2"], "JardinsToits": ["jardins", "Jardins"], "Serre": ["jardins", "Serre"]}
+	for b in haute:
+		$Boite/LaVilleHaute.get_node(b).pressed.connect(func(): Ville.lieu = haute[b][1]; Region.essai = haute[b][0]; _aller("res://scenes/region/%s.tscn" % haute[b][0]))
 	$Boite/Combats/Geant.pressed.connect(func(): Trone.lieu = "geant"; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))
 	$Boite/Combats/Boutefeu.pressed.connect(func(): Chantier.lieu = "boutefeu"; Region.essai = "chantier"; _aller("res://scenes/region/chantier.tscn"))
 	$Boite/LesChutes/Chutes.pressed.connect(func(): Region.essai = "chutes"; _aller("res://scenes/region/chutes.tscn"))

@@ -6,6 +6,9 @@ extends Node3D
 const PIECES := "res://scenes/region/faubourgs/piece_%s.res"
 @export var besoin := 3
 @export_multiline var refus := ""
+## Au lieu des horloges : des timbres à faire sonner. Il faut autant de lampes (besoin) que de timbres ; fait : ce qui est retenu dans la partie.
+@export var timbres: Array[NodePath] = []
+@export var fait := ""
 var _region: Ville
 var _battants: Array[Node3D] = []
 var _lampes: Array[StandardMaterial3D] = []
@@ -52,9 +55,22 @@ func _ready() -> void:
 		m.position = Vector3((i - (maxi(besoin, 1) - 1) * 0.5) * 0.95, 5.55, 1.35)
 		add_child(m)
 		_lampes.append(t)
-	if besoin > 0 and _region.horloges() >= besoin:
+	if fait != "" and _region.fait(fait):
+		for t in timbres:
+			(get_node(t) as Timbre).allumer()
+	if besoin > 0 and _compte() >= besoin:
 		_k = 1.0
 		_finir()
+
+
+func _compte() -> int:
+	if timbres.is_empty():
+		return _region.horloges()
+	var n := 0
+	for t in timbres:
+		if (get_node(t) as Timbre).sonne:
+			n += 1
+	return n
 
 
 func _finir() -> void:
@@ -63,12 +79,14 @@ func _finir() -> void:
 
 
 func _physics_process(dt: float) -> void:
-	var n := _region.horloges() if besoin > 0 else 0
+	var n := _compte() if besoin > 0 else 0
 	for i in _lampes.size():
 		_lampes[i].albedo_color = Color("ffb84a") if i < n else (Color("d0402f") if besoin == 0 else Color(0.42, 0.13, 0.12))
 	if besoin > 0 and n >= besoin and _k < 1.0:
 		if _k == 0.0:
 			Sons.jouer_ici("porte", global_position, 4.0, 0.55)
+			if fait != "":
+				_region.faire(fait)
 		_k = minf(1.0, _k + dt * 0.4)
 		if _k >= 1.0:
 			_finir()
@@ -79,7 +97,7 @@ func _physics_process(dt: float) -> void:
 	if not ouverte and _dit <= 0.0 and refus != "" and _region.joueur.global_position.distance_to(global_position) < 5.5:
 		_dit = 14.0
 		var t := refus
-		if besoin > 0:
+		if besoin > 0 and timbres.is_empty():
 			t = [refus, "Une lampe sur trois est allumée. Il reste deux horloges.", "Deux lampes sur trois. Encore une horloge.", ""][n]
 		if t != "":
 			_region.hud.dire(t, 4.5)

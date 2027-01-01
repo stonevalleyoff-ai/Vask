@@ -5,6 +5,8 @@ extends AnimatableBody3D
 @export var timbres: Array[NodePath] = []
 @export var taille := Vector3(3.2, 4.2, 0.5)
 @export var fait := ""
+## Sans timbre : elle attend seulement que ce fait arrive.
+@export var attend := ""
 @export_multiline var refus := ""
 ## Ouverte, elle est sous le linteau : hauteur de sa course.
 @export var course := 4.0
@@ -32,7 +34,7 @@ func _ready() -> void:
 	d.layers = 2
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(d)
-	var deja := fait != "" and _region != null and _region.fait(fait)
+	var deja := fait != "" and _region != null and _region.fait(fait) or attend != "" and _region != null and _region.fait(attend)
 	for i in timbres.size():
 		var t: Timbre = get_node(timbres[i])
 		_l.append(t)
@@ -93,7 +95,7 @@ func _physics_process(dt: float) -> void:
 		var on := _l[i].sonne
 		n += 1 if on else 0
 		_lampes[i].albedo_color = Color("ffb84a") if on else Color(0.42, 0.13, 0.12)
-	if n >= _l.size() and _k < 1.0:
+	if n >= _l.size() and _k < 1.0 and (attend == "" or _region.fait(attend)):
 		if _k == 0.0:
 			Sons.jouer_ici("porte", global_position, 2.0, 0.8)
 			if fait != "" and _region:

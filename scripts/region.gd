@@ -20,8 +20,9 @@ const SCENES := {"dunes": "res://scenes/region/dunes_region.tscn", "grottes": "r
 	"trone": "res://scenes/region/trone.tscn",
 	"profondeurs": "res://scenes/region/profondeurs.tscn",
 	"observatoire": "res://scenes/region/observatoire.tscn",
-	"gare": "res://scenes/region/gare.tscn", "faubourgs": "res://scenes/region/faubourgs.tscn", "marche": "res://scenes/region/marche.tscn"}
-const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé", "profondeurs": "les Profondeurs", "gare": "la Gare des Seuils", "faubourgs": "les Faubourgs bas", "marche": "le Marché couvert"}
+	"gare": "res://scenes/region/gare.tscn", "faubourgs": "res://scenes/region/faubourgs.tscn", "marche": "res://scenes/region/marche.tscn",
+	"jardins": "res://scenes/region/jardins.tscn", "conservatoire": "res://scenes/region/conservatoire.tscn", "memoire": "res://scenes/region/memoire.tscn"}
+const NOMS := {"dunes": "les Dunes de verre", "grottes": "les grottes", "aqueduc": "l'aqueduc", "temple": "le temple", "arene": "l'arène", "chutes": "le Défilé de l'ouest", "terrasses": "les Terrasses", "bassins": "les Bassins du bas", "sanctuaire": "le sanctuaire de l'Ancre", "cite": "la cité suspendue", "chantier": "le chantier du Boutefeu", "nids": "les Nids", "vide": "le Grand Vide", "prise": "la prise d'eau", "trone": "le Trône du Géant", "observatoire": "l'Observatoire brisé", "profondeurs": "les Profondeurs", "gare": "la Gare des Seuils", "faubourgs": "les Faubourgs bas", "marche": "le Marché couvert", "jardins": "les Hauts quartiers", "conservatoire": "le Conservatoire des voix", "memoire": "le temple de la Mémoire"}
 var zone := "dunes"
 ## Rempli quand Soren passe d'une zone à l'autre : l'état de la partie et la façon d'arriver.
 static var passage := {}
@@ -40,6 +41,10 @@ var eclats := 0
 var ancre := false
 ## Le Passage, pris à l'Observatoire : le canon tire des blocs sur la pierre claire, et les Seuils se réveillent.
 var portail := false
+## La Mémoire : elle rejoue le passé d'un lieu (voir LieuMemoire).
+var memoire := false
+## Soren comprend la langue des Oumé.
+var langue := false
 var mots := 0
 var _pris_noms: Array = []
 var colosse_battu := false
@@ -806,8 +811,8 @@ func _etat() -> Dictionary:
 		"zone": zone, "salle": salle.code if salle else "", "temps": temps, "objets": _pris_noms, "eclats": eclats, "mots": mots,
 		"vues": salles_vues(),
 		"energie_max": joueur.energie_max, "frein": joueur.a_frein, "colosse": colosse_battu, "raie": raie_battue, "part_charge": joueur.temps_charge / Joueur.TEMPS_CHARGE,
-		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "percuteur": joueur.a_percuteur, "ricochet": joueur.a_ricochet, "grappin": joueur.grappin != null, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
-		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "trempe": joueur.trempe, "ancre": ancre, "portail": portail, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
+		"esquives": joueur.esquives_max, "resistance": joueur.resistance, "plaques": joueur.plaques, "bottes": joueur.bottes, "ouverts": _ouverts, "eclats_arme": joueur.a_eclats, "percuteur": joueur.a_percuteur, "ricochet": joueur.a_ricochet, "impulsion": joueur.a_impulsion, "grappin": joueur.grappin != null, "aimant": joueur.aimant, "radio": radio, "chef": chef_battu, "butin": _butin, "secours": joueur.secours,
+		"forage": forage, "montecharge": montecharge, "fiches": fiches, "ecoute": joueur.ecoute, "tympane": tympane_battue, "eau": eau, "eau_vers": eau_vers, "puits": puits, "gourde": joueur.gourde, "doublure": joueur.doublure, "trempe": joueur.trempe, "ancre": ancre, "portail": portail, "memoire": memoire, "langue": langue, "lus": _lus, "vues_avant": _vues_avant, "faits": faits,
 	}
 
 
@@ -839,6 +844,20 @@ func donner_portail() -> void:
 		var p := Portails.new()
 		p.name = "Portails"
 		add_child(p)
+
+
+## La Mémoire s'ouvre ou se referme : chaque région peut changer de lumière.
+func epoque(_passe: bool, _ou: Vector3) -> void:
+	pass
+
+
+## Soren a la Mémoire. Même bouton que l'Ancre : c'est l'endroit où l'on se tient qui décide.
+func donner_memoire() -> void:
+	memoire = true
+	if not has_node("Memoire"):
+		var m := Memoire.new()
+		m.name = "Memoire"
+		add_child(m)
 
 
 func _charger() -> void:
@@ -893,6 +912,7 @@ func _appliquer(d: Dictionary) -> void:
 	joueur.bottes = d.get("bottes", false)
 	joueur.a_eclats = d.get("eclats_arme", false)
 	joueur.a_percuteur = d.get("percuteur", false)
+	joueur.a_impulsion = d.get("impulsion", false)
 	if d.get("ricochet", false):
 		joueur.donner_ricochet()
 	if d.get("grappin", false):
@@ -924,6 +944,9 @@ func _appliquer(d: Dictionary) -> void:
 		donner_ancre()
 	if d.get("portail", false):
 		donner_portail()
+	langue = d.get("langue", false)
+	if d.get("memoire", false):
+		donner_memoire()
 	# le scan audio se gagne sur la Tympane : une partie d'avant elle le rend. Quittée avant de l'avoir ramassé, il est donné
 	tympane_battue = d.get("tympane", false)
 	joueur.ecoute = tympane_battue

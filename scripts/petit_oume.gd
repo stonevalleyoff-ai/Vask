@@ -135,6 +135,7 @@ func epoque(passe: bool) -> void:
 	if genre != "fantome":
 		return
 	remise()
+	_silence = 1.2 + 2.0 * randf()
 	if passe and not chemin.is_empty():
 		position = chemin[0]
 		_s = 1 if chemin.size() > 1 else 0
@@ -167,6 +168,13 @@ func _physics_process(dt: float) -> void:
 			if Vector2(d.x, d.z).length() > 0.05:
 				rotation.y = lerp_angle(rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-9.0 * dt))
 	var j: Joueur = get_tree().get_first_node_in_group("joueur")
+	if genre == "fantome" and j and not paroles.is_empty() and _silence <= 0.0 and j.get_parent() is Region and j.global_position.distance_to(global_position) < 7.5:
+		# un souvenir ne voit pas Soren : il parle à quelqu'un d'autre
+		var t := paroles[_dit % paroles.size()]
+		_dit += 1
+		_silence = 3.2 + t.length() * 0.045 + randf() * 1.5
+		j.message.emit("« %s »" % t if (j.get_parent() as Region).langue else "« Sou-la ti né… »", 2.4 + t.length() * 0.03)
+		Repetiteur.syllabes(self, "ti-sou-la-né", 1.05 + 0.25 * fmod(absf(global_position.x), 1.0), -6.0)
 	if genre == "fige" and j and not paroles.is_empty():
 		var d := j.global_position - global_position
 		if d.length() < 3.4:

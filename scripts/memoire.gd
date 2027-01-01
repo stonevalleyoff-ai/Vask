@@ -6,8 +6,13 @@ extends Outil
 @export var recharge := 1.5
 var active := false
 var _t := 0.0
+var _long := 14.0
 var _onde: MeshInstance3D
 var _bip := 0.0
+## L'outil que Soren tenait avant : on le lui rend hors des lieux de mémoire.
+var _autre: Outil
+var _la := false
+var _lieu: LieuMemoire
 
 
 func _ready() -> void:
@@ -26,8 +31,37 @@ func _ready() -> void:
 	super()
 
 
+## Dans une région, la Mémoire ne prend la main que là où un lieu se souvient. Dans les salles d'épreuve, elle est le seul outil.
+func _lier() -> void:
+	if not is_inside_tree():
+		return
+	joueur = get_tree().get_first_node_in_group("joueur")
+	if get_parent() is Region:
+		_poser(false)
+		return
+	super()
+
+
 func pret() -> void:
 	_poser(false)
+
+
+func _chercher() -> void:
+	_lieu = null
+	for l: LieuMemoire in get_tree().get_nodes_in_group("lieux_memoire"):
+		if l.contient(joueur.global_position):
+			_lieu = l
+			break
+	var la := active or _lieu != null
+	if la != _la:
+		_la = la
+		if la:
+			_autre = joueur.outil
+			joueur.outil = self
+		elif joueur.outil == self:
+			joueur.outil = _autre
+	elif not la and joueur.outil == self:
+		joueur.outil = _autre
 
 
 func utiliser() -> void:
@@ -37,10 +71,11 @@ func utiliser() -> void:
 		if not joueur.depenser_charge("La Mémoire a"):
 			return
 		active = true
-		_t = duree
+		_long = _tient()
+		_t = _long
 		_bip = 0.0
 		joueur.canon.tir("frein")
-		Sons.jouer("chant", -6.0, 1.2)
+		Sons.jouer("souvenir", -3.0)
 		_poser(true)
 		_onde.visible = true
 		_onde.global_position = joueur.global_position + Vector3(0, 1, 0)
@@ -52,6 +87,11 @@ func utiliser() -> void:
 		Sons.jouer("pince", -10.0, 0.6)
 
 
+## Combien de temps le passé tient ici.
+func _tient() -> float:
+	return _lieu.duree if _lieu and _lieu.duree > 0.0 else duree
+
+
 func utilisable() -> bool:
 	return active or super()
 
@@ -59,12 +99,14 @@ func utilisable() -> bool:
 func _poser(passe: bool) -> void:
 	for n in get_tree().get_nodes_in_group("souvenirs") + get_tree().get_nodes_in_group("oumes"):
 		n.epoque(passe)
+	if get_parent() is Region:
+		get_parent().epoque(passe, joueur.global_position if joueur else Vector3.ZERO)
 
 
 func _finir() -> void:
 	active = false
 	jauge = 0.0
-	Sons.jouer("coupure", -8.0, 1.2)
+	Sons.jouer("souvenir_fin", -5.0)
 	_poser(false)
 
 
@@ -75,11 +117,13 @@ func remettre() -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if joueur and get_parent() is Region:
+		_chercher()
 	if not active:
 		jauge = minf(1.0, jauge + dt / recharge)
 		return
 	_t -= dt
-	jauge = _t / duree
+	jauge = clampf(_t / _long, 0.0, 1.0)
 	PetitOume.voile().set_shader_parameter("force", 1.0 if _t > 2.5 or fmod(_t, 0.4) > 0.16 else 0.45)
 	if _t < 2.5:
 		_bip -= dt

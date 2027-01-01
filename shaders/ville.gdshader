@@ -11,12 +11,14 @@ uniform vec4 cadre = vec4(0.0, 0.0, 0.0, 0.0);        // coin et inverse de la t
 uniform vec3 lune = vec3(-0.46, 0.60, 0.654);         // vers la lune
 uniform float interieur = 0.0;                        // 1 : une grande salle, la nuit n'y entre que par les verrières
 uniform float reveil = 0.0;                            // 1 : les horloges sont reparties, la ville respire un peu plus fort
+// la Mémoire : une bulle de passé (centre, rayon) où la ville est encore habitée, au dernier soir
+global uniform vec4 souvenir;
 varying vec3 pm;
 varying vec3 nm;
 varying float eclat;
 const vec3 CIEL = vec3(0.165, 0.235, 0.450);
 const vec3 LUNE = vec3(0.235, 0.345, 0.550);
-const vec3 OR = vec3(1.55, 0.94, 0.42);
+uniform vec3 feu_lampe = vec3(1.55, 0.94, 0.42);       // la couleur des lanternes
 
 float h1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -144,9 +146,16 @@ void fragment() {
 		float q_ = floor(e) + smoothstep(0.34, 0.66, fract(e));
 		f = max(0.0, exp2((q_ - touche * 0.8) / 1.15) - 0.022);
 		f = 1.10 * f / (1.0 + 0.55 * f);
-		L += LUNE * jl + OR * f;
+		L += LUNE * jl + feu_lampe * f;
 		ALBEDO = c;
 		EMISSION = c * L + feu * (1.0 + 0.10 * reveil * sin(TIME * 1.7 + pm.x * 0.2));
+	}
+	if (souvenir.w > 0.1) {
+		float ds = length(pm - souvenir.xyz) + (texture(grain, uv * 0.05).r - 0.5) * 5.0;
+		float sv = 1.0 - smoothstep(souvenir.w - 0.6, souvenir.w, ds);
+		vec3 soir = ALBEDO * (vec3(0.94, 0.69, 0.45) * (0.62 + 0.38 * n.y) + vec3(0.60, 0.45, 0.25) * max(dot(n, normalize(vec3(0.6, 0.35, 0.5))), 0.0));
+		EMISSION = mix(EMISSION, k == 5 ? EMISSION * vec3(1.1, 1.0, 0.85) : max(soir, EMISSION * vec3(1.05, 0.92, 0.72)), sv);
+		EMISSION += vec3(1.3, 0.86, 0.36) * smoothstep(souvenir.w - 1.8, souvenir.w - 0.6, ds) * (1.0 - smoothstep(souvenir.w - 0.6, souvenir.w, ds)) * step(souvenir.w, 150.0);
 	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

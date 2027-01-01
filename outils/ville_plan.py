@@ -16,6 +16,7 @@ def hauteur(x,z):
     x,z=np.asarray(x,float),np.asarray(z,float);u=ravin(x)-z                                      # u : au nord du ravin
     bas=1.6*lis(250,210,z)+1.4*lis(-40,-95,x)*lis(330,270,z)+2.2*lis(60,120,x)*lis(330,260,z)
     haut=9.+8.*lis(18,62,u)+13.*lis(70,118,u)+14.*lis(165,215,u)+18.*lis(232,285,u)+22.*lis(300,350,u)
+    w=1-lis(25.,43.,np.hypot(x-122.,z-72.));haut=haut*(1-w)+22.*w                                     # le parvis du Conservatoire : une place à plat dans la pente
     return np.where(u>0,haut,bas)
 # ------------------------------------------------------------------ les monuments : ce que la ville a de plus haut, et les zones à venir
 MONUMENTS=dict(gare=(0.,392.,34.),marche=(-128.,78.,36.),conservatoire=(122.,72.,24.),memoire=(236.,18.,26.),cadran=(0.,-8.,40.),archives=(-168.,-40.,24.),grande_porte=(150.,-196.,30.),nuees=(-352.,30.,22.),palais=(0.,-262.,48.))
@@ -29,6 +30,7 @@ CANAL=[(-CANAL_X,float(ravin(-CANAL_X))+8.),(-CANAL_X,250.)]+_q(-CANAL_X+38,444-
 _f=[(x,float(ravin(x))+RL) for x in np.linspace(CANAL_X,-CANAL_X,40)]
 FAUBOURGS=Polygon(CANAL[1:-1]+_f).buffer(0).difference(LineString(CANAL).buffer(CANAL_L))
 CLAIRIERES=[box(-134.,3.,-109.,22.),LineString([(-112.,9.),(-74.,1.),(-34.,-16.)]).buffer(9.5)]                                                             # la terrasse du marché
+JARDINS=box(80.,-46.,216.,58.)
 def _lisser(c,k=6):
     P=np.array(c,float);Q=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]]);o=[]
     for i in range(1,len(Q)-2):
@@ -93,6 +95,9 @@ def construire(graine=20):
             nf=n;H=n*3.05+float(R.integers(0,3))*.5
         b.update(sol=h,n=nf,H=H,tour=bool(tour),toit=str(R.choice(['terrasse','dome','terrasse','gradins','lanterne','voute'],p=[.40,.13,.20,.13,.07,.07])),teinte=int(R.integers(0,7)),g=int(R.integers(1<<30)))
     B=[b for b in B if not any(b['p'].intersects(c) for c in CLAIRIERES)]                          # des trous faits après coup : le reste de la ville ne bouge pas
+    R2=np.random.default_rng(77);K0={}                                                            # les jardins des toits : tout ce quartier-là monte à la même hauteur, par marches d'un mètre et demi
+    for b in B:
+        if JARDINS.contains(Point(*b['c'])):k0=K0.setdefault(b['ilot'],int(R2.integers(0,2)));b['H']=max(5.,45.+1.5*(k0+int(R2.random()<.45))-b['sol']);b['n']=max(2,round(b['H']/3.05));b['tour']=False;b['toit']='terrasse' if R2.random()<.86 else 'lanterne'
     return dict(B=B,ilots=ilots,fosse=fosse,falaise=falaise)
 if __name__=='__main__':
     P=construire();pickle.dump(P,open('/tmp/ville_plan.pkl','wb'));B=P['B'];fb=[b for b in B if b['fb']];print(len(B),'maisons,',len(fb),'dans les faubourgs')

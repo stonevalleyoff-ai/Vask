@@ -39,8 +39,14 @@ func _ready() -> void:
 			joueur.reprise = m.global_position
 			joueur.orienter(float(m.get_meta("lacet", 0.0)))
 			joueur.reset_physics_interpolation()
-		if nom_zone == "marche" and lieu == "Terrasse":
+		if nom_zone == "marche" and lieu == "Terrasse" or nom_zone in ["jardins", "conservatoire", "memoire"]:
 			joueur.donner_ricochet()
+		if nom_zone == "memoire" or nom_zone == "jardins" and lieu in ["Temple", "Place", "Jardins", "Serre"]:
+			langue = true
+		if nom_zone == "memoire" and not lieu in ["", "Entree", "Rotonde", "Ouest", "Relique"] or nom_zone == "jardins" and lieu in ["Place", "Jardins", "Serre"]:
+			donner_memoire()
+		if nom_zone == "jardins" and lieu == "Cadran":
+			joueur.a_impulsion = true
 	lieu = ""
 	_battre()
 	_hauts = get_tree().get_nodes_in_group("vue_haute")
@@ -114,3 +120,31 @@ static func piece(chemin: String) -> MeshInstance3D:
 	m.layers = 2
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return m
+
+
+## La Mémoire : une bulle de passé s'ouvre autour de Soren, jusqu'au bout de la ville. La couleur du dernier soir est dans shaders/ville.gdshader.
+var _bulle := Vector4.ZERO
+var _tb: Tween
+
+
+func epoque(passe: bool, ou: Vector3) -> void:
+	if not passe and _bulle.w <= 0.0:
+		return
+	if passe:
+		_bulle = Vector4(ou.x, ou.y, ou.z, 1.0)
+	if _tb:
+		_tb.kill()
+	_tb = create_tween()
+	_tb.tween_method(_gonfler, _bulle.w, 190.0 if passe else 0.0, 1.7 if passe else 0.6).set_ease(Tween.EASE_IN if passe else Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+
+func _gonfler(r: float) -> void:
+	_bulle.w = r
+	RenderingServer.global_shader_parameter_set("souvenir", _bulle)
+	var e := get_node_or_null("Environnement") as WorldEnvironment
+	if e and e.environment.sky:
+		e.environment.sky.sky_material.set_shader_parameter("soir", r)
+
+
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set("souvenir", Vector4.ZERO)

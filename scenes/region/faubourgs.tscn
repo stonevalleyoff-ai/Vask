@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/salle.gd" id="salle"]
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
 [ext_resource type="Script" path="res://scripts/passage.gd" id="passage"]
+[ext_resource type="Script" path="res://scripts/timbre.gd" id="timbre"]
 [ext_resource type="Script" path="res://scripts/horloge_ville.gd" id="horloge"]
 [ext_resource type="Script" path="res://scripts/porte_pont.gd" id="porte_pont"]
 [ext_resource type="Script" path="res://scripts/allumeur.gd" id="allumeur"]
@@ -5365,8 +5366,24 @@ refus = "Le pont du marché. Trois lampes éteintes au-dessus de la porte, et tr
 [node name="PorteEst" type="Node3D" parent="Ponts"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 100.000, 3.230, 194.019)
 script = ExtResource("porte_pont")
-besoin = 0
-refus = "Fermée de l'autre côté. Il faudra passer par la ville haute."
+besoin = 1
+timbres = [NodePath("../TimbreEst")]
+fait = "pont_est"
+refus = "Le pont de l'est. Une seule lampe, éteinte. Et au-dessus du ravin, derrière une niche de pierre, quelque chose en bronze."
+
+[node name="VersLesHauts" type="Node3D" parent="Ponts"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 100.000, 10.600, 158.419)
+script = ExtResource("passage")
+taille = Vector3(4.6, 4.4, 1.6)
+vers = "jardins"
+code = "jt1"
+entree = "faubourgs"
+
+[node name="TimbreEst" type="StaticBody3D" parent="Ponts"]
+transform = Transform3D(-0.669769, 0, -0.74257, 0, 1, 0, 0.74257, 0, -0.669769, 93.8, 5.13, 197.219)
+script = ExtResource("timbre")
+note = 1.12
+rebonds = 2
 
 [node name="VersLeMarche" type="Node3D" parent="Ponts"]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -104.000, 10.600, 107.795)
@@ -5390,6 +5407,10 @@ metadata/lacet = 0.000
 
 [node name="Arrivee_marche" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, -104.000, 9.100, 111.695)
+metadata/lacet = 3.142
+
+[node name="Arrivee_jardins" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 1.225e-16, 0, 1, -0, -1.225e-16, -0, -1, 100.000, 9.100, 162.319)
 metadata/lacet = 3.142
 
 [node name="Mat" type="Node3D" parent="."]

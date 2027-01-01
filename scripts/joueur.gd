@@ -98,6 +98,9 @@ var aimant := 3.5                 # distance à laquelle les gouttes d'énergie 
 var paralysie := 0.0
 var bruit := 0.0                  # un tir vient de partir : les pirates l'entendent
 var a_eclats := false             # tir en éclats trouvé
+## La double impulsion : un second saut, en l'air. Prise dans la grande serre des jardins des toits.
+var a_impulsion := false
+var _impulse := false                 # déjà servie depuis le dernier appui
 var a_ricochet := false           # le Ricochet, un jeu des Oumé, pris au marché couvert
 var a_percuteur := false          # le Percuteur, pris au Boutefeu
 var ecoute := false               # scan audio : la visière entend la langue des Oumé
@@ -679,6 +682,7 @@ func _chercher_mur(w: Vector3, vit: float) -> void:
 	if meme and (_meme_mur or _grace_mur > -0.12):
 		return
 	_mur = n
+	_impulse = false
 	_tangente = t * s
 	_dernier_mur = n
 	_meme_mur = _meme_mur or meme
@@ -739,7 +743,10 @@ func _sauter() -> void:
 ## Saut d'un mur vers celui d'en face. Jamais deux fois de suite sur le même :
 ## il faut deux murs proches pour grimper. Le joystick n'est pas nécessaire.
 func _rebondir() -> void:
-	if _rebonds >= rebonds_max or _esquive > 0.0:
+	if _esquive > 0.0:
+		return
+	if _rebonds >= rebonds_max:
+		_impulser()
 		return
 	var o := global_position + Vector3(0, 0.7, 0)
 	var mieux := Vector3.ZERO
@@ -757,8 +764,11 @@ func _rebondir() -> void:
 		if dist < dmin:
 			dmin = dist
 			mieux = n
-	if mieux == Vector3.ZERO:
+	if mieux == Vector3.ZERO or a_impulsion and not _impulse and dmin > 9.0 and _souhait().dot(-mieux) > 0.3:
+		# pas de mur, ou un mur seul qu'il pousse devant lui : il monte au lieu de s'en écarter
+		_impulser()
 		return
+	_impulse = false
 	var long := velocity - mieux * velocity.dot(mieux)
 	_bondit = true
 	velocity = Vector3(long.x * 0.6, 8.8, long.z * 0.6) + mieux * 6.4
@@ -772,6 +782,27 @@ func _rebondir() -> void:
 	_saut_tenu = true
 	Sons.jouer("saut", -9.0, 1.1 + 0.04 * minf(_rebonds, 8))
 	Sons.jouer("pas_mur", -8.0)
+
+
+## Le second saut : il repart vers le haut, et du côté où l'on pousse. Une fois, jusqu'au prochain appui.
+func _impulser() -> void:
+	if not a_impulsion or _impulse or _au_sol or paralysie > 0.0:
+		return
+	_impulse = true
+	_bondit = true
+	_tampon = 0.0
+	_sourd = 0.15
+	_saut_tenu = true
+	velocity.y = 8.9
+	var w := _souhait()
+	if w.length() > 0.2:
+		var v := Vector2(velocity.x, velocity.z)
+		v = v.lerp(Vector2(w.x, w.z).normalized() * maxf(v.length(), 8.5), 0.7)
+		velocity.x = v.x
+		velocity.z = v.y
+	Sons.jouer("saut", -7.0, 1.45)
+	Sons.jouer("dash", -12.0, 1.5)
+	Effets.ici(self).gerbe(global_position, Vector3.DOWN, Color(0.62, 0.86, 1.0), 16, 5.5, 75.0, 0.06, 0.35)
 
 
 func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
@@ -799,6 +830,7 @@ func _apres_deplacement(w: Vector3, avant: Vector3) -> void:
 		velocity.y = maxf(velocity.y, minf(_pente_avant, 8.0))
 	if _au_sol:
 		_bondit = false
+		_impulse = false
 		_coyote = 0.12
 		_dernier_mur = Vector3.ZERO
 		_accroches = 0

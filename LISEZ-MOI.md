@@ -1220,7 +1220,7 @@ Une ville entière, la nuit, et personne. Romain a voulu « la nuit, et une vrai
 
 **Un seul plan pour toute la ville.** `outils/ville_plan.py` place les rues, les 3 000 maisons, le canal, le ravin et les neuf monuments. Chaque zone y prend ses maisons détaillées, et montre le reste de la ville à sa vraie place : ce qu'on voit au loin est l'endroit où l'on ira. Les monuments déjà dressés, et leurs futures zones : la gare, le marché, le Conservatoire (les grands tuyaux), le temple de la Mémoire (la lueur turquoise), les Archives, la place du Cadran, la Grande Porte, la porte des nuées et le palais des horlogers, tout en haut.
 
-Six accès directs sur l'écran de départ : la gare, les faubourgs, les toits, le marché, la salle du Ricochet, la terrasse.
+Douze accès directs sur l'écran de départ : la gare, les faubourgs, les toits, le marché, la salle du Ricochet, la terrasse ; puis la ville haute, le Conservatoire, la Mémoire, la Doyenne, les jardins des toits et la serre.
 
 ### La Gare des Seuils
 
@@ -1244,13 +1244,13 @@ Un quartier de 480 maisons entre la gare, le canal et le ravin. **Aucun ennemi.*
 
 **L'Allumeur** fait sa ronde de 800 mètres, de lanterne en lanterne. Il s'arrête quand Soren approche, le regarde, et repart. Des papillons de nuit tournent autour des lanternes les plus proches.
 
-**Deux ponts pour plus tard** : le grand pont, dont les pierres se sont arrêtées en tombant (la Mémoire), et le pont de l'est, fermé de l'autre côté.
+**Deux ponts de plus** : le pont de l'est, qui s'ouvre avec le Ricochet, et le grand pont, dont les pierres se sont arrêtées en tombant (pour plus tard, avec la Mémoire).
 
 ### Le Marché couvert
 
 Trois nefs de verre, des étals encore garnis, et dix pirates qui pillent. On peut se battre, ou passer : entre les étals, par les galeries du haut, ou par **les caves**, qui passent sous toute la halle.
 
-Au nord de la nef de l'ouest, une salle de jeu. Sur son socle : **le Ricochet**. Trois timbres de bronze ouvrent la porte du nord ; on ne les fait sonner que par rebond, et le dernier en veut deux. Derrière, deux volées de marches et une terrasse, face à l'horloge du Cadran. La ville s'arrête là pour l'instant.
+Au nord de la nef de l'ouest, une salle de jeu. Sur son socle : **le Ricochet**. Trois timbres de bronze ouvrent la porte du nord ; on ne les fait sonner que par rebond, et le dernier en veut deux. Derrière, deux volées de marches et une terrasse, face à l'horloge du Cadran.
 
 **Les recoins** : la réserve aux lampes (dans les caves, derrière un timbre) et le perchoir (de la passerelle, on se hisse sur l'arcade, puis on la suit jusqu'au bout).
 
@@ -1270,6 +1270,57 @@ Réglages : `_bondir` dans `scripts/projectile.gd`, `chauffe_ricochet` dans `scr
 
 En sautant contre un toit, Soren passe maintenant par-dessus son garde-corps. Avant, un petit muret suffisait à le bloquer. Ça ne marche qu'après un vrai saut : il ne bascule pas en courant contre une rambarde.
 
+### Les Hauts quartiers et les Jardins des toits
+
+On y entre par le pont de l'est, dans les Faubourgs. Sa porte a maintenant un timbre de bronze, caché dans une niche : il lui faut deux rebonds, donc le Ricochet. Un fil d'or au sol mène du pont au Conservatoire, de là à la place des Syllabes, puis au temple. La rue qui part vers le Cadran reste fermée.
+
+**La porte du temple parle.** Tant que Soren n'a pas appris la langue, il n'entend que des syllabes. Après, elle râle, et elle ouvre.
+
+**Les jardins.** Au-dessus de la rue, 53 toits plantés, à quinze mètres de haut. On y monte par l'escalier de la place des Syllabes, qui n'existe plus : il faut la Mémoire. Ensuite on saute d'un toit à l'autre, avec quelques ponts de bois et une arche, jusqu'à la grande serre.
+
+**La double impulsion** est dans la serre : un second appui sur Saut, en l'air, et Soren repart vers le haut. Elle revient dès qu'il touche le sol ou un mur. Code : `_impulser` dans `scripts/joueur.gd`.
+
+### Le Conservatoire des voix
+
+Un foyer avec les manteaux encore aux crochets, un couloir rond, quatre cabines, et une grande salle avec ses tuyaux.
+
+1. **Les cabines.** Dans chacune, un répétiteur, un métronome à deux bras, dit un mot et le mime. On se met sur le cercle et on fait le geste deux fois : saute, baisse-toi, ne bouge plus, frappe (un tir).
+2. **L'examen.** Le Maître dit trois phrases, de plus en plus vite. On obéit, mais seulement s'il a dit « soua » d'abord : sans politesse, un Oumé n'obéit pas. Après deux erreurs, la traduction s'affiche à côté du mot.
+3. **La langue.** Réussi, Soren comprend l'oumé, pour toujours : la porte du temple, les souvenirs, et la chambre des voix, où six boîtes ont gardé quelqu'un.
+
+La soufflerie repart aussi : trois grilles, dans la grande salle, portent Soren jusqu'au balcon.
+
+**Les recoins** : la loge du souffleur (sous la tribune, baissé) et la chambre d'écho (par le balcon).
+
+Réglages : les mots et les phrases en haut de `scripts/maitre.gd` (le geste, la politesse, les secondes pour répondre), `scripts/repetiteur.gd`, `scripts/gestes.gd`, `scripts/boite_voix.gd`, `scripts/colonne_air.gd`. Les syllabes sont un son calculé (`outils/sons_ville.py`), pas une voix enregistrée.
+
+### Le temple de la Mémoire
+
+Turquoise et froid aujourd'hui, doré dans le souvenir. Des murs de bocaux, et dans chacun le souvenir de quelqu'un.
+
+**La Mémoire** : quatorze secondes environ, elle rejoue le passé d'un lieu. Elle ne marche que là où un anneau pâle est dessiné au sol : le bouton du second pouvoir devient alors le sien, et l'Ancre le reprend dès qu'on sort. Elle dépense une charge du canon.
+
+| Salle | Ce qu'elle apprend |
+|---|---|
+| La salle du dernier bocal | le passé efface les gravats d'aujourd'hui |
+| Le pont des heures | le passé rend ce qui a disparu. Tombé, on remonte par des blocs, à l'ouest |
+| La salle des absents | les fantômes savent des choses : l'un d'eux connaît les dalles qui tiennent |
+| La salle aux deux heures | les gravats d'aujourd'hui servent d'échelle, et le passé aussi peut fermer une grille |
+
+Dès que Soren tient la Mémoire, la porte du temple se ferme : la Doyenne veut le voir. Le chemin est le puits de la rotonde, dont la grille était ouverte les jours de fête.
+
+**La Doyenne**, le visage de la plus vieille des Oumé, cassé en sept.
+
+- **En morceaux**, elle ne sent presque rien. Ses morceaux visent (un rond rouge), tombent, restent plantés un instant.
+- **Entière**, avec la Mémoire : les six colonnes sont debout aussi. Elle charge son regard (un fil rouge), puis balaie : on se cache derrière une colonne. Ensuite elle ferme les yeux et son front s'ouvre : c'est là. Puis des ondes, à sauter.
+- Elle n'est pas détruite. Elle se souvient d'elle, et elle reprend sa place au mur.
+
+Réglages : `vie_max`, `_cadence`, et les durées de `_regarder` dans `scripts/doyenne.gd`.
+
+**Les recoins** : la réserve des enfants (derrière un mur de plâtre, dans le couloir de l'ouest) et le casier des refusés (au fond de la fosse du pont).
+
+**Pour fabriquer un endroit qui se souvient**, dans n'importe quelle zone : un nœud `scripts/lieu_memoire.gd` (`rayon`, `duree`, `phrase`), des morceaux du passé ou du présent avec `scripts/souvenir_ville.gd` (`du_passe`, `lisse`, `fini`), et des fantômes avec `scripts/petit_oume.gd` (`chemin`, `paroles`).
+
 ### Le style, et où régler quoi
 
 Pierre sombre, bleue ; or chaud des lanternes ; lune froide. L'or reste la couleur du chemin et de l'énergie, le rouge celle d'une porte fermée, le rose celle du rebond.
@@ -1278,12 +1329,17 @@ Pierre sombre, bleue ; or chaud des lanternes ; lune froide. L'or reste la coule
 - `shaders/ciel_nuit.gdshader` : le ciel, la lune, l'étoile filante. `shaders/eau_nuit.gdshader` : l'eau des canaux.
 - `outils/ville_bati.py` : les maisons, à trois distances. `ville_dedans.py` : celles où l'on entre, et leurs meubles. `ville_meubles.py` : ce qui traîne dans les rues et sur les toits. `ville_monuments.py` : les monuments au loin. `ville_scene.py` : l'écriture des scènes.
 - `scripts/ville.gd` : la base des zones de la Cité. `horloge_ville.gd`, `porte_pont.gd`, `allumeur.gd`, `papillons.gd`. `scripts/solide.gd` : les murs, d'un seul bloc.
-- `outils/sons_ville.py` : la cloche, le tic et la lanterne, calculés.
+- `outils/sons_ville.py` : la cloche, le tic, la lanterne, les syllabes des Oumé, les grands tuyaux et la Mémoire, calculés.
+- `outils/ville_rue.py` : tout ce qu'il faut pour un quartier d'extérieur (maisons, murs de fermeture, lanternes, routes). `outils/ville_salle.py` : tout ce qu'il faut pour un intérieur. `outils/ville_ricochet.py` : les miroirs de bronze et les cachettes de timbres.
+- La couleur du passé : la fin de `fragment` dans `shaders/ville.gdshader`, et `soir` dans `shaders/ciel_nuit.gdshader`. La couleur des lanternes d'une zone : `feu_lampe`.
 
 ```
 G=<godot> bash outils/ville.sh faubourgs      (toujours en premier : les deux autres lui empruntent la ville)
 G=<godot> bash outils/ville.sh gare
 G=<godot> bash outils/ville.sh marche
+G=<godot> bash outils/ville.sh jardins
+G=<godot> bash outils/ville.sh conservatoire
+G=<godot> bash outils/ville.sh memoire
 ```
 
 ## Les salles d'épreuve oumées
@@ -1350,9 +1406,9 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **À porter depuis le prototype :** l'hologramme de Maar.
 
-**Commencée :** la Cité muette. L'arrivée est en place : la gare, les faubourgs, le marché couvert et le Ricochet.
+**Commencée :** la Cité muette. En place : la gare, les faubourgs, le marché couvert et le Ricochet, les Hauts quartiers, le Conservatoire et la langue, le temple de la Mémoire et la Doyenne, les jardins des toits et la double impulsion.
 
-**Ensuite :** le Conservatoire des voix, le temple de la Mémoire, puis les toits, les Archives, le Cadran et la Grande Porte ; les événements et les énigmes, les autres améliorations et la faune.
+**Ensuite :** les Archives, la place du Cadran et le Voilé, la Grande Porte ; les événements et les énigmes, les autres améliorations et la faune.
 
 ## Idées gardées pour plus tard
 

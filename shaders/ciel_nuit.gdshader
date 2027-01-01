@@ -1,5 +1,6 @@
 shader_type sky;
 // Le ciel de la Cité muette : la nuit du Grand départ, arrêtée. Une grande lune à anneau, des étoiles qui ne scintillent pas, une étoile filante figée.
+uniform float soir = 0.0;                             // le rayon de la bulle de passé (voir Ville._gonfler)
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform vec3 lune = vec3(-0.46, 0.60, 0.654);
 uniform vec3 filante_a = vec3(0.62, 0.46, -0.64);
@@ -67,5 +68,9 @@ void sky() {
 	c = mix(c, vec3(0.270, 0.320, 0.500), smoothstep(0.600, 0.610, nu) * ou * 0.8);
 	// sous l'horizon : la mer de nuages
 	c = mix(c, mix(vec3(0.165, 0.190, 0.340), vec3(0.110, 0.130, 0.260), smoothstep(-0.02, -0.4, h)), 1.0 - smoothstep(-0.03, 0.0, h + w * 0.02));
-	COLOR = c;
+	// la Mémoire ouverte : le ciel du dernier soir
+	float so = smoothstep(8.0, 70.0, soir);
+	vec3 cs = mix(vec3(1.02, 0.56, 0.26), vec3(0.42, 0.30, 0.42), smoothstep(0.0, 0.34, t));
+	cs = mix(cs, vec3(0.16, 0.17, 0.34), smoothstep(0.30, 0.95, t));
+	COLOR = mix(c, max(cs, c * 0.75), so);
 }

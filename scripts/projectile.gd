@@ -452,6 +452,8 @@ func _bondir(p: Vector3, n: Vector3) -> void:
 	for c in get_tree().get_nodes_in_group("cibles"):
 		if not is_instance_valid(c) or not c.has_method("centre") or not (c as Node3D).is_visible_in_tree():
 			continue
+		if c is Timbre and _faits < c.rebonds:
+			continue                   # pas encore assez de rebonds : il ne l'attire pas
 		var l: Vector3 = c.centre() - o
 		if l.length() > 40.0 or l.normalized().dot(d) < mieux or l.dot(n) < 0.05:
 			continue

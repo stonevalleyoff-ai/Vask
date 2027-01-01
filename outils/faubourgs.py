@@ -166,7 +166,7 @@ def chatelet(m,x,z,y,w=3.0,nom=''):
     for i in range(11):p,q=[V(x+math.cos(t)*2.3,y+2.2+math.sin(t)*2.3,z) for t in(a[i],a[i+1])];c0=V(x,y+2.2,z);VB.quad(m,p-Z1*1.2,q-Z1*1.2,q+Z1*1.2,p+Z1*1.2,c0-(p+q)/2,'#56618a',PIERRE);o=V(x+(3. if p[0]>x else -3.),y+4.75,z)
     for s in(-1,1):
         for i in range(11):p,q=[V(x+math.cos(t)*2.3,y+2.2+math.sin(t)*2.3,z+s*1.21) for t in(a[i],a[i+1])];e=lambda v:V(np.clip(x+(v[0]-x)*1.6,x-2.2,x+2.2),y+4.7,z+s*1.21);VB.quad(m,p,q,e(q),e(p),V(0,0,s),'#6c7490',PIERRE)
-yM=sol1(XM,PM[1]+3);chatelet(T('pont_marche'),XM,PM[1]+3.2,yM);yE=sol1(xe,PE[1]+3);chatelet(T('pont_est'),xe,PE[1]+3.2,yE);chatelet(T('pont_marche'),XM,PM[1]-2*RL-2.4,9.)
+yM=sol1(XM,PM[1]+3);chatelet(T('pont_marche'),XM,PM[1]+3.2,yM);yE=sol1(xe,PE[1]+3);chatelet(T('pont_est'),xe,PE[1]+3.2,yE);chatelet(T('pont_marche'),XM,PM[1]-2*RL-2.4,9.);chatelet(T('pont_est'),xe,PE[1]-2*RL-2.4,9.)
 coll.append(VB.triangles(co));co=[]
 # ------------------------------------------------------------------ le sol des rues et des cours
 tous=STRtree([b['p'].buffer(-.4) for b in maisons+voisines]);CS=['#454e6c','#4c5574','#414966']
