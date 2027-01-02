@@ -118,9 +118,9 @@ def linge(a,b,n):
         u=(i+.7)/(n+.4);q=a+(b-a)*u+UP*.5*math.sin(PI*u);h=g.uniform(.5,1.);w=g.uniform(.25,.42);FO.bloc(OU,q+UP*h,(t,UP,np.cross(t,UP)),(w,h,.015),hasard(BLE,ROS,CR,VER,'#a08a72'),MAT,.0);FO.bloc(OU,q+UP*(h*2-.12),(t,UP,np.cross(t,UP)),(w,.04,.02),OR,NU,.0)
 # ------------------------------------------------------------------ les rues
 R_=lambda P:[E_(*p) for p in P]
-place_(eAIM,eOU,E_(4,0,0),10.4,3.6);rue(eAIM,eOU,R_([(-24.6,7.4,-11),(-22.5,7.4,-11),(-20.,6.7,-11)]+RUE1[2:]),1.9);rue(eAIM,eOU,R_(RUE3),1.9);rue(eAIM,eOU,R_(RUE4),1.9);rue(eAIM,eOU,R_(RUE5),1.75);rue(eAIM,eOU,R_(GAL),1.5)
+place_(eAIM,eOU,E_(4,0,0),10.4,3.6);rue(eAIM,eOU,R_([(-24.6,7.4,-11),(-22.8,7.4,-11),(-20.9,7.36,-11),(-18.9,6.,-11)]+RUE1[2:]),1.9);rue(eAIM,eOU,R_(RUE3),1.9);rue(eAIM,eOU,R_(RUE4),1.9);rue(eAIM,eOU,R_(RUE5),1.75);rue(eAIM,eOU,R_(GAL),1.5)
 # le perron, au-dessus de l'îlot : quatre colonnes, et la plaque où l'on se colle la première fois
-carre_(eAIM,eOU,E_(-22.5,7.42,-11),2.6,2.6)
+carre_(eAIM,eOU,E_(-23.2,7.42,-11),2.0,2.6)
 for q in(-1,1):
     for t in(-1,1):prisme(eOUS,E_(-22.5+q*2.2,-.4,-11+t*2.2),UP,.40,7.5,PO,PIERRE,8,.39,4.,.1);FO.anneau(eOU,RY(E_(-22.5+q*2.2,6.5,-11+t*2.2)),0,0,.38,.52,.14,OR,NU,12)
 for q in(-1,1):lampion(E_(-20.6,7.1,-11+q*2.05),1.7,7.)
@@ -136,7 +136,7 @@ CF=E_(4,0,0);prof=[(3.6,-.3),(3.6,.9),(3.15,1.3),(3.05,5.),(2.75,5.4),(2.7,9.4),
 FO.tour(eOUS,RY(CF),0,0,prof,PO,PIERRE,16);[FO.anneau(eOU,RY(CF+UP*y),0,0,r,r+.16,.28,OR,NU,20) for y,r in((1.15,3.2),(5.1,2.95),(9.5,2.6),(13.45,2.7))]
 for k in range(4):
     t=k*PI/2+.55;e=V(math.cos(t),0,math.sin(t));s=V(-e[2],0,e[0]);FO.bloc(eOU,CF+e*3.15+UP*1.95,(s,UP,e),(.62,.62,.12),BR,LUEUR,.03);[FO.bloc(eOUS,CF+e*3.3+s*q*.85+UP*1.9,(s,UP,e),(.24,.95,.34),POC,PIERRE,.06) for q in(-1,1)];FO.bloc(eOUS,CF+e*3.3+UP*2.95,(s,UP,e),(1.15,.26,.36),POC,PIERRE,.06);[FO.bloc(eOU,CF+e*3.34+s*q*.28+UP*1.95,(s,UP,e),(.04,.62,.05),FER,NU,.01) for q in(-1,0,1)];LAMPES.append((CF+e*4.6+UP*1.9,V(1.,.50,.16),8.))
-HEL=[CF+V(math.cos(t),0,math.sin(t))*4.45+UP*(.05+13.3*i/40) for i,t in enumerate(np.linspace(.2,.2-2*PI*1.55,41))];rue(eAIM,eOU,HEL,.95,1.25);rue(eAIM,eOU,[HEL[-1],CF+UP*14.42+(HEL[-1]-CF-UP*13.35)*.56],.95,.9)
+HEL=[CF+V(math.cos(t),0,math.sin(t))*4.45+UP*(.05+13.3*i/40) for i,t in enumerate(np.linspace(.2,.2-2*PI*1.55,41))]+[CF+V(math.cos(t),0,math.sin(t))*r+UP*h for t,r,h in((.2-2*PI*1.55-.26,3.9,13.8),(.2-2*PI*1.55-.55,2.9,14.4))];rue(eAIM,eOU,HEL,.95,1.25)
 for i in range(4,40,7):p=HEL[i];e=FO.unit((p-CF)*V(1,0,1));poutre(eOU,p-UP*.3+e*.6,p-UP*1.7-e*1.3,.16,FER,NU);i%2==0 and FO.tour(eOU,RY(p+e*.98+UP*.0),0,0,[(.06,0),(.06,.9),(.13,.95),(0,1.15)],OR,NU,7)
 place_(eAIM,eOU,CF+UP*14.5,2.95,1.75,1.2);FO.anneau(eOUS,RY(CF+UP*14.5),0,0,1.55,1.8,.5,OR,NU,20)
 FEU['fontaine']=joindre([ruban([V(4+OX+.3*math.sin(i*.8),YM-14.2-i*1.18,OZ+.25*math.cos(i)) for i in range(11)],[.95-.03*i for i in range(11)],4,.5),ruban([V(4+OX+.2+.3*math.sin(i*.8),YM-14.2-i*1.18,OZ+.3*math.cos(i)) for i in range(11)][::-1],[.6]*11,4,.5)])
@@ -200,7 +200,7 @@ def masure(u,v,a,w,l,H):
             if al and q>0:LAMPES.append((c+z*sg*.9,V(1.,.58,.26),5.5))
         FO.bloc(OU,p+z*sg*(l+.02)+UP*.95,(x,UP,z),(.42,.95,.06),'#5d4636',MAT,.03);FO.bloc(OU,p+x*sg*(w+.01)+UP*H*.5,(z,UP,x),(l*.72,H*.30,.05),hasard('#a08a72','#8f9a94','#97806f',BLE,ROS),MAT,.03)
     q=p+x*w*.5*(1 if g.random()<.5 else -1)+z*l*.3+UP*H;FO.tour(OU,RY(q),0,0,[(.34,0),(.28,.9),(.40,1.0),(.40,1.2),(.22,1.2)],PO,PIERRE,8);return True
-pris_=[((4,0),11.6)]+[((u,v),3.) for P in(RUE1,RUE3,RUE4,RUE5,GAL) for u,h,v in P]+[((u,v),2.9) for u,h,v in ELEC+SAUT]+[((-22.5,-11),4.5),((-34.4,-6.6),4.6),((-7.6,-12.2),5.),((3,13.6),5.2),((17.6,-.6),5.),((4,-13.6),5.),((20,-20.4),4.2),((37.4,-35.6),4.6),((38.5,17.2),4.),((24.6,32.6),4.4),((34,-6),4.5),((17.7,-8.1),4.6),((15,-6),3.),((9.2,-14.5),3.),((9,13.6),3.)]+[((p[0]-OX,p[2]-OZ),3.6) for p in(RA+(RB-RA)*t for t in np.linspace(-.1,1.2,10))]
+pris_=[((4,0),11.6)]+[((p[0],p[2]),3.3) for P in(RUE1,RUE3,RUE4,RUE5,GAL,[(40,1.2,-5),(34,1.2,-6)]) for p in trace_(P,1.5)]+[((u,v),2.9) for u,h,v in ELEC+SAUT]+[((-22.5,-11),4.5),((-34.4,-6.6),4.6),((-7.6,-12.2),5.),((3,13.6),5.2),((17.6,-.6),5.),((4,-13.6),5.),((20,-20.4),4.2),((37.4,-35.6),4.6),((38.5,17.2),4.),((24.6,32.6),4.4),((34,-6),4.5),((17.7,-8.1),4.6),((15,-6),3.),((9.2,-14.5),3.),((9,13.6),3.)]+[((p[0]-OX,p[2]-OZ),3.6) for p in(RA+(RB-RA)*t for t in np.linspace(-.1,1.2,10))]
 n_m=0
 for _ in range(900):
     u,v=g.uniform(-41,43),g.uniform(-41,41);w,l=g.uniform(1.2,2.1),g.uniform(1.,1.6)

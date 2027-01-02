@@ -1507,7 +1507,7 @@ Six recoins : la chambre au plafond, la maison du fondeur, le haut du fourneau, 
 
 - **Le raccourci** : au deuxième palier du puits, une trappe descend au Relais de la base. Au plafond du Relais, une bouche de fer y remonte, la tête en bas.
 - **Rendre une surface magnétique** : la mettre dans le groupe `aimant`. Dans les outils, une forme rangée dans `aimant` prend le script `plafond_aimant.gd`.
-- **La portée** : `PORTEE` (à quelle distance une plaque l'attire), `GARDE` (combien de temps il tient en l'air sans rien au-dessus), `DERAPE` (avant de tomber), `DEMI_TOUR`.
+- **La portée** : `PORTEE` (à quelle distance une plaque l'attire), `GARDE` (combien de temps il tient en l'air sans rien au-dessus), `DERAPE` (avant de tomber), `REBORD` (ce qu'il enjambe en marchant), `DEMI_TOUR`.
 - **Les aimants qui battent** : `allume`, `eteint`, `decalage` (`scripts/electro_aimant.gd`). **Le chariot** : `vers`, `allure`, `attente` (`scripts/chariot_aimant.gd`).
 - **Un passage à prendre la tête en bas** : `envers`, sur un `Passage`. Un point de reprise au plafond : la donnée `envers` sur son repère.
 - **Construire à l'envers** : dans `outils/plafonds_bati.py`, le quartier se dessine à l'endroit, avec `E_(x, hauteur, z)`, puis `retourner()` le pend au plafond.

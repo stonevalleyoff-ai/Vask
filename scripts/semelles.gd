@@ -13,6 +13,8 @@ const GARDE := 1.0
 const RETIENT := 7.0
 ## Hors du fer, il dérape un instant avant de tomber.
 const DERAPE := 0.28
+## Les rebords plus bas que ça se passent en marchant.
+const REBORD := 0.34
 ## Durée du demi-tour de la tête.
 const DEMI_TOUR := 0.42
 var j: Joueur
@@ -178,6 +180,8 @@ func marcher(dt: float, w: Vector3) -> void:
 	var etait := j._au_sol
 	j.move_and_slide()
 	j._au_sol = j.is_on_floor()
+	if j._au_sol and j.is_on_wall() and w.length() > 0.2:
+		_enjamber(Vector3(w.x, 0, w.z).normalized(), vit)
 	if j._au_sol:
 		j._coyote = 0.12
 		j._impulse = false
@@ -203,6 +207,20 @@ func marcher(dt: float, w: Vector3) -> void:
 		_air += dt
 		if _air > GARDE and _plaque(RETIENT).is_empty():
 			lacher()
+
+
+## Entre deux tôles, un petit rebord : il passe par-dessus sans qu'on ait à sauter.
+func _enjamber(cap: Vector3, vit: float) -> void:
+	if cap.dot(j.get_wall_normal()) > -0.2:
+		return
+	var t := j.global_transform
+	var haut := Vector3(0, -REBORD, 0)
+	if j.test_move(t, haut) or j.test_move(t.translated(haut), cap * 0.14):
+		return
+	j.global_position += haut + cap * 0.14
+	j.move_and_collide(-haut)
+	j.velocity.x = cap.x * vit
+	j.velocity.z = cap.z * vit
 
 
 func _impulser() -> void:
