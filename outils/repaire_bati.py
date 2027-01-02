@@ -143,6 +143,13 @@ mur_((XO[0]-3.6,XO[1],-206.8),(XO[0]+3.6,XO[1],-206.8),4.6,ROU,ouv=[(1.5,5.7,0.,
 YR=-10.6;bl(PIS,(-214.,YR+.45,-211.6),(2.6,.45,.55),BL2,PEINT);bl(PI_,(-214.,YR+.94,-211.5),(2.5,.04,.5),CR,PEINT)
 for k,(x,h) in enumerate(((-215.8,.75),(-214.5,1.),(-213.2,.7),(-212.1,.9))):bl(PI_,(x,YR+.96+h/2,-211.85),(.52,h/2,.28),[BL,ORA,BL2,ROU][k],PEINT);[FO.plat(PI_,(V(x-.28+.28*q,YR+1.15+.25*(k%2),-211.56),X1,UP,Z1),[(.09*math.cos(t),.09*math.sin(t)) for t in np.linspace(0,2*PI,9)[:-1]],BR if (k+q)%3==0 else ENCRE,LUEUR if (k+q)%3==0 else MAT) for q in range(3)]
 FO.tour(PI_,FO.rep(V(-214.5,YR+1.75,-211.5),Z1,X1),0,0,[(.30,0),(.26,.06),(.05,.10)],FER,NU,12);treillis(PI_,(-214.5,YR+2.,-212.2),(-214.5,2.,-214.2),.35,.18,7,.10,ROU,BL);FO.tour(PIS,RY(V(-214.2,YR,-210.3)),0,0,[(.34,0),(.1,.05),(.1,.5),(.36,.55),(.36,.66),(0,.66)],ORA,PEINT,9)
+# la bouche de fer, au plafond : ceux d'en haut descendaient par là, la tête en bas
+AIM=tas('aimant',True);YC=YR+5.
+for k in range(12):
+    a=k*2*PI/12;d=V(math.cos(a),0,math.sin(a));s_=V(-d[2],0,d[0]);FO.bloc(AIM,V(CHE[0],YC+.12,CHE[2])+d*2.02,(s_,UP,d),(.50,.12,.64),['#4b5566','#5a6476','#414a5c'][k%3],NU if k%4==1 else PEINT,.03);FO.bloc(OU,V(CHE[0],YC+.10,CHE[2])+d*2.70,(s_,UP,d),(.66,.15,.06),OR,NU,.015)
+    if k%3==0:poutre(OU,V(CHE[0],YC+.2,CHE[2])+d*2.3,V(CHE[0],YC+2.2,CHE[2])+d*2.5,.16,FER,NU)
+FO.anneau(OUS,RY(V(CHE[0],YC+.02,CHE[2])),0,0,1.34,1.62,3.,PO2,PIERRE,16);FO.anneau(OU,RY(V(CHE[0],YC-.05,CHE[2])),0,0,1.28,1.42,.16,OR,NU,16);LAMPES.append((V(CHE[0],YC+2.6,CHE[2]),V(1.,.62,.32),7.))
+FO.disque(OU,FO.rep(V(CHE[0],-.4,CHE[2]),X1,Z1,-UP),0,0,1.7,'#a8451c',VITRE,14)
 for x in(-207.,-208.8):caisse(PIS,(x,YR,-211.),(.7,.5,.6),.2,CR)
 for q in range(5):bl(PI_,(-218.4+q*.5,YR+.02,-206.8),(.2,.012,.28),'#cbb894',MAT,(V(math.cos(q*2.),0,math.sin(q*2.)),UP,V(-math.sin(q*2.),0,math.cos(q*2.))),.0)
 for c,r in((V(-211.2,-30.6,-113.6),8.),(V(-219.,-30.4,-120.2),8.),(V(-209.,-30.6,-136.),8.),(V(-240.,-30.6,-140.4),8.),(V(-252.4,-30.6,-156.),8.),(V(-189.4,-30.6,-141.4),8.),(V(-182.9,-30.6,-172.4),8.),(V(-211.9,-30.3,-161.6),9.),(V(-229.4,-30.3,-170.),9.),(V(-262.,-30.5,-175.6),9.),(V(-208.4,-30.3,-202.6),8.),(V(-246.4,-30.4,-199.),8.),(V(-217.6,-8.8,-206.6),7.),(V(-209.4,-8.9,-206.4),8.)):lanterne(c,r,(YP if any(abs(c[0]-x)<a and abs(c[2]-z)<b for x,z,a,b in PT.values()) else None))

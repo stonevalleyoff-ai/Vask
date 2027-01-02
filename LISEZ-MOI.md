@@ -1390,7 +1390,7 @@ G=<godot> bash outils/ville.sh grande_porte
 
 ## Les Forges du soir (région 4)
 
-**L'idée, celle de Romain :** une fournaise infernale, où l'on a creusé trop profondément et réveillé ce qu'il ne fallait pas. L'ambiance et la bête sont validées (1er janvier). Romain a aussi tranché : **la Couveuse est un monstre qu'on ne peut pas vaincre.** Cinq zones sur neuf sont construites. On y entre par l'escalier de la Grande Porte, ou depuis l'écran de départ, onglet **Les Forges** (Soren a alors tous ses outils).
+**L'idée, celle de Romain :** une fournaise infernale, où l'on a creusé trop profondément et réveillé ce qu'il ne fallait pas. L'ambiance et la bête sont validées (1er janvier). Romain a aussi tranché : **la Couveuse est un monstre qu'on ne peut pas vaincre.** Six zones sur neuf sont construites. On y entre par l'escalier de la Grande Porte, ou depuis l'écran de départ, onglet **Les Forges** (Soren a alors tous ses outils).
 
 ### La Descente
 
@@ -1486,20 +1486,48 @@ Sept recoins, trois éclats, deux mots, trois carnets, une réserve d'énergie e
 
 **Pour le téléphone.** Le pire des points de vue mesurés fait 215 000 triangles : moins que la base.
 
+### Les Plafonds
+Le quartier où les forgerons vivaient : tout entier au plafond, à l'envers, pour que la braise leur fasse un ciel. Aucun pirate, aucune bête à combattre. On y trouve les **Semelles magnétiques**. Accès direct : « Les plafonds ». Zone `plafonds`, même repère et même niveau de braise que le Grand forage. On y entre par une porte oumée posée à l'envers, au bord de la nappe du forage.
+
+**Les Semelles magnétiques** (`scripts/semelles.gd`, une fois pour toutes) :
+- **Se coller** : sauter sous une plaque de fer. La tête de Soren se retourne, le joystick et le regard suivent ce qu'on voit.
+- **Marcher, courir, sauter** : comme au sol. La plaque le rattrape, et il passe d'une plaque à l'autre.
+- **Lâcher** : se baisser. Sur de la pierre, il dérape un instant et tombe. Une table ou un tapis posés sur le fer ne gênent pas.
+
+| Lieu | Ce qu'on y fait |
+|---|---|
+| **L'arrivée** | Un vrai sol, deux pierres au-dessus de la braise, les Semelles sur leur socle, et la première plaque juste au-dessus |
+| **La place** | Le haut fourneau au milieu, sa rampe qui tourne jusqu'en haut, quatre maisons où l'on entre, des étals, du linge, des lampes. Deux herses ferment la sortie |
+| **Les aimants qui battent** | Cinq plaques qui s'allument et s'éteignent ; leur or vacille juste avant. Le Frein les ralentit. Au bout, le premier contrepoids |
+| **La galerie de l'est** | Derrière les maisons, elle relie les deux contrepoids |
+| **Le pont roulant** | Trois sauts, le deuxième contrepoids, et un chariot qui ramène à la place. Trois bras de pierre barrent ses rails : changer de côté, ou sauter |
+| **Le puits retourné** | Un pas au sol, un pas au plafond, cinq fois, jusqu'à la porte ronde du temple de l'Écho. Elle a deux serrures, et reste fermée pour l'instant |
+
+Six recoins : la chambre au plafond, la maison du fondeur, le haut du fourneau, l'îlot tout en bas (il faut lâcher), l'atelier du bout, la cabine du pontier. Deux éclats, un mot, deux carnets, une réserve d'énergie et une réserve de secours.
+
+- **Le raccourci** : au deuxième palier du puits, une trappe descend au Relais de la base. Au plafond du Relais, une bouche de fer y remonte, la tête en bas.
+- **Rendre une surface magnétique** : la mettre dans le groupe `aimant`. Dans les outils, une forme rangée dans `aimant` prend le script `plafond_aimant.gd`.
+- **La portée** : `PORTEE` (à quelle distance une plaque l'attire), `GARDE` (combien de temps il tient en l'air sans rien au-dessus), `DERAPE` (avant de tomber), `DEMI_TOUR`.
+- **Les aimants qui battent** : `allume`, `eteint`, `decalage` (`scripts/electro_aimant.gd`). **Le chariot** : `vers`, `allure`, `attente` (`scripts/chariot_aimant.gd`).
+- **Un passage à prendre la tête en bas** : `envers`, sur un `Passage`. Un point de reprise au plafond : la donnée `envers` sur son repère.
+- **Construire à l'envers** : dans `outils/plafonds_bati.py`, le quartier se dessine à l'endroit, avec `E_(x, hauteur, z)`, puis `retourner()` le pend au plafond.
+
+**Pour le téléphone.** Le pire des points de vue mesurés fait 205 000 triangles : moins que la base.
+
 ### Les braisins
 
 Les petits de la Couveuse. Endormi, un braisin est un bout de basalte qui dépasse du sol. Il se lève quand on approche, se roule en boule et fonce tout droit. En boule, sa carapace renvoie les tirs. Contre un mur il se retourne, le ventre à l'air : deux tirs suffisent. Le Frein le ralentit. Tombé dans la braise, il y reste, il est chez lui. Réglages sur le nœud : `vie`, `degats`, `portee`.
 
 ### Comment c'est fait
 
-- `outils/forges.py` fabrique la Descente, `outils/marteaux.py` les Halles, `outils/fleuve.py` et `fleuve_scene.py` le Fleuve, `outils/repaire.py`, `repaire_bati.py` et `repaire_scene.py` la base, `outils/forage.py`, `forage_bati.py` et `forage_scene.py` le Grand forage. Ils partagent `forges_base.py` (sculpter la roche), `forges_formes.py` (orgues, pierre oumée, récup des pirates) et `forges_cuire.py` (la lumière, les maillages, la scène). Ensuite : `godot --headless -s outils/vers_godot.gd -- /tmp/<zone>.json /tmp/<zone>.bin scenes/region/<zone>/`.
+- `outils/forges.py` fabrique la Descente, `outils/marteaux.py` les Halles, `outils/fleuve.py` et `fleuve_scene.py` le Fleuve, `outils/repaire.py`, `repaire_bati.py` et `repaire_scene.py` la base, `outils/forage.py`, `forage_bati.py` et `forage_scene.py` le Grand forage, `outils/plafonds.py`, `plafonds_bati.py` et `plafonds_scene.py` les Plafonds. Ils partagent `forges_base.py` (sculpter la roche), `forges_formes.py` (orgues, pierre oumée, récup des pirates) et `forges_cuire.py` (la lumière, les maillages, la scène). Ensuite : `godot --headless -s outils/vers_godot.gd -- /tmp/<zone>.json /tmp/<zone>.bin scenes/region/<zone>/`.
 - `outils/forges_bete.py` : la Couveuse. Sa tête, sa mâchoire et ses pattes bougent dans le shader (`tete`, `gueule`, `pattes`) ; `couveuse.gd` l'anime dans la Descente, `traqueuse.gd` dans le Fleuve. `outils/braisin.py` : le braisin, en quatre pièces montées par `scripts/braisin.gd`.
 - La lumière de la braise est calculée point par point, avec un rebond, et rangée dans les maillages : aucune lampe à calculer sur le téléphone. Ce qui bouge devine la sienne (`mobile`, dans `shaders/forge_bati.gdshader`).
 - `shaders/braise.gdshader` : le lac, les coulées, les fours. `couveuse.gdshader` : la peau des bêtes. `eau_trempe.gdshader`, `vapeur.gdshader` : le bassin. Le sol en pans de basalte est le réglage `hexa` de la roche dessinée.
-- Les machines : `marteau_oume.gd`, `tapis_forge.gd`, `carrousel_trempe.gd`, `creuset_mobile.gd`, `coulee_vive.gd`, `herse_forge.gd`, `levier_forge.gd`, `cloche_forge.gd`, `porte_forge.gd`, `dalle_braise.gd`, `gong_lac.gd`, `corne_brume.gd`, `relais.gd`. L'arme : `flaque_fusion.gd`.
+- Les machines : `marteau_oume.gd`, `tapis_forge.gd`, `carrousel_trempe.gd`, `creuset_mobile.gd`, `coulee_vive.gd`, `herse_forge.gd`, `levier_forge.gd`, `cloche_forge.gd`, `porte_forge.gd`, `dalle_braise.gd`, `gong_lac.gd`, `corne_brume.gd`, `relais.gd`, `electro_aimant.gd`, `chariot_aimant.gd`. La petite Couveuse qui nage dans le ciel des Plafonds : `nageuse.gd`. L'arme : `flaque_fusion.gd`.
 - `outils/sons_forges.py` : tous les sons de la région.
 
-**Reste à construire :** les Plafonds, le temple de l'Écho, la salle du Double, et le Seuil du refuge.
+**Reste à construire :** le temple de l'Écho, la salle du Double, et le Seuil du refuge.
 
 ## Les salles d'épreuve oumées
 
@@ -1567,7 +1595,7 @@ Le dépôt doit être public pour que l'appli trouve les versions : elle n'utili
 
 **La Cité muette se parcourt de bout en bout**, de la gare à la Grande Porte, avec la troisième clé et la première révélation. Restent, plus tard : la porte des nuées et le palais des horlogers.
 
-**Les Forges du soir** sont ouvertes : la Descente, les Halles des marteaux, le Fleuve de braise, la base de la Main Noire et le Grand forage, qui remonte au camp des Dunes. On y entre par la petite porte de la Grande Porte.
+**Les Forges du soir** sont ouvertes : la Descente, les Halles des marteaux, le Fleuve de braise, la base de la Main Noire, le Grand forage, qui remonte au camp des Dunes, et les Plafonds, avec les Semelles magnétiques. On y entre par la petite porte de la Grande Porte.
 
 **Ensuite :** les Forges, sous la ville ; les événements et les énigmes, les autres améliorations et la faune.
 

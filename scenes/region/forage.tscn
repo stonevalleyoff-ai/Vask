@@ -375,6 +375,18 @@ code = "k7"
 entree = "forage"
 besoin = "fo_trappe"
 
+[node name="VersLesPlafonds" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -229.600, 41.400, -229.000)
+script = ExtResource("passage")
+taille = Vector3(1.6, 4.4, 4.6)
+vers = "plafonds"
+code = "pl0"
+entree = "forage"
+
+[node name="Arrivee_plafonds" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -235.600, 39.300, -229.000)
+metadata/lacet = 1.571
+
 [node name="Arrivee_dunes" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -260.292, 83.100, -219.118)
 metadata/lacet = -0.698
@@ -556,12 +568,12 @@ conseil = ""
 secret = true
 
 [node name="FOS5" type="Marker3D" parent="Salles"]
-transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -245.666, -4.400, -211.512)
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -233.400, 40.300, -229.000)
 script = ExtResource("salle")
 code = "fos5"
 nom = "La galerie des mineurs"
 taille = Vector3(5.2, 4.6, 5.2)
-depart = Vector3(-245.66616547390976, -5.400, -211.5116455835288)
+depart = Vector3(-233.4, 39.300, -229.0)
 lacet = 0.0
 fond = -35.5
 conseil = ""

@@ -30,8 +30,10 @@ func _ready() -> void:
 		langue = true
 		donner_memoire()
 		joueur.a_impulsion = true
-		joueur.a_fusion = nom_zone == "forage" or nom_zone == "repaire" and lieu == "Relais"
-		joueur.a_blindage = nom_zone in ["repaire", "forage"] or lieu == "Canyon" or nom_zone == "forges" and lieu == "Lac"
+		joueur.a_fusion = nom_zone in ["forage", "plafonds"] or nom_zone == "repaire" and lieu == "Relais"
+		joueur.a_blindage = nom_zone in ["repaire", "forage", "plafonds"] or lieu == "Canyon" or nom_zone == "forges" and lieu == "Lac"
+		if nom_zone == "plafonds" and lieu != "":
+			joueur.donner_semelles()
 		if lieu != "" and has_node("Reprises/" + lieu):
 			var m: Marker3D = $Reprises.get_node(lieu)
 			joueur.global_position = m.global_position

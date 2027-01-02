@@ -8,6 +8,8 @@ extends Node3D
 @export var entree := ""
 ## Fermé tant que ce fait n'est pas arrivé.
 @export var besoin := ""
+## Il faut y venir la tête en bas, collé au plafond par les Semelles magnétiques.
+@export var envers := false
 var _region: Region
 
 
@@ -19,7 +21,7 @@ func _ready() -> void:
 
 
 func _physics_process(_dt: float) -> void:
-	if _region == null or _region.en_route or not _region.joueur.actif or besoin != "" and not _region.fait(besoin):
+	if _region == null or _region.en_route or not _region.joueur.actif or besoin != "" and not _region.fait(besoin) or envers and not _region.joueur.a_l_envers():
 		return
 	var d := (_region.joueur.global_position + Vector3(0, 0.9, 0) - global_position).abs()
 	if d.x < taille.x * 0.5 and d.y < taille.y * 0.5 and d.z < taille.z * 0.5:

@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/anneau.gd" id="anneau"]
 [ext_resource type="Script" path="res://scripts/barriere.gd" id="barriere"]
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="apparition"]
+[ext_resource type="Script" path="res://scripts/plafond_aimant.gd" id="plafond"]
 [ext_resource type="PackedScene" path="res://scenes/region/objet.tscn" id="objet"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="joueur"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
@@ -50,6 +51,7 @@
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/pirate_sol.res" id="x_pirate_sol"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/chaines.res" id="x_chaines"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/menu.res" id="x_menu"]
+[ext_resource type="ArrayMesh" path="res://scenes/region/repaire/aimant.res" id="x_aimant"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/feu_lac.res" id="x_feu_lac"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/feu_coulee.res" id="x_feu_coulee"]
 [ext_resource type="ArrayMesh" path="res://scenes/region/repaire/feu_four.res" id="x_feu_four"]
@@ -258,6 +260,15 @@ cast_shadow = 0
 mesh = ExtResource("x_menu")
 material_override = SubResource("mbati")
 visibility_range_end = 44.0
+
+[node name="aimant" type="MeshInstance3D" parent="Decor"]
+cast_shadow = 0
+mesh = ExtResource("x_aimant")
+material_override = SubResource("mbati")
+
+[node name="Solide_aimant" type="StaticBody3D" parent="Decor"]
+script = ExtResource("plafond")
+choc = ExtResource("x_aimant")
 
 [node name="feu_lac" type="MeshInstance3D" parent="Decor"]
 cast_shadow = 0
@@ -882,6 +893,19 @@ vers = "forage"
 code = "fo0"
 entree = "repaire"
 besoin = "fb_alerte"
+
+[node name="VersLesPlafonds" type="Node3D" parent="Portes"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -209.600, -3.000, -207.600)
+script = ExtResource("passage")
+taille = Vector3(2.8, 2.4, 2.8)
+vers = "plafonds"
+code = "pl5"
+entree = "repaire"
+envers = true
+
+[node name="Arrivee_plafonds" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -209.800, -10.450, -207.600)
+metadata/lacet = 1.571
 
 [node name="Arrivee_forage" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -251.000, -32.200, -203.600)

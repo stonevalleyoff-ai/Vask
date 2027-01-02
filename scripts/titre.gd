@@ -52,7 +52,7 @@ func _ready() -> void:
 	var fin := {"Avenue": ["cadran", ""], "Archives": ["archives", ""], "Voile": ["cadran", "Duel"], "Porte": ["grande_porte", ""], "Depart": ["grande_porte", "Porte"]}
 	for b in fin:
 		$Boite/LeCadran.get_node(b).pressed.connect(func(): Ville.lieu = fin[b][1]; Region.essai = fin[b][0]; _aller("res://scenes/region/%s.tscn" % fin[b][0]))
-	var forges := {"Descente": ["forges", ""], "Halles": ["marteaux", ""], "Laminoir": ["marteaux", "Laminoir"], "Trempe": ["marteaux", "Trempe"], "Fleuve": ["fleuve", ""], "Canyon": ["fleuve", "Canyon"], "Base": ["repaire", ""], "Forage": ["forage", ""]}
+	var forges := {"Descente": ["forges", ""], "Halles": ["marteaux", ""], "Trempe": ["marteaux", "Trempe"], "Fleuve": ["fleuve", ""], "Canyon": ["fleuve", "Canyon"], "Base": ["repaire", ""], "Forage": ["forage", ""], "Plafonds": ["plafonds", ""]}
 	for b in forges:
 		$Boite/LesForges.get_node(b).pressed.connect(func(): Forges.lieu = forges[b][1]; Region.essai = forges[b][0]; _aller("res://scenes/region/%s.tscn" % forges[b][0]))
 	$Boite/Combats/Geant.pressed.connect(func(): Trone.lieu = "geant"; Region.essai = "trone"; _aller("res://scenes/region/trone.tscn"))

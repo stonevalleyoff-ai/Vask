@@ -263,6 +263,16 @@ for a,y in((70,28.),(110,31.),(145,33.),(225,26.),(310,28.5),(335,32.)):
     m=mur(a,y)
     if m:c=pt(a,y,m-.5);FO.tour(OU,RY(c-UP*.3),0,0,[(.0,0),(.2,.1),(.26,.3),(.2,.5),(0,.6)],BR,LUEUR,8);FO.anneau(OU,RY(c-UP*.02),0,0,.25,.33,.06,OR,NU,10);FO.tube(OU,[c+UP*.3,c+UP*.7+dir_(a)*.7],.05,OR,NU,5);LAMPES.append((c-dir_(a)*.5,V(1.,.74,.44),12.))
 for a,y,r,p in((200,86.,5.,20.),(40,85.,6.,20.),(300,80.,7.,18.),(120,76.,7.,17.),(230,71.,7.,16.),(20,69.,7.,16.)):LAMPES.append((pt(a,y,r),JOUR*.8,p))
+# la porte à l'envers : le seuil et les marches sont au plafond, l'imposte est par terre ; derrière, les Plafonds
+PE=V(-233.4,39.2,-229.);r_=FO.rep(PE+UP*1.95,Z1,UP,-X1);FO.anneau(OUS,r_,0,0,2.02,2.5,.55,POC,PIERRE,22);FO.anneau(OU,r_,0,0,1.93,2.06,.66,OR,NU,22)
+for k in range(5):FO.bloc(OUS,PE+V(-.9-.62*k,4.35-.5+.17*k,0),(Z1,UP,X1),(1.7+.06*k,.17*(5-k)*.5+.12,.31),hasard(PO,PO2,POC),PIERRE,.05);FO.bloc(OU,PE+V(-1.2-.62*k,4.35-.5+.17*k-.17*(5-k)*.5-.08,0),(Z1,UP,X1),(1.6+.06*k,.03,.03),OR,NU,.01)
+for q in(-1,1):
+    c=PE+V(-3.1,4.1,q*1.55);prisme(OU,c,-UP,.17,1.25,PO2,PIERRE,8,.39,9.,.05);FO.tour(OU,FO.rep(c-UP*1.25,X1,Z1,-UP),0,0,[(.10,0),(.24,.10),(.28,.32),(.20,.52),(0,.58)],BR,LUEUR,9);FO.anneau(OU,FO.rep(c-UP*1.3,X1,Z1,-UP),0,0,.26,.34,.07,OR,NU,10);LAMPES.append((c-UP*1.6+V(-.3,0,-q*.3),V(1.,.72,.40),9.))
+    jp=PE+V(-4.2,4.25,q*1.35);FO.tour(OU,FO.rep(jp,X1,Z1,-UP),0,0,[(.20,0),(.34,.18),(.36,.45),(.22,.72),(.26,.82),(.20,.82)],hasard('#5d8fa3','#b9673f','#7f8f5a'),PIERRE,11)
+    FO.bloc(OU,PE+V(-.34,2.9,q*1.28),(Z1,UP,X1),(.10,.30,.05),OR,NU,.02)
+[FO.tour(OU,FO.rep(PE+V(-4.3+.2*k,4.3,.9*(k%2)-.3),X1,Z1,-UP),0,0,[(.03,0),(.05,.3),(.02,.5),(0,.52)],'#6f8f4e',MAT,5) for k in range(5)]
+FO.disque(OU,FO.rep(V(-228.5,41.2,-229.),Z1,UP,-X1),0,0,3.4,'#8a2f16',VITRE,18)
+eclats(S3+V(3.,0,0),2.2,12,.3,(PO,PO2,POC));LAMPES.append((PE+V(3.4,2.4,0),V(1.,.42,.16),9.))
 # ------------------------------------------------------------------ les lanternes des pirates, le long du chemin
 for c,r in((V(-253.6,-30.,-212.),9.),(pt(66,-28.6,11.8),9.),(pt(300,S2[1]+2.2,11.2),9.),(pt(66,S4[1]+2.1,14.3),8.),(pt(8,S3[1]+2.2,13.),9.),(pt(52,S1[1]+2.2,12.4),9.),(loc(130,11.6,1.9,S8[1]+2.1),9.),(pt(102,S5[1]+2.1,16.4),8.)):lanterne(c,r)
 for i in(3,7,11,14):a,y,_=M1[i];m=mur(a,y+2.6) or 13.;c=pt(a,y+2.5,m-.45);FO.bloc(PI_,c+dir_(a)*.3,(ax_(a)[1],UP,ax_(a)[0]),(.16,.3,.2),BL,PEINT,.03);FO.tour(PI_,RY(c-UP*.16),0,0,[(.11,0),(.14,.16),(.1,.32)],BR,LUEUR,8);LAMPES.append((c-dir_(a)*.3,V(1.,.68,.34),9.))

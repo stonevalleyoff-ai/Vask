@@ -109,12 +109,13 @@ func _reprendre() -> void:
 	if joueur.au_sol():
 		for m: Marker3D in $Reprises.get_children():
 			var d := m.global_position - joueur.global_position
-			if m != _ici and absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < float(m.get_meta("rayon", 5.0)):
+			if m != _ici and bool(m.get_meta("envers", false)) == joueur.a_l_envers() and absf(d.y) < 1.8 and Vector2(d.x, d.z).length() < float(m.get_meta("rayon", 5.0)):
 				_ici = m
 				break
 	if _ici:
 		joueur.reprise = _ici.global_position
 		joueur.reprise_lacet = _ici.get_meta("lacet", 0.0)
+		joueur.reprise_envers = _ici.get_meta("envers", false)
 
 
 ## Le niveau de l'eau à cet endroit : celui du bassin où l'on est, sinon celui de la zone.

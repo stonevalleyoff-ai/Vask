@@ -48,6 +48,7 @@ CA=V(AX,19.8,AZ)+dir_(0)*18.6+V(0,0,3.2);couloir_([tuple(CA),tuple(CA+V(1.4,0,2.
 # la bouche du torrent, et la grotte derrière ; le sas du haut
 TO=34.;couloir_([tuple(pt(TO,39.,11.5)),tuple(pt(TO,39.,16.)),tuple(pt(TO-14,39.3,19.))],2.1,3.6)
 couloir_([tuple(pt(195,65.4,11.)),tuple(pt(195,65.4,14.2)),tuple(pt(195,65.5,17.))],1.75,2.9)                # derrière le crâne
+couloir_([tuple(S3),tuple(S3+V(5.,0,0)),(-227.,39.2,-229.)],2.2,4.3,.06)                              # à l'est de la nappe : la porte posée à l'envers, vers les Plafonds
 couloir_([tuple(S8),tuple(pt(130,83.,12.5)),tuple(pt(130,83.,17.5))],2.3,4.4)
 # ------------------------------------------------------------------ trois passages dans l'épaisseur de la roche, qui tournent autour du puits
 def tour_(a0,a1,y0,y1,r,n=None):n=n or max(3,int(abs(a1-a0)/5));return [pt(a0+(a1-a0)*t,y0+(y1-y0)*t,r) for t in np.linspace(0,1,n)]

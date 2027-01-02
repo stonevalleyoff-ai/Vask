@@ -10,7 +10,7 @@ O.append('[node name="Bete" type="Node3D" parent="Puits"]\n');O.append('[node na
 O.append(f'[node name="Vis" type="AnimatableBody3D" parent="."]\ntransform = {tr(AX,0,AZ)}\nscript = ExtResource("vis")\n');dessin('Vis','vis')
 # ------------------------------------------------------------------ portes, treuil
 BL.groupe('Portes');noeud('Portes','VersLaBase',(-251.,-30.,-206.5),'passage','taille = Vector3(5, 5, 1.6)\nvers = "repaire"\ncode = "fb1"\nentree = "forage"');repere('Arrivee_repaire',(-251.,E0[1]+.1,-210.),0.)
-p=loc(130,16.9,0,S8[1]+1.6);noeud('Portes','VersLeCamp',p,'passage','taille = Vector3(2.6, 4, 2.6)\nvers = "dunes"\ncode = "k7"\nentree = "forage"\nbesoin = "fo_trappe"');repere('Arrivee_dunes',loc(130,12.9,0,S8[1]+.1),-math.radians(40))
+p=loc(130,16.9,0,S8[1]+1.6);noeud('Portes','VersLeCamp',p,'passage','taille = Vector3(2.6, 4, 2.6)\nvers = "dunes"\ncode = "k7"\nentree = "forage"\nbesoin = "fo_trappe"');noeud('Portes','VersLesPlafonds',(-229.6,41.4,-229.),'passage','taille = Vector3(1.6, 4.4, 4.6)\nvers = "plafonds"\ncode = "pl0"\nentree = "forage"');repere('Arrivee_plafonds',(-235.6,39.3,-229.),PI/2);repere('Arrivee_dunes',loc(130,12.9,0,S8[1]+.1),-math.radians(40))
 BL.groupe('Machines')
 noeud('Machines','Grille',loc(130,14.85,0,S8[1]),'herse','cle = "fo_trappe"\nlevee = 3.3\nrefus = "La cage du treuil. Les barreaux sont baissés, et le levier est de ce côté-ci."',lacet=-math.radians(130));dessin('Machines/Grille','herse')
 p=loc(130,13.5,1.5,S8[1]+.7);noeud('Machines','LevierTreuil',p,'levier','cle = "fo_trappe"\ntexte = "Le treuil se réveille. Là-haut, quelque chose s\'ouvre sur le camp des Dunes.\\nIl ne se refermera plus."',lacet=-math.radians(130)+PI/2);dessin('Machines/LevierTreuil','levier')

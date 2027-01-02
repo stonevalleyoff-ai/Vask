@@ -1,7 +1,7 @@
 extends SceneTree
 ## Sort ce qu'il faut pour la carte holographique (outils/plan.py) : les solides de chaque zone, ses salles et ses passages.
 ## godot --headless -s outils/plan.gd     écrit /tmp/plan_<zone>.json et .bin
-const ZONES := ["dunes_region", "grottes", "aqueduc", "temple", "arene", "chutes", "cite", "chantier", "nids", "vide", "prise", "trone", "observatoire", "profondeurs", "gare", "faubourgs", "marche", "jardins", "conservatoire", "memoire", "cadran", "archives", "grande_porte", "forges", "marteaux", "fleuve", "repaire", "forage"]
+const ZONES := ["dunes_region", "grottes", "aqueduc", "temple", "arene", "chutes", "cite", "chantier", "nids", "vide", "prise", "trone", "observatoire", "profondeurs", "gare", "faubourgs", "marche", "jardins", "conservatoire", "memoire", "cadran", "archives", "grande_porte", "forges", "marteaux", "fleuve", "repaire", "forage", "plafonds"]
 ## Ce qui s'ouvre, tombe ou bouge n'est pas un mur : la carte passe au travers.
 const PASSANTS := ["Porte", "Barriere", "Raccourci", "Battants", "BlocChute", "PorteOumee", "Rideau", "Effondrement", "Illusion", "Descente", "Hangar", "PortePont", "PorteTimbres", "PorteForge", "HerseForge", "MarteauOume", "CreusetMobile", "Braisin", "ClocheForge", "Traqueuse", "CascadeVive", "TrappeCamp"]
 var _i := 0
@@ -58,6 +58,14 @@ func _sortir(zone: String) -> void:
 				if not passe:
 					for v in f:
 						tri.append(x * v)
+					# au plafond, Soren marche la tête en bas : une copie de la plaque, retournée, à la hauteur de sa tête
+					if b.is_in_group("aimant"):
+						for i in range(0, f.size() - 2, 3):
+							var c := [x * f[i], x * f[i + 1], x * f[i + 2]]
+							if (c[1] - c[0]).cross(c[2] - c[0]).y > 0.0:
+								c.reverse()
+							for v: Vector3 in c:
+								tri.append(v - Vector3(0, 1.8, 0))
 	for s in _n.get_node("Salles").get_children():
 		if _genre(s) == "Salle":
 			d.salles.append({"code": s.code, "nom": s.nom, "o": _l(s.global_position), "t": _l(s.taille), "depart": _l(s.depart), "secret": s.secret})

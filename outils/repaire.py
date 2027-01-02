@@ -46,6 +46,7 @@ for i,p in enumerate(SPI):
     roc((p[0],p[1]-1.1,p[2]),(1.9,1.25,1.9),.3,0,0,4.);sl=coin(p,(2.6,5,2.6));D[sl]=np.minimum(D[sl],-np.minimum(np.minimum(2.-np.hypot(X[sl]-p[0],Z[sl]-p[2]),Y[sl]-p[1]),4.-(Y[sl]-p[1])))
 RS_=V(-214.,-10.6,-209.2);creuse((-214,-8.,-208.6),(8.6,3.6,4.2),.5,5.);plateau(V(-214.,-10.6,-208.6),0.1,2.,.2);sl=coin((-214,-11.6,-208.6),(10,3,5.5));D[sl]=np.maximum(D[sl],np.minimum(np.minimum(9.-np.abs(X[sl]+214),-(Y[sl]+10.6)),np.minimum(5.4-np.abs(Z[sl]+208.6),Y[sl]+13.5)))
 e_=SPI[-1];sentier([tuple(e_),(-219.6,-10.9,-214.2),(-220.,-10.6,-211.)],1.7,1.6,4.2);couloir_([tuple(e_),(-219.6,-10.9,-214.2),(-220.,-10.6,-210.)],1.7,4.2);creuse((-214,-8.1,-203.6),(6.,2.5,3.6),.3,6.)
+CHE=V(-209.6,-10.6,-207.6);creuse((CHE[0],-1.6,CHE[2]),(1.75,4.2,1.75),.2,6.)                 # la cheminée des Semelles : du plafond du Relais jusqu'à la trappe des Plafonds
 D=gaussian_filter(D,.5);print('volume',round(time.time()-t0,1));vv,ff,nr=rocher(104000)
 exec(open('outils/forges_formes.py').read());exec(open('outils/forges_cuire.py').read())
 OL,OP,OU,OUS,PI_,PIS,CHN,ME=tas('orgues_loin'),tas('orgues_pres',True),tas('oume'),tas('oume_sol',True),tas('pirate'),tas('pirate_sol',True),tas('chaines'),tas('menu',False,44.)

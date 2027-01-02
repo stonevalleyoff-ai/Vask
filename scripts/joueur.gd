@@ -77,6 +77,7 @@ var elan := 0.0
 var a_frein := false
 var portails: Portails             # posé par la zone : Soren peut ouvrir des passages
 var grappin: Grappin               # le fil des fileurs, une fois trouvé (scripts/grappin.gd)
+var semelles: SemellesAimant       # pour marcher au plafond, sur le fer, une fois trouvées (scripts/semelles.gd)
 var outil: Outil                   # posé par la zone : Ancre, Mémoire, Écho ou moteur du temps
 var recharge := 0.0
 var charge := 0.0                 # de 0 à 1 : la boule entre les pinces
@@ -91,6 +92,7 @@ var bas := false
 var accroupi := false             # baissé exprès, à l'arrêt : il le reste jusqu'au prochain appui
 var invulnerable := 0.0
 var reprise := Vector3.ZERO
+var reprise_envers := false       # on reprend la tête en bas, collé à une plaque
 var tactile := Vector2.ZERO
 var actif := true
 var scan := false
@@ -201,6 +203,8 @@ func _unhandled_input(e: InputEvent) -> void:
 func tourner(d: Vector2) -> void:
 	if d.length() > 0.0005:
 		_regard_repos = 0.7
+	if semelles and semelles.retourne():
+		d = -d
 	if verrou:
 		# la caméra tient la cible : le doigt décale seulement la visée, un grand geste décroche
 		_ecart -= d * sensibilite
@@ -221,6 +225,8 @@ func orienter(lacet: float, tangage := 0.0) -> void:
 ## Déplacé d'un coup (portail) : la tête se place tout de suite, sans attendre la prochaine image, qui serait fausse.
 func replacer(roulis := 0.0) -> void:
 	roulis_libre = roulis
+	if semelles:
+		semelles.remettre(false)
 	tete.position.y = _oeil - _affaisse
 	tete.rotation = Vector3(0, _lacet, 0)
 	camera.rotation = Vector3(_tangage, 0, _roulis + roulis_libre)
@@ -229,6 +235,8 @@ func replacer(roulis := 0.0) -> void:
 
 func _souhait() -> Vector3:
 	var v := Input.get_vector("gauche", "droite", "avancer", "reculer") + tactile
+	if semelles and semelles.retourne():
+		v.x = -v.x
 	return (Basis(Vector3.UP, _lacet) * Vector3(v.x, 0, v.y)).limit_length(1.0)
 
 
@@ -240,7 +248,8 @@ func _physics_process(dt: float) -> void:
 	if not actif:
 		return
 	_garder_dehors()
-	_se_degager(dt)
+	if not a_l_envers():
+		_se_degager(dt)
 	_minuteurs(dt)
 	_armes(dt)
 	if not _escalade.is_empty():
@@ -253,6 +262,11 @@ func _physics_process(dt: float) -> void:
 		grappin.balancer(dt, w)
 		_libre = global_position
 		return
+	if semelles:
+		semelles.chercher(dt)
+		if semelles.tient():
+			semelles.marcher(dt, w)
+			return
 	var plat := Vector2(velocity.x, velocity.z)
 	var vit := plat.length()
 	_elan(dt, w, vit)
@@ -615,6 +629,18 @@ func donner_ricochet() -> void:
 		add_child(v)
 
 
+func donner_semelles() -> void:
+	if semelles == null:
+		semelles = SemellesAimant.new()
+		semelles.name = "Semelles"
+		add_child(semelles)
+
+
+## Collé au plafond, la tête en bas.
+func a_l_envers() -> bool:
+	return semelles != null and semelles.tient()
+
+
 func donner_grappin() -> void:
 	if grappin == null:
 		grappin = Grappin.new()
@@ -624,6 +650,8 @@ func donner_grappin() -> void:
 
 ## Le fil vient de prendre : tout le reste s'arrête.
 func accrocher_fil() -> void:
+	if semelles:
+		semelles.lacher()
 	_mur = Vector3.ZERO
 	_escalade = {}
 	_surf = false
@@ -1561,7 +1589,7 @@ func _encaisser(part: float, de: Vector3) -> void:
 	var ou := Vector2.ZERO
 	if de != Vector3.INF:
 		var l := Basis(Vector3.UP, _lacet).inverse() * (de - global_position)
-		ou = Vector2(l.x, l.z).normalized()
+		ou = Vector2(-l.x if semelles and semelles.retourne() else l.x, l.z).normalized()
 	var f := clampf(0.45 + part * 3.0 + 0.5 * (1.0 - energie / energie_max), 0.45, 1.5)
 	_sonne = Vector2(ou.y * 0.035 - 0.012, ou.x * 0.085 if ou != Vector2.ZERO else randf_range(-0.05, 0.05)) * f
 	touche.emit(part, ou)
@@ -1634,6 +1662,8 @@ func reapparaitre(texte := "") -> void:
 	_porte_charge = false
 	_tenu = false
 	invulnerable = 1.2
+	if semelles:
+		semelles.remettre(reprise_envers)
 	mort.emit()
 	if texte != "":
 		message.emit(texte, 3.5)
@@ -1661,12 +1691,15 @@ func _process(dt: float) -> void:
 	_roulis = lerpf(_roulis, penche + monte * 0.07, k)
 	var s := (_secousse * 0.12) if secousses else 0.0
 	tete.position = Vector3(randf_range(-s, s), _oeil - _affaisse + absf(sin(_balancement)) * 0.075 * ampl, 0)
+	var retourne := semelles.vue() if semelles else 0.0
+	if retourne > 0.0:
+		tete.position.y = lerpf(tete.position.y, DEBOUT - tete.position.y, retourne)
 	_suivre_verrou(dt)
 	tete.rotation = Vector3(0, _lacet, 0)
 	camera.position.x = cos(_balancement) * 0.035 * ampl
 	_sonne = _sonne.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * dt))
 	var son := _sonne if secousses else Vector2.ZERO
-	camera.rotation = Vector3(_tangage - monte * 0.1 - son.x, 0, _roulis + roulis_libre + son.y)
+	camera.rotation = Vector3(_tangage - monte * 0.1 - son.x, 0, _roulis + roulis_libre + son.y + (semelles.roulis() if semelles else 0.0))
 	camera.fov = lerpf(camera.fov, 78.0 + 15.0 * clampf((vit - 7.0) / 7.0, 0.0, 1.0) + 9.0 * clampf((vit - 15.0) / 11.0, 0.0, 1.0), 1.0 - exp(-6.0 * dt))
 	if tenu and not is_instance_valid(tenu):
 		tenu = null
